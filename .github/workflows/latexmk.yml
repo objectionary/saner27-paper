@@ -21,6 +21,7 @@ jobs:
       - uses: yegor256/latexmk-action@0.17.0
         with:
           document: tex/paper.tex
+          opts: -pdf
           depends: DEPENDS.txt
       - run: |
           mkdir gh-pages
