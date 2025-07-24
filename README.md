@@ -1,4 +1,4 @@
-# Paper About Java Stream Fusion via 𝜑-Calculus
+# Java Stream Fusion via 𝜑-Calculus (LaTeX Paper)
 
 [![latexmk](https://github.com/yegor256/stream-fusion-using-phi/actions/workflows/latexmk.yml/badge.svg)](https://github.com/yegor256/stream-fusion-using-phi/actions/workflows/latexmk.yml)
 
