@@ -20,9 +20,7 @@ jobs:
           submodules: 'true'
       - uses: yegor256/latexmk-action@0.17.0
         with:
-          path: tex
-          document: paper.tex
-          opts: -pdf -latexoption=-shell-escape
+          document: tex/paper.tex
           depends: DEPENDS.txt
       - run: |
           mkdir gh-pages
