@@ -22,7 +22,7 @@ jobs:
         with:
           path: tex
           document: paper.tex
-          opts: -pdf
+          opts: -pdf -latexoption=-shell-escape
           depends: DEPENDS.txt
       - run: |
           mkdir gh-pages
