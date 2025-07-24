@@ -1,33 +1,12 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-% Polymorphism, Nested Objects, Traits, Templates, Generics, Invariants, Classes, NULL, Pointers, Goto, Error Handling, Exception Handling, Operators, Loops, Methods, Static Blocks, Virtual Tables, Coroutines, Threads, Monads, Algebraic Types, References, Variables, Function Inlining, Type Checking, Annotations, Arrays, Mutability, Interfaces, Constructors, Destructors, Lifetimes, Volatile Variables, Synchronization, Macros, Inheritance, Overloading, Tuple Types, Closures, Higher-Order Functions, Access Modifiers, Pattern Matching, Enumerated Types, Namespaces, Modules, Type Aliases, Decorators, Lambda Functions, Type Inference, Properties, Value Types, Multiple Inheritance, Structural Typing, Events, Callbacks, Dynamic Typing, NULL Safety, Streams, Buffers, Iterators, Generators, Metaprogramming, Aspects, Anonymous Objects, Anonymous Functions, Reflection, Type Casting, Lazy Evaluation, Garbage Collection, Immutability, Recursion, Concurrency Control, Context Management, Memory Management, Logging, Breakpoints, Assertions, Caching.
+First, we transformed all bytecode binary files to \phic{} expressions.
 
-First, we altered the benchmark introduced by \citet{biboudis2014clash}.
-It consists of five trios of Java methods, implementing the same algorithm differently: via a loop, a stream, and a parallel stream.
-We ensured that the ratio between the execution time of stream-based implementation vs. loop-based one is at least 2x.
+Then, we converted .map and .filter calls to .distill.
 
-Then, we transformed all bytecode binary files to \phic{} expressions.
+Then, we joined all consecutive .distill calls.
 
-Then, we applied a number of rewritings to \phic{} expressions.
+Then, we transform .distill to .mapMulti.
 
 Then, transformed \phic{} expressions to bytecode.
-
-Finally, we measured execution time of
-
-\tbd{1. Explain how we take Bytecode and convert it to phi}
-
-\tbd{4. Explain how we apply rewriting rules to the phi-calculus expression, fusing functions}
-
-\tbd{5. Explain how we convert a phi-calculus expression back to bytecode}
-
-
-\tbd{Explain how we map from Bytecode to opcodes}
-
-\tbd{Explain how we decompile opcodes to EO objects, and refer to the paper about OPEO}
-
-\tbd{Explain the details of XMIR}
-
-\tbd{Explain how we map XMIR to phi}
-
-\tbd{Explain how we compile EO objects into opcodes, and refer to the paper about OPEO}

@@ -1,8 +1,11 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-\tbd{Explain what was the effect of optimization}
+We used the benchmark introduced by \citet{moller2020eliminating}.
+It consists of six pairs of Java methods, implementing the same algorithm differently: via a loop and a stream.
 
-\tbd{Explain the performance effect}
+Our system was Ubuntu, 3.2GHz processor.
 
-\tbd{Provide as much profiling information as we have}
+Figure A shows 6 snippets: 1) the baseline, 2) after Moller optimization, and 3) after our optimization.
+
+Figure B shows megamorphicMaps() on 5 JVMs: 1) baseline, 2) after Moller, 3) after our optimization.
