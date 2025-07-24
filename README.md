@@ -2,8 +2,8 @@
 
 [![latexmk](https://github.com/yegor256/stream-fusion-using-phi/actions/workflows/latexmk.yml/badge.svg)](https://github.com/yegor256/stream-fusion-using-phi/actions/workflows/latexmk.yml)
 
-Auto-generated PDFs is here: [main.pdf][main]
+Auto-generated PDFs is here: [paper.pdf].
 
 Feel free to contribute, via pull requests.
 
-[main]: https://github.com/yegor256/stream-fusion-using-phi/blob/gh-pages/main.pdf
+[paper.pdf]: https://github.com/yegor256/stream-fusion-using-phi/blob/gh-pages/paper.pdf
