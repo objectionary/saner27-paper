@@ -1,0 +1,162 @@
+% SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
+% SPDX-License-Identifier: MIT
+
+\PassOptionsToPackage{usenames,dvipsnames}{xcolor}
+\documentclass[11pt,nonacm,anonymous,review]{acmart}
+\makeatletter\let\@authorsaddresses\@empty\makeatother
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{natbib}
+\usepackage{CJKutf8} % for chinese font
+\usepackage[russian,english]{babel} % for russian text
+  \renewcommand\ttdefault{cmtt}
+\usepackage{tabularx}
+\usepackage{debate}
+\usepackage{bbold}
+\usepackage[inkscapeversion=1]{svg}
+\usepackage{tcolorbox}
+\usepackage{naive-ebnf}
+\usepackage{href-ul}
+\usepackage{bussproofs}
+\usepackage{nameref}
+\usepackage{multicol}
+\usepackage{semantic}
+\usepackage[noframes]{ffcode}
+\usepackage{paralist}
+\usepackage{to-be-determined}
+\usepackage{eolang}
+\usepackage{mathtools}
+\usepackage{mdframed}
+\usepackage{csquotes}
+\usepackage[shortlabels]{enumitem} % for changing labes in "enumerate"
+\usepackage[capitalize,nameinlink]{cleveref} % must stay last!
+\renewcommand\emph[1]{\textit{#1}} % to prevent a weird bug coming from some of the packages above
+
+\acmBooktitle{untitled}
+\title{Java Streams Fusing via \(\varphi\)-Calculus Rewritings}
+\date{\today}
+
+\author{Yegor Bugayenko}
+\orcid{0000-0001-6370-0678}
+\email{yegor256@gmail.com}
+\affiliation{Huawei\city{Moscow}\country{Russia}}
+
+\author{Maxim Trunnikov}
+\orcid{0000-0001-8545-4797}
+\email{mtrunnikov@gmail.com}
+\affiliation{Huawei\city{Moscow}\country{Russia}}
+
+\author{Vladimir Zakharov}
+\orcid{0009-0007-2420-5675}
+\email{volodya.lombrozo@gmail.com}
+\affiliation{Huawei\city{Moscow}\country{Russia}}
+
+\ccsdesc[100]{Object-Oriented Programming}
+\keywords{Java, Object-Oriented Programming, Object Calculus}
+
+\setlength{\footskip}{16pt}
+
+\newcommand\fn[1]{\text{\scshape\sffamily #1}}
+\def\trans{\mathrel{\leadsto}}
+\def\strans{\mathrel{\setbox0\hbox{\(\trans\)}\rlap{\hbox to \wd0{\hss*\hss}}\box0}}
+\def\stepto{\mathrel{\Downarrow}}
+\def\dtz{\mathrel{\downdownarrows}}
+\def\nf{n}
+\def\dead{\bot}
+\newcommand\nv{v_{+}}
+\newcommand\rj{\mathop{\circ}\nolimits}
+\definecolor{rgbTerminals}{RGB}{0,0,128}
+\renewcommand\EbnfTerminal[1]{\textcolor{rgbTerminals}{#1}}
+
+\AtEndPreamble{\newtheorem{axiom}[theorem]{Axiom}}
+
+\newcommand\stx[1]{%
+  \EbnfTerminal{%
+    \relax\ifmmode%
+      #1%
+    \else%
+      \(#1\)%
+    \fi%
+  }%
+}
+
+\newcounter{rule}
+\makeatletter
+\newcommand\rulemnemo[1]{\text{\sffamily{}R\(_\text{\scshape\sffamily{}#1}\)}}
+\newcommand\newrule[2][]{%
+  \def\param{#1}%
+  \ifx\param\empty%
+    \def\sub{#2}%
+  \else
+    \def\sub{\(#1\)}%
+  \fi%
+  \refstepcounter{rule}%
+  \protected@edef\@currentlabelname{\rulemnemo{\sub}}%
+  \label@noarg{r:#2}%
+  \rulemnemo{\sub}%
+}
+\makeatother
+
+\newtcolorbox{tatombox}{
+enhanced,
+colback=white,
+boxrule=0pt,
+frame hidden,
+borderline west={1pt}{0pt}{gray},
+sharp corners,
+top=0pt,bottom=0pt,left=0pt,right=0pt,
+before skip=0pt, after skip=0pt
+}
+\newenvironment{atom}
+  {\begin{minipage}{0.75\columnwidth}\ttfamily\begin{tatombox}}
+  {\end{tatombox}\end{minipage}}
+
+% \setlength\itemsep{3pt}
+
+\newcounter{uplace}
+\makeatletter
+\newcommand\uplace[2]{%
+  \ifmeasuring@\else\refstepcounter{uplace}\cref@label{#1}\fi%
+  \def\param{#1}%
+  {\color{gray}\overbracket[0.4pt][1pt]{{\color{black}#2}}^{{\ifx\param\empty\else\color{gray}\Pi_{\theuplace}\fi}}}}
+\makeatother
+\crefformat{uplace}{{\color{gray}\Pi_{#2#1#3}}}
+
+\newcounter{unorm}
+\makeatletter
+\newcommand\unorm[2]{%
+  \ifmeasuring@\else\refstepcounter{unorm}\cref@label{#1}\fi%
+  \def\param{#1}%
+  {\color{gray}\overbracket[0.4pt][1pt]{{\color{black}#2}}^{{\ifx\param\empty\else\color{gray}\mathrm{H}_{\theunorm}\fi}}}}
+\makeatother
+\crefformat{unorm}{{\color{gray}\mathrm{H}_{#2#1#3}}}
+
+\begin{document}
+\raggedbottom
+
+\input{tex/abstract}
+
+\maketitle
+
+The document was compiled on \today.
+
+\newcommand\sctn[2]{
+  \section{#1}
+  \label{sec:#2}
+  \input{tex/#2}}
+\sctn{Introduction}{introduction}
+\sctn{Method}{method}
+\sctn{Calculus}{calculus}
+\sctn{Mapping}{mapping}
+\sctn{Results}{results}
+\sctn{Related Work}{related}
+\sctn{Limitations}{limitations}
+\sctn{Discussion}{discussion}
+\sctn{Conclusion}{conclusion}
+
+{\raggedright
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{bibliography/main}}
+\vfill\eject
+
+\end{document}

@@ -1,0 +1,29 @@
+% SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
+% SPDX-License-Identifier: MIT
+
+The program transformation that eliminates intermediate structures in functional programs is known as \emph{deforestation}, and its application to lists or streams is known as \emph{fusion}.
+Both have been studied in functional languages since at least late 1980s~\citep{wadler1990deforestation} and implemented in compilers like GHC as early as in 1993~\citep{gill1993fusion}.
+
+A common approach to deforestation is through \emph{deductive fusion}~\citep{bird1989calculation,wadler1990deforestation,meijer1991bananas,chin1992fusion,gill1993fusion,takano1995deforestation,bird1997algebra,hamilton2002deforestation,coutts2007,hinze2011fusion}, which relies on rewrite rules that are applied repeatedly to a reference program to produce an optimized one.
+Similar techniques have been successfully applied to OCaml and Scala~\citep{kiselyov2017} through staging and metaprogramming.
+A recently suggested \textsc{SuperFusion}~\citep{ji2024superfusion} relies on supercompilation techniques.
+
+\tbd{what?} \citet{hirzel2014catalog} listed all optimizations, including fusion.
+
+\tbd{explain}: \citet{kiselyov2017} first suggested to use fusion in Java.
+
+\tbd{explain:} \citet{ribeiro2018java} in their dissertation introduced a method of Java Stream fusion.
+\citet{ribeiro2019java} later explain it.
+
+\citet{khatchadourian2020study} demonstrated that Streams are slow.
+
+\tbd{explain:} \citet{moller2020eliminating} suggested another method of fusion for Java.
+They can't optimize streams that are created and executed in different methods. But we can.
+
+\tbd{explain:} \citet{basso2022optimizing} proposed optimization for parallel streams.
+
+\tbd{explain:} \citet{kiselyov2024complete} proposed a software.
+
+\tbd{Let's explain how we are different from lambda calculus with respect to unique names of objects, always starting with a scope.}
+
+\tbd{Let's suggest that our calculus can be mapped to lambda calculus. Actually, our normal form is an expression of lambda calculus.}

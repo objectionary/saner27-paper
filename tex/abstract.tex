@@ -1,0 +1,19 @@
+% SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
+% SPDX-License-Identifier: MIT
+
+\begin{abstract}
+
+Java Stream API, introduced in 2014 by the 8th version of the language, while being a convenient declarative alternative to imperative loops, works, in some cases, by an order of magnitude slower.
+While functional programming languages, such as Haskell, have been using stream fusion since the 1980s to replace streams with loops at compile time, modern Java compilers don't have a similar feature.
+A solution was introduced by \citet{moller2020eliminating}, who implemented stream fusion for Java and demonstrated the ability to replace 77\% of 6879 stream pipelines with their imperative alternatives.
+In this paper, we present a similar solution, but with a different implementation.
+Instead of a direct bytecode-to-bytecode transformation, our tool:
+\begin{inparaenum}[1)]
+    \item disassembles bytecode to \phic{}, an intermediate object-oriented formalism that we created,
+    \item rewrites some \phic{} expressions,
+    \item transforms \phic{} expressions back to bytecode.
+\end{inparaenum}
+We tested our solution with the same benchmark as the baseline and achieved similar results: more than 77\% of pipelines were optimized.
+In future projects, \phic{} may be used as intermediate representations for object-oriented compilers and static analyzers.
+
+\end{abstract}

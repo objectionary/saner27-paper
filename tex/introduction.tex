@@ -1,0 +1,52 @@
+% SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
+% SPDX-License-Identifier: MIT
+
+Virtual method dispatching~\citep{driesen1996direct,dufour2003dynamic} and on-heap allocating~\citep{dolby2000automatic} are the two primary sources of performance inefficiencies in object-oriented programs~\citep{chambers1991making,budimlic1999cost}.
+Even though, in Java VMs, \begin{inparaenum}[a)]
+  \item the heap is much faster than in Linux and Windows\tbd{~cite POOP-Q7!},
+  \item the majority of method calls are non-virtual\tbd{~cite POOP-Q6!},
+  and
+  \item there are compile-time~\citep{andersen2004declarative,vasileva2023object,dolby1997automatic,budimlic1997optimizing,dolby2000automatic,wimmer2007automatic,ishizaki2000study,wimmer2010automatic,bruno2021compiler}
+  and JIT optimizations~\citep{kazi2000techniques},
+  \end{inparaenum}
+  the performance price that Java programmers pay for the object orientation
+  of their programs is still high\tbd{~cite POOP-Q4!}.
+In simpler terms, calling a static Java method is a fundamentally faster operation than first making an instance of a Java class and then calling its method~\citep{holzle1991optimizing}.
+
+Dynamic binding and polymorphism, which only exist in objects, support abstraction~\citep{bacon1996fast} and differentiate object-orientation from the imperative programming paradigm~\citep{pande1996data}.
+Although Java programmers use objects more often than static methods~\cite{zakharov2024}, they must resort to static methods when performance matters.
+Google, for example, explicitly recommends Android developers to ``avoid creating short-term temporary objects'' because ``object creation is never free''~\cite{android2024}.
+However, despite the recommendations, the majority of objects in Java programs are temporary~\citep{kim2000memory,moller2020eliminating}.
+Expecting programmers to replace temporary objects with static methods does not sound like reasonable advice, design-wise, because programs that use static methods are more complex\tbd{~cite SQM-Q1!}, harder to test~\citep{eo1}, and harder to maintain~\citep{west2004object}.
+
+\tbd{Stream API introduced by Java 8 actively exploits temporary objects.}
+
+\tbd{Because of this it's slow.}
+
+\tbd{Stream fusion makes it possible to reduce the number of stream steps (like in Haskell).}
+
+\tbd{It was done by Moller}
+
+\tbd{We did it again with phi-calculus - why?}
+
+\tbd{Our results are the following.}
+
+We expect that \phic{} may be used in future projects as an intermediate representation of object-oriented programs in different programming languages, enabling transformations and their formal proofs.
+
+Our contributions are the following:
+\begin{inparaenum}[1)]
+    \item \phic{}: syntax, operational semantics, denotational semantics, proof of confluence;
+    \item a translator from bytecode to \phic{} and backward;
+    \item a set of tests that confirm that some compiled Java programs may be translated to \phic{} and then back to Bytecode without any visible loss of functionality.
+\end{inparaenum}
+
+The rest of the paper is structured as follows.
+\Cref{sec:method} outlines practical steps taken during the study;
+\Cref{sec:results} describes obtained results;
+\Cref{sec:calculus} introduces \phic{};
+\Cref{sec:mapping} explains the process of mapping from Bytecode to \phic{} and backward;
+\Cref{sec:related} presents a review of works related to the research;
+\Cref{sec:limitations} explores some limitations of our study,
+\Cref{sec:discussion} provides interpretations of our findings,
+and
+\Cref{sec:conclusion} offers a summary of the paper.
