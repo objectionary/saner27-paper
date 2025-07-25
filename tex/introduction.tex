@@ -1,41 +1,42 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Stream API introduced by Java 8 actively exploits virtual calls on temporary objects.
+The Stream API introduced by Java 8 makes processing of streams more expressive.
+However, it actively exploits virtual calls on temporary objects.
+Because of this, it is by an order of magnitude slower than traditional loops.
 
-Because of this it's slow.
-
-Stream fusion may help by reducing the number of stream steps and because of that the number of virtual calls.
+Stream fusion may help by reducing the number of stream steps and, because of that, the number of virtual calls.
 
 A bytecode-to-bytecode optimizer was introduced by \citet{moller2020eliminating}.
 It unrolls streams by turning them into loops, thus completely eliminating virtual calls.
 However, this approach has a number of limitations.
-For example, objects may not escape lambda methods and streams may not be assigned to variables or passed as arguments to methods.
-The limitations may reduce applicability of the method to production Java systems.
+For example, objects may not escape lambda methods and streams may not be passed as method arguments.
+These limitations may reduce the applicability of the method to production Java systems.
 
-In the 16th version of Java, Stream API was extended with mapMulti.
+In the 16th version of Java, the Stream API was extended with the \ff{mapMulti()} method.
 
-We implemented stream fusion by joining pairs of \ff{map()} and \ff{filter()} into \ff{mapMulti()}, which was introduced in Java~16.
+We implemented stream fusion by joining pairs of \ff{map()} and \ff{filter()} into \ff{mapMulti()}.
+It works similarly to \ff{flatMap()}, but is by an order of magnitude faster.
 
 We asked the following research questions:
 \begin{description}
-  \item[RQ1] Can replacing map and filter with mapMulti give performance gain similar to entire stream unrolling?
-  \item[RQ2] Can stream fusion via mapMulti be applied safely, not breaking the functionality of stream pipeline?
+  \item[RQ1] Can replacing map and filter with mapMulti give performance gains similar to stream unrolling?
+  \item[RQ2] Can stream fusion via mapMulti be applied safely, not breaking the functionality of the stream pipeline?
 \end{description}
 
 Our results were the following:
 The performance gain after our optimization is different from what the stream unrolling method of \citeauthor{moller2020eliminating} gains by as little as \tbd{10\%}.
-The optimization of a production Java system in Huawei Cloud led to a decrease in server load by \tbd{7\%} and a reduction of execution time by \tbd{15\%}.
+The optimization of a production Java system in Huawei Cloud led to a decrease in server load by \tbd{7\%} and a reduction in execution time by \tbd{15\%}.
 
-Based on the results, we can give the followiing answers to our RQs:
-Stream fusion via \ff{mapMulti()} can give performance gain similar to stream unrolling.
-Our optimization doesn't break a production Java system.
+Based on the results, we can give the following answers to our RQs:
+Stream fusion via \ff{mapMulti()} can give performance gains similar to stream unrolling.
+Our optimization does not break a production Java system.
 
 Our contribution includes the following:
 \begin{inparaenum}[1)]
   \item a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
     \footnote{\url{https://github.com/objectionary/jeo-maven-plugin}};
-  \item a rewriting system that replaces map() and filter() with mapMulti();
+  \item a rewriting system that replaces \ff{map()} and \ff{filter()} with \ff{mapMulti()};
   \item a tool that applies rewriting rules to \phic{} expressions%
     \footnote{\url{https://github.com/objectionary/phino}};
   \item a Maven plugin that automatically optimizes bytecode \ff{.class} files after compilation%

@@ -7,17 +7,17 @@ Java~8 introduced streams in 2014.
   They are implemented via invokedynamic (show example)
 
 Streams in Java are slow because they invoke virtual methods.
-  - every .map and .filter is invokevirtual
-  - a simple sum of squares makes N virtual calls, while LOOP doesn't
+  Every .map and .filter lead to \ff{invokevirtual} opcode.
+  A simple sum of squares makes N virtual calls, while a loop doesn't do a single one.
 
 A number of benchmarks were created, however they show different numbers now.
-  - Clash of Lambda in 2014 (Java 8) and now (Java 24)
-  - Moller benchmark in 2020 (Java 13) and now (Java 24)
+  Clash of Lambda in 2014 (Java 8) and now (Java 24).
+  Moller benchmark in 2020 (Java 13) and now (Java 24).
 
 The most important changes in JVM now and earlier versions: method inlining and stack allocation.
-  - a simple benchmark can show the difference
+  A simple benchmark can show the difference.
 
-Also, the Stream API was changed recently: mapMulti was introduced
+Also, the Stream API was changed recently: mapMulti was introduced.
   - explain how it works
   - explain why it's faster than .map and .filter
 
