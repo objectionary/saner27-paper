@@ -1,36 +1,39 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-The Stream API introduced by Java 8 makes processing of streams more expressive.
-However, it actively exploits virtual calls on temporary objects.
-Because of this, it is by an order of magnitude slower than traditional loops.
+The Stream API introduced in Java 8 makes stream processing more expressive.
+However, it relies heavily on virtual calls to temporary objects.
+Consequently, it is an order of magnitude slower than traditional loops.
 
-Stream fusion may help by reducing the number of stream steps and, because of that, the number of virtual calls.
+Stream fusion may help by reducing the number of stream steps and, consequently, the number of virtual calls.
 
-A bytecode-to-bytecode optimizer, called \streamliner, was introduced by \citet{moller2020eliminating}.
-It unrolls streams by turning them into loops, thus completely eliminating virtual calls.
-However, this approach has a number of limitations.
-For example, objects may not escape lambda methods and streams may not be passed as method arguments.
-These limitations may reduce the applicability of the method to production Java systems.
+A bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
+It unrolls streams by transforming them into loops, thus completely eliminating virtual calls.
+However, this approach has several limitations.
+For example, objects may not escape from lambda methods, and streams may not be passed as method arguments.
+These limitations may reduce the method's applicability to production Java systems.
 
-In the 16th version of Java, the Stream API was extended with the \ff{mapMulti()} method.
+In Java 16, the Stream API was extended with the \ff{mapMulti()} method.
+It works similarly to \ff{flatMap()}, but is an order of magnitude faster.
 
-We implemented stream fusion by joining pairs of \ff{map()} and \ff{filter()} into \ff{mapMulti()}.
-It works similarly to \ff{flatMap()}, but is by an order of magnitude faster.
+We implemented stream fusion by combining pairs of \ff{map()} and \ff{filter()} into \ff{mapMulti()}.
+We implemented our optimization pipeline as a rewriting system for \phic{} expressions~\citep{bugayenko2021eolang}.
+The calculus enabled graph-like representation of bytecode and its manipulation through declarative pattern matching and rewriting.
+We also created a bidirectional automated mapper between Java bytecode and \phic{}.
 
 We asked the following research questions:
 \begin{description}
-  \item[RQ1] Can replacing map and filter with mapMulti give performance gains similar to stream unrolling?
-  \item[RQ2] Can stream fusion via mapMulti be applied safely, not breaking the functionality of the stream pipeline?
+  \item[RQ1] Can replacing map and filter with mapMulti provide performance gains similar to stream unrolling?
+  \item[RQ2] Can stream fusion via mapMulti be applied safely without breaking the functionality of the stream pipeline?
 \end{description}
 
-Our results were the following:
-The performance gain after our optimization was different from what the stream unrolling method of \citeauthor{moller2020eliminating} gains by as little as \tbd{10\%}.
-The optimization of a production Java system in Huawei Cloud led to a decrease in server load by \tbd{7\%} and a reduction in execution time by \tbd{15\%}.
+Our results were as follows:
+The performance gain after our optimization differed from that achieved by the stream unrolling method of \citeauthor{moller2020eliminating} by as little as \tbd{10\%}.
+The optimization of a production Java system in Huawei Cloud resulted in a \tbd{7\%} decrease in server load and a \tbd{15\%} reduction in execution time.
 
-Based on the results, we can give the following answers to our RQs:
-First, stream fusion via \ff{mapMulti()} can give performance gains similar to stream unrolling.
-Second, our optimization does not break a production Java system.
+Based on the results, we can provide the following answers to our RQs:
+First, stream fusion via \ff{mapMulti()} can provide performance gains comparable to stream unrolling.
+Second, our optimization does not break production Java systems.
 
 Our contribution includes the following:
 \begin{inparaenum}[1)]
@@ -44,11 +47,11 @@ Our contribution includes the following:
 \end{inparaenum}
 
 The rest of the paper is structured as follows.
-\Cref{sec:background} explains the state of the art in the Java streams optimization domain;
+\Cref{sec:background} explains the state of the art in Java stream optimization;
 \Cref{sec:pipeline} outlines the steps of our optimization pipeline;
-\Cref{sec:results} describes obtained results;
-\Cref{sec:related} presents a review of works related to the research;
-\Cref{sec:limitations} explores some limitations of our study,
-\Cref{sec:discussion} provides interpretations of our findings,
+\Cref{sec:results} describes the obtained results;
+\Cref{sec:related} presents a review of related work;
+\Cref{sec:limitations} explores some limitations of our study;
+\Cref{sec:discussion} provides interpretations of our findings;
 and
 \Cref{sec:conclusion} offers a summary of the paper.
