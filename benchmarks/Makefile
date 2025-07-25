@@ -4,12 +4,13 @@
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
 SHELL := bash
-
 .PHONY: all clean test
+
+JAVAS=$(wildcard *.java)
 
 all: target/results.csv
 
-target/results.csv:
+target/results.csv: $(JAVAS)
 	mvn clean package
 
 clean:
