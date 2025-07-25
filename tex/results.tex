@@ -3,19 +3,19 @@
 
 We used the benchmark introduced by \citet{moller2020eliminating}.
 
-Our system was Ubuntu, with 3.2GHz Intel i7.
+Our system was Ubuntu with a 3.2GHz Intel i7.
 
-Figure A shows groups of vertical bars for each test snippet:
+\tbd{Figure A} shows groups of vertical bars for each test snippet:
   1) the baseline with loops,
   2) the same algorithm via Stream API,
-  3) after stream unrolling by Moller, and
-  4) after stream fusion done by us.
+  3) after stream unrolling by \streamliner, and
+  4) after stream fusion by us.
 
-Figure B shows five groups of vertical bars (one for each JVM) for \ff{megamorphicMaps()} execution time:
+\tbd{Figure B} shows five groups of vertical bars (one for each JVM) for \ff{megamorphicMaps()} execution time:
   1) baseline with loops,
   2) with Stream API,
-  3) after stream unrolling after Moller,
-  3) after stream fusion after us.
+  3) after stream unrolling by \streamliner, and
+  4) after stream fusion by us.
 
 We applied our optimization to a production system in Huawei Cloud.
-Figure C shows performance boost that we experienced.
+\tbd{Figure C} shows the performance boost that we experienced.

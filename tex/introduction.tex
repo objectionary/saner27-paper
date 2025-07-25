@@ -7,7 +7,7 @@ Because of this, it is by an order of magnitude slower than traditional loops.
 
 Stream fusion may help by reducing the number of stream steps and, because of that, the number of virtual calls.
 
-A bytecode-to-bytecode optimizer was introduced by \citet{moller2020eliminating}.
+A bytecode-to-bytecode optimizer, called \streamliner, was introduced by \citet{moller2020eliminating}.
 It unrolls streams by turning them into loops, thus completely eliminating virtual calls.
 However, this approach has a number of limitations.
 For example, objects may not escape lambda methods and streams may not be passed as method arguments.

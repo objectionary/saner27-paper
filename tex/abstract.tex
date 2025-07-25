@@ -6,11 +6,11 @@
 The Java Stream API, introduced in 2014 with the 8th version of the language, provides a convenient declarative alternative to imperative loops.
 However, in some cases, streams operate an order of magnitude slower.
 Similar to functional programming languages like Haskell, stream fusion at compile time can reduce the number of intermediate collections.
-The first bytecode-to-bytecode stream optimizer was introduced by \citet{moller2020eliminating}.
+The first bytecode-to-bytecode stream optimizer, called Streamliner, was introduced by \citet{moller2020eliminating}.
 In this paper, we present a similar software tool that implements a different method of stream optimization.
 We do not unroll streams into loops.
 Instead, we replace pairs of consecutive \ff{map()} and \ff{filter()} calls with a single \ff{mapMulti()} call (available since Java~16).
-Our method addresses several limitations of the method suggested by \citeauthor{moller2020eliminating}.
+Our method addresses several limitations of the method suggested by Streamliner.
 First, it is less sensitive to objects escaping from lambda functions.
 Second, it does not prohibit streams from being assigned to variables and passed as arguments.
 We compared the performance effect of our optimization with that demonstrated earlier by \citeauthor{moller2020eliminating}.

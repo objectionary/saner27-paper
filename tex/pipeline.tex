@@ -1,12 +1,14 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-First, we transformed all bytecode binary files to \phic{} expressions.
+Our bytecode-to-bytecode optimization pipeline consists of a few procedures:
+\begin{enumerate}
+\item Transform bytecode \ff{.class} files to \phic{} expressions;
+\item Rewrite \ff{invokedynamic}+\ff{invokevirtual} pairs into \ff{map} and \ff{filter} pseudo-opcodes;
+\item Rewrite \ff{map} and \ff{filter} opcodes into a \ff{distill} pseudo-opcode;
+\item Repeatedly rewrite two consecutive \ff{distill} opcodes into one;
+\item Rewrite \ff{distill} into \ff{mapMulti} opcode;
+\item Transform \phic{} expressions back to bytecode.
+\end{enumerate}
 
-Then, we converted .map and .filter calls to .distill.
-
-Then, we joined all consecutive .distill calls.
-
-Then, we transform .distill to .mapMulti.
-
-Then, transformed \phic{} expressions to bytecode.
+Here, we explain each step in detail.
