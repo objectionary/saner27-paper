@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: Copyright (c) 2023-2025 Objectionary.com
  * SPDX-License-Identifier: MIT
  */
-package fvm;
+package benchmarks;
 
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
@@ -30,7 +30,7 @@ import org.openjdk.jmh.annotations.Warmup;
 @Measurement(iterations = 10, time = 100, timeUnit = TimeUnit.MILLISECONDS)
 @State(Scope.Benchmark)
 @Fork(1)
-public class Foo {
+public class FlatMapVsMapMulti {
 
     private static final Integer[] VALUES = IntStream.range(0, 10_000_000)
         .boxed()
@@ -38,7 +38,7 @@ public class Foo {
 
     @Benchmark
     public void mapMulti() {
-       Stream.of(Foo.VALUES)
+       Stream.of(VALUES)
            .mapMulti(
                (BiConsumer<Integer, Consumer<Integer>>)
                    (item, consumer) -> consumer.accept(item + 1)
@@ -48,7 +48,7 @@ public class Foo {
 
     @Benchmark
     public void flatMap() {
-        Stream.of(Foo.VALUES)
+        Stream.of(VALUES)
             .flatMap(x -> Stream.of(x + 1))
             .count();
     }
