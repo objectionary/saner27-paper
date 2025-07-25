@@ -7,7 +7,9 @@ SHELL := bash
 
 .PHONY: all clean test
 
-all:
+all: target/results.csv
+
+target/results.csv:
 	mvn clean package
 
 clean:

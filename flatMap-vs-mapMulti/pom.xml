@@ -87,6 +87,10 @@
               <arguments>
                 <argument>-jar</argument>
                 <argument>${project.build.directory}/benchmark.jar</argument>
+                <argument>-rf</argument>
+                <argument>csv</argument>
+                <argument>-rff</argument>
+                <argument>${project.build.directory}/results.csv</argument>
               </arguments>
             </configuration>
           </execution>
