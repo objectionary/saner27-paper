@@ -3,9 +3,8 @@
 
 Java~8 introduced streams in 2014.
   - because they give expressiveness to code
-  - they are similar to functions in FP
-  - technically they are objects, not functions
-  - implemented via invokedynamic
+  - even though they look similar to functions in FP, they are objects, not functions
+  - they are implemented via invokedynamic (show example)
 
 Streams in Java are slow because they invoke virtual methods.
   - every .map and .filter is invokevirtual
@@ -16,7 +15,7 @@ A number of benchmarks were created, however they show different numbers now.
   - Moller benchmark in 2020 (Java 13) and now (Java 24)
 
 The most important changes in JVM now and earlier versions: method inlining and stack allocation.
-  - Show examples?
+  - a simple benchmark can show the difference
 
 Also, the Stream API was changed recently: mapMulti was introduced
   - explain how it works

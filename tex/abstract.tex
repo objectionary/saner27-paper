@@ -3,16 +3,18 @@
 
 \begin{abstract}
 
-Java Stream API, introduced in 2014 by the 8th version of the language, are a convenient declarative alternative to imperative loops.
-However, they work, in some cases, by an order of magnitude slower.
-Similar to functional programming languages like Haskell, stream fusion, in compile time, may reduce the amount of intermediate lists.
-The first bytecode-to-bytecode stream fusion optimizer for Java was introduced by \citet{moller2020eliminating}.
-In this paper, we present a similar solution, but with a different implementation.
-Instead of replacing streams with loops we turn pairs of consecutive map() and filter() calls into a signle mapMulti() call.
-Our method is more tolerant to the use of Reflection API.
-Also, it is less sensitive to objects escaping from lambda functions.
-Besides, it doesn't prohibit streams from being assigned to variables and passed as arguments.
-We compared the performance effect of our optimization with the one demonstrated earlier by \citet{moller2020eliminating}.
-We found out that our results are similar.
+The Java Stream API, introduced in 2014 with the 8th version of the language, provides a convenient declarative alternative to imperative loops.
+However, in some cases, streams operate an order of magnitude slower.
+Similar to functional programming languages like Haskell, stream fusion at compile time can reduce the number of intermediate collections.
+The first bytecode-to-bytecode stream optimizer was introduced by \citet{moller2020eliminating}.
+In this paper, we present a similar software tool that implements a different method of stream optimization.
+We do not unroll streams into loops.
+Instead, we replace pairs of consecutive \ff{map()} and \ff{filter()} calls with a single \ff{mapMulti()} call (available since Java~16).
+Our method addresses several limitations of the method suggested by \citet{moller2020eliminating}.
+First, our method is more tolerant of the use of the Reflection API.
+Second, it is less sensitive to objects escaping from lambda functions.
+Third, it does not prohibit streams from being assigned to variables and passed as arguments.
+We compared the performance effect of our optimization with that demonstrated earlier by \citet{moller2020eliminating}.
+We found that our results are similar.
 
 \end{abstract}

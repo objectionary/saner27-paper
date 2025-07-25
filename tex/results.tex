@@ -2,10 +2,20 @@
 % SPDX-License-Identifier: MIT
 
 We used the benchmark introduced by \citet{moller2020eliminating}.
-It consists of six pairs of Java methods, implementing the same algorithm differently: via a loop and a stream.
 
-Our system was Ubuntu, 3.2GHz processor.
+Our system was Ubuntu, with 3.2GHz Intel i7.
 
-Figure A shows 6 snippets: 1) the baseline, 2) after Moller optimization, and 3) after our optimization.
+Figure A shows groups of vertical bars for each test snippet:
+  1) the baseline with loops,
+  2) the same algorithm via Stream API,
+  3) after stream unrolling by Moller, and
+  4) after stream fusion done by us.
 
-Figure B shows megamorphicMaps() on 5 JVMs: 1) baseline, 2) after Moller, 3) after our optimization.
+Figure B shows five groups of vertical bars (one for each JVM) for \ff{megamorphicMaps()} execution time:
+  1) baseline with loops,
+  2) with Stream API,
+  3) after stream unrolling after Moller,
+  3) after stream fusion after us.
+
+We applied our optimization to a production system in Huawei Cloud.
+Figure C shows performance boost that we experienced.

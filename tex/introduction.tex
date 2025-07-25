@@ -7,13 +7,20 @@ Because of this it's slow.
 
 Stream fusion makes it possible to reduce the number of stream steps.
 
-It was done by Moller, but they were turning Streams into Loops which lead to a number of limitations.
+It was done by Moller, but they were turning Streams into Loops which led to a number of limitations.
 
 We did it again, but via mapMulti of Java 16.
 
-We asked the following research questions.
+We asked the following research questions:
+  - can mapMulti give performance boost similar to entire stream unrolling?
+  - can mapMulti fusion be applied safely?
 
-Our results are the following. Our answers to the RQs are these: ...
+Our results are the following:
+  -
+
+Based on the results, we can give the followiing answers to our RQs:
+  - mapMulti can give performance boost similar to stream unrolling
+  - our transformation doesn't break production Java system.
 
 Our contributions are the following:
 \begin{inparaenum}[1)]
