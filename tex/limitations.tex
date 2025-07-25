@@ -1,11 +1,11 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-We can't apply our optimization to the bytecode that is planned to be executed on JDK 15 or lower.
+We cannot apply our optimization to bytecode that is intended for execution on JDK 15 or earlier.
 
-The optimization takes longer for larger code bases.
-Figure X correlates size of bytecode (x-axis) and optimization time (y-axis).
+The optimization requires more time for larger codebases.
+\tbd{Figure X} correlates bytecode size (x-axis) with optimization time (y-axis).
 
-The code after optimization may not be suitable for debugging.
+The optimized code may not be suitable for debugging.
 
-The maximum number of steps that we can fuse is 250, because Java allows up to 256 local variables in a method.
+The maximum number of steps we can fuse is 250, because Java permits only 256 local variables per method.
