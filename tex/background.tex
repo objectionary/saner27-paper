@@ -11,11 +11,12 @@ Streams in Java are slow because they invoke virtual methods.
   A simple sum of 100 squares makes 100 virtual calls, while a loop doesn't make a single one.
   \tbd{Figure X} demonstrates the difference.
 
+Modern JVMs handle streams better than earlier versions.
+  \tbd{Figure X} demonstrates the difference.
+
 A number of benchmarks were created; however, they show different results now.
   Clash of Lambda in 2014 (Java 8) and now (Java 24).
   Moller benchmark in 2020 (Java 13) and now (Java 24).
-  Modern JVMs definitely handle streams better than earlier versions.
-  \tbd{Figure X} demonstrates the difference.
 
 The most important changes in the JVM are method inlining and stack allocation.
   \tbd{Figure X} shows a simple comparison that illustrates this.

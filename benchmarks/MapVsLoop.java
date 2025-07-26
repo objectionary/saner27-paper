@@ -27,8 +27,8 @@ import org.openjdk.jmh.annotations.Warmup;
  */
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
-@Warmup(iterations = 5, time = 100, timeUnit = TimeUnit.MILLISECONDS)
-@Measurement(iterations = 10, time = 100, timeUnit = TimeUnit.MILLISECONDS)
+@Warmup(iterations = 20, time = 100, timeUnit = TimeUnit.MILLISECONDS)
+@Measurement(iterations = 20, time = 100, timeUnit = TimeUnit.MILLISECONDS)
 @State(Scope.Benchmark)
 @Fork(1)
 public class MapVsLoop {
@@ -41,6 +41,8 @@ public class MapVsLoop {
     public void map() {
        Stream.of(VALUES)
            .map(x -> x * x)
+           .filter(x -> x % 17 == 0)
+           .map(x -> x + 1)
            .mapToInt(Integer::intValue)
            .sum();
     }
@@ -49,7 +51,12 @@ public class MapVsLoop {
     public void loop() {
         long sum = 0L;
         for (int i = 0; i < VALUES.length; ++i) {
-            sum += VALUES[i] * VALUES[i];
+            int x = VALUES[i] * VALUES[i];
+            if (x % 17 != 0) {
+                continue;
+            }
+            x = x + 1;
+            sum += x;
         }
     }
 

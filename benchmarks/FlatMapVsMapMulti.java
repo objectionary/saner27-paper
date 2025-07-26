@@ -36,15 +36,15 @@ public class FlatMapVsMapMulti {
         .boxed()
         .toArray(Integer[]::new);
 
-    @Benchmark
-    public void mapMulti() {
-       Stream.of(VALUES)
-           .mapMulti(
-               (BiConsumer<Integer, Consumer<Integer>>)
-                   (item, consumer) -> consumer.accept(item + 1)
-           )
-           .count();
-    }
+    // @Benchmark
+    // public void mapMulti() {
+    //    Stream.of(VALUES)
+    //        .mapMulti(
+    //            (BiConsumer<Integer, Consumer<Integer>>)
+    //                (item, consumer) -> consumer.accept(item + 1)
+    //        )
+    //        .count();
+    // }
 
     @Benchmark
     public void flatMap() {
