@@ -1,3 +1,6 @@
-target/
 *.iml
+after/
+before/
 dependency-reduced-pom.xml
+diffs/
+target/

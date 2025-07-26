@@ -10,14 +10,14 @@ SHELL := bash
 
 JAVAS=$(wildcard *.java)
 JVMS=$(shell cut -f1 -d' ' jvms.txt)
-BEFORE=$(addsuffix .csv,$(addprefix target/before/,$(JVMS)))
-AFTER=$(addsuffix .csv,$(addprefix target/after/,$(JVMS)))
+BEFORE=$(addsuffix .csv,$(addprefix before/,$(JVMS)))
+AFTER=$(addsuffix .csv,$(addprefix after/,$(JVMS)))
 RESULTS=$(BEFORE) $(AFTER)
-DIFFS=$(addsuffix .csv,$(addprefix target/diffs/,$(JVMS)))
+DIFFS=$(addsuffix .csv,$(addprefix diffs/,$(JVMS)))
 
 all: $(DIFFS)
 
-target/diffs/%.csv: target/before/%.csv target/after/%.csv
+diffs/%.csv: before/%.csv after/%.csv
 	mkdir -p "$$(dirname "$@")"
 	cat $^ > "$@"
 
@@ -40,3 +40,4 @@ $(RESULTS): %:
 
 clean:
 	mvn clean
+	rm -rf before after diffs
