@@ -51,7 +51,7 @@ Modern JVMs handle streams better than their earlier versions.
 We reproduced the experiment of \citeauthor{moller2020eliminating}.
 \cref{fig:moller-stream} shows two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
 They observed the stream approach suffering from a 60\% performance degradation compared to the loop-based implementation.
-\cref{tab:moller-jvms} shows the data we collected: the degradation is only present in versions older than Java~17.
+\cref{tab:moller-jvms} shows the data we collected: the degradation is only present in versions older than Java~11.
 Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
 A number of benchmarks were created; however, they show different results now.
