@@ -23,6 +23,9 @@ import org.openjdk.jmh.annotations.Warmup;
 /**
  * Compare map vs loop.
  *
+ * <p>This example was taken from
+ * <a href="https://dl.acm.org/doi/abs/10.1145/3428236">this paper</a>.</p>
+ *
  * @since 0.1
  */
 @BenchmarkMode(Mode.AverageTime)
