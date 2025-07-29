@@ -175,7 +175,11 @@ public int loop() {
 
 Additionally, the Stream API was changed recently: |mapMulti()| was introduced in Java~16.
 It works similarly to |flatMap()| but is an order of magnitude faster.
-\cref{tab:mapMulti} shows that in modern JVMs |mapMulti()| works a few times faster than \ff{map()}.
+
+When |mapMulti()| was introduced, its performance was comparable with |map()| and |filter()|.
+However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| works a few times faster than |map()|.
+
+\tbd{why?}
 
 % pay attention to this!
 % https://dl.acm.org/doi/pdf/10.1145/1297105.1297033
