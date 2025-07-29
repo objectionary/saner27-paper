@@ -121,7 +121,19 @@ We also reproduced another experiment of \citeauthor{moller2020eliminating}, pre
 \cref{tab:megamorphic-jvms} shows the data we collected.
 All JVMs spend an order of magnitude more time executing a stream pipeline than a loop.
 
-\tbd{why?}
+First, HotSpot's C2 compiler only inlines methods up to a certain depth and total bytecode size.
+Each |.map()| is a tiny lambda method.
+But chaining seven of them creates a deep call tree whose aggregate bytecode footprint blows past the inliner's default thresholds.
+Once we exceed the ``max inline levels'' budget, HotSpot stops inlining further calls
+
+Second, every lambda in the |map()| is an |invokedynamic|‐backed call site.
+HotSpot installs a polymorphic inline cache (PIC) at each of those sites to try and specialize calls.
+But when we chain seven distinct lambdas, each call site sees multiple ``receiver types'' and becomes megamorphic.
+HotSpot doesn't inline them at all.
+
+HotSpot's stream‐fusion logic (what turns |.map().map()| into ``one loop'') is surprisingly conservative.
+It works best for 2–3 simple stages.
+Beyond that it often gives up, because its IR graph gets too big and complex.
 
 \subsection{\texttt{mapMulti} vs \texttt{flatMap}}
 
