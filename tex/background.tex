@@ -2,13 +2,13 @@
 % SPDX-License-Identifier: MIT
 
 Java~8 introduced streams in 2014.
-They make code more expressive compared to traditional imperative loops.
-Even though they look similar to functions in functional programming, they are objects, not functions.
-They are implemented via \ff{invokedynamic}.
+Streams make code more expressive compared to traditional imperative loops.
+Although they resemble functions from functional programming, they are objects, not functions.
+They are implemented via |invokedynamic|.
 
-Streams in Java are slow because they invoke virtual methods.
-Every \ff{map()} and \ff{filter()} leads to an \ff{invokevirtual} opcode.
-A simple sum of 100 squares makes 100 virtual calls, while a loop makes none.
+Streams in Java can be slow because they invoke virtual methods.
+Every |map()| and |filter()| operation results in an |invokevirtual| opcode.
+A simple sum of 100 squares requires 100 virtual calls, while a loop requires none.
 \tbd{Figure X} demonstrates the difference.
 
 \subsection{Recent JVM Optimizations}
@@ -21,6 +21,7 @@ public long loop() {
   for (int i = 0; i < VALUES.length; ++i) {
     if (VALUES[i] % 2 == 0)
       sum += VALUES[i] * VALUES[i];
+  }
   return sum; }
 \end{ffcode}
 \caption{Imperative style.}
@@ -43,36 +44,36 @@ public long map() {
 
 \begin{table}
 \caption{The ``Ratio'' column contains the time taken by the code of \cref{fig:moller-stream} divided by the time taken by the code of \cref{fig:moller-loop}, for the corresponding version of the JVM.}
-\include{map-loop-by-JVMs/table.tex}
+\input{map-loop-by-JVMs/table.tex}
 \label{tab:moller-jvms}
 \end{table}
 
 Modern JVMs handle streams better than their earlier versions.
 We reproduced the experiment of \citeauthor{moller2020eliminating}.
 \cref{fig:moller-loop,fig:moller-stream} show two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
-They observed the stream approach suffering from a ``60\% performance degradation'' compared to the loop-based implementation.
-\cref{tab:moller-jvms} shows the data we collected: the degradation is only present in versions older than Java~11.
+They observed that the stream approach suffered from a ``60\% performance degradation'' compared to the loop-based implementation.
+\cref{tab:moller-jvms} shows the data we collected: the degradation is present only in versions older than Java~11.
 Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
 We used JMH with 10 warming-up and 10 measuring iterations.
 The measurement error in each test was less than 1\%.
-The size of the \ff{VALUES} array was 100 million.
+The size of the |VALUES| array was 100 million.
 The duration of each measurement was between 10 and 100 milliseconds.
 
-Under the hood, modern HotSpot JVMs have dramatically improved their JIT compiler and runtime machinery compared to the Java 8/9/11 era.
+Under the hood, modern HotSpot JVMs have dramatically improved their JIT compilers and runtime machinery compared to the Java~8/9/11 era.
 
 First, their inlining is more aggressive.
 In Java~8, the C2 compiler would stop inlining after a relatively shallow call-graph depth (often around nine levels).
-By JDK~11 and later, those limits were raised and the call-graph heuristics refined.
-Tiny lambdas and short stream pipeline stages get peeled away at compile time into one flat loop.
+By JDK~11 and later, these limits were raised and the call-graph heuristics were refined.
+Tiny lambdas and short stream pipeline stages are peeled away at compile time into one flat loop.
 
-Second, they improved their escape analysis and scalar replacement.
+Second, they improved escape analysis and scalar replacement.
 Intermediate objects created by the Stream API can now be optimized away.
-If the JIT proves they never escape the method boundary, it places them on the stack.
-This turns what used to be dozens of fleeting allocations and GC events into pure register operations.
+If the JIT proves that they never escape the method boundary, it places them on the stack.
+This transforms what used to be dozens of fleeting allocations and GC events into pure register operations.
 
-By contrast, a manually written loop often presents a less-uniform control flow.
-It hides opportunities for scalar replacement or simply isn't as comprehensively profiled by the compiler.
+By contrast, a manually written loop often presents less-uniform control flow.
+It hides opportunities for scalar replacement or simply is not as comprehensively profiled by the compiler.
 Short pipelines---once vilified for their ``object churn''---now run as fast as or faster than equivalent for-loops.
 
 \subsection{Remaining Issue}
@@ -113,7 +114,7 @@ public long loop() {
 
 \begin{table}
 \caption{The time taken by the code of \cref{fig:megamorphic-stream} divided by the time taken by the code of \cref{fig:megamorphic-loop}, for the corresponding version of the JVM.}
-\include{megamorphic-by-JVMs/table.tex}
+\input{megamorphic-by-JVMs/table.tex}
 \label{tab:megamorphic-jvms}
 \end{table}
 
@@ -123,17 +124,17 @@ All JVMs spend an order of magnitude more time executing a stream pipeline than 
 
 First, HotSpot's C2 compiler only inlines methods up to a certain depth and total bytecode size.
 Each |.map()| is a tiny lambda method.
-But chaining seven of them creates a deep call tree whose aggregate bytecode footprint blows past the inliner's default thresholds.
-Once we exceed the ``max inline levels'' budget, HotSpot stops inlining further calls
+However, chaining seven of them creates a deep call tree whose aggregate bytecode footprint exceeds the inliner's default thresholds.
+Once we exceed the ``max inline levels'' budget, HotSpot stops inlining further calls.
 
-Second, every lambda in the |map()| is an |invokedynamic|‐backed call site.
-HotSpot installs a polymorphic inline cache (PIC) at each of those sites to try and specialize calls.
-But when we chain seven distinct lambdas, each call site sees multiple ``receiver types'' and becomes megamorphic.
-HotSpot doesn't inline them at all.
+Second, every lambda in the |map()| is an |invokedynamic|-backed call site.
+HotSpot installs a polymorphic inline cache (PIC) at each of these sites to specialize calls.
+However, when we chain seven distinct lambdas, each call site sees multiple ``receiver types'' and becomes megamorphic.
+As a result, HotSpot does not inline them at all.
 
-HotSpot's stream‐fusion logic (what turns |.map().map()| into ``one loop'') is surprisingly conservative.
+HotSpot's stream-fusion logic (which turns |.map().map()| into ``one loop'') is surprisingly conservative.
 It works best for 2–3 simple stages.
-Beyond that it often gives up, because its IR graph gets too big and complex.
+Beyond that, it often gives up because its IR graph becomes too large and complex.
 
 \subsection{\texttt{Stream::mapMulti}}
 
@@ -170,16 +171,16 @@ public int faster() {
 
 \begin{table}
 \caption{The time taken by the code of \cref{fig:flatMap-flatMap} divided by the time taken by the code of \cref{fig:flatMap-mapMulti}, for the corresponding version of the JVM.}
-\include{mapMulti-flatMap-by-JVMs/table.tex}
+\input{mapMulti-flatMap-by-JVMs/table.tex}
 \label{tab:flatMap}
 \end{table}
 
-Additionally, since Java~16, the Stream API was extended by a new method.
-The |mapMulti()| method was introduced as a generalization of mapping and filtering scenarios.
+Additionally, since Java~16, the Stream API has been extended with a new method.
+The |mapMulti()| method was introduced as a generalization for mapping and filtering scenarios.
 
-In Java~15 and earlier it was possible to use |flatMap| for the same purpose.
-However, it works an order of magnitude slower.
-\cref{tab:flatMap} shows that the performance gap is bigger in latest JVM versions.
+In Java~15 and earlier, it was possible to use |flatMap| for the same purpose.
+However, it performs an order of magnitude slower.
+\cref{tab:flatMap} shows that the performance gap is larger in the latest JVM versions.
 
 \subsection{\texttt{mapMulti} vs \texttt{map}}
 
@@ -215,21 +216,21 @@ public int loop() {
 
 \begin{table}
 \caption{The time taken by the code of \cref{fig:mapMulti-map} divided by the time taken by the code of \cref{fig:mapMulti-mapMulti}, for the corresponding version of the JVM.}
-\include{map-mapMulti-by-JVMs/table.tex}
+\input{map-mapMulti-by-JVMs/table.tex}
 \label{tab:mapMulti}
 \end{table}
 
-When |mapMulti()| was introduced, its performance was comparable with |map()| and |filter()| methods.
-However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| works a few times faster than |map()|.
+When |mapMulti()| was introduced, its performance was comparable to that of |map()| and |filter()| methods.
+However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| performs several times faster than |map()|.
 
 Older JVMs implemented |mapMulti| as just another combination of map/filter steps.
-Modern JDKs recognize the single‑push pattern and eliminate all that stage‑chaining overhead.
+Modern JDKs recognize the single-push pattern and eliminate all the stage-chaining overhead.
 
-Moreover, HotSpot's C2 compiler in JDK 8/9/11 had strict inlining budgets (max bytecode size, call‑depth).
-A |BiConsumer| passed to |mapMulti| often stayed as a virtual call.
-Since JDK 17+ those budgets have been raised and heuristics refined.
-Thanks to that, the tiny lambda in |mapMulti| gets fully inlined into loop, thus fusing the entire pipeline.
-Older JVMs simply wouldn't go deep enough to inline and fuse it.
+Moreover, HotSpot's C2 compiler in JDK 8/9/11 had strict inlining budgets (max bytecode size, call-depth).
+A |BiConsumer| passed to |mapMulti| often remained as a virtual call.
+Since JDK 17+, these budgets have been raised and heuristics refined.
+As a result, the tiny lambda in |mapMulti| gets fully inlined into the loop, thus fusing the entire pipeline.
+Older JVMs simply would not go deep enough to inline and fuse it.
 
 % pay attention to this!
 % https://dl.acm.org/doi/pdf/10.1145/1297105.1297033

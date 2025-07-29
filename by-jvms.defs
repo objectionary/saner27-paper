@@ -27,6 +27,9 @@ table.tex: $(DIFFS) Makefile
 			for d in $$(find diffs/ -name '*.csv'); do
 				j=$$(basename "$${d}")
 				j=$${j%.*}
+				if ! grep "$${j}" jvms.txt; then
+					continue
+				fi
 				jvm=$$(grep "$${j}" jvms.txt | cut -f1 -d' ')
 				before_v=$$(grep "$${j}" jvms.txt | cut -f3 -d' ')
 				after_v=$$(grep "$${j}" jvms.txt | cut -f4 -d' ')
