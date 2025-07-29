@@ -27,36 +27,30 @@ import org.openjdk.jmh.annotations.Warmup;
  */
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
-@Warmup(iterations = 20, time = 100, timeUnit = TimeUnit.MILLISECONDS)
-@Measurement(iterations = 20, time = 100, timeUnit = TimeUnit.MILLISECONDS)
+@Warmup(iterations = 10, time = 100, timeUnit = TimeUnit.MILLISECONDS)
+@Measurement(iterations = 10, time = 100, timeUnit = TimeUnit.MILLISECONDS)
 @State(Scope.Benchmark)
 @Fork(1)
 public class Foo {
 
-    private static final Integer[] VALUES = IntStream.range(0, 10_000_000)
-        .boxed()
-        .toArray(Integer[]::new);
+    private static final int[] VALUES = IntStream.range(0, 100_000_000)
+        .toArray();
 
     @Benchmark
     public long map() {
-       return Stream.of(VALUES)
-           .map(x -> x * x)
-           .filter(x -> x % 17 == 0)
-           .map(x -> x + 1)
-           .mapToInt(Integer::intValue)
-           .sum();
+        return IntStream.of(VALUES)
+            .filter(x -> x % 2 == 0)
+            .map(x -> x * x)
+            .sum();
     }
 
     @Benchmark
     public long loop() {
         long sum = 0L;
         for (int i = 0; i < VALUES.length; ++i) {
-            int x = VALUES[i] * VALUES[i];
-            if (x % 17 != 0) {
-                continue;
+            if (VALUES[i] % 2 == 0) {
+                sum += VALUES[i] * VALUES[i];
             }
-            x = x + 1;
-            sum += x;
         }
         return sum;
     }

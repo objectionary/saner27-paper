@@ -3,4 +3,5 @@ after/
 before/
 dependency-reduced-pom.xml
 diffs/
+table.tex
 target/

@@ -15,13 +15,44 @@ AFTER=$(addsuffix .csv,$(addprefix after/,$(JVMS)))
 RESULTS=$(BEFORE) $(AFTER)
 DIFFS=$(addsuffix .csv,$(addprefix diffs/,$(JVMS)))
 
-all: $(DIFFS)
+all: table.tex
 
-diffs/%.csv: before/%.csv after/%.csv
+table.tex: $(DIFFS) Makefile
+	(
+		echo "\begin{tabular}{lllll}"
+		echo "\toprule"
+		echo "JVM & Before & Ratio & After & Ratio \\\\"
+		echo "\midrule"
+		for d in $$(find diffs/ -name '*.csv'); do
+			j=$$(basename "$${d}")
+			j=$${j%.*}
+			before_v=$$(grep "$${j}" jvms.txt | cut -f2 -d' ')
+			after_v=$$(grep "$${j}" jvms.txt | cut -f3 -d' ')
+			loop_before=$$(cut -f1 -d',' $${d})
+			map_before=$$(cut -f2 -d',' $${d})
+			loop_after=$$(cut -f3 -d',' $${d})
+			map_after=$$(cut -f4 -d',' $${d})
+			printf "  %s & %s & %0.2f & %s & %0.2f \\\\ \n" "$${j}" \
+				"$${before_v}" "$$(perl -E "say $${map_before} / $${loop_before}")" \
+				"$${after_v}" "$$(perl -E "say $${map_after} / $${loop_after}")"
+		done
+		echo "\bottomrule"
+		echo "\end{tabular}"
+	) > $@
+	cat $@
+
+diffs/%.csv: before/%.csv after/%.csv Makefile
+	j=$$(basename $@)
+	j=$${j%.*}
 	mkdir -p "$$(dirname "$@")"
-	cat $^ > "$@"
+	printf "%s,%f,%f,%f,%f\n" \
+		$$(grep '.loop' "before/$${j}.csv" | cut -f5 -d ',') \
+		$$(grep '.map' "before/$${j}.csv" | cut -f5 -d ',') \
+		$$(grep '.loop' "after/$${j}.csv" | cut -f5 -d ',') \
+		$$(grep '.map' "after/$${j}.csv" | cut -f5 -d ',') \
+		> "$@"
 
-$(RESULTS): %:
+$(RESULTS): %: $(JAVAS)
 	source "$$HOME/.sdkman/bin/sdkman-init.sh"
 	j=$$(basename $@)
 	j=$${j%.*}
