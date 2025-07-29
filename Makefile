@@ -32,6 +32,7 @@ $(SUBDIRS): by-jvms.defs
 	$(MAKE) -C $@
 
 %/table.tex: %
+	$(MAKE) -C $< table.tex
 
 clean:
 	rm -rf ./*.pdf ./*.dvi ./*.xcp ./*.bbl ./*.blg ./*.out ./*.fls ./*.log ./*.fdb_latexmk ./*.aux ./*.ret ./*.svg ./_eolang ./svg-inkscape
