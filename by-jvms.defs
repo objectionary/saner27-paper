@@ -68,7 +68,7 @@ $(RESULTS): %: $(JAVAS) jvms.txt
 	sdk install java "$${v}-$${j}"
 	sdk use java "$${v}-$${j}"
 	cp ../pom.xml pom.xml
-	mvn --batch-mode --errors --quiet --fail-fast clean package
+	mvn --batch-mode --errors --quiet --fail-fast clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
 	mkdir -p "$$(dirname "$@")"
 	cp target/results.csv "$@"
 	echo "Results saved to $@"
