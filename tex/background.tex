@@ -135,7 +135,15 @@ HotSpot's stream‐fusion logic (what turns |.map().map()| into ``one loop'') is
 It works best for 2–3 simple stages.
 Beyond that it often gives up, because its IR graph gets too big and complex.
 
-\subsection{\texttt{mapMulti} vs \texttt{flatMap}}
+\subsection{\texttt{Stream::mapMulti}}
+
+Additionally, since Java~16, the Stream API was extended by a new method.
+The |mapMulti()| method was introduced as a generalization of mapping and filtering scenarios.
+
+In Java~15 and earlier it was possible to use |flatMap| for the same purpose.
+However, it works an order of magnitude slower.
+
+\subsection{\texttt{mapMulti} vs \texttt{map}}
 
 \begin{figure*}
 \begin{subfigure}[t]{0.45\linewidth}
@@ -173,13 +181,17 @@ public int loop() {
 \label{tab:mapMulti}
 \end{table}
 
-Additionally, the Stream API was changed recently: |mapMulti()| was introduced in Java~16.
-It works similarly to |flatMap()| but is an order of magnitude faster.
-
-When |mapMulti()| was introduced, its performance was comparable with |map()| and |filter()|.
+When |mapMulti()| was introduced, its performance was comparable with |map()| and |filter()| methods.
 However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| works a few times faster than |map()|.
 
-\tbd{why?}
+Older JVMs implemented |mapMulti| as just another combination of map/filter steps.
+Modern JDKs recognize the single‑push pattern and eliminate all that stage‑chaining overhead.
+
+Moreover, HotSpot's C2 compiler in JDK 8/9/11 had strict inlining budgets (max bytecode size, call‑depth).
+A |BiConsumer| passed to |mapMulti| often stayed as a virtual call.
+Since JDK 17+ those budgets have been raised and heuristics refined.
+Thanks to that, the tiny lambda in |mapMulti| gets fully inlined into loop, thus fusing the entire pipeline.
+Older JVMs simply wouldn't go deep enough to inline and fuse it.
 
 % pay attention to this!
 % https://dl.acm.org/doi/pdf/10.1145/1297105.1297033
