@@ -50,9 +50,14 @@ public long map() {
 Modern JVMs handle streams better than their earlier versions.
 We reproduced the experiment of \citeauthor{moller2020eliminating}.
 \cref{fig:moller-stream} shows two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
-They observed the stream approach suffering from a 60\% performance degradation compared to the loop-based implementation.
+They observed the stream approach suffering from a ``60\% performance degradation'' compared to the loop-based implementation.
 \cref{tab:moller-jvms} shows the data we collected: the degradation is only present in versions older than Java~11.
 Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
+
+We used JMH with 10 warming-up and 10 measuring iterations.
+The measurement error in each test was less than 1\%.
+The size of the \ff{VALUES} array was 100 million.
+The duration of each measurement was between 10 and 100 milliseconds.
 
 A number of benchmarks were created; however, they show different results now.
   The Clash of Lambda benchmark showed different results in 2014 (Java 8) compared to now (Java 24).
