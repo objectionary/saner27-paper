@@ -137,11 +137,49 @@ Beyond that it often gives up, because its IR graph gets too big and complex.
 
 \subsection{\texttt{Stream::mapMulti}}
 
+\begin{figure*}
+\begin{subfigure}[t]{0.45\linewidth}
+\begin{ffcode}
+public int slower() {
+  return Stream.of(VALUES)
+    .(*@\highlight{flatMap}@*)((Integer d) -> Stream.of(d * d))
+    .mapToInt(Integer::intValue)
+    .sum(); }
+\end{ffcode}
+\caption{Benchmark implemented with \texttt{flatMap()}.}
+\label{fig:flatMap-flatMap}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.45\linewidth}
+\begin{ffcode}
+public int faster() {
+  return Stream.of(VALUES)
+    .(*@\highlight{mapMulti}@*)((Integer d, Consumer<Integer> consumer) -> {
+      consumer.accept(d * d);
+    })
+    .mapToInt(Integer::intValue)
+    .sum();
+}
+\end{ffcode}
+\caption{Benchmark implemented with \texttt{mapMulti()}.}
+\label{fig:flatMap-mapMulti}
+\end{subfigure}
+\caption{Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
+\label{fig:flatMap}
+\end{figure*}
+
+\begin{table}
+\caption{The time taken by the code of \cref{fig:flatMap-flatMap} divided by the time taken by the code of \cref{fig:flatMap-mapMulti}, for the corresponding version of the JVM.}
+\include{mapMulti-flatMap-by-JVMs/table.tex}
+\label{tab:flatMap}
+\end{table}
+
 Additionally, since Java~16, the Stream API was extended by a new method.
 The |mapMulti()| method was introduced as a generalization of mapping and filtering scenarios.
 
 In Java~15 and earlier it was possible to use |flatMap| for the same purpose.
 However, it works an order of magnitude slower.
+\cref{tab:flatMap} shows that the performance gap is bigger in latest JVM versions.
 
 \subsection{\texttt{mapMulti} vs \texttt{map}}
 
