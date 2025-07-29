@@ -21,8 +21,7 @@ public long loop() {
   for (int i = 0; i < VALUES.length; ++i) {
     if (VALUES[i] % 2 == 0)
       sum += VALUES[i] * VALUES[i];
-  return sum;
-}
+  return sum; }
 \end{ffcode}
 \caption{Imperative style.}
 \label{fig:moller-loop}
@@ -34,8 +33,7 @@ public long map() {
   return IntStream.of(VALUES)
     .filter(x -> x % 2 == 0)
     .map(x -> x * x)
-    .sum();
-}
+    .sum(); }
 \end{ffcode}
 \caption{Functional style, using a stream pipeline.}
 \label{fig:moller-stream}
@@ -78,8 +76,7 @@ public long map() {
     .map(d -> d * 5)
     .map(d -> d * 6)
     .map(d -> d * 7)
-    .sum();
-}
+    .sum(); }
 \end{ffcode}
 \caption{Benchmark implemented with Java streams.}
 \label{fig:megamorphic-stream}
@@ -92,8 +89,7 @@ public long loop() {
   for (int i = 0; i < VALUES.length; i++) {
     acc += VALUES[i]*1*2*3*4*5*6*7;
   }
-  return acc;
-}
+  return acc; }
 \end{ffcode}
 \caption{Benchmark implemented with a for loop.}
 \label{fig:megamorphic-loop}
