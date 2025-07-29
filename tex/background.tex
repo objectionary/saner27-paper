@@ -59,8 +59,21 @@ The measurement error in each test was less than 1\%.
 The size of the \ff{VALUES} array was 100 million.
 The duration of each measurement was between 10 and 100 milliseconds.
 
-The most important changes in the JVM are method inlining and stack allocation.
-  \tbd{Figure X} shows a simple comparison that illustrates this.
+Under the hood, modern HotSpot JVMs have dramatically beefed up their JIT compiler and runtime machinery compared to the Java 8/9/11 era.
+
+First, their inlining is more aggressive.
+In Java~8, the C2 compiler would stop inlining after a relatively shallow call‐graph depth (often around nine levels).
+By JDK~11 and later, those limits were raised and the call‐graph heuristics refined.
+Tiny lambdas and short stream pipeline stages get peeled away at compile-time into one flat loop.
+
+Second, they improved their escape analysis and scalar replacement.
+Intermediate objects created by Stream API can now be optimized away.
+If the JIT proves they never escape the method boundary, it places them on stack.
+That turns what used to be dozens of fleeting allocations and GC events into pure register operations.
+
+By contrast, a manually written loop often presents a less‐uniform control flow.
+It hides opportunities for scalar replacement, or simply isn't as comprehensively profiled by the compiler.
+Short pipelines---once vilified for their ``object churn''---now run as fast or faster than equivalent for‐loops.
 
 \subsection{Remaining Issue}
 
