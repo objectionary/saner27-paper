@@ -12,7 +12,18 @@ TABLES=$(addsuffix /table.tex,$(SUBDIRS))
 
 .PHONY: all clean test $(SUBDIRS)
 
-all: paper.pdf
+all: env paper.pdf
+
+env:
+	@if [ "$$(uname)" != "Darwin" ]; then \
+		echo "Error: This project requires macOS. Current platform: $$(uname)"; \
+		exit 1; \
+	fi
+	sh="$${HOME}/.sdkman/bin/sdkman-init.sh"
+	@if [ ! -e "$${sh}" ]; then \
+		echo "Error: 'sdk' is not installed. Please install SDKMAN!"; \
+		exit 1; \
+	fi
 
 paper.pdf: $(TEXS) $(TABLES) bibliography/main.bib
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error tex/paper
