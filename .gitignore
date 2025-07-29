@@ -5,6 +5,7 @@
 *.dvi
 *.fdb_latexmk
 *.fls
+*.iml
 *.log
 *.out
 *.pdf

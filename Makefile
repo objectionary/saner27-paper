@@ -7,13 +7,14 @@ SHELL := bash
 
 TEXS=$(wildcard tex/*.tex)
 
-SUBDIRS=map-loop-by-JVMs megamorphic-by-JVMs
+SUBDIRS=map-loop-by-JVMs megamorphic-by-JVMs map-mapMulti-by-JVMs
+TABLES=$(addsuffix /table.tex,$(SUBDIRS))
 
-.PHONY: all clean test map-loop-by-JVMs megamorphic-by-JVMs
+.PHONY: all clean test $(SUBDIRS)
 
 all: paper.pdf
 
-paper.pdf: $(TEXS) bibliography/main.bib map-loop-by-JVMs/table.tex megamorphic-by-JVMs/table.tex
+paper.pdf: $(TEXS) $(TABLES) bibliography/main.bib
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error tex/paper
 
 $(SUBDIRS): by-jvms.defs

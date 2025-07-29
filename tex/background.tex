@@ -137,9 +137,45 @@ Beyond that it often gives up, because its IR graph gets too big and complex.
 
 \subsection{\texttt{mapMulti} vs \texttt{flatMap}}
 
-Additionally, the Stream API was changed recently: \ff{mapMulti()} was introduced in Java~16.
-It works similarly to \ff{flatMap()} but is an order of magnitude faster.
-Moreover, it is faster than \ff{map()} and \ff{filter()}.
+\begin{figure*}
+\begin{subfigure}[t]{0.45\linewidth}
+\begin{ffcode}
+public int map() {
+  return Stream.of(VALUES)
+    .(*@\highlight{map}@*)(d -> d * d)
+    .mapToInt(Integer::intValue)
+    .sum(); }
+\end{ffcode}
+\caption{Benchmark implemented with \texttt{map()}.}
+\label{fig:mapMulti-map}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.45\linewidth}
+\begin{ffcode}
+public int loop() {
+  return Stream.of(VALUES)
+    .(*@\highlight{mapMulti}@*)(
+      (Integer d, Consumer<Integer> c) -> {
+        c.accept(d * d); })
+    .mapToInt(Integer::intValue)
+    .sum(); }
+\end{ffcode}
+\caption{Benchmark implemented with \texttt{mapMulti()}.}
+\label{fig:mapMulti-mapMulti}
+\end{subfigure}
+\caption{Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
+\label{fig:mapMulti}
+\end{figure*}
+
+\begin{table}
+\caption{The time taken by the code of \cref{fig:mapMulti-map} divided by the time taken by the code of \cref{fig:mapMulti-mapMulti}, for the corresponding version of the JVM.}
+\include{map-mapMulti-by-JVMs/table.tex}
+\label{tab:mapMulti}
+\end{table}
+
+Additionally, the Stream API was changed recently: |mapMulti()| was introduced in Java~16.
+It works similarly to |flatMap()| but is an order of magnitude faster.
+\cref{tab:mapMulti} shows that in modern JVMs |mapMulti()| works a few times faster than \ff{map()}.
 
 % pay attention to this!
 % https://dl.acm.org/doi/pdf/10.1145/1297105.1297033
