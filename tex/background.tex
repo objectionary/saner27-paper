@@ -61,6 +61,11 @@ The measurement error in each test was less than 1\%.
 The size of the \ff{VALUES} array was 100 million.
 The duration of each measurement was between 10 and 100 milliseconds.
 
+The most important changes in the JVM are method inlining and stack allocation.
+  \tbd{Figure X} shows a simple comparison that illustrates this.
+
+\subsection{Remaining Issue}
+
 \begin{figure*}
 \begin{subfigure}[t]{0.45\linewidth}
 \begin{ffcode}
@@ -106,14 +111,10 @@ public long loop() {
 We also reproduced another experiment of \citeauthor{moller2020eliminating}, presented in the \cref{fig:megamorphic}.
 \cref{tab:megamorphic-jvms} shows the data we collected.
 All JVMs spend by the order of magnitude more time to execute a stream pipeline than a loop.
+
 \tbd{why?}
 
-A number of benchmarks were created; however, they show different results now.
-  The Clash of Lambda benchmark showed different results in 2014 (Java 8) compared to now (Java 24).
-  Similarly, the Moller benchmark from 2020 (Java 13) shows different results now (Java 24).
-
-The most important changes in the JVM are method inlining and stack allocation.
-  \tbd{Figure X} shows a simple comparison that illustrates this.
+\subsection{\texttt{mapMulti} vs \texttt{flatMap}}
 
 Also, the Stream API was changed recently: \ff{mapMulti()} was introduced in Java~16.
   It works similarly to \ff{flatMap()} but is an order of magnitude faster.
