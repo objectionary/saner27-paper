@@ -2,14 +2,14 @@
 % SPDX-License-Identifier: MIT
 
 Java~8 introduced streams in 2014.
-  They make code more expressive compared to traditional imperative loops.
-  Even though they look similar to functions in functional programming, they are objects, not functions.
-  They are implemented via \ff{invokedynamic}.
+They make code more expressive compared to traditional imperative loops.
+Even though they look similar to functions in functional programming, they are objects, not functions.
+They are implemented via \ff{invokedynamic}.
 
 Streams in Java are slow because they invoke virtual methods.
-  Every \ff{map()} and \ff{filter()} leads to an \ff{invokevirtual} opcode.
-  A simple sum of 100 squares makes 100 virtual calls, while a loop doesn't make a single one.
-  \tbd{Figure X} demonstrates the difference.
+Every \ff{map()} and \ff{filter()} leads to an \ff{invokevirtual} opcode.
+A simple sum of 100 squares makes 100 virtual calls, while a loop makes none.
+\tbd{Figure X} demonstrates the difference.
 
 \subsection{Recent JVM Optimizations}
 
@@ -49,7 +49,7 @@ public long map() {
 
 Modern JVMs handle streams better than their earlier versions.
 We reproduced the experiment of \citeauthor{moller2020eliminating}.
-\cref{fig:moller-stream} shows two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
+\cref{fig:moller-loop,fig:moller-stream} show two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
 They observed the stream approach suffering from a ``60\% performance degradation'' compared to the loop-based implementation.
 \cref{tab:moller-jvms} shows the data we collected: the degradation is only present in versions older than Java~11.
 Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
@@ -59,21 +59,21 @@ The measurement error in each test was less than 1\%.
 The size of the \ff{VALUES} array was 100 million.
 The duration of each measurement was between 10 and 100 milliseconds.
 
-Under the hood, modern HotSpot JVMs have dramatically beefed up their JIT compiler and runtime machinery compared to the Java 8/9/11 era.
+Under the hood, modern HotSpot JVMs have dramatically improved their JIT compiler and runtime machinery compared to the Java 8/9/11 era.
 
 First, their inlining is more aggressive.
-In Java~8, the C2 compiler would stop inlining after a relatively shallow call‐graph depth (often around nine levels).
-By JDK~11 and later, those limits were raised and the call‐graph heuristics refined.
-Tiny lambdas and short stream pipeline stages get peeled away at compile-time into one flat loop.
+In Java~8, the C2 compiler would stop inlining after a relatively shallow call-graph depth (often around nine levels).
+By JDK~11 and later, those limits were raised and the call-graph heuristics refined.
+Tiny lambdas and short stream pipeline stages get peeled away at compile time into one flat loop.
 
 Second, they improved their escape analysis and scalar replacement.
-Intermediate objects created by Stream API can now be optimized away.
-If the JIT proves they never escape the method boundary, it places them on stack.
-That turns what used to be dozens of fleeting allocations and GC events into pure register operations.
+Intermediate objects created by the Stream API can now be optimized away.
+If the JIT proves they never escape the method boundary, it places them on the stack.
+This turns what used to be dozens of fleeting allocations and GC events into pure register operations.
 
-By contrast, a manually written loop often presents a less‐uniform control flow.
-It hides opportunities for scalar replacement, or simply isn't as comprehensively profiled by the compiler.
-Short pipelines---once vilified for their ``object churn''---now run as fast or faster than equivalent for‐loops.
+By contrast, a manually written loop often presents a less-uniform control flow.
+It hides opportunities for scalar replacement or simply isn't as comprehensively profiled by the compiler.
+Short pipelines---once vilified for their ``object churn''---now run as fast as or faster than equivalent for-loops.
 
 \subsection{Remaining Issue}
 
@@ -117,17 +117,17 @@ public long loop() {
 \label{tab:megamorphic-jvms}
 \end{table}
 
-We also reproduced another experiment of \citeauthor{moller2020eliminating}, presented in the \cref{fig:megamorphic}.
+We also reproduced another experiment of \citeauthor{moller2020eliminating}, presented in \cref{fig:megamorphic}.
 \cref{tab:megamorphic-jvms} shows the data we collected.
-All JVMs spend by the order of magnitude more time to execute a stream pipeline than a loop.
+All JVMs spend an order of magnitude more time executing a stream pipeline than a loop.
 
 \tbd{why?}
 
 \subsection{\texttt{mapMulti} vs \texttt{flatMap}}
 
-Also, the Stream API was changed recently: \ff{mapMulti()} was introduced in Java~16.
-  It works similarly to \ff{flatMap()} but is an order of magnitude faster.
-  Moreover, it works faster than \ff{map()} and \ff{filter()}.
+Additionally, the Stream API was changed recently: \ff{mapMulti()} was introduced in Java~16.
+It works similarly to \ff{flatMap()} but is an order of magnitude faster.
+Moreover, it is faster than \ff{map()} and \ff{filter()}.
 
 % pay attention to this!
 % https://dl.acm.org/doi/pdf/10.1145/1297105.1297033
