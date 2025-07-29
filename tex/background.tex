@@ -11,12 +11,52 @@ Streams in Java are slow because they invoke virtual methods.
   A simple sum of 100 squares makes 100 virtual calls, while a loop doesn't make a single one.
   \tbd{Figure X} demonstrates the difference.
 
-Modern JVMs handle streams better than earlier versions.
-  \tbd{Figure X} demonstrates the difference.
+\begin{figure*}
+\begin{subfigure}[t]{0.45\linewidth}
+\begin{ffcode}
+public long loop() {
+  long sum = 0L;
+  for (int i = 0; i < VALUES.length; ++i) {
+    if (VALUES[i] % 2 == 0)
+      sum += VALUES[i] * VALUES[i];
+  return sum;
+}
+\end{ffcode}
+\caption{Imperative style.}
+\label{fig:moller-loop}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.45\linewidth}
+\begin{ffcode}
+public long map() {
+  return IntStream.of(VALUES)
+    .filter(x -> x % 2 == 0)
+    .map(x -> x * x)
+    .sum();
+}
+\end{ffcode}
+\caption{Functional style, using a stream pipeline.}
+\label{fig:moller-stream}
+\end{subfigure}
+\caption{Two variants of computing sums of even squares suggested by \citet{moller2020eliminating}.}
+\end{figure*}
+
+\begin{table}
+\caption{The ``Ratio'' column contains the time taken by the code of \cref{fig:moller-stream} divided by the time taken by the code of \cref{fig:moller-loop}, for the corresponding version of the JVM.}
+\include{map-loop-by-JVMs/table.tex}
+\label{tab:moller-jvms}
+\end{table}
+
+Modern JVMs handle streams better than their earlier versions.
+We reproduced the experiment of \citeauthor{moller2020eliminating}.
+\cref{fig:moller-stream} shows two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
+They observed the stream approach suffering from a 60\% performance degradation compared to the loop-based implementation.
+\cref{tab:moller-jvms} shows the data we collected: the degradation is only present in versions older than Java~17.
+Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
 A number of benchmarks were created; however, they show different results now.
-  Clash of Lambda in 2014 (Java 8) and now (Java 24).
-  Moller benchmark in 2020 (Java 13) and now (Java 24).
+  The Clash of Lambda benchmark showed different results in 2014 (Java 8) compared to now (Java 24).
+  Similarly, the Moller benchmark from 2020 (Java 13) shows different results now (Java 24).
 
 The most important changes in the JVM are method inlining and stack allocation.
   \tbd{Figure X} shows a simple comparison that illustrates this.

@@ -9,7 +9,7 @@ SHELL := bash
 .PRECIOUS:
 
 JAVAS=$(wildcard *.java)
-JVMS=$(shell cut -f1 -d' ' jvms.txt)
+JVMS=$(shell cut -f2 -d' ' jvms.txt)
 BEFORE=$(addsuffix .csv,$(addprefix before/,$(JVMS)))
 AFTER=$(addsuffix .csv,$(addprefix after/,$(JVMS)))
 RESULTS=$(BEFORE) $(AFTER)
@@ -19,23 +19,26 @@ all: table.tex
 
 table.tex: $(DIFFS) Makefile
 	(
-		echo "\begin{tabular}{lllll}"
+		echo "\begin{tabular}{llrlr}"
 		echo "\toprule"
 		echo "JVM & Before & Ratio & After & Ratio \\\\"
 		echo "\midrule"
-		for d in $$(find diffs/ -name '*.csv'); do
-			j=$$(basename "$${d}")
-			j=$${j%.*}
-			before_v=$$(grep "$${j}" jvms.txt | cut -f2 -d' ')
-			after_v=$$(grep "$${j}" jvms.txt | cut -f3 -d' ')
-			loop_before=$$(cut -f1 -d',' $${d})
-			map_before=$$(cut -f2 -d',' $${d})
-			loop_after=$$(cut -f3 -d',' $${d})
-			map_after=$$(cut -f4 -d',' $${d})
-			printf "  %s & %s & %0.2f & %s & %0.2f \\\\ \n" "$${j}" \
-				"$${before_v}" "$$(perl -E "say $${map_before} / $${loop_before}")" \
-				"$${after_v}" "$$(perl -E "say $${map_after} / $${loop_after}")"
-		done
+		(
+			for d in $$(find diffs/ -name '*.csv'); do
+				j=$$(basename "$${d}")
+				j=$${j%.*}
+				jvm=$$(grep "$${j}" jvms.txt | cut -f1 -d' ')
+				before_v=$$(grep "$${j}" jvms.txt | cut -f3 -d' ')
+				after_v=$$(grep "$${j}" jvms.txt | cut -f4 -d' ')
+				loop_before=$$(cut -f1 -d',' $${d})
+				map_before=$$(cut -f2 -d',' $${d})
+				loop_after=$$(cut -f3 -d',' $${d})
+				map_after=$$(cut -f4 -d',' $${d})
+				printf "  %s & %s & %0.2f & %s & %0.2f \\\\\\\\ \n" "$${jvm}" \
+					"$${before_v}" "$$(perl -E "say $${map_before} / $${loop_before}")" \
+					"$${after_v}" "$$(perl -E "say $${map_after} / $${loop_after}")"
+			done
+		) | sort
 		echo "\bottomrule"
 		echo "\end{tabular}"
 	) > $@
@@ -52,14 +55,14 @@ diffs/%.csv: before/%.csv after/%.csv Makefile
 		$$(grep '.map' "after/$${j}.csv" | cut -f5 -d ',') \
 		> "$@"
 
-$(RESULTS): %: $(JAVAS)
+$(RESULTS): %: $(JAVAS) jvms.txt
 	source "$$HOME/.sdkman/bin/sdkman-init.sh"
 	j=$$(basename $@)
 	j=$${j%.*}
 	if [[ "$@" =~ before ]]; then
-		v=$$(grep "$${j}" jvms.txt | cut -f2 -d' ')
-	else
 		v=$$(grep "$${j}" jvms.txt | cut -f3 -d' ')
+	else
+		v=$$(grep "$${j}" jvms.txt | cut -f4 -d' ')
 	fi
 	echo "Installing $${v}-$${j}..."
 	sdk install java "$${v}-$${j}"
