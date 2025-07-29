@@ -11,6 +11,8 @@ Streams in Java are slow because they invoke virtual methods.
   A simple sum of 100 squares makes 100 virtual calls, while a loop doesn't make a single one.
   \tbd{Figure X} demonstrates the difference.
 
+\subsection{Recent JVM Optimizations}
+
 \begin{figure*}
 \begin{subfigure}[t]{0.45\linewidth}
 \begin{ffcode}
@@ -58,6 +60,53 @@ We used JMH with 10 warming-up and 10 measuring iterations.
 The measurement error in each test was less than 1\%.
 The size of the \ff{VALUES} array was 100 million.
 The duration of each measurement was between 10 and 100 milliseconds.
+
+\begin{figure*}
+\begin{subfigure}[t]{0.45\linewidth}
+\begin{ffcode}
+public long map() {
+  return IntStream.of(VALUES)
+    .map(d -> d * 1)
+    .map(d -> d * 2)
+    .map(d -> d * 3)
+    .map(d -> d * 4)
+    .map(d -> d * 5)
+    .map(d -> d * 6)
+    .map(d -> d * 7)
+    .sum();
+}
+\end{ffcode}
+\caption{Benchmark implemented with Java streams.}
+\label{fig:megamorphic-stream}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.45\linewidth}
+\begin{ffcode}
+public long loop() {
+  long acc = 0;
+  for (int i = 0; i < VALUES.length; i++) {
+    acc += VALUES[i]*1*2*3*4*5*6*7;
+  }
+  return acc;
+}
+\end{ffcode}
+\caption{Benchmark implemented with a for loop.}
+\label{fig:megamorphic-loop}
+\end{subfigure}
+\caption{Two variants of the ``megamorphic'' benchmark suggested by \citet{moller2020eliminating}.}
+\label{fig:megamorphic}
+\end{figure*}
+
+\begin{table}
+\caption{The time taken by the code of \cref{fig:megamorphic-stream} divided by the time taken by the code of \cref{fig:megamorphic-loop}, for the corresponding version of the JVM.}
+\include{megamorphic-by-JVMs/table.tex}
+\label{tab:megamorphic-jvms}
+\end{table}
+
+We also reproduced another experiment of \citeauthor{moller2020eliminating}, presented in the \cref{fig:megamorphic}.
+\cref{tab:megamorphic-jvms} shows the data we collected.
+All JVMs spend by the order of magnitude more time to execute a stream pipeline than a loop.
+\tbd{why?}
 
 A number of benchmarks were created; however, they show different results now.
   The Clash of Lambda benchmark showed different results in 2014 (Java 8) compared to now (Java 24).
