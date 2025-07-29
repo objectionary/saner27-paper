@@ -9,14 +9,14 @@ TEXS=$(wildcard tex/*.tex)
 
 SUBDIRS=map-loop-by-JVMs megamorphic-by-JVMs
 
-.PHONY: all clean test map-loop-by-JVMs
+.PHONY: all clean test map-loop-by-JVMs megamorphic-by-JVMs
 
 all: paper.pdf
 
 paper.pdf: $(TEXS) bibliography/main.bib map-loop-by-JVMs/table.tex megamorphic-by-JVMs/table.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error tex/paper
 
-$(SUBDIRS):
+$(SUBDIRS): by-jvms.defs
 	$(MAKE) -C $@
 
 %/table.tex: %
