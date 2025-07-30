@@ -60,6 +60,11 @@ The measurement error in each test was less than 1\%.
 The size of the |VALUES| array was 100 million.
 The duration of each measurement was between 10 and 100 milliseconds.
 
+In all our measurement experiments we used JVMs installable via SdkMan%
+  \footnote{\url{https://sdkman.io/}} on macOS.
+Not all versions were available.
+For example, the 8th version of Temurin and the 24th version of Tencent JVMs didn't exist.
+
 Under the hood, modern HotSpot JVMs have dramatically improved their JIT compilers and runtime machinery compared to the Java~8/9/11 era.
 
 First, their inlining is more aggressive.
