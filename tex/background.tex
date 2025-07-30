@@ -4,11 +4,11 @@
 Java~8 introduced streams in 2014.
 Streams make code more expressive compared to traditional imperative loops.
 Although they resemble functions from functional programming, they are objects, not functions.
-They are implemented via |invokedynamic|.
+The Stream API consists of regular Java classes, while the lambda expressions passed to stream operations use |invokedynamic|.
 
-Streams in Java can be slow because they invoke virtual methods.
-Every |map()| and |filter()| operation results in an |invokevirtual| opcode.
-A simple sum of 100 squares requires 100 virtual calls, while a loop requires none.
+Streams in Java can be slow due to their abstraction overhead.
+Each |map()| and |filter()| operation creates a new stream stage with its own infrastructure.
+For a simple sum of 100 squares, the stream pipeline invokes the lambda function 100 times, plus additional overhead from stream machinery.
 \tbd{Figure X} demonstrates the difference.
 
 \subsection{Recent JVM Optimizations}
@@ -68,13 +68,13 @@ For example, the 8th version of Temurin and the 24th version of Tencent JVMs did
 Under the hood, modern HotSpot JVMs have dramatically improved their JIT compilers and runtime machinery compared to the Java~8/9/11 era.
 
 First, their inlining is more aggressive.
-In Java~8, the C2 compiler would stop inlining after a relatively shallow call-graph depth (often around nine levels).
-By JDK~11 and later, these limits were raised and the call-graph heuristics were refined.
-Tiny lambdas and short stream pipeline stages are peeled away at compile time into one flat loop.
+In Java~8, the C2 compiler's default MaxInlineLevel was 9, limiting nested call inlining.
+By JDK~11 and later, the overall inlining budget and heuristics were refined to better handle functional patterns.
+Tiny lambdas and short stream pipeline stages are inlined and optimized into efficient loops.
 
 Second, they improved escape analysis and scalar replacement.
 Intermediate objects created by the Stream API can now be optimized away.
-If the JIT proves that they never escape the method boundary, it places them on the stack.
+If the JIT proves that they never escape the method boundary, it eliminates the allocation entirely through scalar replacement.
 This transforms what used to be dozens of fleeting allocations and GC events into pure register operations.
 
 By contrast, a manually written loop often presents less-uniform control flow.
@@ -133,13 +133,13 @@ However, chaining seven of them creates a deep call tree whose aggregate bytecod
 Once we exceed the ``max inline levels'' budget, HotSpot stops inlining further calls.
 
 Second, every lambda in the |map()| is an |invokedynamic|-backed call site.
-HotSpot installs a polymorphic inline cache (PIC) at each of these sites to specialize calls.
-However, when we chain seven distinct lambdas, each call site sees multiple ``receiver types'' and becomes megamorphic.
-As a result, HotSpot does not inline them at all.
+Each lambda has its own call site that resolves to a specific lambda instance.
+However, when we chain seven operations, the aggregate bytecode size and call depth exceed the inliner's thresholds.
+As a result, HotSpot cannot inline the entire pipeline into a single optimized loop.
 
-HotSpot's stream-fusion logic (which turns |.map().map()| into ``one loop'') is surprisingly conservative.
+HotSpot's optimization of stream pipelines (through inlining, escape analysis, and loop optimizations) is surprisingly conservative.
 It works best for 2–3 simple stages.
-Beyond that, it often gives up because its IR graph becomes too large and complex.
+Beyond that, it often gives up because the intermediate representation becomes too large and complex.
 
 \subsection{\texttt{Stream::mapMulti}}
 
