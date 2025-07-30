@@ -18,10 +18,9 @@ A simple sum of 100 squares requires 100 virtual calls, while a loop requires no
 \begin{ffcode}
 public long loop() {
   long sum = 0L;
-  for (int i = 0; i < VALUES.length; ++i) {
+  for (int i = 0; i < VALUES.length; ++i)
     if (VALUES[i] % 2 == 0)
       sum += VALUES[i] * VALUES[i];
-  }
   return sum; }
 \end{ffcode}
 \caption{Imperative style.}
@@ -34,7 +33,8 @@ public long map() {
   return IntStream.of(VALUES)
     .filter(x -> x % 2 == 0)
     .map(x -> x * x)
-    .sum(); }
+    .sum();
+}
 \end{ffcode}
 \caption{Functional style, using a stream pipeline.}
 \label{fig:moller-stream}
