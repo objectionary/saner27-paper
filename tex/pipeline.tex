@@ -3,12 +3,12 @@
 
 Our bytecode-to-bytecode optimization pipeline consists of a few procedures:
 \begin{enumerate}
-\item Transform bytecode \ff{.class} files to \phic{} expressions;
-\item Rewrite \ff{invokedynamic}+\ff{invokevirtual} pairs into \ff{map} and \ff{filter} pseudo-opcodes;
-\item Rewrite \ff{map} and \ff{filter} opcodes into a \ff{distill} pseudo-opcode;
-\item Repeatedly rewrite two consecutive \ff{distill} opcodes into one;
-\item Rewrite \ff{distill} into \ff{mapMulti} opcode;
-\item Transform \phic{} expressions back to bytecode.
+\item Transform bytecode |.class| files to \phic{} expressions;
+\item Rewrite |invokedynamic|+|invokevirtual| pairs into |map| and |filter| pseudo-opcodes;
+\item Rewrite |map| and |filter| opcodes into a |distill| pseudo-opcode;
+\item Repeatedly rewrite two consecutive |distill| opcodes into one;
+\item Rewrite |distill| into |mapMulti| opcode;
+\item Transform \phic{} expressions back to bytecode |.class| files.
 \end{enumerate}
 
 Here, we explain each step in detail.

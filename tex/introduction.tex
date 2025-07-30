@@ -13,10 +13,10 @@ However, this approach has several limitations.
 For example, objects may not escape from lambda methods, and streams may not be passed as method arguments.
 These limitations may reduce the method's applicability to production Java systems.
 
-In Java 16, the Stream API was extended with the \ff{mapMulti()} method.
-It works similarly to \ff{flatMap()}, but is an order of magnitude faster.
+In Java 16, the Stream API was extended with the |mapMulti()| method.
+It works similarly to |flatMap()|, but is an order of magnitude faster.
 
-We implemented stream fusion by combining pairs of \ff{map()} and \ff{filter()} into \ff{mapMulti()}.
+We implemented stream fusion by combining pairs of |map()| and |filter()| into |mapMulti()|.
 We implemented our optimization pipeline as a rewriting system for \phic{} expressions~\citep{bugayenko2021eolang}.
 The calculus enabled graph-like representation of bytecode and its manipulation through declarative pattern matching and rewriting.
 We also created a bidirectional automated mapper between Java bytecode and \phic{}.
@@ -32,17 +32,17 @@ The performance gain after our optimization differed from that achieved by the \
 The optimization of a production Java system in Huawei Cloud resulted in a \tbd{7\%} decrease in server load and a \tbd{15\%} reduction in execution time.
 
 Based on the results, we can provide the following answers to our RQs:
-First, stream fusion via \ff{mapMulti()} can provide performance gains comparable to stream unrolling.
+First, stream fusion via |mapMulti()| can provide performance gains comparable to stream unrolling.
 Second, our optimization does not break production Java systems.
 
 Our contribution includes the following:
 \begin{inparaenum}[1)]
   \item a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
     \footnote{\url{https://github.com/objectionary/jeo-maven-plugin}};
-  \item a rewriting system that replaces \ff{map()} and \ff{filter()} with \ff{mapMulti()};
+  \item a rewriting system that replaces |map()| and |filter()| with |mapMulti()|;
   \item a tool that applies rewriting rules to \phic{} expressions%
     \footnote{\url{https://github.com/objectionary/phino}};
-  \item a Maven plugin that automatically optimizes bytecode \ff{.class} files after compilation%
+  \item a Maven plugin that automatically optimizes bytecode |.class| files after compilation%
     \footnote{\url{https://github.com/objectionary/hone-maven-plugin}}.
 \end{inparaenum}
 

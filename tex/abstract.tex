@@ -9,7 +9,7 @@ Similar to functional programming languages like Haskell, stream fusion at compi
 The first bytecode-to-bytecode stream optimizer, called \streamliner{}, was introduced by \citet{moller2020eliminating}.
 In this paper, we present a similar software tool that implements a different stream optimization method.
 We do not unroll streams into loops.
-Instead, we replace pairs of consecutive \ff{map()} and \ff{filter()} calls with a single \ff{mapMulti()} call (available since Java~16).
+Instead, we replace pairs of consecutive |map()| and |filter()| calls with a single |mapMulti()| call (available since Java~16).
 Our method addresses several limitations of the approach proposed by \streamliner{}.
 First, it is less sensitive to objects escaping from lambda functions.
 Second, it does not prohibit streams from being assigned to variables and passed as arguments.
