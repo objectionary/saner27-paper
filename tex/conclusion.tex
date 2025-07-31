@@ -2,7 +2,7 @@
 % SPDX-License-Identifier: MIT
 
 Stream unrolling is a powerful technique.
-
 However, its intrusiveness limits its applicability.
-
 In modern JVMs, stream fusion via \tbd{mapMulti()} may provide comparable performance benefits while being less intrusive.
+
+Our method differs fundamentally from existing stream fusion techniques by introducing a structured, formal calculus to represent bytecode semantics. Rather than fusing streams via source-level rewrites or bytecode pattern matching, we map bytecode to well-defined structs, apply algebraic rewriting rules to perform fusion, and regenerate optimized bytecode. This approach offers a principled, analyzable, and extensible pipeline for stream fusion, with correctness and efficiency guarantees grounded in the calculus itself.

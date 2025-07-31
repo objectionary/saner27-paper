@@ -35,15 +35,19 @@ Based on the results, we can provide the following answers to our RQs:
 First, stream fusion via |mapMulti()| can provide performance gains comparable to stream unrolling.
 Second, our optimization does not break production Java systems.
 
-Our contribution includes the following:
+In summary, the contributions of this paper are:
 \begin{inparaenum}[1)]
-  \item a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
-    \footnote{\url{https://github.com/objectionary/jeo-maven-plugin}};
-  \item a rewriting system that replaces |map()| and |filter()| with |mapMulti()|;
-  \item a tool that applies rewriting rules to \phic{} expressions%
-    \footnote{\url{https://github.com/objectionary/phino}};
-  \item a Maven plugin that automatically optimizes bytecode |.class| files after compilation%
-    \footnote{\url{https://github.com/objectionary/hone-maven-plugin}}.
+  \item We propose a formal, based on \phic{} intermediate representation for Java bytecode enabling systematic stream fusion via rewrite rules,
+    bridging low-level bytecode with high-level algebraic optimization;
+  \item We present a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
+    \footnote{\url{https://github.com/objectionary/jeo-maven-plugin}},
+    a rewriting system that replaces |map()| and |filter()| with |mapMulti()|,
+    a tool that applies rewriting rules to \phic{} expressions%
+    \footnote{\url{https://github.com/objectionary/phino}},
+    and
+    a Maven plugin that automatically optimizes bytecode |.class| files after compilation%
+    \footnote{\url{https://github.com/objectionary/hone-maven-plugin}};
+  \item We report an experimental evaluation showing that our method of stream fusion is more effective than \streamliner{} on modern JVM versions.
 \end{inparaenum}
 
 The rest of the paper is structured as follows.
