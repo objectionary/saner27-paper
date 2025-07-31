@@ -1,4 +1,3 @@
 *.iml
-after.csv
-before.csv
+*.csv
 table.tex

@@ -21,7 +21,7 @@ table.tex: $(DIFFS) Makefile
 	(
 		echo "\begin{tabular}{l|lr|lr}"
 		echo "\toprule"
-		echo "JVM & Before & Ratio & After & Ratio \\\\"
+		echo "JVM & Before & S/L & After & S/L \\\\"
 		echo "\midrule"
 		(
 			for d in $$(find diffs/ -name '*.csv'); do
