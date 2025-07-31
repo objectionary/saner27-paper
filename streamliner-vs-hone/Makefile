@@ -13,11 +13,13 @@ JVM_SUFFIX=$(shell head -2 jvm.txt | tail -1 | xargs)
 JVM_BEFORE=$(shell head -3 jvm.txt | tail -1 | xargs)
 JVM_AFTER=$(shell head -4 jvm.txt | tail -1 | xargs)
 
+OUTS=$(JVM_BEFORE).out $(JVM_AFTER).out
+
 all: table.tex
 
 table.tex: join.csv Makefile
 	(
-		echo "\begin{tabular}{l|lr|lr}"
+		echo "\begin{tabular}{l|rr}"
 		echo "\toprule"
 		echo "Benchmark & $(JVM_BEFORE) & $(JVM_AFTER) \\\\"
 		echo "\midrule"
@@ -27,7 +29,7 @@ table.tex: join.csv Makefile
 			opt1=$$(echo "$${ln}" | cut -f3 -d,)
 			ms2=$$(echo "$${ln}" | cut -f4 -d,)
 			opt2=$$(echo "$${ln}" | cut -f5 -d,)
-			printf "  %s & %0.2f & %0.2f \\\\\\\\ \n" "$${bench}" \
+			printf "  \\\\texttt{%s()} & %0.3f & %0.3f \\\\\\\\ \n" "$${bench}" \
 				"$$(perl -E "say $${opt1} / $${ms1}")" \
 				"$$(perl -E "say $${opt2} / $${ms2}")"
 		done < $<
@@ -36,43 +38,43 @@ table.tex: join.csv Makefile
 	) > $@
 	cat $@
 
-join.csv: before.join.csv after.join.csv Makefile
+join.csv: before.csv after.csv Makefile
+	set -x
 	(
 		while IFS= read -r ln; do
 			bench=$$(echo "$${ln}" | cut -f1 -d,)
 			ms1=$$(echo "$${ln}" | cut -f2 -d,)
 			opt1=$$(echo "$${ln}" | cut -f3 -d,)
-			ms2=$$(grep "$${bench}," after.join.csv | cut -f2 -d,)
-			opt2=$$(grep "$${bench}," after.join.csv | cut -f3 -d,)
+			ms2=$$(grep "$${bench}," after.csv | cut -f2 -d,)
+			opt2=$$(grep "$${bench}," after.csv | cut -f3 -d,)
 			echo "$${bench},$${ms1},$${opt1},$${ms2},$${opt2}"
-		done < before.join.csv
+		done < before.csv
 	) > $@
 	cat $@
 
-%.join.csv: %.csv Makefile
+$(OUTS): %:
+	source "$$HOME/.sdkman/bin/sdkman-init.sh"
+	v=$$(echo "$@" | sed 's/.out//g')
+	sdk install java "$${v}-$(JVM_SUFFIX)"
+	sdk use java "$${v}-$(JVM_SUFFIX)"
+	$(MAKE) -C ../streamliner clean out.csv
+	cp ../streamliner/out.csv $@
+
+%.csv: $(OUTS) Makefile
+	if [ "$@" == 'before.csv' ]; then
+		v=$(JVM_BEFORE)
+	else
+		v=$(JVM_AFTER)
+	fi
 	(
 		while IFS= read -r ln; do
 			bench=$$(echo "$${ln}" | cut -f6 -d. | cut -f1 -d'"')
 			ms=$$(echo "$${ln}" | cut -f5 -d,)
 			opt=$$(grep "TestStreamOpt.$${bench}\"" $< | cut -f5 -d,)
 			echo "$${bench},$${ms},$${opt}"
-		done < <(grep -v Benchmark $< | grep -v TestStreamOpt)
+		done < <(grep -v Benchmark $${v}.out | grep -v TestStreamOpt)
 	) > $@
-	cat $@
-
-%.csv:
-	source "$$HOME/.sdkman/bin/sdkman-init.sh"
-	if [ "$@" == 'before.csv' ]; then
-		v=$(JVM_BEFORE)
-	else
-		v=$(JVM_AFTER)
-	fi
-	sdk install java "$${v}-$(JVM_SUFFIX)"
-	sdk use java "$${v}-$(JVM_SUFFIX)"
-	$(MAKE) -C ../streamliner clean out.csv
-	cp ../streamliner/out.csv "$@"
 
 clean:
 	$(MAKE) -C ../streamliner clean
 	rm ./*.csv
-

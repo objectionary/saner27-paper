@@ -1,3 +1,4 @@
 *.iml
 *.csv
 table.tex
+*.out

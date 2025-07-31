@@ -7,7 +7,7 @@ SHELL := bash
 
 TEXS=$(wildcard tex/*.tex)
 
-SUBDIRS=map-loop-by-JVMs megamorphic-by-JVMs map-mapMulti-by-JVMs mapMulti-flatMap-by-JVMs streamliner-hone
+SUBDIRS=map-loop-by-JVMs megamorphic-by-JVMs map-mapMulti-by-JVMs mapMulti-flatMap-by-JVMs streamliner-vs-hone
 TABLES=$(addsuffix /table.tex,$(SUBDIRS))
 
 .PHONY: all clean test $(SUBDIRS)
