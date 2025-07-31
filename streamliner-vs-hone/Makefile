@@ -20,19 +20,24 @@ all: table.tex
 
 table.tex: join.csv Makefile
 	(
-		echo "\begin{tabular}{l|rr}"
+		echo "\begin{tabular}{l|rr|rr}"
 		echo "\toprule"
-		echo "Benchmark & $(JVM_BEFORE) & $(JVM_AFTER) \\\\"
+		echo "Benchmark & $(JVM_BEFORE) & & $(JVM_AFTER) & \\\\"
+		echo "  & S. & H. & S. & H. \\\\"
 		echo "\midrule"
 		while IFS= read -r ln; do
 			bench=$$(echo "$${ln}" | cut -f1 -d,)
 			ms1=$$(echo "$${ln}" | cut -f2 -d,)
 			opt1=$$(echo "$${ln}" | cut -f3 -d,)
-			ms2=$$(echo "$${ln}" | cut -f4 -d,)
-			opt2=$$(echo "$${ln}" | cut -f5 -d,)
-			printf "  \\\\texttt{%s()} & %0.3f & %0.3f \\\\\\\\ \n" "$${bench}" \
+			hopt1=$$(echo "$${ln}" | cut -f4 -d,)
+			ms2=$$(echo "$${ln}" | cut -f5 -d,)
+			opt2=$$(echo "$${ln}" | cut -f6 -d,)
+			hopt2=$$(echo "$${ln}" | cut -f7 -d,)
+			printf "  \\\\texttt{%s()} & %0.3f & %0.3f & %0.3f & %0.3f \\\\\\\\ \n" "$${bench}" \
 				"$$(perl -E "say $${opt1} / $${ms1}")" \
-				"$$(perl -E "say $${opt2} / $${ms2}")"
+				"$$(perl -E "say $${hopt1} / $${ms1}")" \
+				"$$(perl -E "say $${opt2} / $${ms2}")" \
+				"$$(perl -E "say $${hopt2} / $${ms2}")"
 		done < $<
 		echo "\bottomrule"
 		echo "\end{tabular}"
@@ -46,9 +51,11 @@ join.csv: before.csv after.csv Makefile
 			bench=$$(echo "$${ln}" | cut -f1 -d,)
 			ms1=$$(echo "$${ln}" | cut -f2 -d,)
 			opt1=$$(echo "$${ln}" | cut -f3 -d,)
+			hopt1=$$(echo "$${ln}" | cut -f4 -d,)
 			ms2=$$(grep "$${bench}," after.csv | cut -f2 -d,)
 			opt2=$$(grep "$${bench}," after.csv | cut -f3 -d,)
-			echo "$${bench},$${ms1},$${opt1},$${ms2},$${opt2}"
+			hopt2=$$(grep "$${bench}," after.csv | cut -f4 -d,)
+			echo "$${bench},$${ms1},$${opt1},$${hopt1},$${ms2},$${opt2},$${hopt2}"
 		done < before.csv
 	) > $@
 	cat $@
@@ -71,7 +78,7 @@ $(HONES): %:
 	for d in asm other stream utils; do
 		rm -rf src/main/java/dk/casa/streamliner/$${d}
 	done
-	mvn --batch-mode --errors --quiet --fail-fast clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
+	mvn --batch-mode --errors --fail-fast clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
 	mkdir -p "$$(dirname "$@")"
 	cp target/results.csv "$@"
 
@@ -85,10 +92,10 @@ $(HONES): %:
 		while IFS= read -r ln; do
 			bench=$$(echo "$${ln}" | cut -f6 -d. | cut -f1 -d'"')
 			ms=$$(echo "$${ln}" | cut -f5 -d,)
-			opt=$$(grep "TestStreamOpt.$${bench}\"" $< | cut -f5 -d,)
-			hopt=$$(grep "TestStreamOpt.$${bench}\"" $< | cut -f5 -d,)
-			echo "$${bench},$${ms},$${opt}"
-		done < <(grep -v Benchmark $${v}.out | grep -v TestStreamOpt)
+			opt=$$(grep "TestStreamOpt.$${bench}\"" "$${v}.out" | cut -f5 -d,)
+			hopt=$$(grep "TestStreamOpt.$${bench}\"" "$${v}.hone" | cut -f5 -d,)
+			echo "$${bench},$${ms},$${opt},$${hopt}"
+		done < <(grep -v Benchmark "$${v}.out" | grep -v TestStreamOpt)
 	) > $@
 
 clean:

@@ -14,7 +14,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <jvm.version>16</jvm.version>
     <maven.test.skip>true</maven.test.skip>
-    <hone.version>0.3.0</hone.version>
+    <hone.version>0.5.4</hone.version>
     <jeo.version>0.11.4</jeo.version>
   </properties>
   <dependencies>
@@ -50,30 +50,30 @@
           </annotationProcessorPaths>
         </configuration>
       </plugin>
-          <plugin>
-            <groupId>org.eolang</groupId>
-            <artifactId>hone-maven-plugin</artifactId>
-            <version>${hone.version}</version>
-            <executions>
-              <execution>
-                <phase>process-classes</phase>
-                <goals>
-                  <goal>pull</goal>
-                  <goal>optimize</goal>
-                </goals>
-                <configuration>
-                  <smallSteps>true</smallSteps>
-                  <maxDepth>25</maxDepth>
-                  <jeoVersion>${jeo.version}</jeoVersion>
-                  <rules>none</rules>
-                  <extraExtensions>phr</extraExtensions>
-                  <extra>
-                    <rule>../benchmark/src/main/rules</rule>
-                  </extra>
-                </configuration>
-              </execution>
-            </executions>
-          </plugin>
+      <plugin>
+        <groupId>org.eolang</groupId>
+        <artifactId>hone-maven-plugin</artifactId>
+        <version>${hone.version}</version>
+        <executions>
+          <execution>
+            <phase>process-classes</phase>
+            <goals>
+              <goal>pull</goal>
+              <goal>optimize</goal>
+            </goals>
+            <configuration>
+              <smallSteps>true</smallSteps>
+              <maxDepth>25</maxDepth>
+              <jeoVersion>${jeo.version}</jeoVersion>
+              <rules>none</rules>
+              <extraExtensions>phr</extraExtensions>
+              <extra>
+                <rule>../benchmark/src/main/rules</rule>
+              </extra>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
