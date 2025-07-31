@@ -22,7 +22,7 @@ table.tex: join.csv Makefile
 	(
 		echo "\begin{tabular}{l|rr|rr}"
 		echo "\toprule"
-		echo "Benchmark & $(JVM_BEFORE) & & $(JVM_AFTER) & \\\\"
+		echo "Benchmark & \multicolumn{2}{c|}{$(JVM) $(JVM_BEFORE)} & \multicolumn{2}{c}{$(JVM) $(JVM_AFTER)} \\\\"
 		echo "  & S. & H. & S. & H. \\\\"
 		echo "\midrule"
 		while IFS= read -r ln; do
