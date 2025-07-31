@@ -7,7 +7,7 @@ Although they resemble functions from functional programming, they are objects, 
 The Stream API consists of regular Java classes, while the lambda expressions passed to stream opeS/Lns use |invokedynamic|.
 
 Streams in Java can be slow due to their abstraction overhead.
-Each |map()| and |filter()| opeS/Ln creates a new stream stage with its own infrastructure.
+Each |map| and |filter| opeS/Ln creates a new stream stage with its own infrastructure.
 For a simple sum of 100 squares, the stream pipeline invokes the lambda function 100 times, plus additional overhead from stream machinery.
 \tbd{Figure X} demonstrates the difference.
 
@@ -128,11 +128,11 @@ We also reproduced another experiment of \citeauthor{moller2020eliminating}, pre
 All JVMs spend an order of magnitude more time executing a stream pipeline than a loop.
 
 First, HotSpot's C2 compiler only inlines methods up to a certain depth and total bytecode size.
-Each |.map()| is a tiny lambda method.
+Each |.map| is a tiny lambda method.
 However, chaining seven of them creates a deep call tree whose aggregate bytecode footprint exceeds the inliner's default thresholds.
 Once we exceed the ``max inline levels'' budget, HotSpot stops inlining further calls.
 
-Second, every lambda in the |map()| is an |invokedynamic|-backed call site.
+Second, every lambda in the |map| is an |invokedynamic|-backed call site.
 Each lambda has its own call site that resolves to a specific lambda instance.
 However, when we chain seven opeS/Lns, the aggregate bytecode size and call depth exceed the inliner's thresholds.
 As a result, HotSpot cannot inline the entire pipeline into a single optimized loop.
@@ -181,7 +181,7 @@ public int faster() {
 \end{table}
 
 Additionally, since Java~16, the Stream API has been extended with a new method.
-The |mapMulti()| method was introduced as a generalization for mapping and filtering scenarios.
+The |mapMulti| method was introduced as a generalization for mapping and filtering scenarios.
 
 In Java~15 and earlier, it was possible to use |flatMap| for the same purpose.
 However, it performs an order of magnitude slower.
@@ -225,8 +225,8 @@ public int loop() {
 \label{tab:mapMulti}
 \end{table}
 
-When |mapMulti()| was introduced, its performance was comparable to that of |map()| and |filter()| methods.
-However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| performs several times faster than |map()|.
+When |mapMulti| was introduced, its performance was comparable to that of |map| and |filter| methods.
+However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti| performs several times faster than |map|.
 
 Older JVMs implemented |mapMulti| as just another combination of map/filter steps.
 Modern JDKs recognize the single-push pattern and eliminate all the stage-chaining overhead.

@@ -1,38 +1,41 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-The Stream API introduced in Java 8 makes stream processing more expressive.
+The Stream API introduced in Java~8 in 2014 makes stream processing more expressive.
 However, it relies heavily on virtual calls to temporary objects.
-Consequently, it is an order of magnitude slower than traditional loops.
+Consequently, it may be slower than traditional loops.
 
 Stream fusion may help by reducing the number of stream steps and, consequently, the number of virtual calls.
 
 A bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
-It unrolls streams by transforming them into loops, thus completely eliminating virtual calls.
+It unrolls some stream pipelines by transforming them into loops, thus completely eliminating virtual calls.
 However, this approach has several limitations.
 For example, objects may not escape from lambda methods, and streams may not be passed as method arguments.
 These limitations may reduce the method's applicability to production Java systems.
 
-In Java 16, the Stream API was extended with the |mapMulti()| method.
-It works similarly to |flatMap()|, but is an order of magnitude faster.
+Even though \streamliner{} increased performance of stream pipelines in older JVMs, we couldn't reproduce similar results in newest JVMs.
+Moreover, the unrolling of short stream pipelines by the \streamliner{} often reduces their performance.
 
-We implemented stream fusion by combining pairs of |map()| and |filter()| into |mapMulti()|.
+In Java 16, the Stream API was extended with the |mapMulti| method.
+It works similarly to |flatMap|, but is an order of magnitude faster.
+
+We implemented stream fusion by combining pairs of |map| and |filter| into |mapMulti|.
 We implemented our optimization pipeline as a rewriting system for \phic{} expressions~\citep{bugayenko2021eolang}.
 The calculus enabled graph-like representation of bytecode and its manipulation through declarative pattern matching and rewriting.
 We also created a bidirectional automated mapper between Java bytecode and \phic{}.
 
 We asked the following research questions:
 \begin{description}
-  \item[RQ1] Can replacing map and filter with mapMulti provide performance gains similar to stream unrolling?
-  \item[RQ2] Can stream fusion via mapMulti be applied safely without breaking the functionality of the stream pipeline?
+  \item[RQ1] Can replacing |map| and |filter| with |mapMulti| provide performance gains similar to stream unrolling?
+  \item[RQ2] Can stream fusion via |mapMulti| be applied safely without breaking the functionality of stream pipelines?
 \end{description}
 
 Our results were as follows:
-The performance gain after our optimization differed from that achieved by the \streamliner{} by as little as \tbd{10\%}.
+The performance gain after our optimization is higher that achieved by the \streamliner{}.
 The optimization of a production Java system in Huawei Cloud resulted in a \tbd{7\%} decrease in server load and a \tbd{15\%} reduction in execution time.
 
 Based on the results, we can provide the following answers to our RQs:
-First, stream fusion via |mapMulti()| can provide performance gains comparable to stream unrolling.
+First, stream fusion via |mapMulti| can provide performance gains comparable to stream unrolling or better.
 Second, our optimization does not break production Java systems.
 
 In summary, the contributions of this paper are:
@@ -41,7 +44,7 @@ In summary, the contributions of this paper are:
     bridging low-level bytecode with high-level algebraic optimization;
   \item We present a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
     \footnote{\url{https://github.com/objectionary/jeo-maven-plugin}},
-    a rewriting system that replaces |map()| and |filter()| with |mapMulti()|,
+    a rewriting system that replaces |map| and |filter| with |mapMulti|,
     a tool that applies rewriting rules to \phic{} expressions%
     \footnote{\url{https://github.com/objectionary/phino}},
     and
