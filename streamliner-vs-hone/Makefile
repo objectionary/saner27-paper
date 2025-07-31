@@ -14,6 +14,7 @@ JVM_BEFORE=$(shell head -3 jvm.txt | tail -1 | xargs)
 JVM_AFTER=$(shell head -4 jvm.txt | tail -1 | xargs)
 
 OUTS=$(JVM_BEFORE).out $(JVM_AFTER).out
+HONES=$(JVM_BEFORE).hone $(JVM_AFTER).hone
 
 all: table.tex
 
@@ -53,14 +54,28 @@ join.csv: before.csv after.csv Makefile
 	cat $@
 
 $(OUTS): %:
-	source "$$HOME/.sdkman/bin/sdkman-init.sh"
 	v=$$(echo "$@" | sed 's/.out//g')
+	source "$$HOME/.sdkman/bin/sdkman-init.sh"
 	sdk install java "$${v}-$(JVM_SUFFIX)"
 	sdk use java "$${v}-$(JVM_SUFFIX)"
 	$(MAKE) -C ../streamliner clean out.csv
 	cp ../streamliner/out.csv $@
 
-%.csv: $(OUTS) Makefile
+$(HONES): %:
+	v=$$(echo "$@" | sed 's/.hone//g')
+	source "$$HOME/.sdkman/bin/sdkman-init.sh"
+	sdk install java "$${v}-$(JVM_SUFFIX)"
+	sdk use java "$${v}-$(JVM_SUFFIX)"
+	rm -rf src
+	cp -r ../streamliner/src src
+	for d in asm other stream utils; do
+		rm -rf src/main/java/dk/casa/streamliner/$${d}
+	done
+	mvn --batch-mode --errors --quiet --fail-fast clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
+	mkdir -p "$$(dirname "$@")"
+	cp target/results.csv "$@"
+
+%.csv: $(OUTS) $(HONES) Makefile
 	if [ "$@" == 'before.csv' ]; then
 		v=$(JVM_BEFORE)
 	else
@@ -71,6 +86,7 @@ $(OUTS): %:
 			bench=$$(echo "$${ln}" | cut -f6 -d. | cut -f1 -d'"')
 			ms=$$(echo "$${ln}" | cut -f5 -d,)
 			opt=$$(grep "TestStreamOpt.$${bench}\"" $< | cut -f5 -d,)
+			hopt=$$(grep "TestStreamOpt.$${bench}\"" $< | cut -f5 -d,)
 			echo "$${bench},$${ms},$${opt}"
 		done < <(grep -v Benchmark $${v}.out | grep -v TestStreamOpt)
 	) > $@

@@ -1,4 +1,7 @@
-*.iml
 *.csv
-table.tex
+*.iml
 *.out
+src/
+table.tex
+target/
+dependency-reduced-pom.xml

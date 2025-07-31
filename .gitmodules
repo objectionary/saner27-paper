@@ -4,3 +4,6 @@
 [submodule "streamliner"]
 	path = streamliner
 	url = https://github.com/yegor256/streamliner
+[submodule "benchmark"]
+	path = benchmark
+	url = https://github.com/objectionary/benchmark
