@@ -11,7 +11,7 @@ SHELL := bash
 JVM=$(shell head -1 jvm.txt | xargs)
 JVM_SUFFIX=$(shell head -2 jvm.txt | tail -1 | xargs)
 JVM_BEFORE=$(shell head -3 jvm.txt | tail -1 | xargs)
-JVM_AFTER=$(shell head -3 jvm.txt | tail -1 | xargs)
+JVM_AFTER=$(shell head -4 jvm.txt | tail -1 | xargs)
 
 all: table.tex
 
@@ -74,3 +74,5 @@ join.csv: before.join.csv after.join.csv Makefile
 
 clean:
 	$(MAKE) -C ../streamliner clean
+	rm ./*.csv
+
