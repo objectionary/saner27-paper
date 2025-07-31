@@ -36,7 +36,7 @@ First, stream fusion via |mapMulti()| can provide performance gains comparable t
 Second, our optimization does not break production Java systems.
 
 In summary, the contributions of this paper are:
-\begin{inparaenum}[1)]
+\begin{itemize}
   \item We propose a formal, based on \phic{} intermediate representation for Java bytecode enabling systematic stream fusion via rewrite rules,
     bridging low-level bytecode with high-level algebraic optimization;
   \item We present a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
@@ -48,7 +48,7 @@ In summary, the contributions of this paper are:
     a Maven plugin that automatically optimizes bytecode |.class| files after compilation%
     \footnote{\url{https://github.com/objectionary/hone-maven-plugin}};
   \item We report an experimental evaluation showing that our method of stream fusion is more effective than \streamliner{} on modern JVM versions.
-\end{inparaenum}
+\end{itemize}
 
 The rest of the paper is structured as follows.
 \Cref{sec:background} explains the state of the art in Java stream optimization;
