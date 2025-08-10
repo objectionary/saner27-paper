@@ -16,6 +16,9 @@ JVM_AFTER=$(shell head -4 jvm.txt | tail -1 | xargs)
 OUTS=$(JVM_BEFORE).out $(JVM_AFTER).out
 HONES=$(JVM_BEFORE).hone $(JVM_AFTER).hone
 
+HONE_VERSION=0.6.0
+JEO_VERSION=0.12.3
+
 all: table.tex
 
 table.tex: join.csv Makefile
@@ -78,7 +81,10 @@ $(HONES): %:
 	for d in asm other stream utils; do
 		rm -rf src/main/java/dk/casa/streamliner/$${d}
 	done
-	mvn --batch-mode --errors --fail-fast clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
+	mvn --batch-mode --errors --fail-fast clean package \
+		"-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')" \
+		"-Djeo.version=$(JEO_VERSION)" \
+		"-Dhone.version=$(HONE_VERSION)"
 	mkdir -p "$$(dirname "$@")"
 	cp target/results.csv "$@"
 
@@ -100,4 +106,4 @@ $(HONES): %:
 
 clean:
 	$(MAKE) -C ../streamliner clean
-	rm ./*.csv
+	rm -f ./*.csv ./*.out ./*.hone
