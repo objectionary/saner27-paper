@@ -17,7 +17,7 @@ OUTS=$(JVM_BEFORE).out $(JVM_AFTER).out
 HONES=$(JVM_BEFORE).hone $(JVM_AFTER).hone
 
 HONE_VERSION=0.6.0
-JEO_VERSION=0.12.3
+JEO_VERSION=0.13.2
 
 all: table.tex
 
@@ -26,7 +26,7 @@ table.tex: join.csv Makefile
 		echo "\begin{tabular}{l|rr|rr}"
 		echo "\toprule"
 		echo "Benchmark & \multicolumn{2}{c|}{$(JVM) $(JVM_BEFORE)} & \multicolumn{2}{c}{$(JVM) $(JVM_AFTER)} \\\\"
-		echo "  & S. & H. & S. & H. \\\\"
+		echo "  & Str & Hone & Str & Hone \\\\"
 		echo "\midrule"
 		while IFS= read -r ln; do
 			bench=$$(echo "$${ln}" | cut -f1 -d,)
