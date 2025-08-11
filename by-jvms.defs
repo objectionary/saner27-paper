@@ -17,7 +17,7 @@ DIFFS=$(addsuffix .csv,$(addprefix diffs/,$(JVMS)))
 
 all: table.tex
 
-table.tex: $(DIFFS) Makefile
+table.tex: $(DIFFS) ../by-jvms.defs
 	(
 		echo "\begin{tabular}{l|lr|lr}"
 		echo "\toprule"
@@ -47,7 +47,7 @@ table.tex: $(DIFFS) Makefile
 	) > $@
 	cat $@
 
-diffs/%.csv: before/%.csv after/%.csv Makefile
+diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs
 	j=$$(basename $@)
 	j=$${j%.*}
 	mkdir -p "$$(dirname "$@")"
