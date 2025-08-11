@@ -5,6 +5,12 @@ We used the benchmark that was previously used by \streamliner{}.
 
 Our system was Ubuntu with a 3.2GHz Intel i7.
 
+\begin{table}
+\caption{The optimization effect of \streamliner{} when measured by two versions of Zulu JVM, dividing the time taken by a given stream pipeline before optimization by the time the same pipeline took after optimization.}
+\input{streamliner-vs-hone/table.tex}
+\label{tab:streamliner-hone}
+\end{table}
+
 \tbd{Figure X} shows groups of vertical bars for each test snippet:
   1) the baseline with loops,
   2) the same algorithm via Stream API,

@@ -256,12 +256,12 @@ Since JDK 17+, these budgets have been raised and heuristics refined.
 As a result, the tiny lambda in |mapMulti| gets fully inlined into the loop, thus fusing the entire pipeline.
 Older JVMs simply would not go deep enough to inline and fuse it.
 
-\subsection{\streamliner{} vs Zulu~24}
+\subsection{\streamliner{} vs Zulu}
 
 \begin{table}
-\caption{The optimization effect of \streamliner{} when measured by two versions of Zulu JVM, dividing the time taken by a given stream pipeline before optimization by the time the same pipeline took after optimization.}
-\input{streamliner-vs-hone/table.tex}
-\label{tab:streamliner-hone}
+\caption{The optimization effect of \streamliner{} when measured by a few different versions of Zulu JVM, dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
+\input{streamliner-by-jvms/table.tex}
+\label{tab:streamliner-jvms}
 \end{table}
 
 

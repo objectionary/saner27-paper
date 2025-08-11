@@ -17,8 +17,9 @@ all: table.tex
 
 table.tex: $(CSVS) Makefile
 	(
-		echo "\begin{tabular}{l|rr|rr}"
+		echo "\begin{tabular}{l|rrr}"
 		echo "\toprule"
+		echo "& \\multicolumn{3}{c}{$(SDK)} \\\\"
 		printf "Benchmark "
 		for jvm in $(JVMS); do printf " & %s " "$${jvm}"; done
 		echo "\\\\"
