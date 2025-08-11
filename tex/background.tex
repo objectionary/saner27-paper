@@ -1,15 +1,33 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Java~8 introduced streams in 2014.
+Java 8 introduced streams in 2014.
 Streams make code more expressive compared to traditional imperative loops.
 Although they resemble functions from functional programming, they are objects, not functions.
-The Stream API consists of regular Java classes, while the lambda expressions passed to stream operationns use |invokedynamic|.
+The Stream API consists of regular Java classes, while the lambda expressions passed to stream operations are compiled to |invokedynamic| instructions and corresponding static methods.
+At runtime, when the JVM encounters an |invokedynamic| instruction, it creates an instance of a class that implements the target functional interface.
+All calls to the lambda then become virtual calls to that created instance.
 
 Streams in Java can be slow due to their abstraction overhead.
 Each |map| and |filter| operation creates a new stream stage with its own infrastructure.
-For a simple sum of 100 squares, the stream pipeline invokes the lambda function 100 times, plus additional overhead from stream machinery.
-\tbd{Figure X} demonstrates the difference.
+For a simple sum of 100 squares, the stream pipeline invokes the lambda function 100 times, plus additional overhead from stream machinery:
+
+\begin{ffcode}
+int s = IntStream.of(V)
+  .map(x -> x * x)
+  .sum();
+\end{ffcode}
+
+This algorithm may be written as an imperative loop that doesn't use virtual calls:
+
+\begin{ffcode}
+int s = 0;
+for (i=0; i < V.length; i++)
+  s += V[i] * V[i];
+\end{ffcode}
+
+Performance advantages of the imperative solution were obvious in earlier JVMs.
+However, modern JVMs are different.
 
 \subsection{Recent JVM Optimizations}
 
