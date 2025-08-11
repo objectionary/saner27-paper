@@ -52,6 +52,7 @@ int s = IntStream.of(NUMS).mapMulti(
 Also, instead of direct bytecode manipulations used by \streamliner{}, we implemented our optimization pipeline as a rewriting system.
 We disassemble bytecode to \phic{} expressions~\citep{bugayenko2021eolang}, rewrite them, and assemble into bytecode.
 The usage of \phic{} enabled bytecode manipulation through declarative pattern matching and rewriting.
+Our method, implementation wise, is subjectively more readable and simpler, comparing to the one used by \streamliner{}.
 
 We asked the following research questions:
 \begin{description}
@@ -60,7 +61,7 @@ We asked the following research questions:
 \end{description}
 
 Our results were as follows:
-The performance gain after our optimization is higher that achieved by the \streamliner{}.
+The performance gain after our optimization is higher than what \streamliner{} can achieve.
 The optimization of a production Java system in Huawei Cloud resulted in a \tbd{7\%} decrease in server load and a \tbd{15\%} reduction in execution time.
 
 Based on the results, we can provide the following answers to our RQs:
