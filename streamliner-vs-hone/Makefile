@@ -48,7 +48,6 @@ table.tex: join.csv Makefile
 	cat $@
 
 join.csv: before.csv after.csv Makefile
-	set -x
 	(
 		while IFS= read -r ln; do
 			bench=$$(echo "$${ln}" | cut -f1 -d,)
