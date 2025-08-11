@@ -10,10 +10,11 @@ All calls to the lambda then become virtual calls to that created instance.
 
 Streams in Java can be slow due to their abstraction overhead.
 Each |map| and |filter| operation creates a new stream stage with its own infrastructure.
-For a simple sum of 100 squares, the stream pipeline invokes the lambda function 100 times, plus additional overhead from stream machinery:
+For a simple sum of five squares, the stream pipeline invokes the lambda function five times, plus additional overhead from stream machinery:
 
 \begin{ffcode}
-int s = IntStream.of(V)
+int[] nums = {1, 2, 3, 4, 5};
+int s = IntStream.of(NUMS)
   .map(x -> x * x)
   .sum();
 \end{ffcode}
@@ -22,8 +23,8 @@ This algorithm may be written as an imperative loop that doesn't use virtual cal
 
 \begin{ffcode}
 int s = 0;
-for (i=0; i < V.length; i++)
-  s += V[i] * V[i];
+for (i=0; i < NUMS.length; i++)
+  s += NUMS[i] * NUMS[i];
 \end{ffcode}
 
 Performance advantages of the imperative solution were obvious in earlier JVMs.
