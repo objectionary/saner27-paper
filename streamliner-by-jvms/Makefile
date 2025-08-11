@@ -30,7 +30,7 @@ table.tex: $(CSVS) Makefile
 				ln=$$(grep "$${bench}," "$${jvm}.csv")
 				ms=$$(echo "$${ln}" | cut -f2 -d,)
 				opt=$$(echo "$${ln}" | cut -f3 -d,)
-				printf " & %0.3f " "$$(perl -E "say $${opt} / $${ms}")"
+				printf " & \\texttt{%0.3f} " "$$(perl -E "say $${opt} / $${ms}")"
 			done
 		echo "\\\\"
 		done

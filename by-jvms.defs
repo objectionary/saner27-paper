@@ -37,7 +37,7 @@ table.tex: $(DIFFS) ../by-jvms.defs
 				map_before=$$(cut -f2 -d',' $${d})
 				loop_after=$$(cut -f3 -d',' $${d})
 				map_after=$$(cut -f4 -d',' $${d})
-				printf "  %s & %s & %0.3f & %s & %0.3f \\\\\\\\ \n" "$${jvm}" \
+				printf "  %s & %s & \\texttt{%0.3f} & %s & \\texttt{%0.3f} \\\\\\\\ \n" "$${jvm}" \
 					"$${before_v}" "$$(perl -E "say $${map_before} / $${loop_before}")" \
 					"$${after_v}" "$$(perl -E "say $${map_after} / $${loop_after}")"
 			done
