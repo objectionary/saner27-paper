@@ -1,9 +1,9 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}} introduced in Java~8 makes stream processing more expressive.
+The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}} introduced in Java~8 makes stream processing more expressive~\citep{kiselyov2017}.
 However, it relies heavily on virtual calls to temporary objects.
-Consequently, streams may work slower than procedural imperative loops.
+Consequently, streams may work slower than procedural imperative loops~\citep{khatchadourian2020study}.
 
 Stream fusion may help by reducing the number of stream steps and, consequently, the number of virtual calls~\citep{hirzel2014catalog}.
 For example, the following Java stream pipeline:
