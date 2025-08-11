@@ -31,7 +31,7 @@ for (i=0; i < NUMS.length; i++)
   s = NUMS[i] * NUMS[i] + 1;
 \end{ffcode}
 
-The first bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
+The first ahead-of-time (AOT) bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
 It \emph{unrolls} some stream pipelines by transforming them into loops, thus completely eliminating virtual calls.
 However, this approach has several limitations.
 For example, objects may not escape from lambda methods, and streams may not be passed as method arguments.
@@ -41,8 +41,15 @@ Our experiements demonstrated that the unrolling of short stream pipelines by th
 In Java 16, the Stream API was extended with the |mapMulti| method, which works similarly to |flatMap|, but is an order of magnitude faster.
 We implemented stream \emph{fusion} by combining pairs of |map| and |filter| into |mapMulti|.
 We don't replace streams with loops but merge multiple streaming steps into a single one.
+The snippet mentioned above would look like this, after our optimization:
 
-Instead of direct bytecode manipulations used by \streamliner{}, we implemented our optimization pipeline as a rewriting system.
+\begin{ffcode}
+int s = IntStream.of(NUMS).mapMulti(
+  (x, c) -> c.accept(x * x + 1)
+).sum();
+\end{ffcode}
+
+Also, instead of direct bytecode manipulations used by \streamliner{}, we implemented our optimization pipeline as a rewriting system.
 We disassemble bytecode to \phic{} expressions~\citep{bugayenko2021eolang}, rewrite them, and assemble into bytecode.
 The usage of \phic{} enabled bytecode manipulation through declarative pattern matching and rewriting.
 
