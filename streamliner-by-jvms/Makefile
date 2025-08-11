@@ -25,7 +25,7 @@ table.tex: $(CSVS) Makefile
 		echo "\\\\"
 		echo "\midrule"
 		for bench in $$(cut -f1 -d, "$$(head -1 jvms.txt).csv"); do
-			printf "  \\\\texttt{%s()} " "$${bench}"
+			printf "  \\\\texttt{%s} " "$${bench}"
 			for jvm in $(JVMS); do
 				ln=$$(grep "$${bench}," "$${jvm}.csv")
 				ms=$$(echo "$${ln}" | cut -f2 -d,)

@@ -36,7 +36,7 @@ table.tex: join.csv Makefile
 			ms2=$$(echo "$${ln}" | cut -f5 -d,)
 			opt2=$$(echo "$${ln}" | cut -f6 -d,)
 			hopt2=$$(echo "$${ln}" | cut -f7 -d,)
-			printf "  \\\\texttt{%s()} & \\\\texttt{%0.3f} & \\\\texttt{%0.3f} & \\\\texttt{%0.3f} & \\\\texttt{%0.3f} \\\\\\\\ \n" "$${bench}" \
+			printf "  \\\\texttt{%s} & \\\\texttt{%0.3f} & \\\\texttt{%0.3f} & \\\\texttt{%0.3f} & \\\\texttt{%0.3f} \\\\\\\\ \n" "$${bench}" \
 				"$$(perl -E "say $${opt1} / $${ms1}")" \
 				"$$(perl -E "say $${hopt1} / $${ms1}")" \
 				"$$(perl -E "say $${opt2} / $${ms2}")" \
