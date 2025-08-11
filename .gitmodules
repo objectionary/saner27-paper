@@ -7,3 +7,6 @@
 [submodule "benchmark"]
 	path = benchmark
 	url = https://github.com/objectionary/benchmark
+[submodule "eloquence"]
+	path = eloquence
+	url = https://github.com/yegor256/eloquence

@@ -36,3 +36,5 @@ $(SUBDIRS): by-jvms.defs
 
 clean:
 	rm -rf ./*.pdf ./*.dvi ./*.xcp ./*.bbl ./*.blg ./*.out ./*.fls ./*.log ./*.fdb_latexmk ./*.aux ./*.ret ./*.svg ./_eolang ./svg-inkscape
+
+include eloquence/eloquence.defs
