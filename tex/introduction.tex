@@ -45,7 +45,7 @@ The snippet mentioned above would look like this, after our optimization:
 
 \begin{ffcode}
 int s = IntStream.of(NUMS).mapMulti(
-  (x, c) -> c.accept(x * x + 1)
+  (x, c) -> { c.accept(x * x + 1); }
 ).sum();
 \end{ffcode}
 
