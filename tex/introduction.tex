@@ -5,7 +5,31 @@ The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}} introduced in 
 However, it relies heavily on virtual calls to temporary objects.
 Consequently, streams may work slower than procedural imperative loops.
 
-Stream fusion may help by reducing the number of stream steps and, consequently, the number of virtual calls.
+Stream fusion may help by reducing the number of stream steps and, consequently, the number of virtual calls~\citet{hirzel2014catalog}.
+For example, the following Java stream pipeline:
+
+\begin{ffcode}
+int s = IntStream.of(NUMS)
+  .map(x -> x * x)
+  .map(x -> x + 1)
+  .sum();
+\end{ffcode}
+
+May be optimized by joining two |map| steps into one:
+
+\begin{ffcode}
+int s = IntStream.of(NUMS)
+  .map(x -> x * x + 1)
+  .sum();
+\end{ffcode}
+
+It may further be optimized by replacing the entire pipeline with an imperative loop:
+
+\begin{ffcode}
+int s = 0;
+for (i=0; i < NUMS.length; i++)
+  s = NUMS[i] * NUMS[i] + 1;
+\end{ffcode}
 
 The first bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
 It \emph{unrolls} some stream pipelines by transforming them into loops, thus completely eliminating virtual calls.

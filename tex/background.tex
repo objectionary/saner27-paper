@@ -2,7 +2,7 @@
 % SPDX-License-Identifier: MIT
 
 Java 8 introduced streams in 2014.
-Streams make code more expressive compared to traditional imperative loops.
+Streams make code more expressive compared to traditional imperative loops~\citet{khatchadourian2020study}.
 Although they resemble functions from functional programming, they are objects, not functions.
 The Stream API consists of regular Java classes, while the lambda expressions passed to stream operations are compiled to |invokedynamic| instructions and corresponding static methods.
 At runtime, when the JVM encounters an |invokedynamic| instruction, it creates an instance of a class that implements the target functional interface.
