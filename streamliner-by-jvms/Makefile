@@ -17,7 +17,7 @@ all: table.tex
 
 table.tex: $(CSVS) Makefile
 	(
-		echo "\begin{tabular}{l|rrr}"
+		echo "\begin{tabularx}{\linewidth}{X|rrr}"
 		echo "\toprule"
 		echo "& \\multicolumn{3}{c}{$(SDK)} \\\\"
 		printf "Benchmark "
@@ -35,7 +35,7 @@ table.tex: $(CSVS) Makefile
 		echo "\\\\"
 		done
 		echo "\bottomrule"
-		echo "\end{tabular}"
+		echo "\end{tabularx}"
 	) > $@
 	cat $@
 

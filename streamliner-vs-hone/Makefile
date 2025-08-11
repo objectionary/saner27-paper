@@ -23,7 +23,7 @@ all: table.tex
 
 table.tex: join.csv Makefile
 	(
-		echo "\begin{tabular}{l|rr|rr}"
+		echo "\begin{tabularx}{\linewidth}{X|rr|rr}"
 		echo "\toprule"
 		echo "Benchmark & \multicolumn{2}{c|}{$(JVM) $(JVM_BEFORE)} & \multicolumn{2}{c}{$(JVM) $(JVM_AFTER)} \\\\"
 		echo "  & Str & Hone & Str & Hone \\\\"
@@ -43,7 +43,7 @@ table.tex: join.csv Makefile
 				"$$(perl -E "say $${hopt2} / $${ms2}")"
 		done < $<
 		echo "\bottomrule"
-		echo "\end{tabular}"
+		echo "\end{tabularx}"
 	) > $@
 	cat $@
 

@@ -19,7 +19,7 @@ all: table.tex
 
 table.tex: $(DIFFS) ../by-jvms.defs
 	(
-		echo "\begin{tabular}{l|lr|lr}"
+		echo "\begin{tabularx}{\linewidth}{X|lr|lr}"
 		echo "\toprule"
 		echo "JVM & Before & S/L & After & S/L \\\\"
 		echo "\midrule"
@@ -43,7 +43,7 @@ table.tex: $(DIFFS) ../by-jvms.defs
 			done
 		) | sort
 		echo "\bottomrule"
-		echo "\end{tabular}"
+		echo "\end{tabularx}"
 	) > $@
 	cat $@
 
