@@ -10,12 +10,32 @@ Our bytecode-to-bytecode optimization pipeline consists of a few procedures:
 \item Rewrite |distill| into |mapMulti| opcode;
 \item Transform \phic{} expressions back to bytecode |.class| files.
 \end{enumerate}
+In this Section, we explain each step in detail.
 
-Here, we explain each step in detail.
+\subsection{\phic{}}
+
+The full version of \phic{} was introduced by \citet{bugayenko2021eolang}.
+In our optimization method we use only a subset of the calculus, including
+  bindings, attributes, data, dispatches, and formations.
+The following definitions are sufficient:
+
+A \textbf{binding}, ranging by \(B\), is a possibly empty ordered set of key-value pairs,
+  denoted as \(k_1 \to v_1, k_2 \to v_2, \dots\), where all keys are unique.
+
+An \textbf{attribute} is an identifier that either starts with a small English letter
+  or equals to \(\varphi\), \(\rho\), or \(\Delta\), for example |small-cat|.
+
+A \textbf{data} is a sequence of bytes separated by a dash, for example |34-AE-F3|.
+
+A \textbf{dispatch} consists of \(\Phi\) followed by a sequence of attributes
+  separated by dots, for example \(\Phi.|alpha|.\rho.|beta|\).
+
+A \textbf{formation}, denoted as \(\llbracket B \rrbracket\),
+  is a binding where keys are attributes and values are either formations, dispatches, or data.
 
 \subsection{Bytecode to \(\varphi\)-Expressions}
 
-Java bytecode is expected to be executed on a stack-based register-free virtual machine.
+We transform every bytecode instruction to an object formation.
 
 \subsection{Opcodes to Pseudo-Opcodes}
 
