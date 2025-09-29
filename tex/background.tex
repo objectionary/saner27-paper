@@ -30,7 +30,7 @@ for (i=0; i < NUMS.length; i++)
 Performance advantages of the imperative solution were obvious in earlier JVMs.
 However, modern JVMs are different.
 
-\subsection{Recent JVM Optimizations}
+\subsection{Recent JIT Optimizations}
 
 \begin{figure*}
 \begin{subfigure}[t]{0.45\linewidth}
@@ -136,9 +136,8 @@ public long map() {
 \begin{ffcode}
 public long loop() {
   long acc = 0;
-  for (int i = 0; i < VALUES.length; i++) {
+  for (int i = 0; i < VALUES.length; i++)
     acc += VALUES[i]*1*2*3*4*5*6*7;
-  }
   return acc; }
 \end{ffcode}
 \caption{Benchmark implemented with a for loop.}
@@ -228,7 +227,6 @@ public int map() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\vfill
 \caption{Benchmark implemented with \texttt{map()}.}
 \label{fig:mapMulti-map}
 \end{subfigure}
@@ -242,7 +240,6 @@ public int loop() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\vfill
 \caption{Benchmark implemented with \texttt{mapMulti()}.}
 \label{fig:mapMulti-mapMulti}
 \end{subfigure}
