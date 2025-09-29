@@ -9,7 +9,8 @@ Stream fusion may help by reducing the number of stream steps and, consequently,
 For example, the following Java stream pipeline:
 
 \begin{ffcode}
-int s = IntStream.of(NUMS)
+var nn = new int[] {1, 1, 2, 3, 5, 8, 13};
+var s = IntStream.of(nn)
   .map(x -> x * x)
   .map(x -> x + 1)
   .sum();
@@ -18,7 +19,7 @@ int s = IntStream.of(NUMS)
 May be optimized by joining two |map| steps into one:
 
 \begin{ffcode}
-int s = IntStream.of(NUMS)
+var s = IntStream.of(nn)
   .map(x -> x * x + 1)
   .sum();
 \end{ffcode}
@@ -27,8 +28,8 @@ It may further be optimized by replacing the entire pipeline with an imperative 
 
 \begin{ffcode}
 int s = 0;
-for (i=0; i < NUMS.length; i++)
-  s = NUMS[i] * NUMS[i] + 1;
+for (i=0; i < nn.length; i++)
+  s = nn[i] * nn[i] + 1;
 \end{ffcode}
 
 The first ahead-of-time (AOT) bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
@@ -44,7 +45,7 @@ We don't replace streams with loops but merge multiple streaming steps into a si
 The snippet mentioned above would look like this, after our optimization:
 
 \begin{ffcode}
-int s = IntStream.of(NUMS).mapMulti(
+int s = IntStream.of(nn).mapMulti(
   (x, c) -> { c.accept(x * x + 1); }
 ).sum();
 \end{ffcode}
