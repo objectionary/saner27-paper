@@ -10,10 +10,10 @@ For example, the following Java stream pipeline:
 
 \begin{ffcode}
 var nn = new int[] {1, 1, 2, 3, 5, 8, 13};
-var s = IntStream.of(nn)
+var s = IntStream.of(nn) (*@\label{ln:stream-start}@*)
   .map(x -> x * x)
   .map(x -> x + 1)
-  .sum();
+  .sum(); (*@\label{ln:stream-end}@*)
 \end{ffcode}
 
 May be optimized by joining two |map| steps into one:
@@ -27,8 +27,8 @@ var s = IntStream.of(nn)
 It may further be optimized by replacing the entire pipeline with an imperative loop:
 
 \begin{ffcode}
-int s = 0;
-for (i=0; i < nn.length; i++)
+var s = 0;
+for (int i=0; i < nn.length; i++)
   s = nn[i] * nn[i] + 1;
 \end{ffcode}
 
@@ -42,7 +42,7 @@ Our experiements demonstrated that the unrolling of short stream pipelines by th
 In Java 16, the Stream API was extended with the |mapMulti| method, which works similarly to |flatMap|, but is an order of magnitude faster.
 We implemented stream \emph{fusion} by combining pairs of |map| and |filter| into |mapMulti|.
 We don't replace streams with loops but merge multiple streaming steps into a single one.
-The snippet mentioned above would look like this, after our optimization:
+The snippet at the lines \ref{ln:stream-start}--\ref{ln:stream-end} would look like this, after our optimization:
 
 \begin{ffcode}
 int s = IntStream.of(nn).mapMulti(
