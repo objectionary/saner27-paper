@@ -41,16 +41,16 @@ A \textbf{formation}, denoted as \(\llbracket B \rrbracket\),
 \subsection{Bytecode to \(\varphi\)-Expressions}
 
 Java compiler transforms every class to a bytecode file that includes
-  Constant Pool,
-  Access Flags,
-  This Class,
-  Super Class,
-  Interfaces,
-  Fields,
-  Methods,
+  constant pool,
+  access flags,
+  information about this tlass,
+  reference to a super class,
+  list of impemented interfaces,
+  class fields,
+  methods,
   and
-  Attributes.
-We scan the bytecode using ASM library and disassemble it to a single \(\varphi\)-expression.
+  attributes~\citep{collberg2007empirical}.
+We scan the bytecode using ASM library\footnote{\url{https://asm.ow2.io/}} and disassemble it to a single \(\varphi\)-expression.
 \Cref{fig:jeo} demonstrates how a simple Java class may be disassembled to an expression after its compilation to bytecode.
 
 \begin{figure*}
@@ -93,7 +93,7 @@ private static int lambda$sum$0(int);
 \end{subfigure}
 \hfill
 \begin{subfigure}[t]{0.31\linewidth}
-\begin{phiquation}
+\begin{phiquation*}
 [[ |Numbers| -> [[
   @ -> Q.class,
   version -> 61,
@@ -115,8 +115,8 @@ private static int lambda$sum$0(int);
     ]]
   ]]
 ]] ]]
-\end{phiquation}
-\caption{\(\varphi\)-expression.}
+\end{phiquation*}
+\caption{Simplified \(\varphi\)-expression.}
 \label{fig:jeo}
 \end{subfigure}
 \caption{Java class after its compilation and then disassembling to \(\varphi\)-expression.}
