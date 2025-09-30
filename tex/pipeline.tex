@@ -4,10 +4,10 @@
 Our bytecode-to-bytecode optimization pipeline consists of a few procedures:
 \begin{enumerate}
 \item Transform bytecode |.class| files to \phic{} expressions;
-\item Rewrite |invokedynamic|+|invokevirtual| pairs into |map| and |filter| pseudo-instructions;
-\item Rewrite |map| and |filter| instructions into a |distill| pseudo-instruction;
+\item Rewrite |invokedynamic|+|invokevirtual| pairs into |map()| and |filter()| pseudo-instructions;
+\item Rewrite |map()| and |filter()| instructions into a |distill| pseudo-instruction;
 \item Repeatedly rewrite two consecutive |distill| instructions into one;
-\item Rewrite |distill| into |mapMulti| instruction;
+\item Rewrite |distill| into |mapMulti()| instruction;
 \item Transform \phic{} expressions back to bytecode |.class| files.
 \end{enumerate}
 In this Section, we explain each step in detail.

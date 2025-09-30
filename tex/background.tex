@@ -9,7 +9,7 @@ At runtime, when the JVM encounters an |invokedynamic| instruction, it creates a
 All calls to the lambda then become virtual calls to that created instance.
 
 Streams in Java can be slow due to their abstraction overhead~\citep{kiselyov2017,khatchadourian2020study}.
-Each |map| and |filter| operation creates a new stream stage with its own infrastructure.
+Each |map()| and |filter()| operation creates a new stream stage with its own infrastructure.
 For a simple sum of five squares, the stream pipeline invokes the lambda function five times, plus additional overhead from stream machinery:
 
 \begin{ffcode}
@@ -162,7 +162,7 @@ Each |.map| is a tiny lambda method.
 However, chaining seven of them creates a deep call tree whose aggregate bytecode footprint exceeds the inliner's default thresholds.
 Once we exceed the ``max inline levels'' budget, HotSpot stops inlining further calls.
 
-Second, every lambda in the |map| is an |invokedynamic|-backed call site.
+Second, every lambda in the |map()| is an |invokedynamic|-backed call site.
 Each lambda has its own call site that resolves to a specific lambda instance.
 However, when we chain seven operations, the aggregate bytecode size and call depth exceed the inliner's thresholds.
 As a result, HotSpot cannot inline the entire pipeline into a single optimized loop.
@@ -210,7 +210,7 @@ public int faster() {
 \end{table}
 
 Additionally, since Java~16, the Stream API has been extended with a new method.
-The |mapMulti| method was introduced as a generalization for mapping and filtering scenarios.
+The |mapMulti()| method was introduced as a generalization for mapping and filtering scenarios.
 
 In Java~15 and earlier, it was possible to use |flatMap| for the same purpose.
 However, it performs an order of magnitude slower.
@@ -253,16 +253,16 @@ public int loop() {
 \label{tab:mapMulti}
 \end{table}
 
-When |mapMulti| was introduced, its performance was comparable to that of |map| and |filter| methods.
-However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti| performs several times faster than |map|.
+When |mapMulti()| was introduced, its performance was comparable to that of |map()| and |filter()| methods.
+However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| performs several times faster than |map()|.
 
-Older JVMs implemented |mapMulti| as just another combination of map/filter steps.
+Older JVMs implemented |mapMulti()| as just another combination of map/filter steps.
 Modern JDKs recognize the single-push pattern and eliminate all the stage-chaining overhead.
 
 Moreover, HotSpot's C2 compiler in JDK 8/9/11 had strict inlining budgets (max bytecode size, call-depth).
-A |BiConsumer| passed to |mapMulti| often remained as a virtual call.
+A |BiConsumer| passed to |mapMulti()| often remained as a virtual call.
 Since JDK 17+, these budgets have been raised and heuristics refined.
-As a result, the tiny lambda in |mapMulti| gets fully inlined into the loop, thus fusing the entire pipeline.
+As a result, the tiny lambda in |mapMulti()| gets fully inlined into the loop, thus fusing the entire pipeline.
 Older JVMs simply would not go deep enough to inline and fuse it.
 
 % pay attention to this!

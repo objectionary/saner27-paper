@@ -16,7 +16,7 @@ var s = IntStream.of(nn) (*@\label{ln:stream-start}@*)
   .sum(); (*@\label{ln:stream-end}@*)
 \end{ffcode}
 
-May be optimized by joining two |map| steps into one:
+May be optimized by joining two |map()| steps into one:
 
 \begin{ffcode}
 var s = IntStream.of(nn)
@@ -39,8 +39,8 @@ For example, objects may not escape from lambda methods, and streams may not be 
 Moreover, even though \streamliner{} increased performance of stream pipelines in older JVMs, we couldn't reproduce similar results in JVMs newer than 17.
 Our experiements demonstrated that the unrolling of short stream pipelines by the \streamliner{} may reduce their performance in most recent JVM versions.
 
-In Java 16, the Stream API was extended with the |mapMulti| method, which works similarly to |flatMap|, but is an order of magnitude faster.
-We implemented stream \emph{fusion} by combining pairs of |map| and |filter| into |mapMulti|.
+In Java 16, the Stream API was extended with the |mapMulti()| method, which works similarly to |flatMap|, but is an order of magnitude faster.
+We implemented stream \emph{fusion} by combining pairs of |map()| and |filter()| into |mapMulti()|.
 We don't replace streams with loops but merge multiple streaming steps into a single one.
 The snippet at the lines \ref{ln:stream-start}--\ref{ln:stream-end} would look like this, after our optimization:
 
@@ -62,8 +62,8 @@ The integration of the plugin doesn't expect a programmer to make any modificati
 
 We asked the following research questions:
 \begin{description}
-  \item[RQ1] Can replacing |map| and |filter| with |mapMulti| provide performance gains similar to stream unrolling?
-  \item[RQ2] Can stream fusion via |mapMulti| be applied safely, not disrupting the functionality of stream pipelines?
+  \item[RQ1] Can replacing |map()| and |filter()| with |mapMulti()| provide performance gains similar to stream unrolling?
+  \item[RQ2] Can stream fusion via |mapMulti()| be applied safely, not disrupting the functionality of stream pipelines?
 \end{description}
 
 Our results were as follows:
@@ -72,7 +72,7 @@ On other benchmarks our optimization demonstrates the same performance gain.
 Optimization of Apache Kafka bytecode didn't cause any of its 1,511 test suites to fail.
 
 Based on the results, we can provide the following answers to our RQs:
-First, stream fusion via |mapMulti| can provide performance gains comparable to stream unrolling or better.
+First, stream fusion via |mapMulti()| can provide performance gains comparable to stream unrolling or better.
 Second, our optimization has no applicability limitations in production Java systems.
 
 In summary, the contributions of this paper are:
@@ -81,7 +81,7 @@ In summary, the contributions of this paper are:
     bridging low-level bytecode with high-level algebraic optimization;
   \item We present a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
       \footnote{\anon{\url{https://github.com/objectionary/jeo-maven-plugin}}}.,
-    a rewriting system that replaces |map| and |filter| with |mapMulti| (44 rules),
+    a rewriting system that replaces |map()| and |filter()| with |mapMulti()| (44 rules),
     a tool that applies rewriting rules to \phic{} expressions%
       \footnote{\anon{\url{https://github.com/objectionary/phino}}},
     and
