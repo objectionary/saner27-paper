@@ -80,7 +80,7 @@ public class Numbers {
   int[] a) {
   return IntStream
    .of(a)
-   .map(x -> x * x)
+   .map((*@\highlight{x -> x * x}@*))
    .sum();
  }
 }
@@ -104,7 +104,7 @@ public int
  invokeinterface
  ireturn
 private static int
-  lambda$sum$0(int):
+  (*@\highlight{lambda\$sum\$0}@*)(int):
  iload_0
  iload_0
  imul
@@ -120,11 +120,12 @@ private static int
   @ -> Q.class,
   version -> 61,
   access -> 33,
-  supername -> "java/lang/Object",
+  supername ->
+    "java/lang/Object",
   interfaces -> [[ ]],
   |j\textdollar{}object\char64init\char64| -> [[...]],
   |j\textdollar{}sum| -> [[...]],
-  |j\textdollar{}lambda\textdollar{}sum\textdollar{}0| -> [[
+  |\highlight{j\textdollar{}lambda\textdollar{}sum\textdollar{}0}| -> [[
     @ -> Q.method,
     access -> 4106,
     descriptor -> "(I)I",
