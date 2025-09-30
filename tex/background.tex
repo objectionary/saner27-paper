@@ -42,7 +42,7 @@ public long loop() {
       sum += nn[i] * nn[i];
   return sum; }
 \end{ffcode}
-\caption{Imperative style.}
+\figcap{Imperative style.}
 \label{fig:moller-loop}
 \end{subfigure}
 \hfill
@@ -55,14 +55,14 @@ public long map() {
     .sum();
 }
 \end{ffcode}
-\caption{Functional style, using a stream pipeline.}
+\figcap{Functional style, using a stream pipeline.}
 \label{fig:moller-stream}
 \end{subfigure}
-\caption{Two variants of computing sums of even squares suggested by \citet{moller2020eliminating}.}
+\figcap{Two variants of computing sums of even squares suggested by \citet{moller2020eliminating}.}
 \end{figure*}
 
 \begin{table}
-\caption{The ``S/L'' column contains the time taken by the code of \cref{fig:moller-stream} (stream) divided by the time taken by the code of \cref{fig:moller-loop} (loop), for the corresponding version of the JVM.}
+\figcap{The ``S/L'' column contains the time taken by the code of \cref{fig:moller-stream} (stream) divided by the time taken by the code of \cref{fig:moller-loop} (loop), for the corresponding version of the JVM.}
 \input{map-loop-by-JVMs/table.tex}
 \label{tab:moller-jvms}
 \end{table}
@@ -107,7 +107,7 @@ The results presented in \cref{tab:streamliner-jvms} confirm positive effect in 
 At the same time, latest versions experience performance degradation for some benchmarks.
 
 \begin{table}
-\caption{The optimization effect of \streamliner{} when measured by a few different versions of Zulu JVM, dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
+\figcap{The optimization effect of \streamliner{} when measured by a few different versions of Zulu JVM, dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
 \input{streamliner-by-jvms/table.tex}
 \label{tab:streamliner-jvms}
 \end{table}
@@ -128,7 +128,7 @@ public long map() {
     .map(d -> d * 7)
     .sum(); }
 \end{ffcode}
-\caption{Benchmark implemented with Java streams.}
+\figcap{Benchmark implemented with Java streams.}
 \label{fig:megamorphic-stream}
 \end{subfigure}
 \hfill
@@ -140,15 +140,15 @@ public long loop() {
     acc += nn[i]*1*2*3*4*5*6*7;
   return acc; }
 \end{ffcode}
-\caption{Benchmark implemented with a for loop.}
+\figcap{Benchmark implemented with a for loop.}
 \label{fig:megamorphic-loop}
 \end{subfigure}
-\caption{Two variants of the ``megamorphic'' benchmark suggested by \citet{moller2020eliminating}.}
+\figcap{Two variants of the ``megamorphic'' benchmark suggested by \citet{moller2020eliminating}.}
 \label{fig:megamorphic}
 \end{figure*}
 
 \begin{table}
-\caption{The time taken by the code of \cref{fig:megamorphic-stream} (megamorphic stream) divided by the time taken by the code of \cref{fig:megamorphic-loop} (megamorphic loop), for the corresponding version of the JVM.}
+\figcap{The time taken by the code of \cref{fig:megamorphic-stream} (megamorphic stream) divided by the time taken by the code of \cref{fig:megamorphic-loop} (megamorphic loop), for the corresponding version of the JVM.}
 \input{megamorphic-by-JVMs/table.tex}
 \label{tab:megamorphic-jvms}
 \end{table}
@@ -182,7 +182,7 @@ public int slower() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\caption{Benchmark implemented with \texttt{flatMap()}.}
+\figcap{Benchmark implemented with \texttt{flatMap()}.}
 \label{fig:flatMap-flatMap}
 \end{subfigure}
 \hfill
@@ -196,15 +196,15 @@ public int faster() {
     .sum();
 }
 \end{ffcode}
-\caption{Benchmark implemented with \texttt{mapMulti()}.}
+\figcap{Benchmark implemented with \texttt{mapMulti()}.}
 \label{fig:flatMap-mapMulti}
 \end{subfigure}
-\caption{Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
+\figcap{Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
 \label{fig:flatMap}
 \end{figure*}
 
 \begin{table}
-\caption{The time taken by the code of \cref{fig:flatMap-flatMap} (\ff{flatMap()}) divided by the time taken by the code of \cref{fig:flatMap-mapMulti} (\ff{mapMulti()}), for the corresponding version of the JVM.}
+\figcap{The time taken by the code of \cref{fig:flatMap-flatMap} (\ff{flatMap()}) divided by the time taken by the code of \cref{fig:flatMap-mapMulti} (\ff{mapMulti()}), for the corresponding version of the JVM.}
 \input{mapMulti-flatMap-by-JVMs/table.tex}
 \label{tab:flatMap}
 \end{table}
@@ -227,7 +227,7 @@ public int map() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\caption{Benchmark implemented with \texttt{map()}.}
+\figcap{Benchmark implemented with \texttt{map()}.}
 \label{fig:mapMulti-map}
 \end{subfigure}
 \hfill
@@ -240,15 +240,15 @@ public int loop() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\caption{Benchmark implemented with \texttt{mapMulti()}.}
+\figcap{Benchmark implemented with \texttt{mapMulti()}.}
 \label{fig:mapMulti-mapMulti}
 \end{subfigure}
-\caption{Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
+\figcap{Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
 \label{fig:mapMulti}
 \end{figure*}
 
 \begin{table}
-\caption{The time taken by the code of \cref{fig:mapMulti-map} (\ff{map()}) divided by the time taken by the code of \cref{fig:mapMulti-mapMulti} (\ff{mapMulti()}), for the corresponding version of the JVM.}
+\figcap{The time taken by the code of \cref{fig:mapMulti-map} (\ff{map()}) divided by the time taken by the code of \cref{fig:mapMulti-mapMulti} (\ff{mapMulti()}), for the corresponding version of the JVM.}
 \input{map-mapMulti-by-JVMs/table.tex}
 \label{tab:mapMulti}
 \end{table}
