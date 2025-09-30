@@ -177,8 +177,10 @@ body -> [[
       v2 -> "lambda\textdollar{}sum\textdollar{}0", v3 -> "(I)I", v4 -> Q.false ]],
     t5 -> [[ @ -> @.type, v0 -> "(I)I" ]] ]],
   i2 -> [[
-    @ -> @.instruction.invokeinterface, v0 -> "java/util/stream/IntStream", v1 -> "map",
-    v2 -> "(Ljava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;", v3 -> Q.true ]]
+    @ -> @.instruction.invokeinterface,
+      v0 -> "java/util/stream/IntStream", v1 -> "map",
+    v2 -> |"(Ljava/util/function/IntUnaryOperator;)|
+      |Ljava/util/stream/IntStream;"|, v3 -> Q.true ]]
 ]]
 \end{phiquation*}
 \figcap{The \(\varphi\)-expression representing the \ff{map(x->x*x)} lambda call on the \ff{Stream} interface.}
