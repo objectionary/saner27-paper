@@ -165,20 +165,21 @@ body -> [[
     @ -> Q.opcode.invokedynamic,
     v0 -> "applyAsInt",
     v1 -> "()Ljava/util/function/IntUnaryOperator;",
-    h2 -> [[ @ -> Q.handle, v0 -> 6, v1 -> "java/lang/invoke/LambdaMetafactory",
+    h2 -> [[ @ -> Q.handle, v0 -> 6,
+      v1 -> "java/lang/invoke/LambdaMetafactory",
       v2 -> "metafactory",
       v3 -> |"(Ljava/lang/invoke/MethodHandles\textdollar{}Lookup;|
         |Ljava/lang/String;Ljava/lang/invoke/MethodType;|
         |Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;|
         |Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;"|,
-        v4 -> Q.false ]],
+      v4 -> Q.false ]],
     t3 -> [[ @ -> Q.type, v0 -> "(I)I" ]],
     h4 -> [[ @ -> Q.handle, v0 -> 6, v1 -> "Numbers",
       v2 -> "lambda\textdollar{}sum\textdollar{}0", v3 -> "(I)I", v4 -> Q.false ]],
     t5 -> [[ @ -> @.type, v0 -> "(I)I" ]] ]],
   i2 -> [[
     @ -> @.instruction.invokeinterface,
-      v0 -> "java/util/stream/IntStream", v1 -> "map",
+    v0 -> "java/util/stream/IntStream", v1 -> "map",
     v2 -> |"(Ljava/util/function/IntUnaryOperator;)|
       |Ljava/util/stream/IntStream;"|, v3 -> Q.true ]]
 ]]
