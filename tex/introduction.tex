@@ -5,7 +5,7 @@ The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}} introduced in 
 However, it relies heavily on virtual calls to temporary objects.
 Consequently, streams may work slower than procedural imperative loops~\citep{khatchadourian2020study}.
 
-Stream fusion may help by reducing the number of stream steps and, consequently, the number of virtual calls~\citep{hirzel2014catalog}.
+Stream fusion may help by reducing the number of stream stages and, consequently, the number of virtual calls~\citep{hirzel2014catalog}.
 For example, the following Java stream pipeline:
 
 \begin{ffcode}
@@ -16,7 +16,7 @@ var s = IntStream.of(nn) (*@\label{ln:stream-start}@*)
   .sum(); (*@\label{ln:stream-end}@*)
 \end{ffcode}
 
-May be optimized by joining two |map()| steps into one:
+May be optimized by joining two |map()| stages into one:
 
 \begin{ffcode}
 var s = IntStream.of(nn)
@@ -41,7 +41,7 @@ Our experiements demonstrated that the unrolling of short stream pipelines by th
 
 In Java 16, the Stream API was extended with the |mapMulti()| method, which works similarly to |flatMap|, but is an order of magnitude faster.
 We implemented stream \emph{fusion} by combining pairs of |map()| and |filter()| into |mapMulti()|.
-We don't replace streams with loops but merge multiple streaming steps into a single one.
+We don't replace streams with loops but merge multiple streaming stages into a single one.
 The snippet at the lines \ref{ln:stream-start}--\ref{ln:stream-end} would look like this, after our optimization:
 
 \begin{ffcode}

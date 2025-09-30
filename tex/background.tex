@@ -260,7 +260,7 @@ public int loop() {
 When |mapMulti()| was introduced, its performance was comparable to that of |map()| and |filter()| methods.
 However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| performs several times faster than |map()|.
 
-Older JVMs implemented |mapMulti()| as just another combination of map/filter steps.
+Older JVMs implemented |mapMulti()| as just another combination of map/filter stages.
 Modern JDKs recognize the single-push pattern and eliminate all the stage-chaining overhead.
 
 Moreover, HotSpot's C2 compiler in JDK 8/9/11 had strict inlining budgets (max bytecode size, call-depth).
