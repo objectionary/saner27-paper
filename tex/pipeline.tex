@@ -4,10 +4,10 @@
 Our bytecode-to-bytecode optimization pipeline consists of a few procedures:
 \begin{enumerate}
 \item Transform bytecode |.class| files to \phic{} expressions;
-\item Rewrite |invokedynamic|+|invokevirtual| pairs into |map| and |filter| pseudo-opcodes;
-\item Rewrite |map| and |filter| opcodes into a |distill| pseudo-opcode;
-\item Repeatedly rewrite two consecutive |distill| opcodes into one;
-\item Rewrite |distill| into |mapMulti| opcode;
+\item Rewrite |invokedynamic|+|invokevirtual| pairs into |map| and |filter| pseudo-instructions;
+\item Rewrite |map| and |filter| instructions into a |distill| pseudo-instruction;
+\item Repeatedly rewrite two consecutive |distill| instructions into one;
+\item Rewrite |distill| into |mapMulti| instruction;
 \item Transform \phic{} expressions back to bytecode |.class| files.
 \end{enumerate}
 In this Section, we explain each step in detail.
@@ -144,9 +144,14 @@ Every bytecode instruction maps to a formation with the \(\varphi\) attribute at
   they are part of the formation attached to the |body| attribute in the formation attached to the |j$lambda$sum$0| attribute.
 Parameterized instructions, like |ILOAD|, have parameters as attributes with data or formations attached to them.
 
+The dispatches attached to the \(\varphi\) attributes help us identify the semantic of each formation.
+They may be treated as formation qualifiers.
+For example, if $@.class$ is attached to the \(\varphi\) attribute, we know that the formation represents a Java class.
+Similarly, if $@.method$ is attached, the formation describes a Java method.
+
 We prepend Java class, method, and variable names, like |Numbers| and |sum|, with the |j$| prefix in order to distinguish them from bytecode-specific attributes like |body|, |access|, and |descriptor|.
 
-\subsection{Opcodes to Pseudo-Opcodes}
+\subsection{Instructions to Pseudo-Instructions}
 
 Java compiler translates lambda expressions to a pair of instructions: |invokedynamic| and |invokeinterface|~\citep{rose2009bytecodes}.
 The |invokedynamic| instruction requires the JVM in runtime to create a new single-method class, an instance of a ``functional'' interface,
@@ -168,7 +173,7 @@ body -> [[
     h4 -> [[ @ -> Q.handle, v0 -> 6, v1 -> "Numbers", v2 -> "lambda\textdollar{}sum\textdollar{}0", v3 -> "(I)I", v4 -> Q.false ]],
     t5 -> [[ @ -> @.type, v0 -> "(I)I" ]] ]],
   i2 -> [[
-    @ -> @.opcode.invokeinterface, v0 -> "java/util/stream/IntStream", v1 -> "map",
+    @ -> @.instruction.invokeinterface, v0 -> "java/util/stream/IntStream", v1 -> "map",
     v2 -> "(Ljava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;", v3 -> Q.true ]]
 ]]
 \end{phiquation*}
@@ -190,11 +195,16 @@ The first one of type |IntStream| and the second one of the class just pushed to
 The call is made to the method |map()| with a single argument.
 The |map()| function is supposed to put an instance of |IntStream| on stack when finished.
 
-The first step of our rewritiing pipeline is rewriting of the \(\varphi\)-expression, replacing
+We rewrite the pair of instructions with a single $Q.hone.lambda$ pseudo-instruction, thus simplifying further rewritings.
+Then, we rewrite $Q.hone.lambda$ pseudo-instructions with either $Q.hone.filter$ or $Q.hone.map$ pseudo-instructions.
+We preserve all important parameters of the original instructions in our pseudo-instructions.
+A parameter is important if its value depends on the context.
+Some parameters are constants and that's why don't need to be present in pseudo-instructions.
+For example, the name of the |LambdaMetafactory| class and its call-site details are always the same in all |invokedynamic| instructions.
+By replacing original byte instructions with pseudo-instructions we reduce the complexity of \(\varphi\)-expressions.
 
 \subsection{\texttt{map} and \texttt{filter} to \texttt{distill}}
 
-\tbd{Explain it.}
 
 \subsection{Fuse Pairs of \texttt{distill}}
 
