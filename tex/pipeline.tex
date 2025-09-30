@@ -235,12 +235,11 @@ The method calls the existing static method and then, according to the returned 
 \begin{subfigure}[t]{0.47\linewidth}
 \begin{ffcode}
 static int map$0(int x) {
-  // the original code that maps
-  return y;
+  x = x + 1; // for example
+  return x;
 }
-static void (*@\highlight{distill\textdollar{}0}@*)(
-  int x, Consumer c) {
-  c.accept(map$0(x));
+static void (*@\highlight{distill\textdollar{}0}@*)(int x) {
+  x = map$0(x);
 }
 \end{ffcode}
 \figcap{Mapping.}
@@ -250,13 +249,10 @@ static void (*@\highlight{distill\textdollar{}0}@*)(
 \begin{subfigure}[t]{0.47\linewidth}
 \begin{ffcode}
 static boolean filter$0(int x) {
-  // the original filtering code
-  return true;
+  return x > 42; // for example
 }
-static void (*@\highlight{distill\textdollar{}0}@*)(
-  int x, Consumer c) {
+static void (*@\highlight{distill\textdollar{}0}@*)(int x) {
   if (!filter$0(x)) return;
-  c.accept(x);
 }
 \end{ffcode}
 \figcap{Filtering.}
@@ -274,6 +270,7 @@ A stream pipeline that consists of only |map()| and |filter()| stages rewrites t
 \subsection{Merge Pairs of \texttt{distill}}
 
 Three distill stages in a stream pipeline may be merged into one stage by a concatenation of the bodies of their lambda expressions.
+
 % IntStream.of(NN)
 %   .distill((x) -> {
 %     x = $map(x);
