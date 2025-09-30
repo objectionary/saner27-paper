@@ -210,7 +210,7 @@ We rewrite the pair of instructions with a single $Q.hone.lambda$ pseudo-instruc
 Then, we rewrite $Q.hone.lambda$ pseudo-instructions with either $Q.hone.filter$ or $Q.hone.map$ pseudo-instructions.
 We preserve all important parameters of the original instructions in our pseudo-instructions.
 A parameter is important if its value depends on the context.
-Some parameters are constants and that's why don't need to be present in pseudo-instructions.
+Some parameters are constant and that's why don't need to be present in pseudo-instructions.
 For example, the name of the |LambdaMetafactory| class and its call-site details are always the same in all |invokedynamic| instructions.
 By replacing original byte instructions with pseudo-instructions we reduce the complexity of \(\varphi\)-expressions.
 
