@@ -95,15 +95,15 @@ private static int lambda$sum$0(int);
 \hfill
 \begin{subfigure}[t]{0.31\linewidth}
 \begin{phiquation*}
-[[ |Numbers| -> [[
+[[ |j-Numbers| -> [[
   @ -> Q.class,
   version -> 61,
   access -> 33,
   supername -> "java/lang/Object",
   interfaces -> [[ ]],
-  |-init| -> [[...]],
-  sum -> [[...]],
-  |lambda-sum-0| -> [[
+  |j-init| -> [[...]],
+  |j-sum| -> [[...]],
+  |j-lambda-sum-0| -> [[
     @ -> Q.method,
     access -> 4106,
     descriptor -> "(I)I",
@@ -124,7 +124,8 @@ private static int lambda$sum$0(int);
 \end{figure*}
 
 Every bytecode instruction maps to a formation with the \(\varphi\) attribute attached to a relevant dispatch.
-\Cref{fig:jeo-3} shows how we represent four bytecode instructions by four formations.
+\Cref{fig:jeo-3} shows how we represent four bytecode instructions by four formations:
+  they are part of the formation attached to the |body| attribute in the formation attached to the |j-lambda\$sum\$0| attribute.
 Parameterized instructions, like |ILOAD|, have parameters as attributes with data or formations attached to them.
 
 \subsection{Opcodes to Pseudo-Opcodes}
