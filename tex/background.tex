@@ -37,7 +37,7 @@ However, modern JVMs are different.
 \begin{ffcode}
 public long loop() {
   long sum = 0L;
-  for (int i = 0; i < nn.length; ++i)
+  for (int i=0; i<nn.length; ++i)
     if (nn[i] % 2 == 0)
       sum += nn[i] * nn[i];
   return sum; }
