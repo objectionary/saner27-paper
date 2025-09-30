@@ -255,7 +255,8 @@ static boolean filter$0(int x) {
 }
 static void (*@\highlight{distill\textdollar{}0}@*)(
   int x, Consumer c) {
-  if (filter$0(x)) c.accept(x);
+  if (!filter$0(x)) return;
+  c.accept(x);
 }
 \end{ffcode}
 \figcap{Filtering.}
@@ -272,8 +273,23 @@ A stream pipeline that consists of only |map()| and |filter()| stages rewrites t
 
 \subsection{Merge Pairs of \texttt{distill}}
 
-Two distill stages in a stream pipeline may be merged into one stage.
+Three distill stages in a stream pipeline may be merged into one stage by a concatenation of the bodies of their lambda expressions.
+% IntStream.of(NN)
+%   .distill((x) -> {
+%     x = $map(x);
+%   })
+%   .distill((x) -> {
+%     if (!$filter(x)) return;
+%   })
+%   .distill((x) -> {
+%     x = $map(x);
+%   })
 
+%   .distill((x) -> {
+%     x = $map(x);
+%     if (!$filter(x)) return;
+%     x = $map(x);
+%   })
 
 \subsection{\texttt{distill} to \texttt{mapMulti}}
 
