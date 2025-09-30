@@ -2,11 +2,11 @@
 % SPDX-License-Identifier: MIT
 
 \PassOptionsToPackage{usenames,dvipsnames}{xcolor}
-\documentclass[a4paper,UKenglish]{lipics-v2021}
+\documentclass{lipics-v2021}
 \makeatletter\let\@authorsaddresses\@empty\makeatother
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{natbib}
+\usepackage[numbers]{natbib}
 \usepackage{href-ul}
 \usepackage{tabularx}
 \usepackage{tcolorbox}
@@ -28,7 +28,6 @@
 \usepackage[shortlabels]{enumitem} % for changing labes in "enumerate"
 \usepackage[capitalize,nameinlink]{cleveref} % must stay last!
 \newcommand\anon[1]{#1}
-\renewcommand\emph[1]{\textit{#1}} % to prevent a weird bug coming from some of the packages above
 
 % \acmBooktitle{untitled}
 \title{Stream Fusion via \texttt{mapMulti}, in Java~16}
@@ -104,9 +103,7 @@
 \sctn{Discussion}{discussion}
 \sctn{Conclusion}{conclusion}
 
-% \bibliographystyle{ACM-Reference-Format}
-% \bibliographystyle{plainurl}
-% \bibliography{bibliography/main}
-\vfill\eject
+\bibliographystyle{plainurl}
+\bibliography{bibliography/main}
 
 \end{document}
