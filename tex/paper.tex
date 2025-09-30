@@ -2,7 +2,7 @@
 % SPDX-License-Identifier: MIT
 
 \PassOptionsToPackage{usenames,dvipsnames}{xcolor}
-\documentclass[sigplan,nonacm,review]{acmart}
+\documentclass[a4paper,UKenglish]{lipics-v2021}
 \makeatletter\let\@authorsaddresses\@empty\makeatother
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -12,6 +12,7 @@
 \usepackage{tcolorbox}
 \usepackage{naive-ebnf}
 \usepackage{nameref}
+\usepackage{booktabs}
 \usepackage{multicol}
 \usepackage{textcomp}
 \usepackage{semantic}
@@ -26,29 +27,34 @@
 \usepackage{csquotes}
 \usepackage[shortlabels]{enumitem} % for changing labes in "enumerate"
 \usepackage[capitalize,nameinlink]{cleveref} % must stay last!
+\newcommand\anon[1]{#1}
 \renewcommand\emph[1]{\textit{#1}} % to prevent a weird bug coming from some of the packages above
 
-\acmBooktitle{untitled}
+% \acmBooktitle{untitled}
 \title{Stream Fusion via \texttt{mapMulti}, in Java~16}
 \date{\today}
 
-\author{Yegor Bugayenko}
-\orcid{0000-0001-6370-0678}
-\email{yegor256@gmail.com}
-\affiliation{Huawei\city{Shenzhen}\country{China}}
-\affiliation{Innopolis University\city{Moscow}\country{Russia}}
+\author{Yegor Bugayenko}{Huawei, Shenzhen, Country}{yegor256@gmail.com}{0000-0001-6370-0678}{}
+\author{Maxim Trunnikov}{Huawei, Shenzhen, Country}{mtrunnikov@gmail.com}{0000-0001-8545-4797}{}
+\author{Vladimir Zakharov}{Huawei, Shenzhen, Country}{volodya.lombrozo@gmail.com}{0009-0007-2420-5675}{}
 
-\author{Maxim Trunnikov}
-\orcid{0000-0001-8545-4797}
-\email{mtrunnikov@gmail.com}
-\affiliation{Huawei\city{Moscow}\country{Russia}}
+% \author{Yegor Bugayenko}
+% \orcid{0000-0001-6370-0678}
+% \email{yegor256@gmail.com}
+% \affiliation{Huawei\city{Shenzhen}\country{China}}
+% \affiliation{Innopolis University\city{Moscow}\country{Russia}}
 
-\author{Vladimir Zakharov}
-\orcid{0009-0007-2420-5675}
-\email{volodya.lombrozo@gmail.com}
-\affiliation{Huawei\city{Moscow}\country{Russia}}
+% \author{Maxim Trunnikov}
+% \orcid{0000-0001-8545-4797}
+% \email{mtrunnikov@gmail.com}
+% \affiliation{Huawei\city{Moscow}\country{Russia}}
 
-\ccsdesc[100]{Object-Oriented Programming}
+% \author{Vladimir Zakharov}
+% \orcid{0009-0007-2420-5675}
+% \email{volodya.lombrozo@gmail.com}
+% \affiliation{Huawei\city{Moscow}\country{Russia}}
+
+% \ccsdesc[100]{Object-Oriented Programming}
 \keywords{Java, Object-Oriented Programming, Object Calculus}
 
 \setlength{\footskip}{16pt}
@@ -65,7 +71,10 @@
 \definecolor{rgbTerminals}{RGB}{0,0,128}
 \renewcommand\EbnfTerminal[1]{\textcolor{rgbTerminals}{#1}}
 
-\newcommand\figcap[1]{\Description{#1}\caption{#1}}
+\newcommand\figcap[1]{%
+  % \Description{#1}%
+  \caption{#1}%
+}
 
 \newcommand\highlight[1]{\textbf{#1}}
 
@@ -74,11 +83,10 @@
 \AtEndPreamble{\newtheorem{axiom}[theorem]{Axiom}}
 
 \begin{document}
-\raggedbottom
-
-\input{tex/abstract}
 
 \maketitle
+
+\input{tex/abstract}
 
 \newcommand\sctn[2]{
   \section{#1}
@@ -93,8 +101,9 @@
 \sctn{Discussion}{discussion}
 \sctn{Conclusion}{conclusion}
 
-\bibliographystyle{ACM-Reference-Format}
-\bibliography{bibliography/main}
+% \bibliographystyle{ACM-Reference-Format}
+% \bibliographystyle{plainurl}
+% \bibliography{bibliography/main}
 \vfill\eject
 
 \end{document}

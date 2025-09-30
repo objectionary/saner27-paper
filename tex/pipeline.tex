@@ -12,6 +12,9 @@ Our bytecode-to-bytecode optimization pipeline consists of a few procedures:
 \end{enumerate}
 In this Section, we explain each step in detail.
 
+For the sake of brevity, the description that follows intentionally skip some implementation details.
+They may be discovered
+
 \subsection{\phic{}}
 
 The full version of \phic{} was introduced by \citet{bugayenko2021eolang}.
@@ -254,9 +257,10 @@ The difference between mapping and filtering disappears.
 Now, they both are distilling operations.
 A stream pipeline that consists of only |map()| and |filter()| stages rewrites to a pipeline of several distill stages.
 
-\subsection{Fuse Pairs of \texttt{distill}}
+\subsection{Merge Pairs of \texttt{distill}}
 
-\tbd{Explain it.}
+Two distill stages in a stream pipeline may be merged into one stage.
+
 
 \subsection{\texttt{distill} to \texttt{mapMulti}}
 
