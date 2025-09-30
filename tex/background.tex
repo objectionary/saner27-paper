@@ -13,8 +13,8 @@ Each |map()| and |filter()| operation creates a new stream stage with its own in
 For a simple sum of five squares, the stream pipeline invokes the lambda function five times, plus additional overhead from stream machinery:
 
 \begin{ffcode}
-var nn = {1, 2, 3, 4, 5};
-var s = IntStream.of(nn)
+var NN = {1, 2, 3, 4, 5};
+var s = IntStream.of(NN)
   .map(x -> x * x)
   .sum();
 \end{ffcode}
@@ -23,8 +23,8 @@ This algorithm may be re-written as an imperative loop that doesn't use virtual 
 
 \begin{ffcode}
 var s = 0;
-for (i=0; i < nn.length; i++)
-  s += nn[i] * nn[i];
+for (i=0; i < NN.length; i++)
+  s += NN[i] * NN[i];
 \end{ffcode}
 
 Performance advantages of the imperative solution were obvious in earlier JVMs.
@@ -37,9 +37,9 @@ However, modern JVMs are different.
 \begin{ffcode}
 public long loop() {
   long sum = 0L;
-  (*@\highlight{for}@*) (int i=0; i<nn.length; ++i)
-    if (nn[i] % 2 == 0)
-      sum += nn[i] * nn[i];
+  (*@\highlight{for}@*) (int i=0; i<NN.length; ++i)
+    if (NN[i] % 2 == 0)
+      sum += NN[i] * NN[i];
   return sum;
 }
 \end{ffcode}
@@ -50,7 +50,7 @@ public long loop() {
 \begin{subfigure}[t]{0.45\linewidth}
 \begin{ffcode}
 public long map() {
-  return IntStream.of(nn)
+  return IntStream.of(NN)
     .(*@\highlight{filter}@*)(x -> x % 2 == 0)
     .(*@\highlight{map}@*)(x -> x * x)
     .(*@\highlight{sum}@*)();
@@ -77,7 +77,7 @@ Moreover, the latest JVMs calculate the sum of even numbers faster when using a 
 
 We used JMH with 10 warming-up and 10 measuring iterations.
 The measurement error in each test was less than 1\%.
-The size of the |nn| array was 100 million.
+The size of the |NN| array was 100 million.
 The duration of each measurement was between 10 and 100 milliseconds.
 
 In all our measurement experiments we used JVMs installable via SdkMan%
@@ -119,7 +119,7 @@ At the same time, latest versions experience performance degradation for some be
 \begin{subfigure}[t]{0.45\linewidth}
 \begin{ffcode}
 public long map() {
-  return IntStream.of(nn)
+  return IntStream.of(NN)
     .map(d -> d * 1)
     .map(d -> d * 2)
     .map(d -> d * 3)
@@ -138,8 +138,8 @@ public long map() {
 \begin{ffcode}
 public long loop() {
   long acc = 0;
-  for (int i=0; i<nn.length; i++)
-    acc += nn[i]*1*2*3*4*5*6*7;
+  for (int i=0; i<NN.length; i++)
+    acc += NN[i]*1*2*3*4*5*6*7;
   return acc;
 }
 \end{ffcode}
@@ -180,7 +180,7 @@ Beyond that, it often gives up because the intermediate representation becomes t
 \begin{subfigure}[t]{0.45\linewidth}
 \begin{ffcode}
 public int slower() {
-  return Stream.of(nn)
+  return Stream.of(NN)
     .(*@\highlight{flatMap}@*)(
       d -> Stream.of(d * d))
     .mapToInt(Integer::intValue)
@@ -193,7 +193,7 @@ public int slower() {
 \begin{subfigure}[t]{0.45\linewidth}
 \begin{ffcode}
 public int faster() {
-  return Stream.of(nn)
+  return Stream.of(NN)
     .(*@\highlight{mapMulti}@*)(
       (d, c) -> {
         c.accept(d * d); })
@@ -227,7 +227,7 @@ However, it performs an order of magnitude slower.
 \begin{subfigure}[t]{0.45\linewidth}
 \begin{ffcode}
 public int map() {
-  return Stream.of(nn)
+  return Stream.of(NN)
     .(*@\highlight{map}@*)(d -> d * d)
     .mapToInt(Integer::intValue)
     .sum(); }
@@ -239,7 +239,7 @@ public int map() {
 \begin{subfigure}[t]{0.45\linewidth}
 \begin{ffcode}
 public int loop() {
-  return Stream.of(nn)
+  return Stream.of(NN)
     .(*@\highlight{mapMulti}@*)((d, c) ->
       { c.accept(d * d); })
     .mapToInt(Integer::intValue)
