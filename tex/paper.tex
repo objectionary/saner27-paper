@@ -28,9 +28,6 @@
 \usepackage[shortlabels]{enumitem} % for changing labes in "enumerate"
 \usepackage[capitalize,nameinlink]{cleveref} % must stay last!
 
-\newcommand\anon[1]{#1}
-
-% \acmBooktitle{untitled}
 \title{Stream Fusion via \texttt{mapMulti}, in Java~16}
 \date{\today}
 
@@ -69,14 +66,12 @@
 \keywords{Java, Object-Oriented Programming, Object Calculus}
 
 \def\trans{\mathrel{\leadsto}}
-
+\newcommand\anon[1]{#1}
 \newcommand\figcap[1]{%
   % \Description{#1}%
   \caption{#1}%
 }
-
-\newcommand\highlight[1]{\textbf{#1}}
-
+\newcommand\highlight[1]{\textcolor{orange}{\textbf{#1}}}
 \newcommand\hone{{\scshape Hone}}
 \newcommand\streamliner{{\scshape Streamliner}}
 
