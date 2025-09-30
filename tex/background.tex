@@ -181,8 +181,7 @@ Beyond that, it often gives up because the intermediate representation becomes t
 public int slower() {
   return Stream.of(nn)
     .(*@\highlight{flatMap}@*)(
-      d -> Stream.of(d * d)
-    )
+      d -> Stream.of(d * d))
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
@@ -196,9 +195,7 @@ public int faster() {
   return Stream.of(nn)
     .(*@\highlight{mapMulti}@*)(
       (d, c) -> {
-        c.accept(d * d);
-      }
-    )
+        c.accept(d * d); })
     .mapToInt(Integer::intValue)
     .sum();
 }
