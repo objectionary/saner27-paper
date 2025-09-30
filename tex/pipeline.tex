@@ -50,7 +50,8 @@ Java compiler transforms every class to a bytecode file that includes
   methods,
   and
   attributes~\citep{collberg2007empirical}.
-We scan the bytecode using ASM library\footnote{\url{https://asm.ow2.io/}} and disassemble it to a single \(\varphi\)-expression.
+We scan every bytecode file using ASM library\footnote{\url{https://asm.ow2.io/}} and disassemble them into \(\varphi\)-expressions.
+One |.class| file produces one |.phi| file.
 \Cref{fig:jeo} demonstrates how a simple Java class may be disassembled to an expression after its compilation to bytecode.
 
 \begin{figure*}
