@@ -27,6 +27,7 @@ env:
 
 paper.pdf: $(TEXS) $(TABLES) bibliography/main.bib
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error tex/paper
+	texqc paper
 
 $(SUBDIRS): by-jvms.defs
 	$(MAKE) -C $@
