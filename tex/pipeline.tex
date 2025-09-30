@@ -90,7 +90,7 @@ private static int lambda$sum$0(int);
   3: ireturn
 \end{ffcode}
 \caption{Bytecode, printed by |javap|.}
-\label{fig:jeo}
+\label{fig:jeo-2}
 \end{subfigure}
 \hfill
 \begin{subfigure}[t]{0.31\linewidth}
@@ -118,10 +118,14 @@ private static int lambda$sum$0(int);
 ]] ]]
 \end{phiquation*}
 \caption{Simplified \(\varphi\)-expression.}
-\label{fig:jeo}
+\label{fig:jeo-3}
 \end{subfigure}
 \caption{Java class after its compilation and then disassembling to \(\varphi\)-expression.}
 \end{figure*}
+
+Every bytecode instruction maps to a formation with the \(\varphi\) attribute attached to a relevant dispatch.
+\Cref{fig:jeo-3} shows how we represent four bytecode instructions by four formations.
+Parameterized instructions, like |ILOAD|, have parameters as attributes with data or formations attached to them.
 
 \subsection{Opcodes to Pseudo-Opcodes}
 
