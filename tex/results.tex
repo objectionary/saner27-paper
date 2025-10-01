@@ -3,10 +3,12 @@
 
 In order to answer RQ1 we used the same benchmark that was earlier used by \citet{moller2020eliminating}, the authors of the \streamliner{}.
 The benchmark was earlier published by \citet{biboudis2014clash}.
-We considered a few other Java benchmarks.
-The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}}
+We considered a few other Java benchmarks:
+\begin{itemize}
+\item The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}}
   was not suitable for our experiments because its version 23.11, available at the time of writing the paper,
   didn't use Stream API at all~\citep{blackburn2006dacapo}.
+\end{itemize}
 Moreover, the usage of the benchmark previously used to test the performance gain of \streamliner{}
   optimizations helps us make more reasonable conclusions about the effect of our optimization.
 
