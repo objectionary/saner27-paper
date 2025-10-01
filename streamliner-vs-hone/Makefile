@@ -26,7 +26,7 @@ table.tex: join.csv Makefile
 		echo "\begin{tabularx}{\linewidth}{X|rr|rr}"
 		echo "\toprule"
 		echo "Benchmark & \multicolumn{2}{c|}{$(JVM) $(JVM_BEFORE)} & \multicolumn{2}{c}{$(JVM) $(JVM_AFTER)} \\\\"
-		echo "  & Str & Hone & Str & Hone \\\\"
+		echo "  & \streamliner{} & \hone{} & \streamliner{} & \hone{} \\\\"
 		echo "\midrule"
 		while IFS= read -r ln; do
 			bench=$$(echo "$${ln}" | cut -f1 -d,)

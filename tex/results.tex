@@ -1,17 +1,26 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-We used the benchmark that was previously used by \streamliner{}.
+In order to answer RQ1 we used the same benchmark that was earlier used by \citet{moller2020eliminating}, the authors of the \streamliner{}.
+The benchmark was earlier published by \citet{biboudis2014clash}.
+We considered a few other Java benchmarks.
+The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}}
+  was not suitable for our experiments because its version 23.11, available at the time of writing the paper,
+  didn't use Stream API at all~\citep{blackburn2006dacapo}.
+Moreover, the usage of the benchmark previously used to test the performance gain of \streamliner{}
+  optimizations helps us make more reasonable conclusions about the effect of our optimization.
+
+
 
 Our system was Ubuntu with a 3.2GHz Intel i7.
 
 \begin{table}
-\figcap{The optimization effect of \streamliner{} (the ``Str'' column) compared with the effect of our method (the ``Hone'' column) when measured by two versions of Zulu JVM; each number is calculated dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
+\figcap{The optimization effect of \streamliner{} (the ``\streamliner{}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
 \input{streamliner-vs-hone/table.tex}
 \label{tab:streamliner-hone}
 \end{table}
 
-\tbd{Figure X} shows groups of vertical bars for each test snippet:
+\Cref{tab:streamliner-hone} shows groups of vertical bars for each test snippet:
   1) the baseline with loops,
   2) the same algorithm via Stream API,
   3) after stream unrolling by \streamliner, and
@@ -22,9 +31,6 @@ Our system was Ubuntu with a 3.2GHz Intel i7.
   2) with Stream API,
   3) after stream unrolling by \streamliner, and
   4) after stream fusion by us.
-
-% DaCapo benchmark is not using Stream API at all.
-% https://github.com/dacapobench/dacapobench
 
 \tbd{Here we explain how we optimized Kafka}
 
