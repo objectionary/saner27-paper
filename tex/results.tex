@@ -11,7 +11,7 @@ We show its entire code in \cref{fig:clash}.
 allMatch:
 IntStream.of(v)
   .allMatch(
-    x -> x<10);
+    x -> x < 10);
 
 sum:
 IntStream.of(v)
@@ -19,14 +19,14 @@ IntStream.of(v)
 
 sumOfSquares:
 IntStream.of(v)
-  .map(d -> d*d)
+  .map(d -> d * d)
   .sum();
 
 sumOfSquaresEven:
 IntStream.of(v)
   .filter(
-    x -> x%2==0)
-  .map(x -> x*x)
+    x -> x%2 == 0)
+  .map(x -> x * x)
   .sum();
 \end{ffcode}
 \columnbreak
