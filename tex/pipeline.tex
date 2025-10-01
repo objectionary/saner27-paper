@@ -268,7 +268,7 @@ The difference between mapping and filtering disappears.
 Now, they both are distilling operations.
 A stream pipeline that consists of only |map()| and |filter()| stages rewrites to a pipeline of only distill stages.
 
-\subsection{Merge Pairs of \texttt{distill}}
+\subsection{Merge Pairs of $Q.distill$}
 
 A pair of any two distill stages staying next to each other in a stream pipeline may be merged into one stage.
 We do this by a concatenation of their lambda expression bodies.
@@ -309,7 +309,7 @@ IntStream.of(NN)
 \label{fig:merge}
 \end{figure*}
 
-\subsection{\texttt{distill()} to \texttt{mapMulti()}}
+\subsection{$Q.distill$ to $Q.mapMulti$}
 
 Then, we convert all $Q.distill$ pragmas into $Q.mapMulti$ pragmas by resolving types and \tbd{...}
 
