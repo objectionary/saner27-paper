@@ -120,7 +120,17 @@ It is important to notice that two benchmarks run slower after the optimization 
   while our optimization doesn't degrate their performance: |filterCount| and |filterMapCount|.
 
 In order to answer \requ{2} we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
-\tbd{Here we explain how we optimized Kafka}
+First, we made a fork of apache/kafka with tag 4.0.0.
+The project contained 992k lines of Java and 142k lines of Scala code (1.1M lines in total).
+Then we tried to build the project without any additional optimizations.
+We used AWS EC2 t3.2xlarge instance with 8 vCPUs, 32 GiB of memory and up to 5 Gibps of bandwidth.
+The entire build with running all the 31.8k tests took 120 min.
+To make the build more stable we had to disable 13 flaky unit tests.
+Then we injected our \hone{} into the |build.gradle| file of the Kafka project and run entire build again at the same machine.
+The 15k class files were processesd.
+This time build took 165 min.
+All the tests passed, no other tests are disabled.
+It's hard to tell how much performance gain we got because there are a lot of factors affecting the speed of the tests besides our optimization.
 
 We also applied our optimization to a few Java software used in the infrastructure of Huawei Cloud.
 We didn't experience any disruption of their functionality.
