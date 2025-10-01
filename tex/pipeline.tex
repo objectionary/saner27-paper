@@ -317,5 +317,7 @@ Then, we convert all $Q.distill$ pragmas into $Q.|mapMulti|$ pragmas by resolvin
 \subsection{\(\varphi\)-Expressions to Bytecode}
 
 Then, we transform pragmas to instructions.
+We may have only three pragma types: $Q.map$, $Q.filter$, and $Q.|mapMulti|$.
+Their transformation to instructions is trivial, since they contain all all the information originally present in instructions.
 
-Finally, we transform \(\varphi\)-expressions back to bytecode |.class| files.
+Finally, with the help of the ASM library, we transform \(\varphi\)-expressions back to bytecode |.class| files.
