@@ -3,21 +3,88 @@
 
 In order to answer RQ1 we used the same benchmark that was earlier used by \citet{moller2020eliminating}, the authors of the \streamliner{}.
 The benchmark was earlier published by \citet{biboudis2014clash}.
+We show its entire code in \cref{fig:clash}.
+
+\begin{figure*}
+\begin{multicols}{3}
+\begin{ffcode}
+sum():
+  return IntStream.of(v)
+    .sum();
+sumOfSquares():
+  return IntStream.of(v)
+    .map(d -> d * d)
+    .sum();
+sumOfSquaresEven():
+  return IntStream.of(v)
+    .filter(x -> x % 2 == 0)
+    .map(x -> x * x)
+    .sum();
+\end{ffcode}
+\columnbreak
+\begin{ffcode}
+megamorphicMaps():
+  return IntStream.of(v)
+    .map(d -> d * 1)
+    .map(d -> d * 2)
+    .map(d -> d * 3)
+    .map(d -> d * 4)
+    .map(d -> d * 5)
+    .map(d -> d * 6)
+    .map(d -> d * 7)
+    .sum();
+megamorphicFilters():
+  return IntStream.of(v)
+    .filter(d -> d > 1)
+    .filter(d -> d > 2)
+    .filter(d -> d > 3)
+    .filter(d -> d > 4)
+    .filter(d -> d > 5)
+    .filter(d -> d > 6)
+    .filter(d -> d > 7)
+    .sum();
+\end{ffcode}
+\columnbreak
+\begin{ffcode}
+allMatch():
+  return IntStream.of(v)
+    .allMatch(x -> x < 10);
+count():
+  return IntStream.of(v)
+    .count();
+filterCount():
+  return IntStream.of(v)
+    .filter(x -> x % 2 == 0)
+    .count();
+filterMapCount():
+  return IntStream.of(v)
+    .filter(x -> x % 2 == 0)
+    .map(x -> x * x)
+    .count();
+\end{ffcode}
+\end{multicols}
+\figcap{Java code of the benchmark that we used in our experiments.}
+\label{fig:clash}
+\end{figure*}
+
 We considered a few other Java benchmarks, however they were not suitable for our experiments:
 \begin{itemize}
-\item The SPECjbb 2015\(^\text{\textregistered}\)\footnote{\url{https://www.spec.org/jbb2015/}}
-  didn't use Stream API;
+\item The SPECjbb 2015\(^\text{\textregistered}\)
+  didn't use Stream API\footnote{\url{https://www.spec.org/jbb2015/}};
 \item The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}},
   available in version 23.11 at the time of writing the paper,
-  didn't use Stream API~\citep{blackburn2006dacapo}.
+  didn't use Stream API~\citep{blackburn2006dacapo};
 \item The Renaissance Benchmark Suite\footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
   has a benchmark that covers Stream API,
-  but its pipelines are no longer than two filtering or mapping stages.
+  but its pipelines were no longer than two filtering or mapping stages.
 \end{itemize}
 Moreover, the usage of the benchmark previously used to test the performance gain of \streamliner{}
-  optimizations helps us make more reasonable conclusions about the effect of our optimization.
+  optimizations helps us make more reasonable conclusions about the effect of our optimization
+  in comparison with \streamliner{}.
 
-Our system was Ubuntu with a 3.2GHz Intel i7.
+We ran the benchmark on two different versions of Zulu JVM using the same machine.
+The operating system was macOS Sequoia~15.7.
+The hardware was MacBook M2 Pro with 12 cores and 32Gb memory.
 
 \begin{table}
 \figcap{The optimization effect of \streamliner{} (the ``\streamliner{}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
@@ -26,7 +93,20 @@ Our system was Ubuntu with a 3.2GHz Intel i7.
 \end{table}
 
 \Cref{tab:streamliner-hone} demonstrates performance measurements that we collected with the help of JMH.
-\tbd{explain every column}
+The ``Benchmark'' has a name of the benchmark method.
+The ``\streamliner{}'' and the ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
+Numbers below 1.0 mean positive performance effect, while number above 1.0 mean negative effect.
+
+Three benchmarks don't run faster either after our optimization or the optimization of \streamliner{}: |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
+
+Two benchmarks run significantly faster after our optimization,
+  while they also run similarly fast after the optimization of \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
+
+Two benchmarks run slower after the optimization of \streamliner{},
+  while our optimization doesn't degrate their performance: |filterCount| and |filterMapCount|.
+
+We observed zero performance gain after our optimization at two benchmarks: |allMatch| and |count|.
+At the same time, the optimization of \streamliner{} make them run at least 5x faster.
 
 \tbd{Here we explain how we optimized Kafka}
 
