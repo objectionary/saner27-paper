@@ -8,59 +8,65 @@ We show its entire code in \cref{fig:clash}.
 \begin{figure*}
 \begin{multicols}{3}
 \begin{ffcode}
-sum():
-  return IntStream.of(v)
-    .sum();
-sumOfSquares():
-  return IntStream.of(v)
-    .map(d -> d * d)
-    .sum();
-sumOfSquaresEven():
-  return IntStream.of(v)
-    .filter(x -> x % 2 == 0)
-    .map(x -> x * x)
-    .sum();
+sum:
+IntStream.of(v)
+  .sum();
+
+sumOfSquares:
+IntStream.of(v)
+  .map(d -> d * d)
+  .sum();
+
+sumOfSquaresEven:
+IntStream.of(v)
+  .filter(x -> x % 2 == 0)
+  .map(x -> x * x)
+  .sum();
 \end{ffcode}
 \columnbreak
 \begin{ffcode}
-megamorphicMaps():
-  return IntStream.of(v)
-    .map(d -> d * 1)
-    .map(d -> d * 2)
-    .map(d -> d * 3)
-    .map(d -> d * 4)
-    .map(d -> d * 5)
-    .map(d -> d * 6)
-    .map(d -> d * 7)
-    .sum();
-megamorphicFilters():
-  return IntStream.of(v)
-    .filter(d -> d > 1)
-    .filter(d -> d > 2)
-    .filter(d -> d > 3)
-    .filter(d -> d > 4)
-    .filter(d -> d > 5)
-    .filter(d -> d > 6)
-    .filter(d -> d > 7)
-    .sum();
+megamorphicMaps:
+IntStream.of(v)
+  .map(d -> d * 1)
+  .map(d -> d * 2)
+  .map(d -> d * 3)
+  .map(d -> d * 4)
+  .map(d -> d * 5)
+  .map(d -> d * 6)
+  .map(d -> d * 7)
+  .sum();
+
+megamorphicFilters:
+IntStream.of(v)
+  .filter(d -> d > 1)
+  .filter(d -> d > 2)
+  .filter(d -> d > 3)
+  .filter(d -> d > 4)
+  .filter(d -> d > 5)
+  .filter(d -> d > 6)
+  .filter(d -> d > 7)
+  .sum();
 \end{ffcode}
 \columnbreak
 \begin{ffcode}
-allMatch():
-  return IntStream.of(v)
-    .allMatch(x -> x < 10);
-count():
-  return IntStream.of(v)
-    .count();
-filterCount():
-  return IntStream.of(v)
-    .filter(x -> x % 2 == 0)
-    .count();
-filterMapCount():
-  return IntStream.of(v)
-    .filter(x -> x % 2 == 0)
-    .map(x -> x * x)
-    .count();
+allMatch:
+IntStream.of(v)
+  .allMatch(x -> x < 10);
+
+count:
+IntStream.of(v)
+  .count();
+
+filterCount:
+IntStream.of(v)
+  .filter(x -> x % 2 == 0)
+  .count();
+
+filterMapCount:
+IntStream.of(v)
+  .filter(x -> x % 2 == 0)
+  .map(x -> x * x)
+  .count();
 \end{ffcode}
 \end{multicols}
 \figcap{Java code of the benchmark that we used in our experiments.}
