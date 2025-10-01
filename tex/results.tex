@@ -10,8 +10,6 @@ The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}}
 Moreover, the usage of the benchmark previously used to test the performance gain of \streamliner{}
   optimizations helps us make more reasonable conclusions about the effect of our optimization.
 
-
-
 Our system was Ubuntu with a 3.2GHz Intel i7.
 
 \begin{table}
@@ -20,19 +18,15 @@ Our system was Ubuntu with a 3.2GHz Intel i7.
 \label{tab:streamliner-hone}
 \end{table}
 
-\Cref{tab:streamliner-hone} shows groups of vertical bars for each test snippet:
-  1) the baseline with loops,
-  2) the same algorithm via Stream API,
-  3) after stream unrolling by \streamliner, and
-  4) after stream fusion by us.
-
-\tbd{Figure X} shows five groups of vertical bars (one for each JVM) for |megamorphicMaps| execution time:
-  1) baseline with loops,
-  2) with Stream API,
-  3) after stream unrolling by \streamliner, and
-  4) after stream fusion by us.
+\Cref{tab:streamliner-hone} demonstrates performance measurements that we collected with the help of JMH.
+\tbd{explain every column}
 
 \tbd{Here we explain how we optimized Kafka}
 
 We applied our optimization to a production system in Huawei Cloud.
-\tbd{Figure X} shows the performance boost that we experienced.
+We didn't experience any disruption of functionality.
+The integration of \hone{} was as simple as adding a few lines
+  to the |pom.xml| file (Maven build configuration) or
+  to the |build.gradle| file (Gradle build configuration).
+Programers were not required to modify their Java code anyhow.
+The optimization of their |.class| files after compilation happens automatically, as an extra step of the build pipeline.
