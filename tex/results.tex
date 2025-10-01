@@ -61,12 +61,14 @@ IntStream.of(v)
 
 filterCount:
 IntStream.of(v)
-  .filter(x -> x % 2 == 0)
+  .filter(
+    x -> x % 2 == 0)
   .count();
 
 filterMapCount:
 IntStream.of(v)
-  .filter(x -> x % 2 == 0)
+  .filter(
+    x -> x % 2 == 0)
   .map(x -> x * x)
   .count();
 \end{ffcode}
