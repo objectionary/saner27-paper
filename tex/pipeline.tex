@@ -166,7 +166,7 @@ The |invokeinterface| instruction makes a call to the method where lambda expres
 \begin{phiquation*}
 body -> [[
   i1 -> [[
-    @ -> Q.opcode.invokedynamic,
+    @ -> \highlight{\(\Phi\).opcode.invokedynamic},
     v0 -> "applyAsInt",
     v1 -> "()Ljava/util/function/IntUnaryOperator;",
     h2 -> [[ @ -> Q.handle, v0 -> 6,
@@ -182,7 +182,7 @@ body -> [[
       v2 -> "sum\textdollar{}0", v3 -> "(I)I", v4 -> Q.false ]],
     t5 -> [[ @ -> @.type, v0 -> "(I)I" ]] ]],
   i2 -> [[
-    @ -> @.instruction.invokeinterface,
+    @ -> \highlight{\(\Phi\).instruction.invokeinterface},
     v0 -> "java/util/stream/IntStream", v1 -> "map",
     v2 -> |"(Ljava/util/function/IntUnaryOperator;)|
       |Ljava/util/stream/IntStream;"|, v3 -> Q.true ]]
@@ -311,6 +311,7 @@ IntStream.of(NN)
 
 \subsection{\texttt{distill()} to \texttt{mapMulti()}}
 
+A distill
 
 \subsection{\(\varphi\)-Expressions to Bytecode}
 
