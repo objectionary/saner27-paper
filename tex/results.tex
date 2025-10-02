@@ -86,7 +86,7 @@ We considered a few other Java benchmarks, however they were not suitable for ou
   available in version 23.11 at the time of writing the paper,
   didn't use Stream API~\citep{blackburn2006dacapo};
 \item The Renaissance Benchmark Suite\footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
-  has a benchmark that covers Stream API,
+  has had a benchmark that covers Stream API,
   but its pipelines were no longer than two filtering or mapping stages.
 \end{itemize}
 Moreover, the usage of the benchmark previously used to test the performance gain of \streamliner{}
@@ -95,7 +95,7 @@ Moreover, the usage of the benchmark previously used to test the performance gai
 
 We ran the benchmark on two different versions of Zulu JVM using the same machine.
 The operating system was macOS Sequoia~15.7.
-The hardware was MacBook M2 Pro with 12 cores and 32Gb memory.
+The hardware was MacBook M2 Pro with 12 cores and 32 GiB memory.
 
 \begin{table}
 \figcap{The optimization effect of \streamliner{} (the ``\streamliner{}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
@@ -120,17 +120,16 @@ It is important to notice that two benchmarks run slower after the optimization 
   while our optimization doesn't degrate their performance: |filterCount| and |filterMapCount|.
 
 In order to answer \requ{2} we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
-First, we made a fork of apache/kafka with tag 4.0.0.
-The project contained 992k lines of Java and 142k lines of Scala code (1.1M lines in total).
-Then we tried to build the project without any additional optimizations.
-We used AWS EC2 t3.2xlarge instance with 8 vCPUs, 32 GiB of memory and up to 5 Gibps of bandwidth.
-The entire build with running all the 31.8k tests took 120 min.
-To make the build more stable we had to disable 13 flaky unit tests.
-Then we injected our \hone{} into the |build.gradle| file of the Kafka project and run entire build again at the same machine.
-The 15k class files were processesd.
-This time build took 165 min.
-All the tests passed, no other tests are disabled.
-It's hard to tell how much performance gain we got because there are a lot of factors affecting the speed of the tests besides our optimization.
+First, we have made a fork of their GitHub repository |apache/kafka|, tag 4.0.0.
+The codebase contained 992k lines of Java code and 142k lines of Scala code (1.1M lines in total).
+Then, using their existing Gradle build confiruation, we have successfully compiled the codebase making no modifications to it.
+We have used a virtual Ubuntu 24.04 machine with 8 vCPUs and 32 GiB of memory.
+Then, we ran all 31.8k unit tests, that took 120 minutes.
+In order to make the build more stable we had to disable 13 flaky unit tests: they were failing sporadically.
+Then we injected our \hone{} plugin into their |build.gradle| file and ran the entire build again at the same machine.
+Our optimization affected 15k binary |.class| files.
+This time the build took 165 minutes, because of the extra time spent by our optimizer to modify the bytecode after compilation.
+All the tests passed, no other tests were disabled.
 
 We also applied our optimization to a few Java software used in the infrastructure of Huawei Cloud.
 We didn't experience any disruption of their functionality.
