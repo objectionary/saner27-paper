@@ -1,10 +1,11 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Our method has limitations.
+Our method has limitations, some of which may be reduced in future version.
 
-We can only optimize the bytecode intended for execution on JDK 16 or higher.
+We can only optimize the bytecode intended for execution on JDK~16 or younger.
 In older versions the |Stream| interface doesn't have the |mapMulti()| method.
+The code won't work after our optimizations if it's executed by the JDK~15 or older.
 
 The optimized code may not be suitable for debugging.
 The meta information related to the compiled lines of code may either be deleted or damaged after our optimizations.
@@ -40,7 +41,7 @@ In future versions, the method may be improved to support an item to filter or m
 \subsection{Other Stream Operations}
 
 The |Stream| interface in Java 23 has 40 non-static methods.
-Some of them are \emph{terminal}, like |sum()| and |count()|, while others are \emph{intermediate}, like |map()| and |filter()|.
+Some of them are \emph{terminal} operations, like |sum()| and |count()|, while others are \emph{intermediate} operations, like |map()| and |filter()|.
 A terminal operation produces a result or side effect, while an intermediate operation transforms a stream into another stream.
 
 Our method is supposed to fuse intermediate operations only.
@@ -48,4 +49,4 @@ The |Stream| interface has 21 methods for eleven intermediate operations:
 |dropWhile()|, |filter()|, |flatMap()|, |gather()|, |limit()|, |map()|, |mapMulti()|, |peek()|, |skip()|, |sorted()|, and |takeWhile()|
 (some of them are overloaded).
 Currently, we transform only |map()| and |filter()| (with their overloaded versions).
-In future versions, the method may be extended to transform all intermediate operations.
+We don't see why in future versions the method cannot be extended to transform all intermediate operations.
