@@ -83,14 +83,14 @@ The duration of each measurement was between 10 and 100 milliseconds.
 In all our measurement experiments we used JVMs installable via SdkMan%
   \footnote{\url{https://sdkman.io/}} on macOS.
 Not all versions were available.
-For example, the 8th version of Temurin and the 24th version of Tencent JVMs didn't exist in SdkMan and that's why we didn't use them.
+For example, the eighth version of Temurin and the twenty fourth version of Tencent JVMs didn't exist in SdkMan and that's why we didn't use them.
 
-Under the hood, modern HotSpot JVMs have dramatically improved their JIT compilers and runtime machinery compared to the Java~8/9/11 era.
+Under the hood, modern HotSpot JVMs have dramatically improved their JIT compilers and runtime machinery compared to the Java~8 era.
 
 First, their inlining is more aggressive.
 In Java~8, the C2 compiler's default MaxInlineLevel was 9, limiting nested call inlining.
 By JDK~11 and later, the overall inlining budget and heuristics were refined to better handle functional patterns.
-Tiny lambdas and short stream pipeline operations are inlined and optimized into efficient loops.
+Small lambdas and short stream pipeline operations are inlined and optimized into efficient loops.
 
 Second, they improved escape analysis and scalar replacement.
 Intermediate objects created by the Stream API can now be optimized away.
@@ -161,7 +161,7 @@ We also reproduced another experiment of \citeauthor{moller2020eliminating}, pre
 All JVMs spend an order of magnitude more time executing a stream pipeline than a loop.
 
 First, HotSpot's C2 compiler only inlines methods up to a certain depth and total bytecode size.
-Each |.map| is a tiny lambda method.
+Each |.map| is a small lambda method.
 However, chaining seven of them creates a deep call tree whose aggregate bytecode footprint exceeds the inliner's default thresholds.
 Once we exceed the ``max inline levels'' budget, HotSpot stops inlining further calls.
 
@@ -170,7 +170,7 @@ Each lambda has its own call site that resolves to a specific lambda instance.
 However, when we chain seven operations, the aggregate bytecode size and call depth exceed the inliner's thresholds.
 As a result, HotSpot cannot inline the entire pipeline into a single optimized loop.
 
-HotSpot's optimization of stream pipelines (through inlining, escape analysis, and loop optimizations) is surprisingly conservative.
+HotSpot's optimization of stream pipelines (through inlining, escape analysis, and loop optimizations) is conservative.
 It works best for 2–3 simple operations.
 Beyond that, it often gives up because the intermediate representation becomes too large and complex.
 
@@ -259,15 +259,15 @@ public int loop() {
 \end{table}
 
 When |mapMulti()| was introduced, its performance was comparable to that of |map()| and |filter()| methods.
-However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| performs several times faster than |map()|.
+However, \cref{tab:mapMulti} shows that in recent versions of modern JVMs, |mapMulti()| performs a few times faster than |map()|.
 
 Older JVMs implemented |mapMulti()| as just another combination of map/filter operations.
 Modern JDKs recognize the single-push pattern and eliminate all the operation-chaining overhead.
 
-Moreover, HotSpot's C2 compiler in JDK 8/9/11 had strict inlining budgets (max bytecode size, call-depth).
+Moreover, HotSpot's C2 compiler in JDK~8 had strict inlining budgets (max bytecode size, call-depth).
 A |BiConsumer| passed to |mapMulti()| often remained as a virtual call.
 Since JDK 17+, these budgets have been raised and heuristics refined.
-As a result, the tiny lambda in |mapMulti()| gets fully inlined into the loop, thus fusing the entire pipeline.
+As a result, the small lambda in |mapMulti()| gets fully inlined into the loop, thus fusing the entire pipeline.
 Older JVMs simply would not go deep enough to inline and fuse it.
 
 % pay attention to this!

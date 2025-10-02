@@ -33,8 +33,8 @@ for (int i=0; i < nn.length; i++)
 \end{ffcode}
 
 The first ahead-of-time (AOT) bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
-It \emph{unrolls} some stream pipelines by transforming them into loops, thus completely eliminating virtual calls.
-However, this approach has several limitations.
+It \emph{unrolls} some stream pipelines by transforming them into loops, thus eliminating virtual calls.
+However, this approach has limitations.
 For example, objects may not escape from lambda methods, and streams may not be passed as method arguments.
 Moreover, even though \streamliner{} increased performance of stream pipelines in older JVMs, we couldn't reproduce similar results in JVMs newer than 17.
 Our experiements demonstrated that the unrolling of short stream pipelines by the \streamliner{} may reduce their performance in most recent JVM versions.

@@ -1,13 +1,14 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Our method has several limitations.
+Our method has limitations.
 
 We can only optimize the bytecode intended for execution on JDK 16 or higher.
 In older versions the |Stream| interface doesn't have the |mapMulti()| method.
 
 The optimized code may not be suitable for debugging.
 The meta information related to the compiled lines of code may either be deleted or damaged after our optimizations.
+In future versions we may reduce the negative effect of our bytecode transformations, but it may hardly be nigilated entirely.
 
 The optimization is hardwired to specific Stream API.
 We tested \hone{} on JDK 24.
@@ -17,7 +18,7 @@ The optimization requires more time for larger codebases.
 The extending of Kafka build by \hone{} made it longer by 45 minutes, which is 37\%.
 In future versions we plan to make it work faster, by using faster stack of technologies.
 The current version is implemented as two independent software components written in Java+XSLT and Haskell.
-Once we turn them into one software component written entirely in Haskell, \hone{} may work significantly faster.
+Once we turn them into one software component written entirely in Haskell, \hone{} may work faster.
 
 \subsection{Closures}
 
@@ -36,7 +37,7 @@ Depending on the source code, the number of closures may be different.
 Currently, all $Q.distill$ pragmas have exactly one argument, which makes them easily mergeable.
 In future versions, the method may be improved to support an item to filter or map and a variable number of closures.
 
-\subsection{Other Stream Stages}
+\subsection{Other Stream Operations}
 
 The |Stream| interface in Java 23 has 40 non-static methods.
 Some of them are \emph{terminal}, like |sum()| and |count()|, while others are \emph{intermediate}, like |map()| and |filter()|.
@@ -46,6 +47,5 @@ Our method is supposed to fuse intermediate operations only.
 The |Stream| interface has 21 methods for eleven intermediate operations:
 |dropWhile()|, |filter()|, |flatMap()|, |gather()|, |limit()|, |map()|, |mapMulti()|, |peek()|, |skip()|, |sorted()|, and |takeWhile()|
 (some of them are overloaded).
-We transform only |map()| and |filter()| (with their overloaded versions).
+Currently, we transform only |map()| and |filter()| (with their overloaded versions).
 In future versions, the method may be extended to transform all intermediate operations.
-

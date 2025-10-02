@@ -15,6 +15,7 @@
 *.xcp
 .claude/
 .DS_Store
+.eloquence/
 .idea/
 _eolang/
 _minted-main/

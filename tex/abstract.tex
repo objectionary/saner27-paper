@@ -10,7 +10,7 @@ The first bytecode-to-bytecode stream optimizer, called \streamliner{}, was intr
 In this paper, we present a similar open source software tool that implements a different stream optimization method.
 We do not unroll streams into loops.
 Instead, we replace pairs of consecutive |map()| and |filter()| calls with a single |mapMulti()| call (available since Java~16).
-Our method addresses several limitations of the approach proposed by \streamliner{}:
+Our method addresses limitations of the approach proposed by \streamliner{}:
   it is less sensitive to objects escaping from lambda functions
   and
   it does not prohibit streams from being assigned to variables and passed as arguments.
