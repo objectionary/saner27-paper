@@ -219,7 +219,7 @@ By replacing original byte instructions with pragmas we reduce the complexity of
 
 Then, we rewrite both $Q.filter$ and $Q.map$ pragmas to $Q.distill$, a new pragma.
 In this rewriting we convert both mapping and filtering to a single uniform representation.
-The $Q.distill$ pragma is an abstraction of an imaginary stream stage that expects an item and returns |void|.
+The $Q.distill$ pragma is an abstraction of an imaginary stream operation that expects an item and returns |void|.
 
 When we rewrite the $Q.map$ pragma to a $Q.distill$ pragma, we also add a new private static method to the class.
 The new method has a signature suitable for the usage in the |mapMulti()| method of the |Stream| interface.
@@ -273,7 +273,7 @@ A pipeline that consists of only $Q.map$ and $Q.filter$ rewrites to a pipeline o
 
 Then, we convert pairs of $Q.distill$ pragmas staying next to each other in a stream pipeline into a single $Q.distill$.
 We concatenate their lambda expression bodies.
-\Cref{fig:merge} demonstrates a three-stage pipeline before the merge and after it.
+\Cref{fig:merge} demonstrates a three-operation pipeline before the merge and after it.
 The functionality of the merged pragma is equivalent to the functionality of three consecutive pragmas.
 
 \begin{figure*}
@@ -290,7 +290,7 @@ IntStream.of(NN)
     (*@\highlight{x = \$map(x);}@*)
   });
 \end{ffcode}
-\figcap{Separate stages.}
+\figcap{Separate operations.}
 \label{fig:merge-before}
 \end{subfigure}
 \hfill
@@ -303,10 +303,10 @@ IntStream.of(NN)
     (*@\highlight{x = \$map(x);}@*)
   });
 \end{ffcode}
-\figcap{Merged stages.}
+\figcap{Merged operations.}
 \label{fig:merge-after}
 \end{subfigure}
-\figcap{Three stages may be merged into one by concatenating the bodies of their lambdas.}
+\figcap{Three operations may be merged into one by concatenating the bodies of their lambdas.}
 \label{fig:merge}
 \end{figure*}
 
