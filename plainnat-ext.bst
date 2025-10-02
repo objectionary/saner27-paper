@@ -300,7 +300,7 @@ FUNCTION {format.eprint}
     { "" }
     { archivePrefix empty$
         { ", arXiv:" "\href{https://arxiv.org/abs/" eprint "}{\texttt{" eprint "}}" * }
-        { ", " * archivePrefix * ":\texttt{" * eprint * "}" * }
+        { ", " * archivePrefix * ":\href{https://arxiv.org/abs/" * eprint * "}{\texttt{" * eprint * "}}" * }
       if$
       primaryClass empty$
         { }
