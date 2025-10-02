@@ -75,7 +75,7 @@ They observed that the stream approach suffered from a ``60\% performance degrad
 \cref{tab:moller-jvms} shows the data we collected: the degradation is present only in versions older than Java~11.
 Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
-We used JMH with 10 warming-up and 10 measuring iterations.
+We used JMH\footnote{\url{}} with 10 warming-up and 10 measuring iterations.
 The measurement error in each test was less than 1\%.
 The size of the |NN| array was 100 million.
 The duration of each measurement was between 10 and 100 milliseconds.
