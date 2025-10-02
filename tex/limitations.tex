@@ -3,9 +3,9 @@
 
 Our method has limitations, some of which may be reduced in future version.
 
-We can only optimize the bytecode intended for execution on JDK~16 or younger.
+We can only optimize the bytecode intended for execution with the JDK~16 or younger.
 In older versions the |Stream| interface doesn't have the |mapMulti()| method.
-The code won't work after our optimizations if it's executed by the JDK~15 or older.
+The code won't work after our optimizations if it's executed by the JVM~15 or older.
 
 The optimized code may not be suitable for debugging.
 The meta information related to the compiled lines of code may either be deleted or damaged after our optimizations.
