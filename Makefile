@@ -12,7 +12,7 @@ TABLES=$(addsuffix /table.tex,$(SUBDIRS))
 
 .PHONY: all clean test $(SUBDIRS)
 
-all: env paper.pdf
+all: env paper.pdf eloquence
 
 env:
 	@if [ "$$(uname)" != "Darwin" ]; then \

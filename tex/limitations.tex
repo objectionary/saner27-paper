@@ -1,12 +1,28 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Our method has a few limitations that make it
+Our method has several limitations.
+
+We can only optimize the bytecode intended for execution on JDK 16 or higher.
+In older versions the |Stream| interface doesn't have the |mapMulti()| method.
+
+The optimized code may not be suitable for debugging.
+The meta information related to the compiled lines of code may either be deleted or damaged after our optimizations.
+
+The optimization is hardwired to specific Stream API.
+We tested \hone{} on JDK 24.
+If the API changes in the future, the method may stop working.
+
+The optimization requires more time for larger codebases.
+The extending of Kafka build by \hone{} made it longer by 45 minutes, which is 37\%.
+In future versions we plan to make it work faster, by using faster stack of technologies.
+The current version is implemented as two independent software components written in Java+XSLT and Haskell.
+Once we turn them into one software component written entirely in Haskell, \hone{} may work significantly faster.
 
 \subsection{Closures}
 
 Our method, in its current version, can't optimize stream operations with closures.
-Consider the following Java code:
+Consider the following Java code where the lambda expression receives |mul|:
 \begin{ffcode}
 void mulAndSum(final int mul) {
   return IntStream.of(NN).map(x -> x * mul);
@@ -23,24 +39,13 @@ In future versions, the method may be improved to support an item to filter or m
 \subsection{Other Stream Stages}
 
 The |Stream| interface in Java 23 has 40 non-static methods.
-Some of them are terminal, like |sum()| and |count()|, while others are intermediate, like |map()| and |filter()|.
-Our method is supposed to fuse intermediate methods only.
+Some of them are \emph{terminal}, like |sum()| and |count()|, while others are \emph{intermediate}, like |map()| and |filter()|.
+A terminal operation produces a result or side-effect, while an intermediate operation transforms a stream into another stream.
+
+Our method is supposed to fuse intermediate operations only.
 The |Stream| interface has 21 methods for eleven intermediate operations:
 |dropWhile()|, |filter()|, |flatMap()|, |gather()|, |limit()|, |map()|, |mapMulti()|, |peek()|, |skip()|, |sorted()|, and |takeWhile()|
 (some of them are overloaded).
+We transform only |map()| and |filter()| (with their overloaded versions).
+In future versions, the method may be extended to transform all intermediate operations.
 
-In its current version, transforms only |map()| and |filter()| operations of the Stream API.
-However,
-has several other methods that may also be supported in future versions of the method.
-
-  such as |allMatch|, ||
-
-We cannot apply our optimization to bytecode that is intended for execution on JDK 15 or earlier.
-
-The optimization requires more time for larger codebases.
-\tbd{Figure X} correlates bytecode size (x-axis) with optimization time (y-axis).
-
-The optimized code may not be suitable for debugging.
-
-The optimization is hardwired to specific Stream API.
-If the API changes in the future, the method stops working.
