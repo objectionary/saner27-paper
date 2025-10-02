@@ -117,7 +117,7 @@ The reason for that is that our optimization method in its presented version
 doesn't modify |allMatch()| and |count()| operations of the Stream API.
 
 It is important to notice that two benchmarks run slower after the optimization of \streamliner{},
-  while our optimization doesn't degrate their performance: |filterCount| and |filterMapCount|.
+  while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
 
 In order to answer \requ{2} we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
 First, we have made a fork of their GitHub repository |apache/kafka|, tag 4.0.0.
