@@ -10,6 +10,7 @@ path = [
     ".gitmodules",
     ".latexmkrc",
     ".texsc",
+    ".texqc",
     "**.jpg",
     "**.json",
     "**.md",

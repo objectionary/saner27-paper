@@ -61,7 +61,7 @@ Java compiler transforms every class to a bytecode file that includes
   access flags,
   information about this tlass,
   reference to a super class,
-  list of impemented interfaces,
+  list of implemented interfaces,
   class fields,
   methods,
   and
@@ -123,8 +123,8 @@ private static int
   supername ->
     "java/lang/Object",
   interfaces -> [[ ]],
-  |j\textdollar{}object\char64init\char64| -> [[...]],
-  |j\textdollar{}sum| -> [[...]],
+  |j\textdollar{}object\char64init\char64| -> [[\dots]],
+  |j\textdollar{}sum| -> [[\dots]],
   |\highlight{j\textdollar{}sum\textdollar{}0}| -> [[
     @ -> Q.method,
     access -> 4106,
@@ -312,7 +312,7 @@ IntStream.of(NN)
 
 \subsection{$Q.distill$ Prarmas to $Q.|mapMulti|$ Pragmas}
 
-Then, we convert all $Q.distill$ pragmas into $Q.|mapMulti|$ pragmas by resolving types and \tbd{...}
+Then, we convert all $Q.distill$ pragmas into $Q.|mapMulti|$ pragmas by resolving types and \tbd{something else}.
 
 \subsection{\(\varphi\)-Expressions to Bytecode}
 

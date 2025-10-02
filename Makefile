@@ -4,6 +4,7 @@
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
 SHELL := bash
+.SECONDARY:
 
 TEXS=$(wildcard tex/*.tex)
 
@@ -26,7 +27,7 @@ env:
 	fi
 
 paper.pdf: $(TEXS) $(TABLES) bibliography/main.bib
-	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error tex/paper
+	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 	texqc paper
 
 $(SUBDIRS): by-jvms.defs

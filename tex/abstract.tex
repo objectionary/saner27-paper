@@ -11,12 +11,12 @@ In this paper, we present a similar open source software tool that implements a 
 We do not unroll streams into loops.
 Instead, we replace pairs of consecutive |map()| and |filter()| calls with a single |mapMulti()| call (available since Java~16).
 Our method addresses limitations of the approach proposed by \streamliner{}:
-  it is less sensitive to objects escaping from lambda functions
+  it is less sensitive to objects escaping from lambda functions,
   and
   it does not prohibit streams from being assigned to variables and passed as arguments.
 We compared the performance impact of our optimization with that demonstrated by \streamliner{}.
 We found that our results are better on a few benchmarks and comparable on all other benchmarks.
-We optimized Apache Kafka after compilation and executed all tests---none of them failed.
+Furthermore, we optimized Apache Kafka after compilation and executed all tests---none of them failed.
 Our optimizer was used in a few server-side software modules in Huawei Cloud without any observable disruption of their functionality.
 
 \end{abstract}
