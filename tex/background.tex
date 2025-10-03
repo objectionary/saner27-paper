@@ -195,8 +195,7 @@ public int faster() {
       (d, c) -> {
         c.accept(d * d); })
     .mapToInt(Integer::intValue)
-    .sum();
-}
+    .sum(); }
 \end{ffcode}
 \figcap{Benchmark implemented with \texttt{mapMulti()}.}
 \label{fig:flatMap-mapMulti}
