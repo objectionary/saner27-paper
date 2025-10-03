@@ -6,6 +6,7 @@ Our method has limitations, some of which may be reduced in future version.
 We can only optimize the bytecode intended for execution with the JDK~16 or younger.
 In older versions the |Stream| interface doesn't have the |mapMulti()| method.
 The code won't work after our optimizations if it's executed by the JVM~15 or older.
+In future versions of the method we can not overcome this limitation.
 
 The optimized code may not be suitable for debugging.
 The meta information related to the compiled lines of code may either be deleted or damaged after our optimizations.
@@ -14,6 +15,7 @@ In future versions we may reduce the negative effect of our bytecode transformat
 The optimization is hardwired to specific Stream API.
 We tested \hone{} on JDK 24.
 If the API changes in the future, the method may stop working.
+We may update future versions of our method according to the changes in the JDK.
 
 The optimization requires more time for larger codebases.
 The extending of Kafka build by \hone{} made it longer by 45 minutes, which is 37\%.
@@ -23,7 +25,7 @@ Once we turn them into one software component written entirely in Haskell, \hone
 
 \subsection{Closures}
 
-Our method, in its current version, can't optimize stream operations with closures, for two reasons.
+Our method, in its current version, can't optimize stream operations that use closures, for two reasons.
 \Cref{fig:closure-bytecode} illustrates them both.
 It shows stream pipeline and the bytecode it compiles to.
 The lambda expression used by the |map()| operation is using |z|, the variable available in the scope of |foo()|.
@@ -96,7 +98,7 @@ This limitation may be removed in future versions of our method.
 The rewriting rule that transforms pairs of |invokedynamic| and |invokeinterface| instructions to $Q.map$ and $Q.filter$ pragmas can be improved.
 It can grab a few preceding |ILOAD| and |ALOAD| instructions and remember their semantic.
 
-\subsection{Other Stream Operations}
+\subsection{Other Intermediate Operations}
 
 The |Stream| interface in Java 23 has 40 non-static methods.
 Some of them are \emph{terminal} operations, like |sum()| and |count()|, while others are \emph{intermediate} operations, like |map()| and |filter()|.

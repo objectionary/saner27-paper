@@ -114,7 +114,7 @@ Two benchmarks run faster after our optimization,
 We observed zero performance gain after our optimization at two benchmarks: |allMatch| and |count|.
 At the same time, the optimization of \streamliner{} make them run at least 5x faster.
 The reason for that is that our optimization method in its presented version
-doesn't modify |allMatch()| and |count()| operations of the Stream API.
+  doesn't modify |allMatch()| and |count()| operations of the Stream API.
 
 It is important to notice that two benchmarks run slower after the optimization of \streamliner{},
   while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
