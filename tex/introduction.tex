@@ -11,15 +11,15 @@ Consider the following Java stream pipeline:
 \begin{ffcode}
 var nn = new int[] {1, 1, 2, 3, 5, 8, 13};
 var s = IntStream.of(nn) (*@\label{ln:stream-start}@*)
-  .map(x -> x * x)
-  .map(x -> x + 1)
+  .map(x -> (*@\highlight{x * x}@*))
+  .map(x -> (*@\highlight{x + 1}@*))
   .sum(); (*@\label{ln:stream-end}@*)
 \end{ffcode}
 
 It may be optimized by joining two |map()| operations into one:
 
 \begin{ffcode}
-var s = IntStream.of(nn).map(x -> x * x + 1).sum();
+var s = IntStream.of(nn).map(x -> (*@\highlight{x * x + 1}@*)).sum();
 \end{ffcode}
 
 It may further be optimized by replacing the entire pipeline with an imperative loop:
