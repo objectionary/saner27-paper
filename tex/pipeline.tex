@@ -21,22 +21,20 @@ In our optimization method, we use a subset of the calculus.
 The subset includes only bindings, attributes, data, dispatches, and formations.
 The following definitions cover the entire syntax of this subset:
 
-A \textbf{binding}, ranging by \(B\), is a possibly empty ordered set of key-value pairs,
+\begin{itemize}
+\item A \textbf{binding}, ranging by \(B\), is a possibly empty ordered set of key-value pairs,
   denoted as \(k_1 \to v_1, k_2 \to v_2, \dots\), where all keys are unique.
-
-An \textbf{attribute} is an identifier that either starts with a lowercase English letter
+\item An \textbf{attribute} is an identifier that either starts with a lowercase English letter
   or equals \(\varphi\), \(\rho\), or \(\Delta\),
   for example |small-cat|.
-
-A \textbf{data} is a sequence of bytes in hexadecimal format, separated by dashes,
+\item A \textbf{data} is a sequence of bytes in hexadecimal format, separated by dashes,
   for example |34-AE-F3|.
-
-A \textbf{dispatch} consists of \(\Phi\) followed by a sequence of attributes
+\item A \textbf{dispatch} consists of \(\Phi\) followed by a sequence of attributes
   separated by dots, for example \(\Phi.|alpha|.\rho.|beta|\).
-
-A \textbf{formation}, denoted as \(\llbracket B \rrbracket\),
+\item A \textbf{formation}, denoted as \(\llbracket B \rrbracket\),
   is a binding where keys are attributes and values are either
   formations, dispatches, data, or \(\varnothing\).
+\end{itemize}
 
 Our bytecode transformation pipeline is a rewriting system.
 It consists of rewriting rules, each of which expects an input expression to match a certain pattern.
