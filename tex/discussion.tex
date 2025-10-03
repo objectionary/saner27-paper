@@ -1,7 +1,13 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-How much gain we get in Kafka tests?
+\subsection{Kafka Performance Gain}
+
+We were unable to obtain any conclusive evidence regarding the effect of our optimization.
+The total duration of all Kafka unit tests before and after the optimization remained nearly identical, with differences of less than 1\% across ten full experimental runs, each lasting more than two hours.
+At the level of individual tests, execution times fluctuated between runs: in some cases, a test took up to five times longer than in others, while in other cases it ran up to five times faster.
+This observation is consistent with the findings of \citet{georges2007statistically}, who noted that statistically rigorous evaluation of Java program performance is difficult without dedicated benchmarking tools.
+We conclude that any effect of the optimization, if present, was orders of magnitude smaller than the overall test duration.
 
 % Why results differ between JVMs?
 

@@ -171,7 +171,7 @@ HotSpot's optimization of stream pipelines (through inlining, escape analysis, a
 It works best for 2–3 simple operations.
 Beyond that, it often gives up because the intermediate representation becomes too large and complex.
 
-\subsection{\texttt{Stream::mapMulti}}
+\subsection{\texttt{Stream::mapMulti()}}
 
 \begin{figure*}
 \begin{subfigure}[t]{0.45\linewidth}
@@ -217,7 +217,7 @@ In Java~15 and earlier, it was possible to use |flatMap| for the same purpose.
 However, it performs an order of magnitude slower.
 \cref{tab:flatMap} shows that the performance gap is larger in the latest JVM versions.
 
-\subsection{\texttt{mapMulti} vs \texttt{map}}
+\subsection{\texttt{mapMulti()} vs \texttt{map()}}
 
 \begin{figure*}
 \begin{subfigure}[t]{0.45\linewidth}
@@ -265,9 +265,3 @@ A |BiConsumer| passed to |mapMulti()| often remained as a virtual call.
 Since JDK 17+, these budgets have been raised and heuristics refined.
 As a result, the small lambda in |mapMulti()| gets fully inlined into the loop, thus fusing the entire pipeline.
 Older JVMs simply would not go deep enough to inline and fuse it.
-
-% pay attention to this!
-% https://dl.acm.org/doi/pdf/10.1145/1297105.1297033
-%
-% and this:
-% https://dl.acm.org/doi/pdf/10.1145/2668930.2688820
