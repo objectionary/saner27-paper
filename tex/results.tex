@@ -1,9 +1,9 @@
 % SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-In order to answer \requ{1} we used the same benchmark that was earlier used by \citet{moller2020eliminating}, the authors of the \streamliner{}.
-The benchmark was earlier published by \citet{biboudis2014clash}.
-\cref{fig:clash} shows its entire source code without modifications.
+To answer \requ{1}, we used the same benchmark that was previously used by \citet{moller2020eliminating}, the authors of \streamliner{}.
+The benchmark was originally published by \citet{biboudis2014clash}.
+\Cref{fig:clash} shows its entire source code without modifications.
 
 \begin{figure*}
 \newcommand\bmhead[1]{\textcolor{orange}{#1}:}
@@ -78,63 +78,63 @@ IntStream.of(v)
 \label{fig:clash}
 \end{figure*}
 
-We considered a few other Java benchmarks, however they were not suitable for our experiments:
+We considered a few other Java benchmarks, but they were not suitable for our experiments:
 \begin{itemize}
 \item The SPECjbb 2015\(^\text{\textregistered}\)
-  didn't use Stream API\footnote{\url{https://www.spec.org/jbb2015/}};
+  didn't use the Stream API\footnote{\url{https://www.spec.org/jbb2015/}};
 \item The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}},
-  available in version 23.11 at the time of writing the paper,
-  didn't use Stream API~\citep{blackburn2006dacapo};
+  available in version 23.11 at the time of writing this paper,
+  didn't use the Stream API~\citep{blackburn2006dacapo};
 \item The Renaissance Benchmark Suite\footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
-  has had a benchmark that covers Stream API,
+  has a benchmark that covers the Stream API,
   but its pipelines were no longer than two filtering or mapping operations.
 \end{itemize}
-Moreover, the usage of the benchmark previously used to test the performance gain of \streamliner{}
-  optimizations helps us make more reasonable conclusions about the effect of our optimization
-  in comparison with \streamliner{}.
+Moreover, using the benchmark previously used to test the performance gain of \streamliner{}
+  optimizations helps us draw more reasonable conclusions about the effect of our optimization
+  compared to \streamliner{}.
 
 We ran the benchmark on two different versions of Zulu JVM using the same machine.
 The operating system was macOS Sequoia~15.7.
-The hardware was MacBook M2 Pro with 12 cores and 32 GiB memory.
+The hardware was a MacBook M2 Pro with 12 cores and 32 GiB of memory.
 
 \begin{table}
-\figcap{The optimization effect of \streamliner{} (the ``\streamliner{}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
+\figcap{The optimization effect of \streamliner{} (the ``\streamliner{}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated by dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
 \input{streamliner-vs-hone/table.tex}
 \label{tab:streamliner-hone}
 \end{table}
 
 \Cref{tab:streamliner-hone} demonstrates performance measurements that we collected with the help of JMH.
-The ``Benchmark'' has a name of the benchmark method.
-The ``\streamliner{}'' and the ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
-Numbers below 1.0 mean positive performance effect, while number above 1.0 mean negative effect.
+The ``Benchmark'' column contains the name of the benchmark method.
+The ``\streamliner{}'' and ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
+Numbers below 1.0 indicate a positive performance effect, while numbers above 1.0 indicate a negative effect.
 
-Three benchmarks don't run faster either after our optimization or the optimization of \streamliner{}: |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
+Three benchmarks don't run faster after either our optimization or the optimization of \streamliner{}: |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
 Two benchmarks run faster after our optimization,
-  while they also run similarly fast after the optimization of \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
-We observed zero performance gain after our optimization at two benchmarks: |allMatch| and |count|.
-At the same time, the optimization of \streamliner{} make them run at least 5x faster.
-The reason for that is that our optimization method in its presented version
-  doesn't modify |allMatch()| and |count()| operations of the Stream API.
+  and they also run similarly fast after the optimization of \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
+We observed zero performance gain after our optimization on two benchmarks: |allMatch| and |count|.
+At the same time, the optimization of \streamliner{} makes them run at least 5x faster.
+The reason is that our optimization method in its presented version
+  doesn't modify the |allMatch()| and |count()| operations of the Stream API.
 
-It is important to notice that two benchmarks run slower after the optimization of \streamliner{},
+It is important to note that two benchmarks run slower after the optimization of \streamliner{},
   while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
 
-In order to answer \requ{2} we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
-First, we have made a fork of their GitHub repository |apache/kafka|, tag 4.0.0.
+To answer \requ{2}, we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
+First, we made a fork of their GitHub repository |apache/kafka|, tag 4.0.0.
 The codebase contained 992k lines of Java code and 142k lines of Scala code (1.1M lines in total).
-Then, using their existing Gradle build configuration, we have successfully compiled the codebase making no modifications to it.
-We have used a virtual Ubuntu 24.04 machine with 8 vCPUs and 32 GiB of memory.
-Then, we ran all 31.8k unit tests, that took 120 minutes.
-In order to make the build more stable we had to disable 13 flaky unit tests: they were failing sporadically.
-Then we injected our \hone{} plugin into their |build.gradle| file and ran the entire build again at the same machine.
+Then, using their existing Gradle build configuration, we successfully compiled the codebase, making no modifications to it.
+We used a virtual Ubuntu 24.04 machine with 8 vCPUs and 32 GiB of memory.
+Then, we ran all 31.8k unit tests, which took 120 minutes.
+To make the build more stable, we had to disable 13 flaky unit tests: they were failing sporadically.
+Then we injected our \hone{} plugin into their |build.gradle| file and ran the entire build again on the same machine.
 Our optimization affected 15k binary |.class| files.
-This time the build took 165 minutes, because of the extra time spent by our optimizer to modify the bytecode after compilation.
-All the tests passed, no other tests were disabled.
+This time the build took 165 minutes because of the extra time spent by our optimizer to modify the bytecode after compilation.
+All the tests passed; no other tests were disabled.
 
-We also applied our optimization to a few Java software used in the infrastructure of Huawei Cloud.
-We didn't experience any disruption of their functionality.
+We also applied our optimization to three Java microservices used in the infrastructure of Huawei Cloud.
+We didn't experience any disruption to their functionality.
 The integration of \hone{} was as simple as adding a few lines
   to the |pom.xml| file (Maven build configuration) or
   to the |build.gradle| file (Gradle build configuration).
-Programmers were not required to modify their Java code anyhow.
-The optimization of their |.class| files after compilation happened automatically, as an extra step of the build pipeline.
+Programmers were not required to modify their Java code in any way.
+The optimization of their |.class| files after compilation happened automatically as an extra step in the build pipeline.
