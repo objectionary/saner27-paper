@@ -118,15 +118,14 @@ At the same time, latest versions experience performance degradation for some be
 \begin{ffcode}
 public long map() {
   return IntStream.of(NN)
-    .map(d -> d * 1)
-    .map(d -> d * 2)
-    .map(d -> d * 3)
-    .map(d -> d * 4)
-    .map(d -> d * 5)
-    .map(d -> d * 6)
-    .map(d -> d * 7)
-    .sum();
-}
+    .(*@\highlight{map}@*)(d -> d * 1)
+    .(*@\highlight{map}@*)(d -> d * 2)
+    .(*@\highlight{map}@*)(d -> d * 3)
+    .(*@\highlight{map}@*)(d -> d * 4)
+    .(*@\highlight{map}@*)(d -> d * 5)
+    .(*@\highlight{map}@*)(d -> d * 6)
+    .(*@\highlight{map}@*)(d -> d * 7)
+    .sum(); }
 \end{ffcode}
 \figcap{Benchmark implemented with Java streams.}
 \label{fig:megamorphic-stream}
@@ -136,7 +135,7 @@ public long map() {
 \begin{ffcode}
 public long loop() {
   long acc = 0;
-  for (int i=0; i<NN.length; i++)
+  (*@\highlight{for}@*) (int i=0; i<NN.length; i++)
     acc += NN[i]*1*2*3*4*5*6*7;
   return acc;
 }
