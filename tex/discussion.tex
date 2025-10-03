@@ -9,6 +9,12 @@ At the level of individual tests, execution times fluctuated between runs: in so
 This observation is consistent with the findings of \citet{georges2007statistically}, who noted that statistically rigorous evaluation of Java program performance is difficult without dedicated benchmarking tools.
 We conclude that any effect of the optimization, if present, was orders of magnitude smaller than the overall test duration.
 
+Apache Kafka is a widely used open-source system.
+At the time of writing, its codebase consisted of over 900,000 lines of Java code, more than 20,000 merged pull requests, 19,000 resolved issues, contributions from over 1,000 developers, and over 30,000 GitHub stars.
+In such a mature and actively developed project, it is unlikely that developers would rely on the Stream API for performance-critical data processing.
+Professional Java programmers are well aware that stream pipelines generally perform slower than imperative loops.
+Consequently, the absence of streams in performance-sensitive parts of the code explains why our optimizations yielded no measurable improvement.
+
 % Why results differ between JVMs?
 
 % Can we apply our method  of the |Stream| interface, like |distinct|, |limit|, |skip|, and |sorted|?
