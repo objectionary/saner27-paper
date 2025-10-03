@@ -156,6 +156,7 @@ Similarly, if $@.method$ is attached, the formation describes a Java method.
 We prepend Java class, method, and variable names, like |Numbers| and |sum|, with the |j$| prefix in order to distinguish them from bytecode-specific attributes like |body|, |access|, and |descriptor|.
 
 \subsection{Instructions to Pragmas}
+\label{sec:to-pragmas}
 
 Java compiler translates lambda expressions to a pair of instructions: |invokedynamic| and |invokeinterface|~\citep{rose2009bytecodes}.
 The |invokedynamic| instruction requires the JVM in runtime to create a new single-method class, an instance of a ``functional'' interface,
@@ -311,6 +312,10 @@ IntStream.of(NN)
 \end{figure*}
 
 \tbd{show how our rewriting rules look like}
+
+\tbd{what about types?}
+
+\tbd{what about primitives and types?}
 
 \subsection{$Q.distill$ Pragmas to $Q.|mapMulti|$ Pragmas}
 

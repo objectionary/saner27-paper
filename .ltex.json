@@ -1,0 +1,31 @@
+{
+  "ltex": {
+    "disabledRules": {
+      "en-US": [
+        "COMMA_PARENTHESIS_WHITESPACE",
+        "UPPERCASE_SENTENCE_START",
+        "CONSECUTIVE_SPACES",
+        "MORFOLOGIK_RULE_EN_US"
+      ]
+    },
+    "language": "en-US",
+    "latex": {
+      "commands": {
+        "\\citep{}": "ignore",
+        "\\citet{}": "vowelDummy",
+        "\\cref{}": "dummy",
+        "\\ff{}": "dummy",
+        "\\iexec{}": "ignore",
+        "\\nospell{}": "dummy",
+        "\\tbd{}": "ignore"
+      },
+      "environments": {
+        "ffcode": "ignore",
+        "ffsave": "ignore",
+        "inparaenum": "ignore",
+        "phiquation*": "ignore",
+        "phiquation": "ignore"
+      }
+    }
+  }
+}

@@ -67,3 +67,5 @@ sumOfSquaresEven
 JDKs
 HotSpot's
 inlined
+invokeinterface
+ILOAD
