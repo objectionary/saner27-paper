@@ -7,7 +7,7 @@ The Java Stream API, introduced in 2014 with Java~8, provides a convenient decla
 However, in some cases, streams perform an order of magnitude slower.
 Similar to functional programming languages like Haskell, stream fusion at compile time can reduce the number of intermediate collections.
 The first bytecode-to-bytecode stream optimizer, called \streamliner{}, was introduced by \citet{moller2020eliminating}.
-In this paper, we present a similar open source software tool that implements a different stream optimization method.
+In this paper, we present a similar open source software tool that, however, implements a different stream optimization method.
 We do not unroll streams into loops.
 Instead, we replace pairs of consecutive |map()| and |filter()| operations with a single |mapMulti()| operation (available since Java~16).
 Our method addresses limitations of the approach proposed by \streamliner{}:
