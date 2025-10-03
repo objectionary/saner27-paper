@@ -237,11 +237,9 @@ The method calls the existing static method and then, based on the returned bool
 \begin{ffcode}
 static int map$0(int x) {
   x = x + 1; // for example
-  return x;
-}
+  return x; }
 static void (*@\highlight{distill\textdollar{}0}@*)(int x) {
-  x = map$0(x);
-}
+  x = map$0(x); }
 \end{ffcode}
 \figcap{Mapping.}
 \label{fig:distill-map}
@@ -250,11 +248,9 @@ static void (*@\highlight{distill\textdollar{}0}@*)(int x) {
 \begin{subfigure}[t]{0.47\linewidth}
 \begin{ffcode}
 static boolean filter$1(int x) {
-  return x > 42; // for example
-}
+  return x > 42; } // for example
 static void (*@\highlight{distill\textdollar{}1}@*)(int x) {
-  if (!filter$0(x)) return;
-}
+  if (!filter$0(x)) return; }
 \end{ffcode}
 \figcap{Filtering.}
 \label{fig:distill-filter}
@@ -280,14 +276,11 @@ The functionality of the merged pragma is equivalent to that of the three consec
 \begin{ffcode}
 IntStream.of(NN)
   .distill((x) -> {
-    (*@\highlight{x = \$map(x);}@*)
-  })
+    (*@\highlight{x = \$map(x);}@*) })
   .distill((x) -> {
-    (*@\highlight{if (!\$filter(x)) return;}@*)
-  })
+    (*@\highlight{if (!\$filter(x)) return;}@*) })
   .distill((x) -> {
-    (*@\highlight{x = \$map(x);}@*)
-  });
+    (*@\highlight{x = \$map(x);}@*) });
 \end{ffcode}
 \figcap{Separate operations.}
 \label{fig:merge-before}
