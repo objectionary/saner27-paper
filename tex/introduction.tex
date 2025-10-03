@@ -9,8 +9,8 @@ Stream fusion may help by reducing the number of stream operations and, conseque
 Consider the following Java stream pipeline:
 
 \begin{ffcode}
-var nn = new int[] {1, 1, 2, 3, 5, 8, 13};
-var s = IntStream.of(nn) (*@\label{ln:stream-start}@*)
+var NN = new int[] {1, 1, 2, 3, 5, 8, 13};
+var s = IntStream.of(NN) (*@\label{ln:stream-start}@*)
   .map(x -> (*@\highlight{x * x}@*))
   .map(x -> (*@\highlight{x + 1}@*))
   .sum(); (*@\label{ln:stream-end}@*)
@@ -19,14 +19,14 @@ var s = IntStream.of(nn) (*@\label{ln:stream-start}@*)
 It may be optimized by joining two |map()| operations into one:
 
 \begin{ffcode}
-var s = IntStream.of(nn).map(x -> (*@\highlight{x * x + 1}@*)).sum();
+var s = IntStream.of(NN).map(x -> (*@\highlight{x * x + 1}@*)).sum();
 \end{ffcode}
 
 It may further be optimized by replacing the entire pipeline with an imperative loop:
 
 \begin{ffcode}
 var s = 0;
-for (int i=0; i < nn.length; i++) { s = nn[i] * nn[i] + 1; }
+for (int i=0; i < NN.length; i++) { s = NN[i] * NN[i] + 1; }
 \end{ffcode}
 
 The first ahead-of-time (AOT) bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
@@ -36,13 +36,13 @@ For example, objects may not escape from lambda expressions, and streams may not
 Moreover, even though \streamliner{} increased performance of stream pipelines in older JVMs, we couldn't reproduce similar results in JVMs newer than 17.
 Our experiements demonstrated that the unrolling of short stream pipelines by the \streamliner{} may \emph{reduce} their performance in most recent JVM versions.
 
-In Java 16, the Stream API was extended with the |mapMulti()| method, which works similarly to |flatMap|, but is an order of magnitude faster.
+In Java 16, the Stream API was extended with the |mapMulti()| method, which works similarly to |flatMap()| available earlier, but is an order of magnitude faster.
 We implemented stream \emph{fusion} by combining pairs of |map()| and |filter()| into |mapMulti()|.
 We don't replace streams with loops but merge multiple stream operations into a single one.
 The snippet at the lines \ref{ln:stream-start}--\ref{ln:stream-end} would look like this, after our optimization:
 
 \begin{ffcode}
-var s = IntStream.of(nn).mapMulti(
+var s = IntStream.of(NN).mapMulti(
   (x, c) -> { c.accept(x * x + 1); }
 ).sum();
 \end{ffcode}
