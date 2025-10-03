@@ -171,9 +171,9 @@ body -> [[
     h2 -> [[ @ -> Q.handle, v0 -> 6,
       v1 -> "java/lang/invoke/LambdaMetafactory",
       v2 -> "metafactory",
-      v3 -> |"(Ljava/lang/invoke/MethodHandles\textdollar{}Lookup;|
-        |Ljava/lang/String;Ljava/lang/invoke/MethodType;|
-        |Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;|
+      v3 -> |"(Ljava/lang/invoke/MethodHandles\textdollar{}Lookup;| \hookleftarrow
+        |Ljava/lang/String;Ljava/lang/invoke/MethodType;| \hookleftarrow
+        |Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;| \hookleftarrow
         |Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;"|,
       v4 -> Q.false ]],
     t3 -> [[ @ -> Q.type, v0 -> "(I)I" ]],
@@ -183,7 +183,7 @@ body -> [[
   i2 -> [[
     @ -> \highlight{\(\Phi\).|instruction|.|invokeinterface|},
     v0 -> "java/util/stream/IntStream", v1 -> "map",
-    v2 -> |"(Ljava/util/function/IntUnaryOperator;)|
+    v2 -> |"(Ljava/util/function/IntUnaryOperator;)| \hookleftarrow
       |Ljava/util/stream/IntStream;"|, v3 -> Q.true ]]
 ]]
 \end{phiquation*}
