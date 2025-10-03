@@ -124,7 +124,7 @@ First, we made a fork of their GitHub repository |apache/kafka|, tag 4.0.0.
 The codebase contained 992k lines of Java code and 142k lines of Scala code (1.1M lines in total).
 Then, using their existing Gradle build configuration, we successfully compiled the codebase, making no modifications to it.
 We used a virtual Ubuntu 24.04 machine with 8 vCPUs and 32 GiB of memory.
-Then, we ran all 31.8k unit tests, which took 120 minutes.
+Then, we ran all 31,799 unit tests, which took 120 minutes.
 To make the build more stable, we had to disable 13 flaky unit tests: they were failing sporadically.
 Then we injected our \hone{} plugin into their |build.gradle| file and ran the entire build again on the same machine.
 Our optimization affected 15k binary |.class| files.

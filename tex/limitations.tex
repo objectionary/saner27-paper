@@ -26,7 +26,7 @@ Once we turn them into a single software component written entirely in Haskell, 
 \subsection{Closures}
 
 Our method, in its current version, can't optimize stream operations that use closures for two reasons.
-\Cref{fig:closure-bytecode} illustrates both.
+\Cref{fig:closure} illustrates both.
 It shows a stream pipeline and the bytecode it compiles to.
 The lambda expression used by the |map()| operation uses |z|, a variable available in the scope of |foo()|.
 The variable is encapsulated by the object created at runtime by the |invokedynamic|.
