@@ -43,7 +43,7 @@ The snippet at the lines \ref{ln:stream-start}--\ref{ln:stream-end} would look l
 
 \begin{ffcode}
 var s = IntStream.of(NN).mapMulti(
-  (x, c) -> { c.accept(x * x + 1); }
+  (x, c) -> { (*@\highlight{c.accept(x * x + 1)}@*); }
 ).sum();
 \end{ffcode}
 
