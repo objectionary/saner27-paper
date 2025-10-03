@@ -67,9 +67,10 @@ We asked the following research questions:
 \end{description}
 
 Our results were as follows:
-The performance gain after our optimization, on a few benchmarks, is higher than what \streamliner{} can achieve.
-On other benchmarks our optimization demonstrates the same performance gain.
-Optimization of Apache Kafka bytecode didn't cause any of its 1,511 test suites to fail.
+The performance gain after our optimization, on two out of nine benchmarks, is higher than what \streamliner{} can achieve.
+On five benchmarks our optimization demonstrates the same performance gain.
+Our method didn't optimize two benchmarks because they use terminal operations.
+Optimization of Apache Kafka bytecode didn't cause any of its 31.8k unit tests in 1,511 test suites to fail.
 
 Based on the results, we can provide the following answers to our RQs:
 First, stream fusion via |mapMulti()| can provide performance gains comparable to stream unrolling or better.
