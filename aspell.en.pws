@@ -68,4 +68,5 @@ JDKs
 HotSpot's
 inlined
 invokeinterface
-ILOAD
+iload
+aload

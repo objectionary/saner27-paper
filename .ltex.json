@@ -23,8 +23,8 @@
         "ffcode": "ignore",
         "ffsave": "ignore",
         "inparaenum": "ignore",
-        "phiquation*": "ignore",
-        "phiquation": "ignore"
+        "phiquation": "ignore",
+        "phiquation*": "ignore"
       }
     }
   }
