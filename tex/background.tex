@@ -40,8 +40,7 @@ public long loop() {
   (*@\highlight{for}@*) (int i=0; i<NN.length; ++i)
     if (NN[i] % 2 == 0)
       sum += NN[i] * NN[i];
-  return sum;
-}
+  return sum; }
 \end{ffcode}
 \figcap{Imperative style.}
 \label{fig:moller-loop}
@@ -53,8 +52,7 @@ public long map() {
   return IntStream.of(NN)
     .(*@\highlight{filter}@*)(x -> x % 2 == 0)
     .(*@\highlight{map}@*)(x -> x * x)
-    .(*@\highlight{sum}@*)();
-}
+    .(*@\highlight{sum}@*)(); }
 \end{ffcode}
 \figcap{Functional style, using a stream pipeline.}
 \label{fig:moller-stream}
