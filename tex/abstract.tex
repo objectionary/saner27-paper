@@ -11,7 +11,7 @@ In this paper, we present a similar open source software tool that, however, imp
 We do not unroll streams into loops.
 Instead, we replace pairs of consecutive |map()| and |filter()| operations with a single |mapMulti()| operation (available since Java~16).
 Our method addresses limitations of the approach proposed by \streamliner{}:
-  it is less sensitive to objects escaping from lambda functions,
+  it is less sensitive to objects escaping from lambda expressions,
   and
   it does not prohibit streams from being assigned to variables and passed as arguments.
 We compared the performance impact of our optimization with that demonstrated by \streamliner{}.
