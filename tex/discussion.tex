@@ -3,8 +3,8 @@
 
 \subsection{Kafka Performance Gain}
 
-We were unable to obtain any conclusive evidence regarding the effect of our optimization.
-The total duration of all Kafka unit tests before and after the optimization remained nearly identical, with differences of less than 1\% across ten full experimental runs, each lasting more than two hours.
+We were unable to obtain any conclusive evidence regarding the effect of our optimization of Kafka unit tests.
+The total duration of tests before and after the optimization remained nearly identical, with differences of less than 1\% across ten full experimental runs, each lasting more than two hours.
 At the level of individual tests, execution times fluctuated between runs: in some cases, a test took up to five times longer than in others, while in other cases it ran up to five times faster.
 This observation is consistent with the findings of \citet{georges2007statistically}, who noted that statistically rigorous evaluation of Java program performance is difficult without dedicated benchmarking tools.
 We conclude that any effect of the optimization, if present, was orders of magnitude smaller than the overall test duration.
@@ -15,10 +15,26 @@ In such a mature and actively developed project, it is unlikely that developers 
 Professional Java programmers are well aware that stream pipelines generally perform slower than imperative loops.
 Consequently, the absence of streams in performance-sensitive parts of the code explains why our optimizations yielded no measurable improvement.
 
+\subsection{Code Quality Impact}
+
+Lambda expressions, and stream pipelines in particular, were introduced in Java to improve the expressiveness of the language.
+Stream-based code is often more concise and can be more readable than equivalent procedural loops.
+Greater readability, in turn, is associated with higher maintainability, fewer defects, and reduced long-term maintenance costs.
+
+However, these advantages are frequently offset by performance drawbacks.
+The overhead introduced by lambda expressions in stream pipelines can be substantial.
+For example, the developers of Apache Cassandra reported:
+  ``Unfortunately, we quickly realized that Streams and Lambdas were pretty bad from a performance point of view; due to this fact, we stopped using them in hot path.''~\cite{mazinanian2017understanding}
+
+Compile-time optimizations such as those implemented in \hone{} or \streamliner{} may help reconcile this trade-off.
+If programmers can rely on automatic optimizations---such as pipeline fusion or stream unrolling---to eliminate runtime inefficiencies, they may adopt streams more widely.
+This would allow them to write code that is both more expressive and more maintainable than procedural loops, while retaining acceptable performance.
+Improved readability could reduce defect rates and lower the overall cost of maintenance.
+
+\subsection{Differences Between JVMs}
+
 % Why results differ between JVMs?
 
 % Can we apply our method  of the |Stream| interface, like |distinct|, |limit|, |skip|, and |sorted|?
-
-% How important is stream fusion for production pipelines where lambda methods may be slower than synthetic methods in the benchmark?
 
 % What is the effect of optimization for programming culture? They started to use more streams?
