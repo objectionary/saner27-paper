@@ -26,14 +26,14 @@ env:
 		exit 1; \
 	fi
 
-paper.pdf: $(TEXS) $(TABLES) bibliography/main.bib
+paper.pdf: paper.tex $(TEXS) $(TABLES) bibliography/main.bib
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 	texqc paper
 
 $(SUBDIRS): by-jvms.defs
 	$(MAKE) -C $@
 
-%/table.tex: %
+%/table.tex: %/Makefile
 	$(MAKE) -C $< table.tex
 
 clean:
