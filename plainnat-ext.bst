@@ -1,4 +1,4 @@
-% SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
+% SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
 %% File: `plainnat.bst'
@@ -40,7 +40,7 @@
  %
  % Includes field URL for Internet addresses.
  %
- % Includes field DOI for Digital Object Idenfifiers.
+ % Includes field DOI for Digital Object Identifiers.
  %
  % Works best with the url.sty package of Donald Arseneau.
  %

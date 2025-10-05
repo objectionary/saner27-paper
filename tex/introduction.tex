@@ -1,4 +1,4 @@
-% SPDX-FileCopyrightText: Copyright (c) 2016-2025 Objectionary.com
+% SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
 The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}} introduced in Java~8 makes stream processing more expressive~\citep{kiselyov2017}.
@@ -34,7 +34,7 @@ It \emph{unrolls} some stream pipelines by transforming them into loops, thus el
 However, this approach has limitations.
 For example, objects may not escape from lambda expressions, and streams may not be assigned to variables or passed as method arguments.
 Moreover, even though \streamliner{} increased performance of stream pipelines in older JVMs, we couldn't reproduce similar results in JVMs newer than 17.
-Our experiements demonstrated that the unrolling of short stream pipelines by the \streamliner{} may \emph{reduce} their performance in most recent JVM versions.
+Our experiments demonstrated that the unrolling of short stream pipelines by the \streamliner{} may \emph{reduce} their performance in most recent JVM versions.
 
 In Java 16, the Stream API was extended with the |mapMulti()| method, which works similarly to |flatMap()| available earlier, but is an order of magnitude faster.
 We implemented stream \emph{fusion} by combining pairs of |map()| and |filter()| into |mapMulti()|.
