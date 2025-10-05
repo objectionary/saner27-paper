@@ -7,7 +7,6 @@ Consequently, streams may work slower than procedural imperative loops~\citep{kh
 
 Stream fusion may help by reducing the number of stream operations and, consequently, the number of virtual calls~\citep{hirzel2014catalog}.
 Consider the following Java stream pipeline:
-
 \begin{ffcode}
 var NN = new int[] {1, 1, 2, 3, 5, 8, 13};
 var s = IntStream.of(NN) (*@\label{ln:stream-start}@*)
@@ -15,15 +14,11 @@ var s = IntStream.of(NN) (*@\label{ln:stream-start}@*)
   .map(x -> (*@\highlight{x + 1}@*))
   .sum(); (*@\label{ln:stream-end}@*)
 \end{ffcode}
-
 It may be optimized by joining two |map()| operations into one:
-
 \begin{ffcode}
 var s = IntStream.of(NN).map(x -> (*@\highlight{x * x + 1}@*)).sum();
 \end{ffcode}
-
 It may further be optimized by replacing the entire pipeline with an imperative loop:
-
 \begin{ffcode}
 var s = 0;
 for (int i=0; i < NN.length; i++) { s = NN[i] * NN[i] + 1; }
