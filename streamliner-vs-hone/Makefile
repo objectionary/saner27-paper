@@ -13,7 +13,7 @@ JVM_SUFFIX=$(shell head -2 jvm.txt | tail -1 | xargs)
 JVM_BEFORE=$(shell head -3 jvm.txt | tail -1 | xargs)
 JVM_AFTER=$(shell head -4 jvm.txt | tail -1 | xargs)
 
-RUNS=01 02
+RUNS=01 02 03 04 05 06 07 08 09 10
 JVMS=$(JVM_BEFORE) $(JVM_AFTER)
 OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).hone))
@@ -24,6 +24,7 @@ all: table.tex
 
 .SILENT:
 table.tex: join.csv Makefile
+	source ../functions.sh
 	(
 		echo "\begin{tabularx}{\linewidth}{X|rrrr|rrrr}"
 		echo "\toprule"
@@ -46,16 +47,20 @@ table.tex: join.csv Makefile
 			hopt2_rsd=$$(echo "$${ln}" | cut -f13 -d,)
 			printf "  \\\\texttt{%s} " "$${bench}"
 			if awk "BEGIN {exit !($${ms1} > 0.001)}"; then
-				printf "& \\\\texttt{%0.3f} & \\\\texttt{%0.2f\\\\%%} & \\\\texttt{%0.3f} & \\\\texttt{%0.2f\\\\%%}" \
-					"$$(perl -E "say $${opt1} / $${ms1}")" "$$(perl -E "say ($${opt1_rsd} + $${ms1_rsd})/2")" \
-					"$$(perl -E "say $${hopt1} / $${ms1}")" "$$(perl -E "say ($${hopt1_rsd} + $${ms1_rsd})/2")"
+				printf "& %s & \\\\texttt{%0.2f\\\\%%} & %s & \\\\texttt{%0.2f\\\\%%}" \
+					"$$(ratio "$$(perl -E "say $${opt1} / $${ms1}")")" \
+					"$$(perl -E "say ($${opt1_rsd} + $${ms1_rsd})/2")" \
+					"$$(ratio "$$(perl -E "say $${hopt1} / $${ms1}")")" \
+					"$$(perl -E "say ($${hopt1_rsd} + $${ms1_rsd})/2")"
 			else
 				printf "& \\\\multicolumn{4}{c}{\\\\(\\\\infty\\\\)}"
 			fi
 			if awk "BEGIN {exit !($${ms2} > 0.001)}"; then
-				printf "& \\\\texttt{%0.3f} & \\\\texttt{%0.2f\\\\%%} & \\\\texttt{%0.3f} & \\\\texttt{%0.2f\\\\%%}" \
-					"$$(perl -E "say $${opt2} / $${ms2}")" "$$(perl -E "say ($${opt2_rsd} + $${ms2_rsd})/2")" \
-					"$$(perl -E "say $${hopt2} / $${ms2}")" "$$(perl -E "say ($${hopt2_rsd} + $${ms2_rsd})/2")"
+				printf "& %s & \\\\texttt{%0.2f\\\\%%} & %s & \\\\texttt{%0.2f\\\\%%}" \
+					"$$(ratio "$$(perl -E "say $${opt2} / $${ms2}")")" \
+					"$$(perl -E "say ($${opt2_rsd} + $${ms2_rsd})/2")" \
+					"$$(ratio "$$(perl -E "say $${hopt2} / $${ms2}")")" \
+					"$$(perl -E "say ($${hopt2_rsd} + $${ms2_rsd})/2")"
 			else
 				printf "& \\\\multicolumn{4}{c}{\\\\(\\\\infty\\\\)}"
 			fi
@@ -160,5 +165,4 @@ $(HONES): %:
 clean:
 	$(MAKE) -C ../streamliner clean
 	rm -f ./*.csv ./*.out ./*.hone table.tex
-	rm -rf target/
-
+	rm -rf target/ benches/

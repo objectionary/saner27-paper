@@ -93,3 +93,4 @@ clean:
 	mvn clean
 	$(MAKE) -C ../streamliner clean
 	rm -f ./*.csv ./*.out ./*.hone
+	rm -rf target/ benches/

@@ -2,6 +2,24 @@
 # SPDX-FileCopyrightText: Copyright (c) Yegor Bugayenko, 2025
 # SPDX-License-Identifier: MIT
 
+# Print float number in three different colors, depending on the value.
+ratio() {
+    local float="$1"
+    local digits="$2"
+    if [ -z "${digits}" ]; then
+        digits=3
+    fi
+    t=$(printf "%0.${digits}f" "${float}")
+    if awk "BEGIN {exit !(${float} > 1.5)}"; then
+        tex=$(printf "\\\\textcolor{red}{%s}" "${t}")
+    elif awk "BEGIN {exit !(${float} < 0.5)}"; then
+        tex=$(printf "\\\\textcolor{green}{%s}" "${t}")
+    else
+        tex=$(printf "%s" "${t}")
+    fi
+    printf "\\\\texttt{%s}" "${tex}"
+}
+
 # Takes array and returns its average.
 average() {
     local a=("$@")

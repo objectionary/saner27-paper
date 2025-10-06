@@ -38,5 +38,8 @@ $(SUBDIRS): by-jvms.defs
 
 clean:
 	rm -rf ./*.pdf ./*.dvi ./*.xcp ./*.bbl ./*.blg ./*.out ./*.fls ./*.log ./*.fdb_latexmk ./*.aux ./*.ret ./*.svg ./_eolang ./svg-inkscape
+	for d in $(SUBDIRS); do
+		$(MAKE) -C "$${d}" clean
+	done
 
 include eloquence/eloquence.defs
