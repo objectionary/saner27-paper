@@ -344,8 +344,8 @@ tool/.style={draw=none, label position=north west, fill=green!5}]
     \(\Phi\).\texttt{filter} & \texttt{invokedynamic} \\
   \end{tabular}
 };
-\node[above=1.2 of sys] (phi1) {\parbox{7em}{\centering Original \(\varphi\)-expression in \texttt{.phi} files}};
-\node[below right=1.6 and -.5 of sys.south] (phi2) {\parbox{7em}{\centering Rewritten \(\varphi\)-expression in \texttt{.phi} files}};
+\node[above=1.2 of sys] (phi1) {\parbox{7em}{\centering Original \(\varphi\)-expressions in \texttt{.phi} files}};
+\node[below right=1.6 and -.5 of sys.south] (phi2) {\parbox{7em}{\centering Rewritten \(\varphi\)-expressions in \texttt{.phi} files}};
 \begin{scope}[on background layer]
     \path (phi1) edge node[tool, very near end] {\tool{phino}} (phi2);
 \end{scope}

@@ -36,7 +36,7 @@
 \usepackage[shortlabels]{enumitem} % for changing labes in "enumerate" (must stay last)
 \usepackage[capitalize,nameinlink]{cleveref} % must stay last!
 
-\nolinenumbers
+\ifx\authoranonymous\else\nolinenumbers\fi
 
 \title{Compile-Time Stream Fusion via \texttt{mapMulti}}
 \date{\today}

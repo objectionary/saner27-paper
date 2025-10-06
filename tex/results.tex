@@ -98,14 +98,14 @@ The operating system was macOS Sequoia~15.7.
 The hardware was a MacBook M2 Pro with 12 cores and 32 GiB of memory.
 
 \begin{table}
-\figcap{The optimization effect of \streamliner{} (the ``\streamliner{}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated by dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
+\figcap{The optimization effect of \streamliner{} (the ``{\scshape Strm}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated by dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
 \input{streamliner-vs-hone/table.tex}
 \label{tab:streamliner-hone}
 \end{table}
 
 \Cref{tab:streamliner-hone} demonstrates performance measurements that we collected with the help of JMH.
 The ``Benchmark'' column contains the name of the benchmark method.
-The ``\streamliner{}'' and ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
+The ``{\scshape Strm}'' and ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
 Numbers below 1.0 indicate a positive performance effect, while numbers above 1.0 indicate a negative effect.
 
 Three benchmarks don't run faster after either our optimization or the optimization of \streamliner{}: |sum|, |sumOfSquares|, and |sumOfSquaresEven|.

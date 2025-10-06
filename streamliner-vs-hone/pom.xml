@@ -16,7 +16,6 @@
     <!-- To be provided in the command line: -->
     <jvm.version>???</jvm.version>
     <hone.version>x.x.x</hone.version>
-    <jeo.version>x.x.x</jeo.version>
   </properties>
   <dependencies>
     <dependency>
@@ -63,14 +62,7 @@
               <goal>optimize</goal>
             </goals>
             <configuration>
-              <smallSteps>true</smallSteps>
-              <maxDepth>25</maxDepth>
-              <jeoVersion>${jeo.version}</jeoVersion>
-              <rules>none</rules>
-              <extraExtensions>phr</extraExtensions>
-              <extra>
-                <rule>../benchmark/src/main/rules</rule>
-              </extra>
+              <rules>streams/*</rules>
               <includes>
                 <glob>/target/classes/dk/casa/streamliner/jmh/TestStreamOpt.class</glob>
               </includes>

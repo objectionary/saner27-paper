@@ -8,7 +8,7 @@ SHELL := bash
 .SECONDARY:
 .PRECIOUS:
 
-RUNS=1 2
+RUNS=01 02 03 04 05 06 07 08 09 10
 SDK=zulu
 JVMS=$(shell cat jvms.txt)
 OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
@@ -25,7 +25,7 @@ table.tex: $(CSVS) Makefile
 		for jvm in $(JVMS); do printf " & \\multicolumn{2}{c}{%s} " "$${jvm}"; done
 		echo "\\\\"
 		echo "\midrule"
-		for bench in $$(cut -f1 -d, "$$(head -1 jvms.txt).csv"); do
+		for bench in $$(cut -f1 -d, "$$(head -1 jvms.txt).csv" | sort); do
 			printf "  \\\\texttt{%s} " "$${bench}"
 			for jvm in $(JVMS); do
 				ln=$$(grep "$${bench}," "$${jvm}.csv")
