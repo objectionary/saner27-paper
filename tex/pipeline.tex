@@ -375,6 +375,12 @@ Then, \tool{jeo}, a Maven plugin, converts bytecode |.class| files to |.xml| fil
 Then, \tool{phino}, a command line tool, transforms XMIR to |.phi| files with \(\varphi\)-expressions.
 Thus, one compiled Java class maps to one \(\varphi\)-expression.
 
+The only difference between XMIR files and |.phi| files with \(\varphi\)-expressions is the format.
+They contain exactly the same information but formatted differently.
+We use XMIR instead of going directly from bytecode to \(\varphi\)-expressions for better testability.
+We have an existing toolkit for the verification of correctness of XMIR data, which we use when debugging \hone{}.
+In future versions we can skip the XMIR intermediate step and directly transform bytecode to \(\varphi\)-expressions.
+
 When a \(\varphi\)-expression, depicted at \cref{fig:hone} as original \(\varphi\)-expression, is ready, \tool{phino} passes it through the rewriting system.
 The current version of \hone{} has 44 rewriting rules, while only nine of them are present on \cref{fig:hone}.
 The most important rule is the one that merges two $Q.distill$ pragmas into one, as explained in \cref{sec:merge-distill}.
