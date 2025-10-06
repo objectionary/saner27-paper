@@ -17,6 +17,7 @@ CSVS=$(addsuffix .csv,$(JVMS))
 all: table.tex
 
 table.tex: $(CSVS) Makefile
+	source ../functions.sh
 	(
 		echo "\begin{tabularx}{\linewidth}{X|rrrrrr}"
 		echo "\toprule"
@@ -34,8 +35,8 @@ table.tex: $(CSVS) Makefile
 				opt=$$(echo "$${ln}" | cut -f4 -d,)
 				opt_rsd=$$(echo "$${ln}" | cut -f5 -d,)
 				if awk "BEGIN {exit !($${ms} > 0.001)}"; then
-					printf " & \\\\texttt{%0.3f} & \\\\(\\\\pm\\\\)\\\\texttt{%0.2f\\\\%%} " \
-						"$$(perl -E "say $${opt} / $${ms}")" \
+					printf " & %s & \\\\(\\\\pm\\\\)\\\\texttt{%0.2f\\\\%%} " \
+						"$$(ratio "$$(perl -E "say $${opt} / $${ms}")")" \
 						"$$(perl -E "say ($${opt_rsd} + $${ms_rsd})/2")"
 				else
 					printf " & \\multicolumn{2}{c}{\\(\\infty\\)} "
