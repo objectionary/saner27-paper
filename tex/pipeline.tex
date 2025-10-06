@@ -3,12 +3,12 @@
 
 Our bytecode-to-bytecode optimization pipeline consists of six procedures:
 \begin{enumerate}
-\item Transform bytecode |.class| files to \phic{} expressions;
-\item Rewrite |invokedynamic|+|invokevirtual| pairs of instructions into $Q.map$ and $Q.filter$ pragmas;
-\item Rewrite $Q.map$ and $Q.filter$ pragmas into a $Q.distill$ pragma;
-\item Repeatedly merge two consecutive $Q.distill$ pragmas into one;
-\item Rewrite $Q.distill$ pragmas into $Q.|mapMulti|$ pragmas;
-\item Transform \phic{} expressions back to bytecode |.class| files.
+\item Transform bytecode |.class| files to \phic{} expressions (\cref{sec:bytecode-to-phi});
+\item Rewrite |invokedynamic|+|invokeinterface| pairs of instructions into single $Q.map$ and $Q.filter$ pragmas (\cref{sec:to-pragmas});
+\item Rewrite $Q.map$ and $Q.filter$ pragmas into a $Q.distill$ pragma (\cref{sec:to-distill});
+\item Repeatedly merge two consecutive $Q.distill$ pragmas into one (\cref{sec:merge-distill});
+\item Rewrite $Q.distill$ pragmas into $Q.|mapMulti|$ pragmas (\cref{sec:to-mapMulti});
+\item Transform \phic{} expressions back to bytecode |.class| files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
 
 In this section, we explain each step in detail.
@@ -25,15 +25,14 @@ The following definitions cover the entire syntax of this subset:
 \item A \textbf{binding}, ranging by \(B\), is a possibly empty ordered set of key-value pairs,
   denoted as \(k_1 \to v_1, k_2 \to v_2, \dots\), where all keys are unique.
 \item An \textbf{attribute} is an identifier that either starts with a lowercase English letter
-  or equals \(\varphi\), \(\rho\), or \(\Delta\),
+  or equals \(\varphi\),
   for example |small-cat|.
-\item A \textbf{data} is a sequence of bytes in hexadecimal format, separated by dashes,
-  for example |34-AE-F3|.
+\item A \textbf{data} is either an integer or a string in double quotes.
 \item A \textbf{dispatch} consists of \(\Phi\) followed by a sequence of attributes
-  separated by dots, for example \(\Phi.|alpha|.\rho.|beta|\).
+  separated by dots, for example \(\Phi.|alpha|.|beta|\).
 \item A \textbf{formation}, denoted as \(\llbracket B \rrbracket\),
   is a binding where keys are attributes and values are either
-  formations, dispatches, data, or \(\varnothing\).
+  formations, dispatches, or data.
 \end{itemize}
 
 Our bytecode transformation pipeline is a rewriting system.
@@ -53,6 +52,7 @@ Every rule is applied repeatedly until it stops matching the input.
 The entire rewriting stops when all rules stop matching.
 
 \subsection{Bytecode to \(\varphi\)-Expressions}
+\label{sec:bytecode-to-phi}
 
 Java compiler transforms every class into a bytecode file that includes
   a constant pool,
@@ -216,6 +216,7 @@ For example, the name of the |LambdaMetafactory| class and its call-site details
 By replacing original bytecode instructions with pragmas, we reduce the complexity of \(\varphi\)-expressions.
 
 \subsection{$Q.map$ and $Q.filter$ Pragmas to $Q.distill$}
+\label{sec:to-distill}
 
 Then, we rewrite both $Q.filter$ and $Q.map$ pragmas into $Q.distill$, a new pragma.
 In this rewriting, we convert both mapping and filtering into a single uniform representation.
@@ -266,6 +267,7 @@ Now, they are both ``distilling'' operations.
 A pipeline that consists only of $Q.map$ and $Q.filter$ is rewritten into a pipeline of only $Q.distill$ pragmas.
 
 \subsection{Two $Q.distill$ Pragmas to a Single $Q.distill$}
+\label{sec:merge-distill}
 
 Then, we convert pairs of $Q.distill$ pragmas that are next to each other in a stream pipeline into a single $Q.distill$.
 We concatenate their lambda expression bodies.
@@ -310,10 +312,12 @@ IntStream.of(NN)
 \tbd{what about primitives and types?}
 
 \subsection{$Q.distill$ Pragmas to $Q.|mapMulti|$ Pragmas}
+\label{sec:to-mapMulti}
 
 Then, we convert all $Q.distill$ pragmas into $Q.|mapMulti|$ pragmas by resolving types and \tbd{something else}.
 
 \subsection{\(\varphi\)-Expressions to Bytecode}
+\label{sec:phi-to-bytecode}
 
 Then, we transform pragmas into instructions.
 We may have only three pragma types: $Q.map$, $Q.filter$, and $Q.|mapMulti|$.
