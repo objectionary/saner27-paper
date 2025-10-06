@@ -324,3 +324,61 @@ We may have only three pragma types: $Q.map$, $Q.filter$, and $Q.|mapMulti|$.
 Their transformation into instructions is trivial, since they contain all the information originally present in the instructions.
 
 Finally, with the help of the ASM library, we transform \(\varphi\)-expressions back into bytecode |.class| files.
+
+\begin{figure*}
+\begin{tikzpicture}
+[node distance=1.8em,
+every node/.style={draw, line width=.08em},
+every edge/.style={draw, ->, line width=.08em},
+tool/.style={draw=none, label position=north west, fill=green!5}]
+\node[fill=blue!5] (sys) {
+  \begin{tabular}{l>{\(\leadsto\)\;\arraybackslash}l}
+    \texttt{invokedynamic} & \(\Phi\).\texttt{map} \\
+    \texttt{invokedynamic} & \(\Phi\).\texttt{filter} \\
+    \(\Phi\).\texttt{map} & \(\Phi\).\texttt{distill} \\
+    \(\Phi\).\texttt{filter} & \(\Phi\).\texttt{distill} \\
+    \highlight{\(\Phi\).\texttt{distill} + \(\Phi\).\texttt{distill}} & \highlight{\(\Phi\).\texttt{distill}} \\
+    \(\Phi\).\texttt{distill} & \(\Phi\).\texttt{mapMulti} \\
+    \(\Phi\).\texttt{mapMulti} & \texttt{invokedynamic} \\
+    \(\Phi\).\texttt{map} & \texttt{invokedynamic} \\
+    \(\Phi\).\texttt{filter} & \texttt{invokedynamic} \\
+  \end{tabular}
+};
+\node[above=1.2 of sys] (phi1) {\parbox{7em}{\centering Original \(\varphi\)-expression}};
+\node[below right=1.6 and -.5 of sys.south] (phi2) {\parbox{7em}{\centering Rewritten \(\varphi\)-expression}};
+\begin{scope}[on background layer]
+    \path (phi1) edge node[tool, very near end] {\tool{phino}} (phi2);
+\end{scope}
+\node[left=1.8 of phi1] (xmir1) {\parbox{4em}{\centering Original XMIR}};
+\node[left=1.8 of xmir1] (bc1) {\parbox{5em}{\centering Original bytecode}};
+\node[below=1.6 of bc1] (java) {\parbox{4em}{\centering Java source code}};
+\path (java) edge node[tool] {\tool{javac}} (bc1);
+\path (bc1) edge[bend right=45] node[tool] (jeo1) {\tool{jeo}} (xmir1);
+\path (xmir1) edge[bend right=45] node[tool] (phino1) {\tool{phino}} (phi1);
+\node[left=1.8 of phi2] (xmir2) {\parbox{5em}{\centering Optimized XMIR}};
+\node[left=2 of xmir2] (bc2) {\parbox{5em}{\centering Optimized bytecode}};
+\path (phi2) edge[bend right=45] node[tool] (phino2) {\tool{phino}} (xmir2);
+\path (xmir2) edge[bend right=45] node[tool] (jeo2) {\tool{jeo}} (bc2);
+\node [dashed, fit=(sys) (phino1) (phino2) (jeo1) (jeo2)] (hone) {};
+\node [fill=red!5, anchor=north east, draw=none] at (hone.north east) {\hone{}};
+\end{tikzpicture}
+\figcap{Workflow of \hone{}.}
+\label{fig:hone}
+\end{figure*}
+
+\subsection{Workflow of \hone{}}
+\label{sec:workflow}
+
+\Cref{fig:hone} illustrates the workflow of \hone{}.
+First, \tool{javac}, a standard Java compiler, transforms |.java| source code files into |.class| binary files with bytecode.
+Then, \tool{jeo}, a Maven plugin, converts bytecode |.class| files to |.xml| files that are called XMIR (for XML Intermediate Representation).
+Then, \tool{phino}, a command line tool, transforms XMIR to |.phi| files with \(\varphi\)-expressions.
+Thus, one compiled Java class maps to one \(\varphi\)-expression.
+
+When a \(\varphi\)-expression, depicted at \cref{fig:hone} as original \(\varphi\)-expression, is ready, \tool{phino} passes it through the rewriting system.
+The current version of \hone{} has 44 rewriting rules, while only nine of them are present on \cref{fig:hone}.
+The most important rule is the one that merges two $Q.distill$ pragmas into one, as explained in \cref{sec:merge-distill}.
+\tool{phino} applies the rules in no particular order, until they stop making any changes to the \(\varphi\)-expression.
+
+Then, \tool{phino} translates files with rewritten \(\varphi\)-expressions to XMIR files.
+Finally, \tool{jeo} converts XMIR files to |.class| binary files with optimized bytecode.
