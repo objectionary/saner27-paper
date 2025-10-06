@@ -10,9 +10,9 @@ ratio() {
         digits=3
     fi
     t=$(printf "%0.${digits}f" "${float}")
-    if awk "BEGIN {exit !(${float} > 1.5)}"; then
+    if awk "BEGIN {exit !(${float} > 1.25)}"; then
         tex=$(printf "\\\\textcolor{red}{%s}" "${t}")
-    elif awk "BEGIN {exit !(${float} < 0.5)}"; then
+    elif awk "BEGIN {exit !(${float} < 0.75)}"; then
         tex=$(printf "\\\\textcolor{green}{%s}" "${t}")
     else
         tex=$(printf "%s" "${t}")
