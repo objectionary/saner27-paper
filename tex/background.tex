@@ -73,7 +73,8 @@ Moreover, the latest JVMs calculate the sum of even numbers faster when using a 
 We used JMH\footnote{\url{https://github.com/openjdk/jmh}} with 10 warming-up and 10 measuring iterations.
 The measurement error in each test was less than 1\%.
 The size of the |NN| array was 100 million.
-The duration of each measurement was between 10 and 100 milliseconds.
+The relative standard deviation (RSD), here and in all other tables in the paper, is a measure of relative variability.
+We performed the experiment ten times and then calculated RSD by comparing the standard deviation of collected numbers to the mean.
 
 In all our measurement experiments we used JVMs installable via SdkMan%
   \footnote{\url{https://sdkman.io/}} on macOS.

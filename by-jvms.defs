@@ -37,19 +37,19 @@ table.tex: $(ADIFFS) ../by-jvms.defs
 				before_v=$$(grep "$${j}" jvms.txt | cut -f3 -d' ')
 				after_v=$$(grep "$${j}" jvms.txt | cut -f4 -d' ')
 				loop_before=$$(cut -f2 -d',' "$${d}")
-				loop_before_error=$$(cut -f3 -d',' "$${d}")
+				loop_before_rsd=$$(cut -f3 -d',' "$${d}")
 				map_before=$$(cut -f4 -d',' "$${d}")
-				map_before_error=$$(cut -f5 -d',' "$${d}")
+				map_before_rsd=$$(cut -f5 -d',' "$${d}")
 				loop_after=$$(cut -f6 -d',' "$${d}")
-				loop_after_error=$$(cut -f7 -d',' "$${d}")
+				loop_after_rsd=$$(cut -f7 -d',' "$${d}")
 				map_after=$$(cut -f8 -d',' "$${d}")
-				map_after_error=$$(cut -f9 -d',' "$${d}")
+				map_after_rsd=$$(cut -f9 -d',' "$${d}")
 				printf "	%s & %s & \\\\texttt{%0.3f} & \\\\texttt{\\\\(\\\\pm\\\\)%0.2f\\\\%%} & %s & \\\\texttt{%0.3f} & \\\\texttt{\\\\(\\\\pm\\\\)%0.2f\\\\%%} \\\\\\\\ \n" \
 					"$${jvm}" \
 					"$${before_v}" \
-					"$$(perl -E "say $${map_before} / $${loop_before}")" "$$(perl -E "say $${map_before_error} + $${loop_before_error}")" \
+					"$$(perl -E "say $${map_before} / $${loop_before}")" "$$(perl -E "say $${map_before_rsd} + $${loop_before_rsd}")" \
 					"$${after_v}" \
-					"$$(perl -E "say $${map_after} / $${loop_after}")" "$$(perl -E "say $${map_after_error} + $${loop_after_error}")"
+					"$$(perl -E "say $${map_after} / $${loop_after}")" "$$(perl -E "say $${map_after_rsd} + $${loop_after_rsd}")"
 			done
 		) | sort
 		echo "\bottomrule"
@@ -59,33 +59,10 @@ table.tex: $(ADIFFS) ../by-jvms.defs
 
 .SILENT:
 adiffs/%.csv: $(DIFFS) ../by-jvms.defs
+	source ../functions.sh
 	j=$$(basename $@)
 	j=$${j%.*}
 	mkdir -p "$$(dirname "$@")"
-	average() {
-		local a=("$$@")
-		local s=0
-		for n in "$${a[@]}"; do
-			s=$$(perl -E "say $${s} + $${n}")
-		done
-		perl -E "say $${s} / $${#a[@]}"
-	}
-	rsd() {
-		local a=("$$@")
-		local n=$${#a[@]}
-		local sum=0
-		for x in "$${a[@]}"; do
-			sum=$$(perl -E "say $${sum} + $${x}")
-		done
-		local mean=$$(perl -E "say $${sum} / $${n}")
-		local sq=0
-		for x in "$${a[@]}"; do
-			sq=$$(perl -E "say $${sq} + ($${x} - $${mean}) * ($${x} - $${mean})")
-		done
-		local variance=$$(perl -E "say $${sq} / $${n}")
-		local stddev=$$(perl -E "say sqrt($${variance})")
-		perl -E "say $${stddev} / $${mean} * 100"
-	}
 	loop_before=()
 	map_before=()
 	loop_after=()

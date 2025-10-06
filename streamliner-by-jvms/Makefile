@@ -8,20 +8,21 @@ SHELL := bash
 .SECONDARY:
 .PRECIOUS:
 
+RUNS=1 2
 SDK=zulu
 JVMS=$(shell cat jvms.txt)
-OUTS=$(addsuffix .out,$(JVMS))
+OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
 CSVS=$(addsuffix .csv,$(JVMS))
 
 all: table.tex
 
 table.tex: $(CSVS) Makefile
 	(
-		echo "\begin{tabularx}{\linewidth}{X|rrr}"
+		echo "\begin{tabularx}{\linewidth}{X|rrrrrr}"
 		echo "\toprule"
-		echo "& \\multicolumn{3}{c}{$(SDK)} \\\\"
+		echo "& \\multicolumn{6}{c}{$(SDK)} \\\\"
 		printf "Benchmark "
-		for jvm in $(JVMS); do printf " & %s " "$${jvm}"; done
+		for jvm in $(JVMS); do printf " & \\multicolumn{2}{c}{%s} " "$${jvm}"; done
 		echo "\\\\"
 		echo "\midrule"
 		for bench in $$(cut -f1 -d, "$$(head -1 jvms.txt).csv"); do
@@ -29,33 +30,64 @@ table.tex: $(CSVS) Makefile
 			for jvm in $(JVMS); do
 				ln=$$(grep "$${bench}," "$${jvm}.csv")
 				ms=$$(echo "$${ln}" | cut -f2 -d,)
-				opt=$$(echo "$${ln}" | cut -f3 -d,)
-				printf " & \\\\texttt{%0.3f} " "$$(perl -E "say $${opt} / $${ms}")"
+				ms_rsd=$$(echo "$${ln}" | cut -f3 -d,)
+				opt=$$(echo "$${ln}" | cut -f4 -d,)
+				opt_rsd=$$(echo "$${ln}" | cut -f5 -d,)
+				if awk "BEGIN {exit !($${ms} > 0.001)}"; then
+					printf " & \\\\texttt{%0.3f} & \\\\(\\\\pm\\\\)\\\\texttt{%0.2f\\\\%%} " \
+						"$$(perl -E "say $${opt} / $${ms}")" \
+						"$$(perl -E "say ($${opt_rsd} + $${ms_rsd})/2")"
+				else
+					printf " & \\multicolumn{2}{c}{\\(\\infty\\)} "
+				fi
 			done
-		echo "\\\\"
+			echo "\\\\"
 		done
 		echo "\bottomrule"
 		echo "\end{tabularx}"
 	) > $@
 	cat $@
 
+.SILENT:
+%.csv: $(OUTS) Makefile
+	source ../functions.sh
+	v=$$(echo "$@" | sed 's/.csv//g')
+	rm -rf "benches/$${v}"
+	mkdir -p "benches/$${v}"
+	for f in $$(find . -name "*+$${v}.out"); do
+		while IFS= read -r ln; do
+			bench=$$(echo "$${ln}" | cut -f6 -d. | cut -f1 -d'"')
+			ms=$$(echo "$${ln}" | cut -f5 -d,)
+			opt=$$(grep "TestStreamOpt.$${bench}\"" "$<" | cut -f5 -d,)
+			echo "$${ms},$${opt}" >> "benches/$${v}/$${bench}.csv"
+		done < <(grep -v Benchmark "$${f}" | grep -v TestStreamOpt)
+	done
+	(
+		for f in $$(find "benches/$${v}" -name '*.csv'); do
+			ms=()
+			opt=()
+			bench=$$(basename "$${f}" | sed 's/.csv//g')
+			while IFS= read -r ln; do
+				ms+=($$(echo "$${ln}" | cut -f1 -d,))
+				opt+=($$(echo "$${ln}" | cut -f2 -d,))
+			done < <(cat "$${f}")
+			printf '%s,%f,%f,%f,%f\n' "$${bench}" \
+				"$$(average "$${ms[@]}")" "$$(rsd "$${ms[@]}")" \
+				"$$(average "$${opt[@]}")" "$$(rsd "$${opt[@]}")"
+		done
+	) > $@
+	echo "Generated CSV: $@"
+
+.SILENT:
 %.out:
-	v=$$(echo "$@" | sed 's/.out//g')
+	n=$$(echo "$@" | sed 's/.out//g')
+	run=$$(echo "$${n}" | cut -f1 -d'+')
+	v=$$(echo "$${n}" | cut -f2 -d'+')
 	source "$$HOME/.sdkman/bin/sdkman-init.sh"
 	sdk install java "$${v}-$(SDK)"
 	sdk use java "$${v}-$(SDK)"
 	$(MAKE) -C ../streamliner clean out.csv
 	cp ../streamliner/out.csv $@
-
-%.csv: %.out Makefile
-	(
-		while IFS= read -r ln; do
-			bench=$$(echo "$${ln}" | cut -f6 -d. | cut -f1 -d'"')
-			ms=$$(echo "$${ln}" | cut -f5 -d,)
-			opt=$$(grep "TestStreamOpt.$${bench}\"" "$<" | cut -f5 -d,)
-			echo "$${bench},$${ms},$${opt}"
-		done < <(grep -v Benchmark "$<" | grep -v TestStreamOpt)
-	) > $@
 
 clean:
 	mvn clean
