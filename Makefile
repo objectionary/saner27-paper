@@ -22,10 +22,6 @@ all: env paper.pdf eloquence
 
 .SILENT:
 env:
-	@if [ "$$(uname)" != "Darwin" ]; then \
-		echo "Error: This project requires macOS. Current platform: $$(uname)"; \
-		exit 1; \
-	fi
 	sh="$${HOME}/.sdkman/bin/sdkman-init.sh"
 	@if [ ! -e "$${sh}" ]; then \
 		echo "Error: 'sdk' is not installed. Please install SDKMAN!"; \
