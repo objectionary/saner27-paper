@@ -285,7 +285,7 @@ IntStream.of(NN)
   .distill((x) -> {
     (*@\highlight{x = \$map(x);}@*) });
 \end{ffcode}
-\figcap{Separate operations.}
+\figcap{Separate distilling operations.}
 \label{fig:merge-before}
 \end{subfigure}
 \hfill
@@ -298,7 +298,7 @@ IntStream.of(NN)
     (*@\highlight{x = \$map(x);}@*)
   });
 \end{ffcode}
-\figcap{Merged operations.}
+\figcap{Merged distilling operation.}
 \label{fig:merge-after}
 \end{subfigure}
 \figcap{Three operations may be merged into one by concatenating the bodies of their lambdas.}
