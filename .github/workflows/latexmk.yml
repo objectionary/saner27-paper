@@ -11,6 +11,27 @@ name: latexmk
     branches:
       - master
 jobs:
+  start-instance:
+    runs-on: ubuntu-24.04
+    outputs:
+      label: ${{ steps.start.outputs.label }}
+      ec2-instance-id: ${{ steps.start.outputs.ec2-instance-id }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-access-key-id: ${{ secrets.AWS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - id: start
+        uses: machulav/ec2-github-runner@v2
+        with:
+          mode: start
+          aws-resource-tags: '[{"Key":"Name","Value":"hone-deep"}]'
+          github-token: ${{ secrets.AWS_PAT }}
+          ec2-image-id: ${{ secrets.AWS_AMI }}
+          ec2-instance-type: t3.2xlarge
+          subnet-id: ${{ secrets.AWS_SUBNET }}
+          security-group-id: ${{ secrets.AWS_SGROUP }}
   latexmk:
     timeout-minutes: 30
     runs-on: ubuntu-24.04
@@ -18,6 +39,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           submodules: 'true'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.3
+      - run: gem install texsc texqc
       - run: |
           sudo apt-get update
           sudo apt-get install --yes xpdf
@@ -48,3 +73,21 @@ jobs:
           folder: gh-pages
           clean: false
         if: github.ref == 'refs/heads/master'
+  terminate-instance:
+    needs:
+      - start-instance
+      - deep
+    runs-on: ubuntu-24.04
+    if: ${{ always() }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-access-key-id: ${{ secrets.AWS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - uses: machulav/ec2-github-runner@v2
+        with:
+          mode: stop
+          github-token: ${{ secrets.AWS_PAT }}
+          label: ${{ needs.start-instance.outputs.label }}
+          ec2-instance-id: ${{ needs.start-instance.outputs.ec2-instance-id }}
