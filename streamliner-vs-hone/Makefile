@@ -30,24 +30,7 @@ table.tex: join.csv Makefile ../functions.sh
 
 .SILENT:
 join.csv: before.csv after.csv Makefile
-	(
-		while IFS= read -r ln; do
-			bench=$$(echo "$${ln}" | cut -f1 -d,)
-			ms1=$$(echo "$${ln}" | cut -f2 -d,)
-			ms1_rsd=$$(echo "$${ln}" | cut -f3 -d,)
-			opt1=$$(echo "$${ln}" | cut -f4 -d,)
-			opt1_rsd=$$(echo "$${ln}" | cut -f5 -d,)
-			hopt1=$$(echo "$${ln}" | cut -f6 -d,)
-			hopt1_rsd=$$(echo "$${ln}" | cut -f7 -d,)
-			ms2=$$(grep "$${bench}," after.csv | cut -f2 -d,)
-			ms2_rsd=$$(grep "$${bench}," after.csv | cut -f3 -d,)
-			opt2=$$(grep "$${bench}," after.csv | cut -f4 -d,)
-			opt2_rsd=$$(grep "$${bench}," after.csv | cut -f5 -d,)
-			hopt2=$$(grep "$${bench}," after.csv | cut -f6 -d,)
-			hopt2_rsd=$$(grep "$${bench}," after.csv | cut -f7 -d,)
-			echo "$${bench},$${ms1},$${ms1_rsd},$${opt1},$${opt1_rsd},$${hopt1},$${hopt1_rsd},$${ms2},$${ms2_rsd},$${opt2},$${opt2_rsd},$${hopt2},$${hopt2_rsd}"
-		done < before.csv
-	) > $@
+	./make-join.sh "$@"
 	echo "Created $@"
 
 .SILENT:
