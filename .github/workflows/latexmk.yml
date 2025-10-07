@@ -21,7 +21,7 @@ jobs:
       - uses: sdkman/sdkman-action@main
         with:
           candidate: java
-          version: 15.0.0-amzn
+          version: 23.0.2-zulu
       - run: make
       - uses: yegor256/latexmk-action@0.17.0
         with:
