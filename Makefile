@@ -7,6 +7,7 @@ SHELL := bash
 .SECONDARY:
 
 TEXS=$(wildcard tex/*.tex)
+TIKZ=$(wildcard tikz/*.tex)
 SCRIPTS=$(wildcard **/*.sh)
 
 RUNS=01 02 03 04 05 06 07 08 09 10
@@ -29,7 +30,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TABLES) bibliography/main.bib
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 	texqc paper
 

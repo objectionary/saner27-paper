@@ -68,8 +68,8 @@ Instead of accepting a single argument---the item to map---the generated static 
 The first is the item to map, while the second is |z|, the closure.
 Depending on the source code, the number of closures may differ.
 
-Currently, all $Q.distill$ pragmas have exactly one parameter, which makes them easily mergeable.
-In future versions of the method, we can join the parameters of all $Q.distill$ pragmas.
+Currently, all \pragma{distill} pragmas have exactly one parameter, which makes them easily mergeable.
+In future versions of the method, we can join the parameters of all \pragma{distill} pragmas.
 The final pragma would have as many parameters as all the merged pragmas combined.
 
 The second problem is related to how bytecode passes closures to lambda expressions.
@@ -78,7 +78,7 @@ This is done between the pairs of |invokedynamic|+|invokeinterface|.
 The |invokedynamic| pops the value from the stack and encapsulates it into the object created from the lambda expression.
 Then, the object passes the value to the static method that implements the lambda expression's functionality.
 
-As explained in \cref{sec:to-pragmas}, we rewrite such pairs of instructions into either $Q.map$ or $Q.filter$ pragmas.
+As explained in \cref{sec:to-pragmas}, we rewrite such pairs of instructions into either \pragma{map} or \pragma{filter} pragmas.
 The bytecode of \cref{fig:closure-bytecode} would be rewritten to a sequence of two pragmas and the |ILOAD| instruction between them:
 \begin{phiquation*}
 [[ \dots,
@@ -90,12 +90,12 @@ The bytecode of \cref{fig:closure-bytecode} would be rewritten to a sequence of 
 With more closures, there would be more |ILOAD| instructions between them.
 If a lambda expression uses class attributes, the compiler also places the |ALOAD| instruction in front of the |invokedynamic|, placing the |this| reference on the stack.
 
-Then, both $Q.filter$ and $Q.map$ are transformed to $Q.distill$.
+Then, both \pragma{filter} and \pragma{map} are transformed to \pragma{distill}.
 Our method can't merge them because of the |ILOAD| staying in between.
 To our rewriting rules, the two pragmas don't look like two consecutive stream operations anymore.
 
 This limitation may be removed in future versions of our method.
-The rewriting rule that transforms pairs of |invokedynamic| and |invokeinterface| instructions to $Q.map$ and $Q.filter$ pragmas can be improved.
+The rewriting rule that transforms pairs of |invokedynamic| and |invokeinterface| instructions to \pragma{map} and \pragma{filter} pragmas can be improved.
 It can capture a few preceding |ILOAD| and |ALOAD| instructions and remember their semantics.
 
 \subsection{Other Intermediate Operations}
