@@ -3,9 +3,11 @@
 
 \catcode`\$=3\relax
 \resizebox{.98\textwidth}{!}{
+
 \begin{tikzpicture}
 [node distance=2.2em,
 pragma/.style={fill=red!5},
+stage/.style={draw=none, font={}, text width=6em, align=center},
 num/.style={font={\small\ttfamily}, draw=none},
 every edge/.style={draw, -{Latex[length=.6em, width=.6em]}, line width=.1em},
 every node/.style={minimum height=1.8em, font={\ttfamily}, draw, line width=.05em, anchor=east, outer sep=.3em}]
@@ -41,16 +43,16 @@ every node/.style={minimum height=1.8em, font={\ttfamily}, draw, line width=.05e
 
 \draw (i1.east) edge (i1a.west);
 \draw (i2.east) edge (i2a.west);
-\path 
-  let 
+\path
+  let
     \p1 = ([xshift=.3em,yshift=-.4em]map.north east),
     \p2 = ([xshift=.3em,yshift=.4em]map.south east),
     \p3 = ($(\p1)!0.5!(\p2)$)
   in
     (\p1) edge[-] (\p2)
     (\p3) edge (i3a.west);
-\path 
-  let 
+\path
+  let
     \p1 = ([xshift=.3em,yshift=-.4em]filter.north east),
     \p2 = ([xshift=.3em,yshift=.4em]filter.south east),
     \p3 = ($(\p1)!0.5!(\p2)$)
@@ -79,8 +81,8 @@ every node/.style={minimum height=1.8em, font={\ttfamily}, draw, line width=.05e
 \node[right=\dist of i7b.west, anchor=west] (i7c) {invokeinterface};
 \node[right=\dist of i8b.west, anchor=west] (i8c) {ireturn};
 \node[pragma, right=\dist of distill.west, anchor=west] (i3c) {\(\Phi\).distill};
-\path 
-  let 
+\path
+  let
     \p1 = ([xshift=.3em,yshift=-.4em]distill.north east),
     \p2 = ([xshift=.3em,yshift=.4em]distill.south east),
     \p3 = ($(\p1)!0.5!(\p2)$)
@@ -114,8 +116,8 @@ every node/.style={minimum height=1.8em, font={\ttfamily}, draw, line width=.05e
 \draw (i2d.east) edge (i2e.west);
 \draw (i7d.east) edge (i7e.west);
 \draw (i8d.east) edge (i8e.west);
-\path 
-  let 
+\path
+  let
     \p1 = ([xshift=-2em]i4e.west),
     \p2 = ([xshift=-2em]i5e.west),
     \p3 = ($(\p1)!0.5!(\p2)$)
@@ -124,5 +126,13 @@ every node/.style={minimum height=1.8em, font={\ttfamily}, draw, line width=.05e
     (\p1) edge[-] (\p2)
     (\p1) edge (i4e.west)
     (\p2) edge (i5e.west);
-\end{tikzpicture}}
+
+\node[stage, anchor=north] at ([xshift=-1em, yshift=-1em] i8a.west) {1) Rewriting instructions to pragmas};
+\node[stage, anchor=north] at ([xshift=-1em, yshift=-1em] i8b.west) {2) Rewriting mapping and filtering pragmas to distilling pragmas};
+\node[stage, anchor=north] at ([xshift=-1em, yshift=-1em] i8c.west) {3) Merging distilling pragmas};
+\node[stage, anchor=north] at ([xshift=-1em, yshift=-1em] i8d.west) {4) Rewriting distilling to mapMulti pragmas};
+\node[stage, anchor=north] at ([xshift=-1em, yshift=-1em] i8e.west) {5) Rewriting pragmas to instructions};
+\end{tikzpicture}
+
+}
 \catcode`\$=\active
