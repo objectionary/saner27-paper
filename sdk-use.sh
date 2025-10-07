@@ -9,5 +9,5 @@ jvm=$1
 # shellcheck disable=SC1091
 source "${HOME}/.sdkman/bin/sdkman-init.sh"
 
-sdk install java "${jvm}" --default
-sdk use java "${jvm}" --default
+sdk install java "${jvm}" --default <<< "Y"
+sdk use java "${jvm}" --default <<< "Y"
