@@ -16,8 +16,8 @@
         "\\cref{}": "dummy",
         "\\ff{}": "dummy",
         "\\iexec{}": "ignore",
-        "\\novale{}": "ignore",
         "\\nospell{}": "dummy",
+        "\\novale{}": "ignore",
         "\\tbd{}": "ignore"
       },
       "environments": {
