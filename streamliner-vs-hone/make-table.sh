@@ -14,7 +14,7 @@ source ../functions.sh
     printf '\\toprule\n'
     printf 'Benchmark'
     for _ in {1..2}; do
-        printf ' & \\multicolumn{4}{c|}{%s %s} ' "$(JVM)" "$(JVM_BEFORE)"
+        printf ' & \\multicolumn{4}{c|}{%s %s} ' "${JVM}" "${JVM_BEFORE}"
     done
     printf '\\\\\n'
     for _ in {1..2}; do

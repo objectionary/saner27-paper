@@ -52,41 +52,7 @@ join.csv: before.csv after.csv Makefile
 
 .SILENT:
 %.csv: $(OUTS) $(HONES) Makefile ../functions.sh
-	source ../functions.sh
-	if [ "$@" == 'before.csv' ]; then
-		v=$(JVM_BEFORE)
-	else
-		v=$(JVM_AFTER)
-	fi
-	rm -rf "benches/$${v}"
-	mkdir -p "benches/$${v}"
-	for f in $$(find . -name "*+$${v}.out"); do
-		n=$$(basename "$${f}" | sed 's/.out//g')
-		while IFS= read -r ln; do
-			bench=$$(echo "$${ln}" | cut -f6 -d. | cut -f1 -d'"')
-			ms=$$(echo "$${ln}" | cut -f5 -d,)
-			opt=$$(grep "TestStreamOpt.$${bench}\"" "$${n}.out" | cut -f5 -d,)
-			hopt=$$(grep "TestStreamOpt.$${bench}\"" "$${n}.hone" | cut -f5 -d,)
-			echo "$${ms},$${opt},$${hopt}" >> "benches/$${v}/$${bench}.csv"
-		done < <(grep -v Benchmark "$${f}" | grep -v TestStreamOpt)
-	done
-	(
-		for f in $$(find "benches/$${v}" -name '*.csv' | sort); do
-			ms=()
-			opt=()
-			hopt=()
-			bench=$$(basename "$${f}" | sed 's/.csv//g')
-			while IFS= read -r ln; do
-				ms+=($$(echo "$${ln}" | cut -f1 -d,))
-				opt+=($$(echo "$${ln}" | cut -f2 -d,))
-				hopt+=($$(echo "$${ln}" | cut -f3 -d,))
-			done < <(cat "$${f}")
-			printf '%s,%f,%f,%f,%f,%f,%f\n' "$${bench}" \
-				"$$(average "$${ms[@]}")" "$$(rsd "$${ms[@]}")" \
-				"$$(average "$${opt[@]}")" "$$(rsd "$${opt[@]}")" \
-				"$$(average "$${hopt[@]}")" "$$(rsd "$${hopt[@]}")"
-		done
-	) > $@
+	./make-csv.sh "$@"
 	echo "Created $@"
 
 .SILENT:
