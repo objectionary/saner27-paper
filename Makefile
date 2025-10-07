@@ -16,7 +16,7 @@ TABLES=$(addsuffix /table.tex,$(SUBDIRS))
 
 export
 
-.PHONY: all clean test $(SUBDIRS)
+.PHONY: all env clean test $(SUBDIRS)
 
 all: env paper.pdf eloquence
 

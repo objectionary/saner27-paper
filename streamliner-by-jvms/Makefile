@@ -32,8 +32,8 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
 	source "$$HOME/.sdkman/bin/sdkman-init.sh"
-	sdk install java "$${v}-$(SDK)"
-	sdk use java "$${v}-$(SDK)"
+	echo "n" | sdk install java "$${v}-$(SDK)"
+	echo "n" | sdk use java "$${v}-$(SDK)"
 	$(MAKE) -C ../streamliner clean out.csv
 	cp ../streamliner/out.csv $@
 

@@ -137,8 +137,8 @@ $(OUTS): %:
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
 	source "$$HOME/.sdkman/bin/sdkman-init.sh"
-	sdk install java "$${v}-$(JVM_SUFFIX)"
-	sdk use java "$${v}-$(JVM_SUFFIX)"
+	echo "n" | sdk install java "$${v}-$(JVM_SUFFIX)"
+	echo "n" | sdk use java "$${v}-$(JVM_SUFFIX)"
 	$(MAKE) -C ../streamliner clean out.csv
 	cp ../streamliner/out.csv $@
 
@@ -148,8 +148,8 @@ $(HONES): %:
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
 	source "$$HOME/.sdkman/bin/sdkman-init.sh"
-	sdk install java "$${v}-$(JVM_SUFFIX)"
-	sdk use java "$${v}-$(JVM_SUFFIX)"
+	echo "n" | sdk install java "$${v}-$(JVM_SUFFIX)"
+	echo "n" | sdk use java "$${v}-$(JVM_SUFFIX)"
 	rm -rf src
 	cp -r ../streamliner/src src
 	for d in asm other stream utils; do

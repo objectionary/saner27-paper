@@ -111,8 +111,8 @@ $(RESULTS): $(JAVAS) jvms.txt
 		v=$$(grep "$${j}" jvms.txt | cut -f4 -d' ')
 	fi
 	echo "Installing $${v}-$${j}..."
-	sdk install java "$${v}-$${j}"
-	sdk use java "$${v}-$${j}"
+	echo "n" | sdk install java "$${v}-$${j}"
+	echo "n" | sdk use java "$${v}-$${j}"
 	cp ../pom.xml pom.xml
 	mvn --batch-mode --errors --quiet --fail-fast clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
 	mkdir -p "$$(dirname "$@")"
