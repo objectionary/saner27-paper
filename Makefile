@@ -9,8 +9,7 @@ SHELL := bash
 TEXS=$(wildcard tex/*.tex)
 SCRIPTS=$(wildcard **/*.sh)
 
-# RUNS=01 02 03 04 05 06 07 08 09 10
-RUNS=01
+RUNS=01 02 03 04 05 06 07 08 09 10
 
 SUBDIRS=map-loop-by-JVMs megamorphic-by-JVMs map-mapMulti-by-JVMs mapMulti-flatMap-by-JVMs streamliner-vs-hone streamliner-by-jvms
 TABLES=$(addsuffix /table.tex,$(SUBDIRS))
