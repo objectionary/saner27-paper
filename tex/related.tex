@@ -6,7 +6,7 @@ In this section, we summarize what we know about earlier studies in the same fie
 \subsection{Deforestation in Functional Languages}
 
 The program transformation that eliminates intermediate structures in functional programs is known as ``deforestation,'' and its application to lists or streams is known as fusion~\citep{hirzel2014catalog}.
-Both have been studied in functional languages since at least the late 1980s~\citep{wadler1990deforestation} and were implemented in compilers such as GHC as early as 1993~\citep{gill1993fusion}.
+Both have been studied in functional languages since at least the late \novale{Google.Units}{1980s}~\citep{wadler1990deforestation} and were implemented in compilers such as GHC as early as 1993~\citep{gill1993fusion}.
 
 A common approach to deforestation is through ``deductive fusion''~\citep{bird1989calculation,wadler1990deforestation,meijer1991bananas,chin1992fusion,gill1993fusion,takano1995deforestation,bird1997algebra,hamilton2002deforestation,coutts2007,hinze2011fusion}, which relies on rewrite rules that are applied repeatedly to a reference program to produce an optimized one.
 Similar techniques have been successfully applied to OCaml and Scala~\citep{kiselyov2017} through staging and metaprogramming.
@@ -32,8 +32,7 @@ This method may be used in combination with our approach to optimize streams to 
 Their technique may also be used in combination with our optimization method.
 
 \citet{moller2020eliminating} were the first to propose compile-time stream optimization.
-They proposed a method for unrolling stream pipelines into imperative loop-based alternatives.
-They also developed \streamliner{}, a command-line tool for automated stream unrolling.
+They proposed a method for unrolling stream pipelines into imperative loop-based alternatives and developed \streamliner{}, a command-line tool for automated stream unrolling.
 They demonstrated a significant positive effect of their method on the benchmark previously proposed by \citet{biboudis2014clash}.
 However, their results are now outdated due to the development of stream optimization mechanisms in modern JIT compilers.
 Unlike our method, \streamliner{} is not limited to a specific Stream API.
@@ -55,7 +54,9 @@ Navigating and traversing the bytecode structure is the responsibility of the us
 In contrast, \phino{} provides a \emph{declarative} API, where the user provides a rewriting rule while the tool finds the matching place in the entire program and modifies it accordingly.
 
 Some frameworks use intermediate representations (IR) to represent bytecode; for example,
-  Doop\footnote{\url{https://github.com/plast-lab/doop}} translates it to Datalog facts.
+  Doop\footnote{\url{https://github.com/plast-lab/doop}} translates it to Datalog facts
+  and
+  TACAI~\citep{reif2020tacai} is a refinable IR that is based on abstract interpretation.
 However, they don't allow bytecode generation from their IRs.
 
 Frameworks like

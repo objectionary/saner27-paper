@@ -23,6 +23,10 @@ ratio() {
 # Takes array and returns its average.
 average() {
     local a=("$@")
+    if [ "${#a[@]}" -eq 0 ]; then
+        echo "The array provided to average() is empty"
+        exit 1
+    fi
     local s=0
     for n in "${a[@]}"; do
         s=$(perl -E "say ${s} + ${n}")
@@ -33,6 +37,10 @@ average() {
 # Takes array and returns its RSD (Relative Standard Deviation).
 rsd() {
     local a=("$@")
+    if [ "${#a[@]}" -eq 0 ]; then
+        echo "The array provided to rsd() is empty"
+        exit 1
+    fi
     local n=${#a[@]}
     local sum=0
     for x in "${a[@]}"; do
