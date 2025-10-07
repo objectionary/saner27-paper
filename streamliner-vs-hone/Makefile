@@ -8,6 +8,8 @@ SHELL := bash
 .SECONDARY:
 .PRECIOUS:
 
+export
+
 JVM=$(shell head -1 jvm.txt | xargs)
 JVM_SUFFIX=$(shell head -2 jvm.txt | tail -1 | xargs)
 JVM_BEFORE=$(shell head -3 jvm.txt | tail -1 | xargs)
@@ -23,51 +25,7 @@ all: table.tex
 
 .SILENT:
 table.tex: join.csv Makefile ../functions.sh
-	source ../functions.sh
-	(
-		echo "\begin{tabularx}{\linewidth}{X|rrrr|rrrr}"
-		echo "\toprule"
-		echo "Benchmark & \multicolumn{4}{c|}{$(JVM) $(JVM_BEFORE)} & \multicolumn{4}{c}{$(JVM) $(JVM_AFTER)} \\\\"
-		echo "  & {\scshape Strm} & \(\pm\)RSD & \hone{} & \(\pm\)RSD & {\scshape Strm} & \(\pm\)RSD & \hone{} & \(\pm\)RSD \\\\"
-		echo "\midrule"
-		while IFS= read -r ln; do
-			bench=$$(echo "$${ln}" | cut -f1 -d,)
-			ms1=$$(echo "$${ln}" | cut -f2 -d,)
-			ms1_rsd=$$(echo "$${ln}" | cut -f3 -d,)
-			opt1=$$(echo "$${ln}" | cut -f4 -d,)
-			opt1_rsd=$$(echo "$${ln}" | cut -f5 -d,)
-			hopt1=$$(echo "$${ln}" | cut -f6 -d,)
-			hopt1_rsd=$$(echo "$${ln}" | cut -f7 -d,)
-			ms2=$$(echo "$${ln}" | cut -f8 -d,)
-			ms2_rsd=$$(echo "$${ln}" | cut -f9 -d,)
-			opt2=$$(echo "$${ln}" | cut -f10 -d,)
-			opt2_rsd=$$(echo "$${ln}" | cut -f11 -d,)
-			hopt2=$$(echo "$${ln}" | cut -f12 -d,)
-			hopt2_rsd=$$(echo "$${ln}" | cut -f13 -d,)
-			printf "  \\\\texttt{%s} " "$${bench}"
-			if awk "BEGIN {exit !($${ms1} > 0.001)}"; then
-				printf "& %s & \\\\texttt{%0.2f\\\\%%} & %s & \\\\texttt{%0.2f\\\\%%}" \
-					"$$(ratio "$$(perl -E "say $${opt1} / $${ms1}")")" \
-					"$$(perl -E "say ($${opt1_rsd} + $${ms1_rsd})/2")" \
-					"$$(ratio "$$(perl -E "say $${hopt1} / $${ms1}")")" \
-					"$$(perl -E "say ($${hopt1_rsd} + $${ms1_rsd})/2")"
-			else
-				printf "& \\\\multicolumn{4}{c}{\\\\(\\\\infty\\\\)}"
-			fi
-			if awk "BEGIN {exit !($${ms2} > 0.001)}"; then
-				printf "& %s & \\\\texttt{%0.2f\\\\%%} & %s & \\\\texttt{%0.2f\\\\%%}" \
-					"$$(ratio "$$(perl -E "say $${opt2} / $${ms2}")")" \
-					"$$(perl -E "say ($${opt2_rsd} + $${ms2_rsd})/2")" \
-					"$$(ratio "$$(perl -E "say $${hopt2} / $${ms2}")")" \
-					"$$(perl -E "say ($${hopt2_rsd} + $${ms2_rsd})/2")"
-			else
-				printf "& \\\\multicolumn{4}{c}{\\\\(\\\\infty\\\\)}"
-			fi
-			echo "\\\\"
-		done < $<
-		echo "\bottomrule"
-		echo "\end{tabularx}"
-	) > $@
+	./make-table.sh "$@"
 	cat $@
 
 .SILENT:
@@ -136,9 +94,7 @@ $(OUTS): %:
 	n=$$(echo "$@" | sed 's/.out//g')
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
-	source "$$HOME/.sdkman/bin/sdkman-init.sh"
-	echo "n" | sdk install java "$${v}-$(JVM_SUFFIX)"
-	echo "n" | sdk use java "$${v}-$(JVM_SUFFIX)"
+	source ../sdk-use.sh "$${v}-$(JVM_SUFFIX)"
 	$(MAKE) -C ../streamliner clean out.csv
 	cp ../streamliner/out.csv $@
 
@@ -147,9 +103,7 @@ $(HONES): %:
 	n=$$(echo "$@" | sed 's/.hone//g')
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
-	source "$$HOME/.sdkman/bin/sdkman-init.sh"
-	echo "n" | sdk install java "$${v}-$(JVM_SUFFIX)"
-	echo "n" | sdk use java "$${v}-$(JVM_SUFFIX)"
+	source ../sdk-use.sh "$${v}-$(JVM_SUFFIX)"
 	rm -rf src
 	cp -r ../streamliner/src src
 	for d in asm other stream utils; do

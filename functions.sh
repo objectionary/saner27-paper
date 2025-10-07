@@ -1,6 +1,8 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 # SPDX-License-Identifier: MIT
+
+set -e -o pipefail
 
 # Print float number in three different colors, depending on the value.
 ratio() {
