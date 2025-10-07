@@ -8,7 +8,6 @@ SHELL := bash
 .SECONDARY:
 .PRECIOUS:
 
-RUNS=01 02 03 04 05 06 07 08 09 10
 SDK=zulu
 JVMS=$(shell cat jvms.txt)
 OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
@@ -16,7 +15,7 @@ CSVS=$(addsuffix .csv,$(JVMS))
 
 all: table.tex
 
-table.tex: $(CSVS) Makefile
+table.tex: $(CSVS) Makefile ../functions.sh
 	source ../functions.sh
 	(
 		echo "\begin{tabularx}{\linewidth}{X|rrrrrr}"
@@ -50,7 +49,7 @@ table.tex: $(CSVS) Makefile
 	cat $@
 
 .SILENT:
-%.csv: $(OUTS) Makefile
+%.csv: $(OUTS) Makefile ../functions.sh
 	source ../functions.sh
 	v=$$(echo "$@" | sed 's/.csv//g')
 	rm -rf "benches/$${v}"

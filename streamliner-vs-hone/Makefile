@@ -13,7 +13,6 @@ JVM_SUFFIX=$(shell head -2 jvm.txt | tail -1 | xargs)
 JVM_BEFORE=$(shell head -3 jvm.txt | tail -1 | xargs)
 JVM_AFTER=$(shell head -4 jvm.txt | tail -1 | xargs)
 
-RUNS=01 02 03 04 05 06 07 08 09 10
 JVMS=$(JVM_BEFORE) $(JVM_AFTER)
 OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).hone))
@@ -23,7 +22,7 @@ HONE_VERSION=0.19.0
 all: table.tex
 
 .SILENT:
-table.tex: join.csv Makefile
+table.tex: join.csv Makefile ../functions.sh
 	source ../functions.sh
 	(
 		echo "\begin{tabularx}{\linewidth}{X|rrrr|rrrr}"
@@ -94,13 +93,13 @@ join.csv: before.csv after.csv Makefile
 	echo "Created $@"
 
 .SILENT:
-%.csv: $(OUTS) $(HONES) Makefile
+%.csv: $(OUTS) $(HONES) Makefile ../functions.sh
+	source ../functions.sh
 	if [ "$@" == 'before.csv' ]; then
 		v=$(JVM_BEFORE)
 	else
 		v=$(JVM_AFTER)
 	fi
-	source ../functions.sh
 	rm -rf "benches/$${v}"
 	mkdir -p "benches/$${v}"
 	for f in $$(find . -name "*+$${v}.out"); do

@@ -11,9 +11,9 @@ ratio() {
     fi
     t=$(printf "%0.${digits}f" "${float}")
     if awk "BEGIN {exit !(${float} > 1.25)}"; then
-        tex=$(printf "\\\\textcolor{red}{%s}" "${t}")
+        tex=$(printf "\\\\textcolor{DarkRed}{%s}" "${t}")
     elif awk "BEGIN {exit !(${float} < 0.75)}"; then
-        tex=$(printf "\\\\textcolor{green}{%s}" "${t}")
+        tex=$(printf "\\\\textcolor{DarkGreen}{%s}" "${t}")
     else
         tex=$(printf "%s" "${t}")
     fi
