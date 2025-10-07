@@ -7,6 +7,7 @@ SHELL := bash
 .SECONDARY:
 
 TEXS=$(wildcard tex/*.tex)
+SCRIPTS=$(wildcard **/*.sh)
 
 # RUNS=01 02 03 04 05 06 07 08 09 10
 RUNS=01
@@ -42,7 +43,7 @@ $(SUBDIRS): by-jvms.defs
 	$(MAKE) -e -C $@
 
 .SILENT:
-%/table.tex: %/Makefile functions.sh
+%/table.tex: %/Makefile $(SCRIPTS)
 	$(MAKE) -e -C "$$(dirname $<)" table.tex
 
 .SILENT:

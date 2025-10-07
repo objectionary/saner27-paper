@@ -79,3 +79,13 @@ javac
 xmir
 testability
 Strm
+Datalog
+WALA
+Javassist
+BCEL
+APIs
+GraalVM
+rewritability
+Doop
+Jimple
+Graal

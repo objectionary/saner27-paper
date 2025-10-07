@@ -1,30 +1,27 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
+In this section, we summarize what we know about earlier studies in the same field.
+
+\subsection{Deforestation in Functional Languages}
+
 The program transformation that eliminates intermediate structures in functional programs is known as ``deforestation,'' and its application to lists or streams is known as fusion~\citep{hirzel2014catalog}.
-Both have been studied in functional languages since at least the late 1980~\citep{wadler1990deforestation} and were implemented in compilers such as GHC as early as 1993~\citep{gill1993fusion}.
+Both have been studied in functional languages since at least the late 1980s~\citep{wadler1990deforestation} and were implemented in compilers such as GHC as early as 1993~\citep{gill1993fusion}.
 
 A common approach to deforestation is through ``deductive fusion''~\citep{bird1989calculation,wadler1990deforestation,meijer1991bananas,chin1992fusion,gill1993fusion,takano1995deforestation,bird1997algebra,hamilton2002deforestation,coutts2007,hinze2011fusion}, which relies on rewrite rules that are applied repeatedly to a reference program to produce an optimized one.
 Similar techniques have been successfully applied to OCaml and Scala~\citep{kiselyov2017} through staging and metaprogramming.
 A recently proposed \textsc{SuperFusion}~\citep{ji2024superfusion} relies on supercompilation techniques.
 
+\subsection{Stream Fusion in Object-Oriented Languages}
+
 \citet{kiselyov2017} were the first to propose stream fusion in the Java ecosystem.
 They developed \textit{strymonas}, a library for Scala and OCaml.
-However, the library cannot be adapted to Java, as the language lacks metaprogramming capabilities, such as staging, which are available in Scala.
+However, the library cannot be adapted to Java since the language lacks metaprogramming capabilities, such as staging, which are available in Scala.
 Furthermore, they require programmers to use alternative streaming mechanisms rather than those provided by the JDK~\citep{kiselyov2024complete}.
 
 \citet{ribeiro2018java} introduced a custom Java library that transforms streams into loops~\citep{ribeiro2019java}.
 However, their solution also requires programmers to switch from the standard Stream API to a custom library.
 While this may be a reasonable approach for new projects, their optimization is not applicable to existing legacy Java applications.
-
-\citet{moller2020eliminating} were the first to propose compile-time stream optimization.
-They proposed a method for unrolling stream pipelines into imperative loop-based alternatives.
-Also, they developed \streamliner{}, a command-line tool for automated stream unrolling.
-They demonstrated a significant positive effect of their method on the benchmark previously proposed by \citet{biboudis2014clash}.
-However, their results are now outdated due to the development of stream optimization mechanisms in modern JIT compilers.
-
-Unlike our method, \streamliner{} is not limited to a specific Stream API.
-They rely on static analysis of the stream library implementation.
 
 \citet{khatchadourian2020safe} proposed a method for detecting stream pipelines suitable for parallelization.
 They implemented a plug-in for Eclipse IDE that identifies refactorable streams.
@@ -34,5 +31,50 @@ This method may be used in combination with our approach to optimize streams to 
 \citet{basso2022optimizing} proposed stream parallelization as a method for performance optimization.
 Their technique may also be used in combination with our optimization method.
 
+\citet{moller2020eliminating} were the first to propose compile-time stream optimization.
+They proposed a method for unrolling stream pipelines into imperative loop-based alternatives.
+They also developed \streamliner{}, a command-line tool for automated stream unrolling.
+They demonstrated a significant positive effect of their method on the benchmark previously proposed by \citet{biboudis2014clash}.
+However, their results are now outdated due to the development of stream optimization mechanisms in modern JIT compilers.
+Unlike our method, \streamliner{} is not limited to a specific Stream API.
+They rely on static analysis of the stream library implementation.
+
 Similar stream optimization solutions exist in other object-oriented languages.
 For example, Steno for LINQ queries in C\#~\citep{murray2011steno} and LinqOptimizer for F\#.
+
+\subsection{Bytecode Manipulation Frameworks}
+
+Byte Buddy\footnote{\url{https://bytebuddy.net/}},
+  Javassist\footnote{\url{https://www.javassist.org/}},
+  Apache Commons BCEL\footnote{\url{https://commons.apache.org/proper/commons-bcel/}},
+  OPAL\footnote{\url{https://www.opal-project.de/}},
+  and
+  ASM\footnote{\url{https://asm.ow2.io/}} provide instruments for bytecode analysis and modification.
+However, their APIs are \emph{imperative}, meaning that requests for bytecode alterations must be submitted to the framework one by one.
+Navigating and traversing the bytecode structure is the responsibility of the user of the framework.
+In contrast, \phino{} provides a \emph{declarative} API, where the user provides a rewriting rule while the tool finds the matching place in the entire program and modifies it accordingly.
+
+Some frameworks use intermediate representations (IR) to represent bytecode; for example,
+  Doop\footnote{\url{https://github.com/plast-lab/doop}} translates it to Datalog facts.
+However, they don't allow bytecode generation from their IRs.
+
+Frameworks like
+  Soot~\citep{vallee1999soot},
+  Checker\footnote{\url{https://checkerframework.org/}},
+  and
+  Tai-e~\citep{tian23tai}
+  translate bytecode to their programmable IR suitable for traversing in static analysis.
+However, the mechanisms of interaction with their IRs are imperative.
+It is impossible to declare the need to rewrite all occurrences of a few bytecode instructions with a pragma while copying some data.
+A programmer must specify the transformation as a procedure of a few consecutive calls to the IR.
+
+Jimple\footnote{\url{https://soot-oss.github.io/soot/}} in Soot~\citep{vallee1999soot},
+  WALA~IR in WALA~\citep{santos2022program},
+  and
+  Graal~IR in GraalVM~\citep{duboscq2013graal}
+  are intermediate representations of bytecode.
+They may be used not only for static analysis of compiled Java programs but also for their modifications.
+However, none of them provides instruments for IR modifications with the help of rewriting rules.
+The syntax of existing IRs is similar to Java, which makes their rewritability through formal rules hard or impossible.
+
+% what about this? https://dl.acm.org/doi/10.1145/2542142.2542143
