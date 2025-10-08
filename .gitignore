@@ -27,3 +27,4 @@ main.pdf
 node_modules/
 svg-inkscape/
 adiffs/
+env/

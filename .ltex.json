@@ -5,7 +5,8 @@
         "COMMA_PARENTHESIS_WHITESPACE",
         "UPPERCASE_SENTENCE_START",
         "CONSECUTIVE_SPACES",
-        "MORFOLOGIK_RULE_EN_US"
+        "MORFOLOGIK_RULE_EN_US",
+        "SENTENCE_WHITESPACE"
       ]
     },
     "language": "en-US",
@@ -18,6 +19,10 @@
         "\\iexec{}": "ignore",
         "\\nospell{}": "dummy",
         "\\novale{}": "ignore",
+        "\\pragma{}": "dummy",
+        "\\url{}": "ignore",
+        "\\varphi{}": "vowelDummy",
+        "\\Cref{}": "vowelDummy",
         "\\tbd{}": "ignore"
       },
       "environments": {
