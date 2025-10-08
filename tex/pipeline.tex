@@ -71,7 +71,7 @@ The bytecode at \Cref{fig:nums-bytecode} may be transformed to the following \(\
     body -> [[ i2 -> \frg{formation}{ [[ @ -> Q.|iconst\_m1| ]] }, i3 -> [[ @ -> Q.iload, v0 -> 1 ]],
       i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
 \end{phiquation}
-The subset may resemble JSON, a text-based data format for storing and exchanging data.
+The subset of \phic{} that we use may resemble JSON, a text-based data format for storing and exchanging data.
 Each \(\varphi\)-expression consists of four primitive constructs: attributes, data, dispatches, and formations.
 They are highlighted in \cref{eq:nums}.
 
@@ -86,7 +86,7 @@ A \emph{formation}
   formations, dispatches, or data; for example \phiq{ [[ @ -> Q.ireturn ]] }.
 
 Because \phic{} is defined through composable symbolic structures, its expressions are amenable to rule-based rewriting.
-For example, the following rule replaces the multiplication operator in the |neg()| method of \cref{fig:nums-java} with an addition operator:
+For example, the following rule replaces the multiplication operator in the |neg()| method of \cref{fig:nums-java} with an addition operator, by replacing the |IMUL| instruction with the |IADD| instruction in the expression of \cref{fig:nums-bytecode}:
 \begin{phiquation}
 R_1:\quad \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation}
@@ -97,11 +97,11 @@ Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression repres
 A rule may use some functions pre-defined in \phino{}, our rewriting engine, for example:
 \begin{phiquation}
 R_2:\quad [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
-  \qquad\qquad\text{when}\quad \highlight{|matches|}(|"Nums\textdollar{}"|, e_1)
+  \qquad\qquad\text{when}\quad \highlight{|matches|}(|"\char94Nums\textdollar{}"|, e_1)
   \qquad\qquad\text{where}\quad e_2 := \highlight{|concat|}(|"Op"|, name).
 \end{phiquation}
 The ``when'' part specifies that the |matches()| function must return true for this rule to be applicable.
-The function returns true only if the \(e_1\) variable contains data that matches the regular expression.
+The function returns true only if the \(e_1\) variable contains data that matches the |^Nums$| regular expression.
 Then, when the rule is being applied, the ``where'' part is executed and the \(e_2\) variable is set to the data calculated by the |concat()| function.
 After the application of this rule to the \(\varphi\)-expression of \cref{eq:nums}, the class |Nums| is renamed to |OpNums|.
 
