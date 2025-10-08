@@ -86,12 +86,23 @@ A \emph{formation}
 
 Because \phic{} is defined through composable symbolic structures, its expressions are amenable to rule-based rewriting.
 For example, the following rule replaces the multiplication operator in the |neg()| method of \cref{fig:nums-java} with an addition operator:
-\begin{phiquation*}
-\frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
-\end{phiquation*}
+\begin{phiquation}
+R_1:\quad \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
+\end{phiquation}
 Here, the left subterm is the pattern and the right one is the replacement.
 The variables \(B_1\) and \(B_2\) can match any (possibly empty) sequences of key–value pairs.
 Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression representing modified bytecode, which can then be re-assembled into executable Java bytecode.
+
+A rule may use some functions pre-defined in \phino{}, our rewriting engine, for example:
+\begin{phiquation}
+R_2:\quad [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
+  \qquad\qquad\text{when}\quad \highlight{|matches|}(|"Nums\textdollar{}"|, e_1)
+  \qquad\qquad\text{where}\quad e_2 = \highlight{|concat|}(|"Op"|, name).
+\end{phiquation}
+Here, the ``when'' part says that the |matches()| function must return true in order for this rule to be applicable.
+The function may return true only if the \(e_1\) variable would contain data that would match the regular expression.
+Then, when the rule is being applied, the ``where'' part is executed and the \(e_2\) variable is set to the data calculated by the |concat()| function.
+After the application of this rule to the \(\varphi\)-expression of \cref{eq:nums}, the class |Nums| is renamed to |OpNums|.
 
 A collection of rewriting rules constitute a rewriting system.
 In the system, the rules are applied in no particular order.
