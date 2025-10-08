@@ -18,9 +18,7 @@ For brevity, the following description intentionally skips some implementation d
 
 The full version of \phic{} was introduced by \citet{bugayenko2021eolang}.
 In our optimization method, we use a subset of this calculus, which is sufficient to represent instructions and metadata of Java bytecode.
-\Cref{fig:bytecode} shows a simple Java class and the bytecode to which it compiles.
-The bytecode is disassembled to text with the help of \tool{javap} command line tool, using the |-v| argument.
-For the sake of brevity, some parts of the bytecode presentation were skipped, such as the definition of the constructor and metadata about line numbers.
+
 \begin{figure*}
 \begin{subfigure}[t]{0.34\linewidth}
 \begin{ffcode}
@@ -57,23 +55,31 @@ int neg(int);
 \label{fig:bytecode}
 \end{figure*}
 
-The subset includes only bindings, attributes, data, dispatches, and formations.
+\Cref{fig:bytecode} shows a simple Java class and the bytecode to which it compiles.
+The bytecode was disassembled to the text with the help of \tool{javap} command line tool (part of OpenJDK), using the |-v| argument to see all metadata.
+For the sake of brevity, some parts of the bytecode presentation were skipped, such as the definition of the constructor and line numbers metadata.
+The bytecode may be transformed to the following \phic{} expression:
+\begin{phiquation}
+\label{eq:nums}
+[[ |j\textdollar{}nums| -> [[
+  @ -> Q.class, access -> \frg{data}{ 32 }, \frg{attribute}{ supername } -> "java/lang/Object", name -> "Nums",
+  |j\textdollar{}neg| -> [[ @ -> \frg{dispatch}{ Q.method }, access -> 0, descriptor -> \frg{data}{ "(I)I" },
+    maxs -> [[ m1 -> 2, m2 -> 2 ]], params -> [[]], name -> "neg"
+    body -> [[ i2 -> \frg{formation}{ [[ @ -> Q.|iconst\_m1| ]] }, i3 -> [[ @ -> Q.iload, v0 -> 1 ]],
+      i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
+\end{phiquation}
+The subset may resemble JSON, text-based data format for storing and exchanging data.
+It includes attributes, data, dispatches, and formations---examples of them are highlighted in \cref{eq:nums}.
 
-The following definitions cover the entire syntax of this subset:
-
-\begin{itemize}
-\item A \textbf{binding}, ranged over by \(B\), is a possibly empty ordered set of key-value pairs,
-  denoted as \(k_1 \to v_1, k_2 \to v_2, \dots\), where all keys are unique.
-\item An \textbf{attribute} is an identifier that either starts with a lowercase English letter
+An \emph{attribute} is an identifier that either starts with a lowercase English letter
   or equals \(\varphi\),
-  for example |small-cat|.
-\item A \textbf{data} is either an integer or a string in double quotes.
-\item A \textbf{dispatch} consists of \(\Phi\) followed by a sequence of attributes
-  separated by dots, for example \(\Phi.|alpha|.|beta|\).
-\item A \textbf{formation}, denoted as \(\llbracket B \rrbracket\),
-  is a binding where keys are attributes and values are either
-  formations, dispatches, or data.
-\end{itemize}
+  for example |j$nums| or |maxs|.
+A \emph{data} is either an integer or a string in double quotes, for example |32| or |"neg"|.
+A \emph{dispatch} consists of \(\Phi\) followed by a sequence of attribute names
+  separated by dots, for example \(\Phi.|iconst_m1|\) or \(\Phi.|class|\).
+A \emph{formation}
+  is an ordered set of key-value pairs, where keys are attributes and values are either
+  formations, dispatches, or data; for example $[[ @ -> Q.ireturn ]]$.
 
 Our bytecode transformation pipeline is a rewriting system.
 It consists of rewriting rules, each of which expects an input expression to match a certain pattern.
@@ -141,7 +147,7 @@ public int
  invokeinterface
  ireturn
 private static int
-  (*@\highlight{total\$0}@*)(int):
+  (*@\highlight{total\textdollar{}0}@*)(int):
  iload_0
  iload_0
  imul
@@ -328,11 +334,11 @@ The functionality of the merged pragma is equivalent to that of the three consec
 \begin{ffcode}
 IntStream.of(NN)
   .distill((x) -> {
-    (*@\highlight{x = \$map(x);}@*) })
+    (*@\highlight{x = \textdollar{}map(x);}@*) })
   .distill((x) -> {
-    (*@\highlight{if (!\$filter(x)) return;}@*) })
+    (*@\highlight{if (!\textdollar{}filter(x)) return;}@*) })
   .distill((x) -> {
-    (*@\highlight{x = \$map(x);}@*) });
+    (*@\highlight{x = \textdollar{}map(x);}@*) });
 \end{ffcode}
 \figcap{Separate distilling operations.}
 \label{fig:merge-before}
@@ -342,9 +348,9 @@ IntStream.of(NN)
 \begin{ffcode}
 IntStream.of(NN)
   .distill((x) -> {
-    (*@\highlight{x = \$map(x);}@*)
-    (*@\highlight{if (!\$filter(x)) return;}@*)
-    (*@\highlight{x = \$map(x);}@*)
+    (*@\highlight{x = \textdollar{}map(x);}@*)
+    (*@\highlight{if (!\textdollar{}filter(x)) return;}@*)
+    (*@\highlight{x = \textdollar{}map(x);}@*)
   });
 \end{ffcode}
 \figcap{Merged distilling operation.}
