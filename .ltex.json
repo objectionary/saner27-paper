@@ -18,11 +18,11 @@
         "\\cref{}": "dummy",
         "\\ff{}": "dummy",
         "\\iexec{}": "ignore",
+        "\\jeo{}": "dummy",
         "\\nospell{}": "dummy",
         "\\novale{}": "ignore",
-        "\\pragma{}": "dummy",
-        "\\jeo{}": "dummy",
         "\\phino{}": "dummy",
+        "\\pragma{}": "dummy",
         "\\tbd{}": "ignore",
         "\\url{}": "ignore",
         "\\varphi{}": "vowelDummy"

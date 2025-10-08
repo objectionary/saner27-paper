@@ -94,11 +94,11 @@ Moreover, using the benchmark previously used to test the performance gain of \s
   compared to \streamliner{}.
 
 We ran the benchmark on two different versions of Zulu JVM using the same machine.
-In this experiment and all others we used \input{env/os.tex} machine with \input{env/cores.tex} cores and \input{env/ram.tex} GiB of memory.
+In this experiment and all others we used \input{.env/os.tex} machine with \input{.env/cores.tex} cores and \input{.env/ram.tex} GiB of memory.
 
 \begin{table}
 \figcap{The optimization effect of \streamliner{} (the ``{\scshape Strm}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated by dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
-\input{streamliner-vs-hone/table.tex}
+\input{tables/streamliner-vs-hone/table.tex}
 \label{tab:streamliner-hone}
 \end{table}
 

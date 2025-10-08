@@ -12,7 +12,7 @@ SCRIPTS=$(wildcard **/*.sh)
 
 RUNS=01 02 03 04 05 06 07 08 09 10
 
-SUBDIRS=map-loop-by-JVMs megamorphic-by-JVMs map-mapMulti-by-JVMs mapMulti-flatMap-by-JVMs streamliner-vs-hone streamliner-by-jvms
+SUBDIRS=$(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES=$(addsuffix /table.tex,$(SUBDIRS))
 
 export
@@ -30,7 +30,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib env/os.tex env/cores.tex env/ram.tex
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 	texqc paper
 
@@ -43,7 +43,7 @@ $(SUBDIRS): by-jvms.defs
 	$(MAKE) -e -C "$$(dirname $<)" table.tex
 
 .SILENT:
-env/os.tex: Makefile
+.env/os.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
@@ -62,7 +62,7 @@ env/os.tex: Makefile
 	echo "OS: $$(cat $@)"
 
 .SILENT:
-env/cores.tex: Makefile
+.env/cores.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
@@ -77,7 +77,7 @@ env/cores.tex: Makefile
 	echo "Cores: $$(cat $@)"
 
 .SILENT:
-env/ram.tex: Makefile
+.env/ram.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then

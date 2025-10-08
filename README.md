@@ -2,8 +2,44 @@
 
 [![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/latexmk.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/latexmk.yml)
 
-Auto-generated PDFs is here: [paper.pdf].
+Auto-generated PDF is here: [paper.pdf].
 
-Feel free to contribute, via pull requests.
+This repository contains the paper and all its artifacts.
+In order to rebuild them all and then compile the paper, you need to run:
 
-[paper.pdf]: https://github.com/yegor256/stream-fusion-using-phi/blob/gh-pages/paper.pdf
+```bash
+make
+```
+
+The entire build may around **three hours**.
+You will need to have these ingredients installed:
+
+* GNU Make 4+
+* LaTeX with packages (see [DEPENDS.txt](/DEPENDS.txt) for their full list)
+* [Poppler]
+* [SdkMan]
+* Ruby 3.3+
+* GNU Bash 4+
+* [Vale]
+* GNU Aspell
+* texsc
+* texqc
+
+The build will fail on Windows.
+You need either Ubuntu or macOS.
+
+## Repository Structure
+
+This is what subdirectories are for:
+
+* `tables/` contains a few directories with standalone Make projects
+that run benchmarks and collect their results, producing TeX tabulars;
+* `tikz/` contains TikZ diagrams for the paper;
+* `eloquence/` contains scripts for grammar checking of the LaTeX paper;
+* `streamliner/` contains Streamliner source code, without tests and
+some other files irrelevant for our experiment.
+
+[paper.pdf]: https://github.com/objectionary/hone-paper/blob/gh-pages/paper.pdf
+[Poppler]: https://poppler.freedesktop.org/
+[SdkMan]: https://sdkman.io/
+[Vale]: https://vale.sh/docs/install

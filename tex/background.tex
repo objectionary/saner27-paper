@@ -59,7 +59,7 @@ public long map() {
 
 \begin{table}
 \figcap{The ``Ratio'' column contains the time taken by the code of \cref{fig:moller-stream} (stream) divided by the time taken by the code of \cref{fig:moller-loop} (loop), for the corresponding version of the JVM.}
-\input{map-loop-by-JVMs/table.tex}
+\input{tables/map-loop-by-JVMs/table.tex}
 \label{tab:moller-jvms}
 \end{table}
 
@@ -104,7 +104,7 @@ At the same time, latest versions experience performance degradation for some be
 
 \begin{table}
 \figcap{The optimization effect of \streamliner{} when measured by a few different versions of Zulu JVM, dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
-\input{streamliner-by-jvms/table.tex}
+\input{tables/streamliner-by-jvms/table.tex}
 \label{tab:streamliner-jvms}
 \end{table}
 
@@ -146,7 +146,7 @@ public long loop() {
 
 \begin{table}
 \figcap{The time taken by the code of \cref{fig:megamorphic-stream} (megamorphic stream) divided by the time taken by the code of \cref{fig:megamorphic-loop} (megamorphic loop), for the corresponding version of the JVM.}
-\input{megamorphic-by-JVMs/table.tex}
+\input{tables/megamorphic-by-JVMs/table.tex}
 \label{tab:megamorphic-jvms}
 \end{table}
 
@@ -203,7 +203,7 @@ public int faster() {
 
 \begin{table}
 \figcap{The time taken by the code of \cref{fig:flatMap-flatMap} (\ff{flatMap()}) divided by the time taken by the code of \cref{fig:flatMap-mapMulti} (\ff{mapMulti()}), for the corresponding version of the JVM.}
-\input{mapMulti-flatMap-by-JVMs/table.tex}
+\input{tables/mapMulti-flatMap-by-JVMs/table.tex}
 \label{tab:flatMap}
 \end{table}
 
@@ -247,7 +247,7 @@ public int loop() {
 
 \begin{table}
 \figcap{The time taken by the code of \cref{fig:mapMulti-map} (\ff{map()}) divided by the time taken by the code of \cref{fig:mapMulti-mapMulti} (\ff{mapMulti()}), for the corresponding version of the JVM.}
-\input{map-mapMulti-by-JVMs/table.tex}
+\input{tables/map-mapMulti-by-JVMs/table.tex}
 \label{tab:mapMulti}
 \end{table}
 
