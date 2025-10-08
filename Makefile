@@ -8,7 +8,7 @@ SHELL := bash
 
 TEXS=$(wildcard tex/*.tex)
 TIKZ=$(wildcard tikz/*.tex)
-SCRIPTS=$(wildcard **/*.sh)
+SCRIPTS=$(shell find . -name '*.sh' -type f)
 
 RUNS=01 02 03 04 05 06 07 08 09 10
 

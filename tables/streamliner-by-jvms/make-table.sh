@@ -32,7 +32,7 @@ source ../functions.sh
                     "$(ratio "$(perl -E "say ${opt} / ${ms}")")" \
                     "$(perl -E "say (${opt_rsd} + ${ms_rsd})/2")"
             else
-                printf ' & \\multicolumn{2}{c}{n/a} '
+                printf ' & \\multicolumn{2}{c}{n/a}'
             fi
         done
         printf '\\\\\n'
