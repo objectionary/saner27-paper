@@ -208,8 +208,9 @@ The |map()| function puts an instance of |IntStream| on the stack when finished.
 
 We rewrite the pair of instructions with a single $Q.lambda$ pragma, thus simplifying further rewriting.
 Then, we rewrite $Q.lambda$ pragmas as either \pragma{filter} or \pragma{map} pragmas.
-A pragma is our own term that we use for \phic{} formations that look like instructions but don't exist in the bytecode.
+``Pragma'' is our own term that we use to call \phic{} formations that look like instructions but don't exist in the bytecode.
 \Cref{fig:rewriting} demonstrates how pragmas, while staying in the flow of instructions, only temporarily carry the data needed for rewriting.
+They disappear from the flow of instuctions at the final rewriting stage.
 
 \begin{figure}
 \input{tikz/rules.tex}
