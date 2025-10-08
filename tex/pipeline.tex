@@ -60,7 +60,8 @@ int neg(int);
 \Cref{fig:nums} shows a simple Java class and the bytecode to which it compiles.
 The bytecode was disassembled to the text with the help of \tool{javap} command line tool (part of OpenJDK), using the |-v| argument to see all metadata.
 For brevity, some parts of the bytecode presentation were skipped, such as the definition of the constructor and line numbers metadata.
-The bytecode may be transformed to the following \(\varphi\)-expression:
+
+The bytecode at \Cref{fig:nums-bytecode} may be transformed to the following \(\varphi\)-expression:
 \begin{phiquation}
 \label{eq:nums}
 [[ |j\textdollar{}nums| -> [[

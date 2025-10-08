@@ -11,7 +11,7 @@ In order to rebuild them all and then compile the paper, you need to run:
 make
 ```
 
-The entire build may around **three hours**.
+The entire build may take around **three hours**.
 You will need to have these ingredients installed:
 
 * [GNU Make] 4+
