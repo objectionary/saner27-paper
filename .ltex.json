@@ -12,6 +12,7 @@
     "language": "en-US",
     "latex": {
       "commands": {
+        "\\Cref{}": "vowelDummy",
         "\\citep{}": "ignore",
         "\\citet{}": "vowelDummy",
         "\\cref{}": "dummy",
@@ -20,10 +21,11 @@
         "\\nospell{}": "dummy",
         "\\novale{}": "ignore",
         "\\pragma{}": "dummy",
+        "\\jeo{}": "dummy",
+        "\\phino{}": "dummy",
+        "\\tbd{}": "ignore",
         "\\url{}": "ignore",
-        "\\varphi{}": "vowelDummy",
-        "\\Cref{}": "vowelDummy",
-        "\\tbd{}": "ignore"
+        "\\varphi{}": "vowelDummy"
       },
       "environments": {
         "ffcode": "ignore",

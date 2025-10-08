@@ -19,54 +19,7 @@ export
 
 .PHONY: all env clean test $(SUBDIRS)
 
-all: env env/os.tex env/cores.tex env/ram.tex paper.pdf eloquence
-
-.SILENT:
-env/os.tex: Makefile
-	mkdir -p "$$(dirname "$@")"
-	(
-		if [ "$$(uname)" == 'Darwin' ]; then
-			printf '%s %s %s' \
-				"$$(sw_vers -productName)" \
-				"$$(sw_vers -productVersion)" \
-				"$$(sw_vers -buildVersion)"
-		elif [ "$$(uname)" == 'Linux' ]; then
-			name=$(grep '^NAME=' /etc/os-release | cut -d= -f2 | tr -d '"')
-			version=$(grep '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '"')
-			printf '%s %s' "$${name}" "$${version}"
-		else
-			echo "Unknown OS, can't get its name"
-			exit 1
-		fi
-	) > $@
-
-.SILENT:
-env/cores.tex: Makefile
-	mkdir -p "$$(dirname "$@")"
-	(
-		if [ "$$(uname)" == 'Darwin' ]; then
-			sysctl -n hw.ncpu
-		elif [ "$$(uname)" == 'Linux' ]; then
-			nproc
-		else
-			echo "Unknown OS, can't count cores"
-			exit 1
-		fi
-	) > $@
-
-.SILENT:
-env/ram.tex: Makefile
-	mkdir -p "$$(dirname "$@")"
-	(
-		if [ "$$(uname)" == 'Darwin' ]; then
-			printf '%d' "$$(( $$(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))"
-		elif [ "$$(uname)" == 'Linux' ]; then
-			printf '%d' "$$(( $$(grep MemTotal /proc/meminfo | awk '{print $$2}') / 1024 / 1024 ))"
-		else
-			echo "Unknown OS, can't get memory size"
-			exit 1
-		fi
-	) > $@
+all: env paper.pdf eloquence
 
 .SILENT:
 env:
@@ -77,7 +30,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib env/os.tex env/cores.tex env/ram.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 	texqc paper
 
@@ -88,6 +41,55 @@ $(SUBDIRS): by-jvms.defs
 .SILENT:
 %/table.tex: %/Makefile $(SCRIPTS)
 	$(MAKE) -e -C "$$(dirname $<)" table.tex
+
+.SILENT:
+env/os.tex: Makefile
+	mkdir -p "$$(dirname "$@")"
+	(
+		if [ "$$(uname)" == 'Darwin' ]; then
+			printf '%s %s\\endinput' \
+				"$$(sw_vers -productName)" \
+				"$$(sw_vers -productVersion)"
+		elif [ "$$(uname)" == 'Linux' ]; then
+			name=$(grep '^NAME=' /etc/os-release | cut -d= -f2 | tr -d '"')
+			version=$(grep '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '"')
+			printf '%s %s\\endinput' "$${name}" "$${version}"
+		else
+			echo "Unknown OS, can't get its name"
+			exit 1
+		fi
+	) > $@
+	echo "OS: $$(cat $@)"
+
+.SILENT:
+env/cores.tex: Makefile
+	mkdir -p "$$(dirname "$@")"
+	(
+		if [ "$$(uname)" == 'Darwin' ]; then
+			printf '%d\\endinput' "$$(sysctl -n hw.ncpu)"
+		elif [ "$$(uname)" == 'Linux' ]; then
+			printf '%d\\endinput' "$$(nproc)"
+		else
+			echo "Unknown OS, can't count cores"
+			exit 1
+		fi
+	) > $@
+	echo "Cores: $$(cat $@)"
+
+.SILENT:
+env/ram.tex: Makefile
+	mkdir -p "$$(dirname "$@")"
+	(
+		if [ "$$(uname)" == 'Darwin' ]; then
+			printf '%d\\endinput' "$$(( $$(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))"
+		elif [ "$$(uname)" == 'Linux' ]; then
+			printf '%d\\endinput' "$$(( $$(grep MemTotal /proc/meminfo | awk '{print $$2}') / 1024 / 1024 ))"
+		else
+			echo "Unknown OS, can't get memory size"
+			exit 1
+		fi
+	) > $@
+	echo "RAM: $$(cat $@)"
 
 .SILENT:
 clean:
