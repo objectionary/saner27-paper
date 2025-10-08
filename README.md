@@ -14,7 +14,7 @@ make
 The entire build may around **three hours**.
 You will need to have these ingredients installed:
 
-* GNU Make 4+
+* [GNU Make] 4+
 * LaTeX with packages (see [DEPENDS.txt](/DEPENDS.txt) for their full list)
 * [Poppler]
 * [SdkMan]
@@ -46,3 +46,4 @@ some other files irrelevant for our experiment.
 [GNU aspell]: http://aspell.net/
 [texqc]: https://rubygems.org/gems/texqc
 [texsc]: https://rubygems.org/gems/texsc
+[GNU Make]: https://www.gnu.org/software/make/
