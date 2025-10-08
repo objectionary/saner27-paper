@@ -32,12 +32,14 @@ You need either Ubuntu or macOS.
 
 This is what subdirectories are for:
 
+* `tex/` contains sections of the paper, in TeX;
 * `tables/` contains a few directories with standalone Make projects
 that run benchmarks and collect their results, producing TeX tabulars;
 * `tikz/` contains TikZ diagrams for the paper;
-* `eloquence/` contains scripts for grammar checking of the LaTeX paper;
 * `streamliner/` contains Streamliner source code, without tests and
 some other files irrelevant for our experiment.
+* `eloquence/` contains scripts for grammar checking of the LaTeX paper;
+* `bibliography/` contains `main.bib` in BibTeX format;
 
 [paper.pdf]: https://github.com/objectionary/hone-paper/blob/gh-pages/paper.pdf
 [Poppler]: https://poppler.freedesktop.org/
