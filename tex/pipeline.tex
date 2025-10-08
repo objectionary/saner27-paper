@@ -1,14 +1,14 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Our bytecode-to-bytecode optimization pipeline consists of six procedures:
+Our bytecode-to-bytecode optimization pipeline consists of six steps:
 \begin{enumerate}
-\item Transform bytecode |.class| files to \(\varphi\)-expressions (\cref{sec:bytecode-to-phi});
+\item Transform bytecode |.class| files into \(\varphi\)-expressions (\cref{sec:bytecode-to-phi});
 \item Rewrite |invokedynamic|+|invokeinterface| pairs of instructions into single \pragma{map} and \pragma{filter} pragmas (\cref{sec:to-pragmas});
 \item Rewrite \pragma{map} and \pragma{filter} pragmas into a \pragma{distill} pragma (\cref{sec:to-distill});
 \item Repeatedly merge two consecutive \pragma{distill} pragmas into one (\cref{sec:merge-distill});
 \item Rewrite \pragma{distill} pragmas into $Q.|mapMulti|$ pragmas (\cref{sec:to-mapMulti});
-\item Transform \(\varphi\)-expressions back to bytecode |.class| files (\cref{sec:phi-to-bytecode}).
+\item Transform \(\varphi\)-expressions back into bytecode |.class| files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
 
 In this section, we explain each step in detail.
@@ -16,8 +16,8 @@ For brevity, the following description intentionally skips some implementation d
 
 \subsection{\phic{}}
 
-To reason about and transform bytecode structurally, we encode it as \(\varphi\)-expressions.
-It is a minimal, uniform representation that exposes both instructions and metadata in a single composable form.
+To reason about and transform bytecode structurally, we encode it as \(\varphi\)-expressions,
+a minimal, uniform representation that exposes both instructions and metadata in a single composable form.
 The full version of the calculus was introduced by \citet{bugayenko2021eolang}.
 In our optimization method, we use a subset of it, which is sufficient to represent instructions and metadata of Java bytecode.
 
@@ -59,7 +59,7 @@ int neg(int);
 
 \Cref{fig:nums} shows a simple Java class and the bytecode to which it compiles.
 The bytecode was disassembled to the text with the help of \tool{javap} command line tool (part of OpenJDK), using the |-v| argument to see all metadata.
-For the sake of brevity, some parts of the bytecode presentation were skipped, such as the definition of the constructor and line numbers metadata.
+For brevity, some parts of the bytecode presentation were skipped, such as the definition of the constructor and line numbers metadata.
 The bytecode may be transformed to the following \(\varphi\)-expression:
 \begin{phiquation}
 \label{eq:nums}
@@ -70,7 +70,7 @@ The bytecode may be transformed to the following \(\varphi\)-expression:
     body -> [[ i2 -> \frg{formation}{ [[ @ -> Q.|iconst\_m1| ]] }, i3 -> [[ @ -> Q.iload, v0 -> 1 ]],
       i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
 \end{phiquation}
-The subset may resemble JSON, text-based data format for storing and exchanging data.
+The subset may resemble JSON, a text-based data format for storing and exchanging data.
 Each \(\varphi\)-expression consists of four primitive constructs: attributes, data, dispatches, and formations.
 They are highlighted in \cref{eq:nums}.
 
@@ -90,21 +90,21 @@ For example, the following rule replaces the multiplication operator in the |neg
 R_1:\quad \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation}
 Here, the left subterm is the pattern and the right one is the replacement.
-The variables \(B_1\) and \(B_2\) can match any (possibly empty) sequences of key–value pairs.
+The variables \(B_1\) and \(B_2\) can match any (possibly empty) sequence of key–value pairs.
 Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression representing modified bytecode, which can then be re-assembled into executable Java bytecode.
 
 A rule may use some functions pre-defined in \phino{}, our rewriting engine, for example:
 \begin{phiquation}
 R_2:\quad [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
   \qquad\qquad\text{when}\quad \highlight{|matches|}(|"Nums\textdollar{}"|, e_1)
-  \qquad\qquad\text{where}\quad e_2 = \highlight{|concat|}(|"Op"|, name).
+  \qquad\qquad\text{where}\quad e_2 := \highlight{|concat|}(|"Op"|, name).
 \end{phiquation}
-Here, the ``when'' part says that the |matches()| function must return true in order for this rule to be applicable.
-The function may return true only if the \(e_1\) variable would contain data that would match the regular expression.
+The ``when'' part specifies that the |matches()| function must return true for this rule to be applicable.
+The function returns true only if the \(e_1\) variable contains data that matches the regular expression.
 Then, when the rule is being applied, the ``where'' part is executed and the \(e_2\) variable is set to the data calculated by the |concat()| function.
 After the application of this rule to the \(\varphi\)-expression of \cref{eq:nums}, the class |Nums| is renamed to |OpNums|.
 
-A collection of rewriting rules constitute a rewriting system.
+A collection of rewriting rules constitutes a rewriting system.
 In the system, the rules are applied in no particular order.
 Every rule is applied repeatedly until it stops matching the input.
 If a pattern doesn't match, the rule is ignored.
@@ -125,7 +125,7 @@ The Java compiler transforms every class into a bytecode file that includes
   attributes~\citep{collberg2007empirical,miecznikowski2002decompiling}.
 We scan every bytecode file using the ASM library\footnote{\url{https://asm.ow2.io/}} and disassemble it into \(\varphi\)-expressions.
 One |.class| file produces one |.phi| file.
-\Cref{fig:jeo} demonstrates how a simple Java class with a stream pipeline inside one of its methods may be disassembled into an expression after its compilation to bytecode.
+\Cref{fig:jeo} demonstrates how a simple Java class with a stream pipeline inside one of its methods is disassembled into an expression after compilation to bytecode.
 
 \begin{figure*}
 \begin{subfigure}[t]{0.31\linewidth}
@@ -267,19 +267,19 @@ The |map()| function puts an instance of |IntStream| on the stack when finished.
 
 We rewrite the pair of instructions with a single $Q.lambda$ pragma, thus simplifying further rewriting.
 Then, we rewrite $Q.lambda$ pragmas as either \pragma{filter} or \pragma{map} pragmas.
-``Pragma'' is our own term that we use to call \phic{} formations that look like instructions but don't exist in the bytecode.
+``Pragma'' is our term for \phic{} formations that look like instructions but do not exist in the bytecode.
 \Cref{fig:rewriting} demonstrates how pragmas, while staying in the flow of instructions, only temporarily carry the data needed for rewriting.
-They disappear from the flow of instuctions at the final rewriting stage.
+They disappear from the flow of instructions at the final rewriting stage.
 
 \begin{figure}
 \input{tikz/rules.tex}
-\figcap{Flow of rewriting stages of \hone{}: in five stages we rewrite eight intructions into six instructions through intermediate pragmas.}
+\figcap{Flow of rewriting stages of \hone{}: in five stages we rewrite eight instructions into six instructions through intermediate pragmas.}
 \label{fig:rewriting}
 \end{figure}
 
-When rewriting paris of instructions to pragmas, we preserve all important parameters of the original instructions in our pragmas.
+When rewriting pairs of instructions to pragmas, we preserve all important parameters of the original instructions in our pragmas.
 A parameter is important if its value depends on the context.
-Some parameters are constant and thus don't need to be present in pragmas.
+Some parameters are constant and thus need not be present in pragmas.
 For example, the name of the |LambdaMetafactory| class and its call-site details are always the same in all |invokedynamic| instructions.
 By replacing original bytecode instructions with pragmas, we reduce the complexity of \(\varphi\)-expressions.
 
@@ -332,7 +332,7 @@ static void (*@\highlight{distill\textdollar{}1}@*)(int x) {
 Thus, every \pragma{map} and \pragma{filter} pragma is replaced by a \pragma{distill} pragma.
 The difference between mapping and filtering disappears.
 Now, they are both ``distilling'' operations.
-A pipeline that consists only of \pragma{map} and \pragma{filter} is rewritten into a pipeline of only \pragma{distill} pragmas.
+A pipeline consisting only of \pragma{map} and \pragma{filter} is rewritten into a pipeline of only \pragma{distill} pragmas.
 
 \subsection{Two \pragma{distill} Pragmas to a Single \pragma{distill}}
 \label{sec:merge-distill}
@@ -412,12 +412,12 @@ The only difference between XMIR files and |.phi| files with \(\varphi\)-express
 They contain exactly the same information but formatted differently.
 We use XMIR instead of going directly from bytecode to \(\varphi\)-expressions for better testability.
 We have an existing toolkit for the verification of correctness of XMIR data, which we use when debugging \hone{}.
-In future versions we can skip the XMIR intermediate step and directly transform bytecode to \(\varphi\)-expressions.
+In future versions, we can skip the XMIR intermediate step and directly transform bytecode to \(\varphi\)-expressions.
 
 When a \(\varphi\)-expression, depicted in \cref{fig:hone} as an original \(\varphi\)-expression, is ready, \tool{phino} passes it through the rewriting system.
 The current version of \hone{} has 44 rewriting rules, while only nine of them are present on \cref{fig:hone}.
 The most important rule is the one that merges two \pragma{distill} pragmas into one, as explained in \cref{sec:merge-distill}.
-\phino{} applies the rules in no particular order, until they stop making any changes to the \(\varphi\)-expression.
+\phino{} applies the rules in no particular order until they stop making any changes to the \(\varphi\)-expression.
 
 Then, \phino{} translates files with rewritten \(\varphi\)-expressions to XMIR files.
 Finally, \jeo{} converts XMIR files to |.class| binary files with optimized bytecode.
