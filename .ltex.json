@@ -18,12 +18,12 @@
         "\\cref{}": "dummy",
         "\\ff{}": "dummy",
         "\\iexec{}": "ignore",
-        "\\streamliner{}": "dummy",
         "\\jeo{}": "dummy",
         "\\nospell{}": "dummy",
         "\\novale{}": "ignore",
         "\\phino{}": "dummy",
         "\\pragma{}": "dummy",
+        "\\streamliner{}": "dummy",
         "\\tbd{}": "ignore",
         "\\url{}": "ignore",
         "\\varphi{}": "vowelDummy"

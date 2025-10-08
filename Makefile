@@ -35,7 +35,7 @@ paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex
 	texqc paper
 
 .SILENT:
-$(SUBDIRS): by-jvms.defs
+$(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 	$(MAKE) -e -C $@
 
 .SILENT:
