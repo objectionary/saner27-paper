@@ -35,4 +35,15 @@ Improved readability could reduce defect rates and lower the overall cost of mai
 
 \subsection{Benefits of Using \(\varphi\)-Calculus}
 
-\tbd{explain it}
+Bytecode modifications could be done without the use of IR and rewriting rules.
+\streamliner{}, for example, uses ASM library to alter bytecode instructions.
+However, using \phic{} as an IR enabled us to express bytecode transformations declaratively, through rewriting rules.
+This helped us eliminate control-flow boilerplate and reduce the likelihood of inconsistent edits.
+
+Moreover, \phic{} provided a uniform, formally defined structure for all bytecode entities---classes, methods, instructions, and metadata.
+This uniformity made the optimization pipeline easier to reason about, extend, and reproduce.
+New optimizations could be added simply by defining additional rules, without altering the rewriting engine itself.
+Overall, the declarative, algebraic nature of \phic{} led to a clearer, more maintainable code.
+
+In summary, adopting \phic{} transformed our optimizer from an imperative engineering exercise into a declarative, rule-based rewriting system.
+This shift simplified implementation, improved transparency and correctness reasoning, and made experimentation with new optimizations faster than would be possible with direct bytecode APIs.

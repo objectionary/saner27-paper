@@ -18,6 +18,7 @@
         "\\cref{}": "dummy",
         "\\ff{}": "dummy",
         "\\iexec{}": "ignore",
+        "\\streamliner{}": "dummy",
         "\\jeo{}": "dummy",
         "\\nospell{}": "dummy",
         "\\novale{}": "ignore",
