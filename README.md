@@ -21,9 +21,9 @@ You will need to have these ingredients installed:
 * Ruby 3.3+
 * GNU Bash 4+
 * [Vale]
-* GNU Aspell
-* texsc
-* texqc
+* [GNU Aspell]
+* [texsc]
+* [texqc]
 
 The build will fail on Windows.
 You need either Ubuntu or macOS.
@@ -43,3 +43,6 @@ some other files irrelevant for our experiment.
 [Poppler]: https://poppler.freedesktop.org/
 [SdkMan]: https://sdkman.io/
 [Vale]: https://vale.sh/docs/install
+[GNU aspell]: http://aspell.net/
+[texqc]: https://rubygems.org/gems/texqc
+[texsc]: https://rubygems.org/gems/texsc
