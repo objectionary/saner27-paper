@@ -17,8 +17,48 @@ For brevity, the following description intentionally skips some implementation d
 \subsection{\phic{}}
 
 The full version of \phic{} was introduced by \citet{bugayenko2021eolang}.
-In our optimization method, we use a subset of this calculus.
+In our optimization method, we use a subset of this calculus, which is sufficient to represent instructions and metadata of Java bytecode.
+\Cref{fig:bytecode} shows a simple Java class and the bytecode to which it compiles.
+The bytecode is disassembled to text with the help of \tool{javap} command line tool, using the |-v| argument.
+For the sake of brevity, some parts of the bytecode presentation were skipped, such as the definition of the constructor and metadata about line numbers.
+\begin{figure*}
+\begin{subfigure}[t]{0.34\linewidth}
+\begin{ffcode}
+class Nums {
+  int neg(int a) {
+    (*@\highlight{return -1 * a}@*);
+  }
+}
+\end{ffcode}
+\figcap{Java class.}
+\label{fig:bytecode-1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.64\linewidth}
+\begin{ffcode}
+flags: (0x0020) ACC_SUPER
+this_class: #7 // Nums
+super_class: #2 // java/lang/Object
+interfaces: 0, fields: 0, methods: 2, attrs: 1
+int neg(int);
+  descriptor: (I)I
+  flags: (0x0000)
+  Code:
+    stack=2, locals=2, args_size=2
+      (*@\highlight{0: iconst\_m1}@*)
+      (*@\highlight{1: iload\_1}@*)
+      (*@\highlight{2: imul}@*)
+      (*@\highlight{3: ireturn}@*)
+\end{ffcode}
+\figcap{Fragment of bytecode after disassembling.}
+\label{fig:bytecode-2}
+\end{subfigure}
+\figcap{Java class and its bytecode after compilation and disassembling. Bytecode instructions are highlighted, while everything else is metadata.}
+\label{fig:bytecode}
+\end{figure*}
+
 The subset includes only bindings, attributes, data, dispatches, and formations.
+
 The following definitions cover the entire syntax of this subset:
 
 \begin{itemize}
