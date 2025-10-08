@@ -84,7 +84,7 @@ A \emph{formation}
 A \(\varphi\)-expression, \tbd{thanks to its strict notation}, may be modified by rewritting rules.
 For example, the following rule replaces the multiplication operator in the |neg()| method of \cref{fig:nums-java} with an addition operator:
 \begin{phiquation*}
-[[ B_1, @ -> Q.imul, B_2 ]] \longrightarrow [[ B_1, @ -> Q.iadd, B_2 ]].
+\frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation*}
 Here, the left subterm is the matching pattern and the right subterm is the replacement.
 The \(B_1\) and \(B_2\) are the variables---they may match any, even empty, sets of key-value pairs.
