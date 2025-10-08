@@ -3,12 +3,12 @@
 
 Our bytecode-to-bytecode optimization pipeline consists of six procedures:
 \begin{enumerate}
-\item Transform bytecode |.class| files to \phic{} expressions (\cref{sec:bytecode-to-phi});
+\item Transform bytecode |.class| files to \(\varphi\)-expressions (\cref{sec:bytecode-to-phi});
 \item Rewrite |invokedynamic|+|invokeinterface| pairs of instructions into single \pragma{map} and \pragma{filter} pragmas (\cref{sec:to-pragmas});
 \item Rewrite \pragma{map} and \pragma{filter} pragmas into a \pragma{distill} pragma (\cref{sec:to-distill});
 \item Repeatedly merge two consecutive \pragma{distill} pragmas into one (\cref{sec:merge-distill});
 \item Rewrite \pragma{distill} pragmas into $Q.|mapMulti|$ pragmas (\cref{sec:to-mapMulti});
-\item Transform \phic{} expressions back to bytecode |.class| files (\cref{sec:phi-to-bytecode}).
+\item Transform \(\varphi\)-expressions back to bytecode |.class| files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
 
 In this section, we explain each step in detail.
@@ -16,8 +16,10 @@ For brevity, the following description intentionally skips some implementation d
 
 \subsection{\phic{}}
 
-The full version of \phic{} was introduced by \citet{bugayenko2021eolang}.
-In our optimization method, we use a subset of this calculus, which is sufficient to represent instructions and metadata of Java bytecode.
+To reason about and transform bytecode structurally, we encode it as \(\varphi\)-expressions.
+It is a minimal, uniform representation that exposes both instructions and metadata in a single composable form.
+The full version of the calculus was introduced by \citet{bugayenko2021eolang}.
+In our optimization method, we use a subset of it, which is sufficient to represent instructions and metadata of Java bytecode.
 
 \begin{figure*}
 \begin{subfigure}[t]{0.34\linewidth}
@@ -58,7 +60,7 @@ int neg(int);
 \Cref{fig:nums} shows a simple Java class and the bytecode to which it compiles.
 The bytecode was disassembled to the text with the help of \tool{javap} command line tool (part of OpenJDK), using the |-v| argument to see all metadata.
 For the sake of brevity, some parts of the bytecode presentation were skipped, such as the definition of the constructor and line numbers metadata.
-The bytecode may be transformed to the following \phic{} expression:
+The bytecode may be transformed to the following \(\varphi\)-expression:
 \begin{phiquation}
 \label{eq:nums}
 [[ |j\textdollar{}nums| -> [[
@@ -69,7 +71,8 @@ The bytecode may be transformed to the following \phic{} expression:
       i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
 \end{phiquation}
 The subset may resemble JSON, text-based data format for storing and exchanging data.
-It includes attributes, data, dispatches, and formations---examples of them are highlighted in \cref{eq:nums}.
+Each \(\varphi\)-expression consists of four primitive constructs: attributes, data, dispatches, and formations.
+They are highlighted in \cref{eq:nums}.
 
 An \emph{attribute} is an identifier that either starts with a lowercase English letter
   or equals \(\varphi\),
@@ -81,15 +84,14 @@ A \emph{formation}
   is an ordered set of key-value pairs, where keys are attributes and values are either
   formations, dispatches, or data; for example $[[ @ -> Q.ireturn ]]$.
 
-A \(\varphi\)-expression, \tbd{thanks to its strict notation}, may be modified by rewritting rules.
+Because \phic{} is defined through composable symbolic structures, its expressions are amenable to rule-based rewriting.
 For example, the following rule replaces the multiplication operator in the |neg()| method of \cref{fig:nums-java} with an addition operator:
 \begin{phiquation*}
 \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation*}
-Here, the left subterm is the matching pattern and the right subterm is the replacement.
-The \(B_1\) and \(B_2\) are the variables---they may match any, even empty, sets of key-value pairs.
-Applying the rule to \cref{eq:nums} produces a different \(\varphi\)-expression that represents bytecode with a different functionality.
-Converting the rewritten \(\varphi\)-expression gives a new Java bytecode, possibly executable by a Java VM.
+Here, the left subterm is the pattern and the right one is the replacement.
+The variables \(B_1\) and \(B_2\) can match any (possibly empty) sequences of key–value pairs.
+Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression representing modified bytecode, which can then be re-assembled into executable Java bytecode.
 
 A collection of rewriting rules constitute a rewriting system.
 In the system, the rules are applied in no particular order.
