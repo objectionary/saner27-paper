@@ -117,27 +117,35 @@
   \setlength{\firstsf}{#1\linewidth}
   \setlength{\secondsf}{#2\linewidth}
   \setlength{\thirdsf}{\linewidth - \firstsf - \secondsf - 1em}}
-\newcommand\twofigcaps[2]{
+\newcommand\twofigcaps[4]{
   \begin{subfigure}[t]{\firstsf}
-  \figcap{#1}
+  \figcap{#2}
+  \label{fig:#1-left}
   \end{subfigure}
   \hfill
   \begin{subfigure}[t]{\secondsf}
-  \figcap{#2}
-  \end{subfigure}}
-\newcommand\threefigcaps[3]{
+  \figcap{#3}
+  \label{fig:#1-right}
+  \end{subfigure}
+  \figcap{#4}
+  \label{fig:#1}}
+\newcommand\threefigcaps[5]{
   \begin{subfigure}[t]{\firstsf}
-  \figcap{#1}
+  \figcap{#2}
+  \label{fig:#1-left}
   \end{subfigure}
   \hfill
   \begin{subfigure}[t]{\secondsf}
-  \figcap{#2}
+  \figcap{#3}
+  \label{fig:#1-middle}
   \end{subfigure}
   \hfill
   \begin{subfigure}[t]{\thirdsf}
-  \figcap{#3}
-  \end{subfigure}}
-
+  \figcap{#4}
+  \label{fig:#1-right}
+  \end{subfigure}
+  \figcap{#5}
+  \label{fig:#1}}
 
 \begin{document}
 

@@ -15,7 +15,7 @@ RUNS=01
 SUBDIRS=$(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES=$(addsuffix /table.tex,$(SUBDIRS))
 
-export
+export RUNS
 
 .PHONY: all env clean test
 
