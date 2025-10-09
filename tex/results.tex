@@ -138,6 +138,8 @@ Then we injected our \hone{} plugin into their |build.gradle| file and ran the e
 Our optimization affected 15k binary |.class| files.
 This time the build took 165 minutes because of the extra time spent by \hone{} to modify the bytecode after compilation.
 All the tests passed; no other tests were disabled.
+The source code of Kafka and the results of the build are in the GitHub repository:
+  \anon{URL anonymized}{\url{https://github.com/objectionary/kafka}}.
 
 We also applied our optimization to three Java microservices used in the infrastructure of \anon{Anonymous Inc.}{Huawei Cloud}.
 We didn't experience any disruption to their functionality.
