@@ -64,6 +64,7 @@
             <configuration>
               <rules>streams/*</rules>
               <alwaysWithDocker>true</alwaysWithDocker>
+              <smallSteps>true</smallSteps>
               <includes>
                 <glob>/target/classes/dk/casa/streamliner/jmh/TestStreamOpt.class</glob>
               </includes>

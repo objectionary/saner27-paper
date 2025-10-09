@@ -30,7 +30,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 	texqc paper
 
@@ -47,17 +47,18 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
-			printf '%s %s\\endinput' \
-				"$$(sw_vers -productName)" \
-				"$$(sw_vers -productVersion)"
+			printf '%s %s' \
+				"$$(sw_vers -productName | xargs)" \
+				"$$(sw_vers -productVersion | xargs)"
 		elif [ "$$(uname)" == 'Linux' ]; then
 			name=$(grep '^NAME=' /etc/os-release | cut -d= -f2 | tr -d '"')
 			version=$(grep '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '"')
-			printf '%s %s\\endinput' "$${name}" "$${version}"
+			printf '%s %s' "$${name}" "$${version}"
 		else
 			echo "Unknown OS, can't get its name"
 			exit 1
 		fi
+		printf '\\endinput\n'
 	) > $@
 	echo "OS: $$(cat $@)"
 
@@ -66,13 +67,14 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
-			printf '%d\\endinput' "$$(sysctl -n hw.ncpu)"
+			printf '%d' "$$(sysctl -n hw.ncpu | xargs)"
 		elif [ "$$(uname)" == 'Linux' ]; then
-			printf '%d\\endinput' "$$(nproc)"
+			printf '%d' "$$(nproc | xargs)"
 		else
 			echo "Unknown OS, can't count cores"
 			exit 1
 		fi
+		printf '\\endinput\n'
 	) > $@
 	echo "Cores: $$(cat $@)"
 
@@ -81,15 +83,38 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
-			printf '%d\\endinput' "$$(( $$(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))"
+			printf '%d' "$$(( $$(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))"
 		elif [ "$$(uname)" == 'Linux' ]; then
-			printf '%d\\endinput' "$$(( $$(grep MemTotal /proc/meminfo | awk '{print $$2}') / 1024 / 1024 ))"
+			printf '%d' "$$(( $$(grep MemTotal /proc/meminfo | awk '{print $$2}') / 1024 / 1024 ))"
 		else
 			echo "Unknown OS, can't get memory size"
 			exit 1
 		fi
+		printf '\\endinput\n'
 	) > $@
 	echo "RAM: $$(cat $@)"
+
+.SILENT:
+.env/ghz.tex: Makefile
+	mkdir -p "$$(dirname "$@")"
+	(
+		if [ "$$(uname)" == 'Darwin' ]; then
+			cpu=$$(sysctl -n machdep.cpu.brand_string)
+			case "$${cpu}" in
+			  *M1*) printf '3.2' ;;
+			  *M2*) printf '3.5' ;;
+			  *M3*) printf '4.0' ;;
+			  *) printf "$${cpu}" ;;
+			esac
+		elif [ "$$(uname)" == 'Linux' ]; then
+			printf '%s' "$$(awk '/MHz/ {printf "%.2f\n", $4/1000}' /proc/cpuinfo | head -1 | xargs)"
+		else
+			echo "Unknown OS, can't get GHz"
+			exit 1
+		fi
+		printf '\\endinput\n'
+	) > $@
+	echo "GHz: $$(cat $@)"
 
 .SILENT:
 clean:
