@@ -11,6 +11,8 @@ Our bytecode-to-bytecode optimization pipeline consists of six steps:
 \item Transform \(\varphi\)-expressions back into bytecode |.class| files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
 
+\tbd{Here we mention 'pragma' for the first time. It's confusing because we still don't know what it is. The definition of 'pragma' is given only later, in Section 3.3. Instructions to Pragmas}
+
 In this section, we explain each step in detail.
 For brevity, the following description intentionally skips some implementation details.
 
@@ -72,6 +74,7 @@ The bytecode at \Cref{fig:nums-bytecode} may be transformed to the following \(\
       i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
 \end{phiquation}
 The subset of \phic{} that we use may resemble JSON, a text-based data format for storing and exchanging data.
+\tbd{Would it be better to refer to S-expressions? \url{https://en.wikipedia.org/wiki/S-expression}}
 Each \(\varphi\)-expression consists of four primitive constructs: attributes, data, dispatches, and formations.
 They are highlighted in \cref{eq:nums}.
 
@@ -219,7 +222,6 @@ The Java compiler translates lambda expressions into a pair of instructions: |in
 The |invokedynamic| instruction requires the JVM at runtime to create a new single-method class, an instance of a ``functional'' interface,
   make an instance of it, and put a reference to the instance on the stack.
 The |invokeinterface| instruction makes a call to the method where the lambda expression is used.
-
 \begin{figure*}
 \newcommand\nxtln{\textcolor{gray}{\hookleftarrow}}
 \begin{phiquation*}
@@ -282,6 +284,9 @@ When rewriting pairs of instructions to pragmas, we preserve all important param
 A parameter is important if its value depends on the context.
 Some parameters are constant and thus need not be present in pragmas.
 For example, the name of the |LambdaMetafactory| class and its call-site details are always the same in all |invokedynamic| instructions.
+
+\tbd{It's a too strong statement. Even then: the owner is usually LambdaMetafactory, but the call-site name/descriptor and bootstrap args are not constant. Another example of metafactory that might be used in invokedynamic calls is StringConcatFactory \url{https://docs.oracle.com/javase/9/docs/api/java/lang/invoke/StringConcatFactory.html}}
+
 By replacing original bytecode instructions with pragmas, we reduce the complexity of \(\varphi\)-expressions.
 
 \subsection{Itermediate \pragma{map} Pragmas}
