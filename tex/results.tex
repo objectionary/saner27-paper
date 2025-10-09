@@ -136,10 +136,10 @@ Then, we ran all 31,799 unit tests, which took 120 minutes.
 To make the build more stable, we had to disable 13 flaky unit tests: they were failing sporadically.
 Then we injected our \hone{} plugin into their |build.gradle| file and ran the entire build again on the same machine.
 Our optimization affected 15k binary |.class| files.
-This time the build took 165 minutes because of the extra time spent by our optimizer to modify the bytecode after compilation.
+This time the build took 165 minutes because of the extra time spent by \hone{} to modify the bytecode after compilation.
 All the tests passed; no other tests were disabled.
 
-We also applied our optimization to three Java microservices used in the infrastructure of \anon{ACME Inc.}{Huawei Cloud}.
+We also applied our optimization to three Java microservices used in the infrastructure of \anon{Anonymous Inc.}{Huawei Cloud}.
 We didn't experience any disruption to their functionality.
 The integration of \hone{} was as simple as adding a few lines
   to the |pom.xml| file (Maven build configuration) or
