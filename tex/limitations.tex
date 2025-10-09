@@ -21,8 +21,7 @@ The optimization requires more time for larger codebases.
 Extending the Kafka build with \hone{} made it longer by 45 minutes, which is 37\%.
 In future versions, we plan to make it work faster by using a faster technology stack.
 The current version is implemented as two independent software components written in Java+XSLT and Haskell.
-Once we turn them into a single software component written entirely in Haskell, \hone{} may work faster.
-\tbd{It's overoptimistic and can't be proven. Moreover, it might cause even more problems (Haskell doesn't have an ASM library). I believe we shouldn't mention exactly how we might speed it up.}
+Once we turn them into a single software component and reduce the number of optimization stages, \hone{} may work faster.
 
 \subsection{Closures}
 
