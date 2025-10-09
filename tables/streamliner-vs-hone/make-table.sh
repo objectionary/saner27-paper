@@ -52,7 +52,7 @@ source ../functions.sh
                 "$(ratio "$(perl -E "say ${hopt2} / ${ms2}")")" \
                 "$(perl -E "say (${hopt2_rsd} + ${ms2_rsd})/2")"
         else
-            printf '& \\multicolumn{4}{c}{n/a}'
+            printf '& \\multicolumn{4}{|c}{n/a}'
         fi
         printf '\\\\\n'
     done < join.csv
