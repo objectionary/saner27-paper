@@ -3,7 +3,7 @@
 
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
-SHELL := bash
+SHELL := $(shell env bash -c 'command -v bash')
 .SECONDARY:
 
 TEXS=$(wildcard tex/*.tex)
