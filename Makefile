@@ -24,7 +24,7 @@ all: env paper.pdf eloquence
 .SILENT:
 env:
 	sh="$$(echo ~)/.sdkman/bin/sdkman-init.sh"
-	if ! sdk version && [ ! -e "$${sh}" ]; then
+	if ! sdk version > /dev/null 2>&1 && [ ! -e "$${sh}" ]; then
 		echo "Probably 'sdk' is not installed; we couldn't run 'sdk' and didn't find its init file at $${sh}"
 		exit 1
 	fi
