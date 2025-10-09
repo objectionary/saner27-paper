@@ -119,9 +119,10 @@ Three benchmarks don't run faster after either our optimization or the optimizat
 Two benchmarks run faster after our optimization,
   and they also run similarly fast after the optimization of \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
 We observed zero performance gain after our optimization on two benchmarks: |allMatch| and |count|.
-At the same time, the optimization of \streamliner{} makes them run at least 5x faster.
+At the same time, the optimization of \streamliner{} makes one of them run at least 5x faster.
 The reason is that our optimization method in its presented version
-  doesn't modify the |allMatch()| and |count()| operations of the Stream API.
+  doesn't modify the |allMatch()| operation of the Stream API.
+The |count| benchmark was not optimized by either our method or \streamliner{} because the implementation of the |count()| method, in modern JVMs, is as simple as \(O(1)\)---there is no room for optimization is left.
 
 It is important to note that two benchmarks run slower after the optimization of \streamliner{},
   while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
