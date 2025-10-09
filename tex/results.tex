@@ -1,7 +1,7 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-In this section we answer the research questions using the data collected during the experiments.
+In this section, we answer the research questions using the data collected during the experiments.
 
 \subsection{RQ1: \texttt{mapMulti()} Worked Faster than \texttt{map()} + \texttt{filter()}}
 
@@ -123,14 +123,12 @@ We observed zero performance gain after our optimization on two benchmarks: |all
 At the same time, the optimization of \streamliner{} makes one of them run at least 5x faster.
 The reason is that our optimization method in its presented version
   doesn't modify the |allMatch()| operation of the Stream API.
-The |count| benchmark was not optimized by either our method or \streamliner{} because the implementation of the |count()| method, in modern JVMs, is as simple as \(O(1)\)---there is no room for optimization is left.
+The |count| benchmark was not optimized by either our method or \streamliner{} because the implementation of the |count()| method in modern JVMs is as simple as \(O(1)\)---no room for optimization is left.
 
 It is important to note that two benchmarks run slower after the optimization of \streamliner{},
   while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
 
-In summary, across all nine benchmarks, the optimization either preserved execution
-  speed or produced marginal improvements of up to a few percent,
-  with no measurable cases of performance degradation.
+In summary, across all nine benchmarks, the optimization either preserved execution speed or produced marginal improvements of up to a few percent, with no measurable cases of performance degradation.
 
 \subsection{RQ2: The Optimization Didn't Disrupt Existing Functionality}
 
