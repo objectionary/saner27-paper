@@ -23,6 +23,13 @@ all: env paper.pdf eloquence
 
 .SILENT:
 env:
+	bash=$${BASH_VERSINFO:-0}
+	if [ "$${bash}" -lt 5 ]; then
+	    "$${SHELL}" --version
+	    ps -p $$
+	    echo "$${SHELL} version must be 5 or higher. Current $${SHELL} version: $${bash}"
+	    exit 1
+	fi
 	sh="$$(echo ~)/.sdkman/bin/sdkman-init.sh"
 	if ! sdk version > /dev/null 2>&1 && [ ! -e "$${sh}" ]; then
 		echo "Probably 'sdk' is not installed; we couldn't run 'sdk' and didn't find its init file at $${sh}"
