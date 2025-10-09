@@ -115,7 +115,8 @@ The ``Benchmark'' column contains the name of the benchmark method.
 The ``{\scshape Strm}'' and ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
 Numbers below \(1.0\) indicate a positive performance effect, while numbers above \(1.0\) indicate a negative effect.
 
-Three benchmarks don't run faster after either our optimization or the optimization of \streamliner{}: |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
+Three benchmarks don't run faster after either our optimization or the optimization of \streamliner{}:
+  |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
 Two benchmarks run faster after our optimization,
   and they also run similarly fast after the optimization of \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
 We observed zero performance gain after our optimization on two benchmarks: |allMatch| and |count|.
@@ -127,7 +128,9 @@ The |count| benchmark was not optimized by either our method or \streamliner{} b
 It is important to note that two benchmarks run slower after the optimization of \streamliner{},
   while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
 
-\tbd{I didn't get the clear answer on RQ1. Is it faster or not in general? Can we add a small-one-sentence-conclusion with a clear answer?}
+In summary, across all nine benchmarks, the optimization either preserved execution
+  speed or produced marginal improvements of up to a few percent,
+  with no measurable cases of performance degradation.
 
 \subsection{RQ2: The Optimization Didn't Disrupt Existing Functionality}
 
@@ -146,13 +149,15 @@ The source code of Kafka and the results of the build are in the GitHub reposito
 
 We also applied our optimization to three Java microservices used in the infrastructure of \anon{Anonymous Inc.}{Huawei Cloud}.
 We didn't experience any disruption to their functionality.
+We didn't get any visible performance improvement either.
 The integration of \hone{} was as simple as adding a few lines
   to the |pom.xml| file (Maven build configuration) or
   to the |build.gradle| file (Gradle build configuration).
 Programmers were not required to modify their Java code in any way.
 The optimization of their |.class| files after compilation happened automatically as an extra step in the build pipeline.
 
-\tbd{Week numbers. We have taken only 4 repos. It's too little. Don't we need to justify why we took such a small number of repos? lot's of efforts, unreliable results...}
-\tbd{Can we mention benchmarks temselves as a prove that we don't break anything}
-\tbd{What are results of applying optimisation on real projects? I belive we should mention all results}
-\tbd{I didn't get the clear answer on RQ2. Can we add a small-one-sentence-conclusion with a clear answer?}
+We also integrated \hone{} into its own release pipeline, since it is written in Java and automated by Maven.
+So far, after more than fifty releases, we haven't experienced any disruption of its functionality.
+
+In summary, \hone{} optimization introduced no functional regressions.
+Every existing test in Apache Kafka and all examined microservices passed successfully after bytecode modification.
