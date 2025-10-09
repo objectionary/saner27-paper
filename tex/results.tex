@@ -1,6 +1,10 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
+In this section we answer the research questions using the data collected during the experiments.
+
+\subsection{RQ1: \texttt{mapMulti()} Works Faster than \texttt{map()} + \texttt{filter()}}
+
 To answer \requ{1}, we used the same benchmark that was previously used by \citet{moller2020eliminating}, the authors of \streamliner{}.
 The benchmark was originally published by \citet{biboudis2014clash}.
 \Cref{fig:clash} shows its entire source code without modifications.
@@ -109,7 +113,7 @@ In this experiment and all others we used
 \Cref{tab:streamliner-hone} demonstrates performance measurements that we collected with the help of JMH.
 The ``Benchmark'' column contains the name of the benchmark method.
 The ``{\scshape Strm}'' and ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
-Numbers below |1.000| indicate a positive performance effect, while numbers above |1.000| indicate a negative effect.
+Numbers below \(1.0\) indicate a positive performance effect, while numbers above \(1.0\) indicate a negative effect.
 
 Three benchmarks don't run faster after either our optimization or the optimization of \streamliner{}: |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
 Two benchmarks run faster after our optimization,
@@ -121,6 +125,8 @@ The reason is that our optimization method in its presented version
 
 It is important to note that two benchmarks run slower after the optimization of \streamliner{},
   while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
+
+\subsection{RQ2: The Optimization Doesn't Disrupt Existing Functionality}
 
 To answer \requ{2}, we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
 First, we made a fork of their GitHub repository |apache/kafka|, tag 4.0.0.
