@@ -19,7 +19,7 @@ You will need to have these ingredients installed:
 * [Poppler]
 * [SdkMan]
 * Ruby 3.3+
-* GNU Bash 5+ (not the bash installed by default!)
+* [GNU Bash] 5+ (not the bash installed by default!)
 * [Vale]
 * [GNU Aspell]
 * [texsc]
