@@ -22,9 +22,11 @@ Extending the Kafka build with \hone{} made it longer by 45 minutes, which is 37
 In future versions, we plan to make it work faster by using a faster technology stack.
 The current version is implemented as two independent software components written in Java+XSLT and Haskell.
 Once we turn them into a single software component written entirely in Haskell, \hone{} may work faster.
+\tbd{It's overoptimistic and can't be proven. Moreover, it might cause even more problems (Haskell doesn't have an ASM library). I believe we shouldn't mention exactly how we might speed it up.}
 
 \subsection{Closures}
 
+\tbd{What are clojures? How do we define them? 'Closures' isn't an official term.}
 Our method, in its current version, can't optimize stream operations that use closures for two reasons.
 \Cref{fig:closure} illustrates both.
 It shows a stream pipeline and the bytecode it compiles to.

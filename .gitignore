@@ -29,3 +29,4 @@ svg-inkscape/
 adiffs/
 .env/
 target/
+.aidy/
