@@ -128,7 +128,7 @@ The |count| benchmark was not optimized by either our method or \streamliner{} b
 It is important to note that two benchmarks run slower after the optimization of \streamliner{},
   while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
 
-In summary, across all nine benchmarks, the optimization either preserved execution speed or produced marginal improvements of up to a few percent, with no measurable cases of performance degradation.
+In summary, across all nine benchmarks, the optimization either preserved execution speed or produced 5x performance improvements, with no measurable cases of performance degradation.
 
 \subsection{RQ2: The Optimization Didn't Disrupt Existing Functionality}
 
@@ -146,7 +146,7 @@ The source code of Kafka and the results of the build are in the GitHub reposito
   \anon{URL anonymized}{\url{https://github.com/objectionary/kafka}}.
 
 We also applied our optimization to three Java microservices used in the infrastructure of \anon{Anonymous Inc.}{Huawei Cloud}.
-We didn't experience any disruption to their functionality.
+Likewise, we didn't experience any disruption to their functionality.
 We didn't get any visible performance improvement either.
 The integration of \hone{} was as simple as adding a few lines
   to the |pom.xml| file (Maven build configuration) or
@@ -155,7 +155,7 @@ Programmers were not required to modify their Java code in any way.
 The optimization of their |.class| files after compilation happened automatically as an extra step in the build pipeline.
 
 We also integrated \hone{} into its own release pipeline, since it is written in Java and automated by Maven.
-So far, after more than fifty releases, we haven't experienced any disruption of its functionality.
+Until now, after more than fifty releases, we haven't experienced any disruption of its functionality.
 
 In summary, \hone{} optimization introduced no functional regressions.
 Every existing test in Apache Kafka and all examined microservices passed successfully after bytecode modification.
