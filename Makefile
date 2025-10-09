@@ -10,7 +10,7 @@ TEXS=$(wildcard tex/*.tex)
 TIKZ=$(wildcard tikz/*.tex)
 SCRIPTS=$(shell find . -name '*.sh' -type f)
 
-RUNS=01 02 03 04 05 06 07 08 09 10
+RUNS=01
 
 SUBDIRS=$(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES=$(addsuffix /table.tex,$(SUBDIRS))
@@ -24,7 +24,7 @@ all: env paper.pdf eloquence
 .SILENT:
 env:
 	sh="$${HOME}/.sdkman/bin/sdkman-init.sh"
-	@if [ ! -e "$${sh}" ]; then \
+	if ! sdk version && [ ! -e "$${sh}" ]; then \
 		echo "Error: 'sdk' is not installed. Please install SDKMAN!"; \
 		exit 1; \
 	fi
