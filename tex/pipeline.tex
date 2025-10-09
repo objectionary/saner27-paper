@@ -394,7 +394,45 @@ IntStream.of(NN)
 \label{sec:to-mapMulti}
 
 Then, we convert all \pragma{distill} pragmas into $Q.|mapMulti|$ pragmas.
-The data in $Q.|distill|$ pragmas is enough to generate $Q.|mapMulti|$ pragmas, ready to become instructions at the next rewriting stage.
+The data in $Q.|distill|$ pragmas is enough to generate $Q.|mapMulti|$ pragmas, that become instructions at the next rewriting stage.
+
+The difference between $Q.|distill|$ and $Q.|mapMulti|$ is that the former is an abstraction of a stream operation that accepts an item while the latter is an abstraction of an opperartion taht accepts a |BiConsumer|.
+They both return void.
+When we rewrite $Q.|distill|$ into $Q.|mapMulti|$, we create a new private static method.
+The body of it is a copy of the static method related to the $Q.|distill|$ that we rewrite, with an additional sequence of bytecode instructions at the end.
+They take the item and send it to the |accept()| method of the second argument of |BiConsumer|, which is an instance of |Consumer|.
+\Cref{fig:to-multiMap} illustrates the transformation.
+
+\begin{figure*}
+\begin{subfigure}[t]{0.47\linewidth}
+\begin{ffcode}
+IntStream.of(NN)
+  .distill((*@\highlight{(x)}@*) -> {
+    x = $map(x);
+    if (!$filter(x)) return;
+    x = $map(x);
+  });
+\end{ffcode}
+\figcap{Before rewriting.}
+\label{fig:to-multiMap-before}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.47\linewidth}
+\begin{ffcode}
+IntStream.of(NN)
+  .mapMulti((*@\highlight{(x, c)}@*) -> {
+    x = map(x);
+    if (!$filter(x)) return;
+    x = $map(x);
+    (*@\highlight{c.accept(x);}@*)
+  });
+\end{ffcode}
+\figcap{After rewriting.}
+\label{fig:to-multiMap-after}
+\end{subfigure}
+\figcap{Generation of lambda expression when \pragma{distill} rewrites to \pragma{mapMulti}.}
+\label{fig:to-multiMap}
+\end{figure*}
 
 \subsection{Pragmas to Instructions and \(\varphi\)-Expressions to Bytecode}
 \label{sec:phi-to-bytecode}
