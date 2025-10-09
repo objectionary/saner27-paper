@@ -73,8 +73,7 @@ The bytecode at \Cref{fig:nums-right} may be transformed to the following \(\var
     body -> [[ i2 -> \frg{formation}{ [[ @ -> Q.|iconst\_m1| ]] }, i3 -> [[ @ -> Q.iload, v0 -> 1 ]],
       i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
 \end{phiquation}
-The subset of \phic{} that we use may resemble JSON, a text-based data format for storing and exchanging data.
-\tbd{Would it be better to refer to S-expressions? \url{https://en.wikipedia.org/wiki/S-expression}}
+The subset of \phic{} that we use may resemble S-expressions, a notation for nested list (tree-structured) data.
 Each \(\varphi\)-expression consists of four primitive constructs: attributes, data, dispatches, and formations.
 They are highlighted in \cref{eq:nums}.
 
@@ -283,7 +282,10 @@ A parameter is important if its value depends on the context.
 Some parameters are constant and thus need not be present in pragmas.
 For example, the name of the |LambdaMetafactory| class and its call-site details are always the same in all |invokedynamic| instructions.
 
-\tbd{It's a too strong statement. Even then: the owner is usually LambdaMetafactory, but the call-site name/descriptor and bootstrap args are not constant. Another example of metafactory that might be used in invokedynamic calls is StringConcatFactory \url{https://docs.oracle.com/javase/9/docs/api/java/lang/invoke/StringConcatFactory.html}}
+\tbd{
+It's a too strong statement. Even then: the owner is usually LambdaMetafactory, but the call-site name/descriptor and bootstrap args are not constant. Another example of metafactory that might be used in invokedynamic calls is StringConcatFactory
+}
+% \url{https://docs.oracle.com/javase/9/docs/api/java/lang/invoke/StringConcatFactory.html}
 
 By replacing original bytecode instructions with pragmas, we reduce the complexity of \(\varphi\)-expressions.
 
