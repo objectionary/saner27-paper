@@ -460,7 +460,6 @@ IntStream.of(NN)
     x = map$2(x);
   });
 \end{ffcode}
-\figcap{Before rewriting.}
 \label{fig:to-multiMap-before}
 \end{subfigure}
 \hfill
@@ -474,9 +473,11 @@ IntStream.of(NN)
     (*@\highlight{c.accept(x);}@*)
   });
 \end{ffcode}
-\figcap{After rewriting.}
 \label{fig:to-multiMap-after}
 \end{subfigure}
+\twofigcaps
+  {Before rewriting.}
+  {After rewriting.}
 \figcap{The generation of a new static method using the body of the static method related to the lambda expression of \cref{fig:merge-after}.
   When we rewrite \pragma{distill} into \pragma{mapMulti}, we create a new static method with a tailing call to \ff{Consumer\#accept()}.}
 \label{fig:to-multiMap}

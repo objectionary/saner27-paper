@@ -40,7 +40,6 @@ public long loop() {
       sum += NN[i] * NN[i];
   return sum; }
 \end{ffcode}
-\figcap{Imperative style.}
 \label{fig:moller-loop}
 \end{subfigure}
 \hfill
@@ -52,9 +51,11 @@ public long map() {
     .(*@\highlight{map}@*)(x -> x * x)
     .(*@\highlight{sum}@*)(); }
 \end{ffcode}
-\figcap{Functional style, using a stream pipeline.}
 \label{fig:moller-stream}
 \end{subfigure}
+\twofigcaps
+  {Imperative style.}
+  {Functional style, using a stream pipeline.}
 \figcap{Two variants of computing sums of even squares suggested by \citet{moller2020eliminating}.}
 \end{figure*}
 
@@ -126,7 +127,6 @@ public long map() {
     .(*@\highlight{map}@*)(d -> d * 7)
     .sum(); }
 \end{ffcode}
-\figcap{Benchmark implemented with Java streams.}
 \label{fig:megamorphic-stream}
 \end{subfigure}
 \hfill
@@ -139,9 +139,11 @@ public long loop() {
   return acc;
 }
 \end{ffcode}
-\figcap{Benchmark implemented with a for loop.}
 \label{fig:megamorphic-loop}
 \end{subfigure}
+\twofigcaps
+  {Benchmark implemented with Java streams.}
+  {Benchmark implemented with a for loop.}
 \figcap{Two variants of the ``megamorphic'' benchmark suggested by \citet{moller2020eliminating}.}
 \label{fig:megamorphic}
 \end{figure*}
@@ -183,7 +185,6 @@ public int slower() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\figcap{Benchmark implemented with \texttt{flatMap()}.}
 \label{fig:flatMap-flatMap}
 \end{subfigure}
 \hfill
@@ -197,9 +198,11 @@ public int faster() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\figcap{Benchmark implemented with \texttt{mapMulti()}.}
 \label{fig:flatMap-mapMulti}
 \end{subfigure}
+\twofigcaps
+  {Benchmark implemented with \texttt{flatMap()}.}
+  {Benchmark implemented with \texttt{mapMulti()}.}
 \figcap{Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
 \label{fig:flatMap}
 \end{figure*}
@@ -229,7 +232,6 @@ public int map() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\figcap{Benchmark implemented with \texttt{map()}.}
 \label{fig:mapMulti-map}
 \end{subfigure}
 \hfill
@@ -242,9 +244,11 @@ public int loop() {
     .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
-\figcap{Benchmark implemented with \texttt{mapMulti()}.}
 \label{fig:mapMulti-mapMulti}
 \end{subfigure}
+\twofigcaps
+  {Benchmark implemented with \texttt{map()}.}
+  {Benchmark implemented with \texttt{mapMulti()}.}
 \figcap{Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
 \label{fig:mapMulti}
 \end{figure*}

@@ -43,7 +43,6 @@ int foo((*@\highlight{final int z}@*)) {
     .sum();
 }
 \end{ffcode}
-\figcap{Lambda expression with a closure.}
 \label{fig:closure-java}
 \end{subfigure}
 \hfill
@@ -57,9 +56,11 @@ invokeinterface # map()
 invokeinterface # sum()
 ireturn
 \end{ffcode}
-\figcap{Bytecode.}
 \label{fig:closure-bytecode}
 \end{subfigure}
+\twofigcaps
+  {Lambda expression with a closure.}
+  {Bytecode.}
 \figcap{Stream pipeline with closures.}
 \label{fig:closure}
 \end{figure*}
