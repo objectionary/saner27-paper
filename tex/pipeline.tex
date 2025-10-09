@@ -7,7 +7,7 @@ Our bytecode-to-bytecode optimization pipeline consists of six steps:
 \item Rewrite |invokedynamic|+|invokeinterface| pairs of instructions into single \pragma{map} and \pragma{filter} pragmas (\cref{sec:to-pragmas});
 \item Rewrite \pragma{map} and \pragma{filter} pragmas into a \pragma{distill} pragma (\cref{sec:to-distill});
 \item Repeatedly merge two consecutive \pragma{distill} pragmas into one (\cref{sec:merge-distill});
-\item Rewrite \pragma{distill} pragmas into $Q.|mapMulti|$ pragmas (\cref{sec:to-mapMulti});
+\item Rewrite \pragma{distill} pragmas into \pragma{mapMulti} pragmas (\cref{sec:to-mapMulti});
 \item Transform \(\varphi\)-expressions back into bytecode |.class| files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
 
@@ -270,8 +270,7 @@ The second is a reference to the object just pushed onto the stack by the |invok
 The call is made to the |map()| method with a single argument.
 The |map()| function puts an instance of |IntStream| on the stack when finished.
 
-We rewrite the pair of instructions with a single $Q.lambda$ pragma, thus simplifying further rewriting.
-Then, we rewrite $Q.lambda$ pragmas as either \pragma{filter} or \pragma{map} pragmas.
+We rewrite the pair of instructions with a single \pragma{filter} or \pragma{map} pragmas.
 ``Pragma'' is our term for \phic{} formations that look like instructions but do not exist in the bytecode.
 \Cref{fig:rewriting} demonstrates how pragmas, while staying in the flow of instructions, only temporarily carry the data needed for rewriting.
 They disappear from the flow of instructions at the final rewriting stage.
@@ -387,11 +386,11 @@ In Java, object types, known as interfaces and classes, only matter in compile t
 In run-time, JVM doesn't check types.
 \Cref{fig:file} illustrates this by example:
   we assign an instance of class |File| to the |f| variable and
-  attempt to assing an instance of |String| to the same variable.
+  attempt to assign an instance of |String| to the same variable.
 The compiler refuses to compile.
-However, the |f| variable is just a four-bytes memory segment, which technically may contain any data.
-Java bytecode, as \cref{fig:file-bytecode} demonstrates, permits storing any value into the memory segment, with the help of |ASTORE| instruction.
-Not only a reference to an object may be stored there, but an integer or a floating-point number.
+However, Java bytecode, as \cref{fig:file-bytecode} demonstrates, permits storing a reference, with the help of |ASTORE| instruction.
+For JVM, the |f| variable is just a reference to an object, regardless of its type.
+Thanks to this behavior of JVM, we can merge two \pragma{distll} pragmas, even if they accept and return objects of different types.
 
 \begin{figure*}
 \settwocapwidths{0.38}
@@ -428,24 +427,24 @@ int foo();
 \label{fig:file}
 \end{figure*}
 
-If variable |x| is declared as an object of class |String|, Java compiler doesn't compile  may not be assigned to an
-However, if the type changes
-
-% Java type system is flexible enough to allow the following sequence of |map()| operations:
+Concatenation doesn't work for two \pragma{distill} pragmas if one of them accepts a data primitive and another one returns an object, for example:
 % \begin{ffcode}
 % IntStream.of(NN).map()
 % \end{ffcode}
+\tbd{explain it}.
 
-\subsection{\pragma{distill} Pragmas to $Q.|mapMulti|$ Pragmas}
+% Java type system is flexible enough to allow the following sequence of |map()| operations:
+
+\subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
 \label{sec:to-mapMulti}
 
-Then, we convert all \pragma{distill} pragmas into $Q.|mapMulti|$ pragmas.
-The data in $Q.|distill|$ pragmas is enough to generate $Q.|mapMulti|$ pragmas, that become instructions at the next rewriting stage.
+Then, we convert all \pragma{distill} pragmas into \pragma{mapMulti} pragmas.
+The data in \pragma{distill} pragmas is enough to generate \pragma{mapMulti} pragmas, that become instructions at the next rewriting stage.
 
-The difference between $Q.|distill|$ and $Q.|mapMulti|$ is that the former is an abstraction of a stream operation that accepts an item while the latter is an abstraction of an opperartion taht accepts a |BiConsumer|.
+The difference between \pragma{distill} and \pragma{mapMulti} is that the former is an abstraction of a stream operation that accepts an item while the latter is an abstraction of an opperartion taht accepts a |BiConsumer|.
 They both return void.
-When we rewrite $Q.|distill|$ into $Q.|mapMulti|$, we create a new private static method.
-The body of it is a copy of the static method related to the $Q.|distill|$ that we rewrite, with an additional sequence of bytecode instructions at the end.
+When we rewrite \pragma{distill} into \pragma{mapMulti}, we create a new private static method.
+The body of it is a copy of the static method related to the \pragma{distill} that we rewrite, with an additional sequence of bytecode instructions at the end.
 They take the item and send it to the |accept()| method of the second argument of |BiConsumer|, which is an instance of |Consumer|.
 \Cref{fig:to-multiMap} illustrates the transformation.
 
@@ -487,7 +486,7 @@ IntStream.of(NN)
 \label{sec:phi-to-bytecode}
 
 Then, we transform pragmas into instructions.
-We may have only three pragma types: \pragma{map}, \pragma{filter}, and $Q.|mapMulti|$.
+We may have only three pragma types: \pragma{map}, \pragma{filter}, and \pragma{mapMulti}.
 Their transformation into instructions is trivial since they contain all the information originally present in the instructions.
 
 Finally, with the help of the ASM library, we transform \(\varphi\)-expressions back into bytecode |.class| files.
