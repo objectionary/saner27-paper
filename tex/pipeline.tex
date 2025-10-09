@@ -358,11 +358,11 @@ The functionality of the merged pragma is equivalent to that of the three consec
 \begin{ffcode}
 IntStream.of(NN)
   .distill((x) -> {
-    (*@\highlight{x = \textdollar{}map(x);}@*) })
+    (*@\highlight{x = map\textdollar{}1(x);}@*) })
   .distill((x) -> {
-    (*@\highlight{if (!\textdollar{}filter(x)) return;}@*) })
+    (*@\highlight{if (!filter\textdollar{}1(x)) return;}@*) })
   .distill((x) -> {
-    (*@\highlight{x = \textdollar{}map(x);}@*) });
+    (*@\highlight{x = map\textdollar{}2(x);}@*) });
 \end{ffcode}
 \figcap{Separate distilling operations.}
 \label{fig:merge-before}
@@ -372,9 +372,9 @@ IntStream.of(NN)
 \begin{ffcode}
 IntStream.of(NN)
   .distill((x) -> {
-    (*@\highlight{x = \textdollar{}map(x);}@*)
-    (*@\highlight{if (!\textdollar{}filter(x)) return;}@*)
-    (*@\highlight{x = \textdollar{}map(x);}@*)
+    (*@\highlight{x = map\textdollar{}1(x);}@*)
+    (*@\highlight{if (!filter\textdollar{}1(x)) return;}@*)
+    (*@\highlight{x = map\textdollar{}2(x);}@*)
   });
 \end{ffcode}
 \figcap{Merged distilling operation.}
@@ -408,9 +408,9 @@ They take the item and send it to the |accept()| method of the second argument o
 \begin{ffcode}
 IntStream.of(NN)
   .distill((*@\highlight{(x)}@*) -> {
-    x = $map(x);
-    if (!$filter(x)) return;
-    x = $map(x);
+    x = map$1(x);
+    if (!filter$1(x)) return;
+    x = map$2(x);
   });
 \end{ffcode}
 \figcap{Before rewriting.}
@@ -421,9 +421,9 @@ IntStream.of(NN)
 \begin{ffcode}
 IntStream.of(NN)
   .mapMulti((*@\highlight{(x, c)}@*) -> {
-    x = map(x);
-    if (!$filter(x)) return;
-    x = $map(x);
+    x = map$1(x);
+    if (!filter$1(x)) return;
+    x = map$2(x);
     (*@\highlight{c.accept(x);}@*)
   });
 \end{ffcode}
