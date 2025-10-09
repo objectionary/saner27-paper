@@ -36,7 +36,7 @@ This is what subdirectories are for:
 * `tables/` contains a few directories with standalone Make projects
 that run benchmarks and collect their results, producing TeX tabulars;
 * `tikz/` contains TikZ diagrams for the paper;
-* `streamliner/` contains Streamliner source code, without tests and
+* `streamliner/` contains [Streamliner] source code, without tests and
 some other files irrelevant for our experiment.
 * `eloquence/` contains scripts for grammar checking of the LaTeX paper;
 * `bibliography/` contains `main.bib` in BibTeX format;
@@ -49,3 +49,4 @@ some other files irrelevant for our experiment.
 [texqc]: https://rubygems.org/gems/texqc
 [texsc]: https://rubygems.org/gems/texsc
 [GNU Make]: https://www.gnu.org/software/make/
+[Streamliner]: https://github.com/cs-au-dk/streamliner
