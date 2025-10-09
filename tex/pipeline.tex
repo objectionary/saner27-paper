@@ -4,14 +4,12 @@
 Our bytecode-to-bytecode optimization pipeline consists of six steps:
 \begin{enumerate}
 \item Transform bytecode |.class| files into \(\varphi\)-expressions (\cref{sec:bytecode-to-phi});
-\item Rewrite |invokedynamic|+|invokeinterface| pairs of instructions into single \pragma{map} and \pragma{filter} pragmas (\cref{sec:to-pragmas});
+\item Rewrite |invokedynamic|+|invokeinterface| pairs of instructions into single \pragma{map} and \pragma{filter} pragmas (\cref{sec:to-pragmas}), which are intermediate abstractions that look like bytecode instructions and stay in the \(\varphi\)-expression temporarily;
 \item Rewrite \pragma{map} and \pragma{filter} pragmas into a \pragma{distill} pragma (\cref{sec:to-distill});
 \item Repeatedly merge two consecutive \pragma{distill} pragmas into one (\cref{sec:merge-distill});
 \item Rewrite \pragma{distill} pragmas into \pragma{mapMulti} pragmas (\cref{sec:to-mapMulti});
 \item Transform \(\varphi\)-expressions back into bytecode |.class| files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
-
-\tbd{Here we mention 'pragma' for the first time. It's confusing because we still don't know what it is. The definition of 'pragma' is given only later, in Section 3.3. Instructions to Pragmas}
 
 In this section, we explain each step in detail.
 For brevity, the following description intentionally skips some implementation details.
