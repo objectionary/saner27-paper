@@ -30,7 +30,8 @@ However, modern JVMs are different.
 \subsection{Recent JIT Optimizations}
 
 \begin{figure*}
-\begin{subfigure}[t]{0.45\linewidth}
+\settwocapwidths{0.45}
+\begin{subfigure}[t]{\firstsf}
 \begin{ffcode}
 public long loop() {
   long sum = 0L;
@@ -43,7 +44,7 @@ public long loop() {
 \label{fig:moller-loop}
 \end{subfigure}
 \hfill
-\begin{subfigure}[t]{0.45\linewidth}
+\begin{subfigure}[t]{\secondsf}
 \begin{ffcode}
 public long map() {
   return IntStream.of(NN)
@@ -111,7 +112,8 @@ At the same time, latest versions experience performance degradation for some be
 \subsection{Remaining Issue}
 
 \begin{figure*}
-\begin{subfigure}[t]{0.45\linewidth}
+\settwocapwidths{0.45}
+\begin{subfigure}[t]{\firstsf}
 \begin{ffcode}
 public long map() {
   return IntStream.of(NN)
@@ -128,7 +130,7 @@ public long map() {
 \label{fig:megamorphic-stream}
 \end{subfigure}
 \hfill
-\begin{subfigure}[t]{0.45\linewidth}
+\begin{subfigure}[t]{\secondsf}
 \begin{ffcode}
 public long loop() {
   long acc = 0;
@@ -171,7 +173,8 @@ Beyond that, it often gives up because the intermediate representation becomes t
 \subsection{\texttt{Stream::mapMulti()}}
 
 \begin{figure*}
-\begin{subfigure}[t]{0.45\linewidth}
+\settwocapwidths{0.45}
+\begin{subfigure}[t]{\firstsf}
 \begin{ffcode}
 public int slower() {
   return Stream.of(NN)
@@ -184,7 +187,7 @@ public int slower() {
 \label{fig:flatMap-flatMap}
 \end{subfigure}
 \hfill
-\begin{subfigure}[t]{0.45\linewidth}
+\begin{subfigure}[t]{\secondsf}
 \begin{ffcode}
 public int faster() {
   return Stream.of(NN)
@@ -217,7 +220,8 @@ However, it performs an order of magnitude slower.
 \subsection{\texttt{mapMulti()} vs \texttt{map()}}
 
 \begin{figure*}
-\begin{subfigure}[t]{0.45\linewidth}
+\settwocapwidths{0.47}
+\begin{subfigure}[t]{\firstsf}
 \begin{ffcode}
 public int map() {
   return Stream.of(NN)
@@ -229,7 +233,7 @@ public int map() {
 \label{fig:mapMulti-map}
 \end{subfigure}
 \hfill
-\begin{subfigure}[t]{0.45\linewidth}
+\begin{subfigure}[t]{\secondsf}
 \begin{ffcode}
 public int loop() {
   return Stream.of(NN)

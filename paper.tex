@@ -106,6 +106,38 @@
 \clubpenalty=5000% to have less orphans
 \interfootnotelinepenalty=10000% to format footnotes better
 
+\newlength{\firstsf}
+\newlength{\secondsf}
+\newlength{\thirdsf}
+\newcommand\settwocapwidths[1]{
+  \setlength{\firstsf}{#1\linewidth}
+  \setlength{\secondsf}{\linewidth - \firstsf - 1em}}
+\newcommand\setthreecapwidths[2]{
+  \setlength{\firstsf}{#1\linewidth}
+  \setlength{\secondsf}{#2\linewidth}
+  \setlength{\thirdsf}{\linewidth - \firstsf - \secondsf - 1em}}
+\newcommand\twofigcaps[2]{
+  \begin{subfigure}[t]{\firstsf}
+  \figcap{#1}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{\secondsf}
+  \figcap{#2}
+  \end{subfigure}}
+\newcommand\threefigcaps[3]{
+  \begin{subfigure}[t]{\firstsf}
+  \figcap{#1}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{\secondsf}
+  \figcap{#2}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{\thirdsf}
+  \figcap{#3}
+  \end{subfigure}}
+
+
 \begin{document}
 
 \raggedbottom
