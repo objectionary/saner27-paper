@@ -32,12 +32,12 @@ source ../functions.sh
             loop_after_rsd=$(cut -f7 -d',' "${d}")
             map_after=$(cut -f8 -d',' "${d}")
             map_after_rsd=$(cut -f9 -d',' "${d}")
-            printf '    %s & %s & \\texttt{%0.3f} & \\texttt{\\(\\pm\\)%0.2f\\%%} & %s & \\texttt{%0.3f} & \\texttt{\\(\\pm\\)%0.2f\\%%} \\\\ \n' \
+            printf '    %s & %s & %s & \\texttt{\\(\\pm\\)%0.2f\\%%} & %s & %s & \\texttt{\\(\\pm\\)%0.2f\\%%} \\\\ \n' \
                 "${jvm}" \
                 "${before_v}" \
-                "$(perl -E "say ${map_before} / ${loop_before}")" "$(perl -E "say ${map_before_rsd} + ${loop_before_rsd}")" \
+                "$(ratio "$(perl -E "say ${map_before} / ${loop_before}")")" "$(perl -E "say ${map_before_rsd} + ${loop_before_rsd}")" \
                 "${after_v}" \
-                "$(perl -E "say ${map_after} / ${loop_after}")" "$(perl -E "say ${map_after_rsd} + ${loop_after_rsd}")"
+                "$(ratio "$(perl -E "say ${map_after} / ${loop_after}")")" "$(perl -E "say ${map_after_rsd} + ${loop_after_rsd}")"
         done < <(find adiffs/ -name '*.csv')
     ) | sort
     printf '\\bottomrule\n'

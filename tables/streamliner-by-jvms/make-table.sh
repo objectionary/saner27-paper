@@ -12,10 +12,9 @@ source ../functions.sh
 (
     printf '\\begin{tabularx}{\\linewidth}{X|rr|rr|rr}\n'
     printf '\\toprule\n'
-    printf '& \\multicolumn{6}{c}{%s} \\\\\n' "${SDK}"
     printf 'Benchmark '
     for jvm in ${JVMS}; do
-        printf ' & \\multicolumn{2}{c}{%s} ' "${jvm}"
+        printf ' & \\multicolumn{2}{|c}{%s %s} ' "${SDK}" "${jvm}"
     done
     printf '\\\\\n'
     printf '\\midrule\n'

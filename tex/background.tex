@@ -57,6 +57,7 @@ public long map() {
   {Imperative style.}
   {Functional style, using a stream pipeline.}
 \figcap{Two variants of computing sums of even squares suggested by \citet{moller2020eliminating}.}
+\label{fig:moller}
 \end{figure*}
 
 \begin{table}
@@ -67,9 +68,9 @@ public long map() {
 
 Modern JVMs handle streams better than their earlier versions.
 We reproduced the experiment of \citet{moller2020eliminating}.
-\cref{fig:moller-loop,fig:moller-stream} show two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
-They observed that the stream approach suffered from a ``60\% performance degradation'' compared to the loop-based implementation.
-\cref{tab:moller-jvms} shows the data we collected: the degradation is present only in versions older than Java~11.
+\Cref{fig:moller} show two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
+They observed that the stream approach (\cref{fig:moller-stream}) suffered from a ``60\% performance degradation'' compared to the loop-based implementation (\cref{fig:moller-loop}).
+\cref{tab:moller-jvms} shows the data we collected: the degradation is present mostly in versions older than Java~11.
 Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
 We used JMH\footnote{\url{https://github.com/openjdk/jmh}} with 10 warming-up and 10 measuring iterations.
