@@ -278,12 +278,7 @@ They disappear from the flow of instructions at the final rewriting stage.
 When rewriting pairs of instructions to pragmas, we preserve all important parameters of the original instructions in our pragmas.
 A parameter is important if its value depends on the context.
 Some parameters are constant and thus need not be present in pragmas.
-For example, the name of the |LambdaMetafactory| class and its call-site details are always the same in all |invokedynamic| instructions.
-
-\tbd{
-It's a too strong statement. Even then: the owner is usually LambdaMetafactory, but the call-site name/descriptor and bootstrap args are not constant. Another example of metafactory that might be used in invokedynamic calls is StringConcatFactory
-}
-% \url{https://docs.oracle.com/javase/9/docs/api/java/lang/invoke/StringConcatFactory.html}
+For example, the name of the |LambdaMetafactory| class and its call-site details are always the same in all |invokedynamic| instructions related to the classes from the \ff{java.util.stream} package.
 
 By replacing original bytecode instructions with pragmas, we reduce the complexity of \(\varphi\)-expressions.
 
