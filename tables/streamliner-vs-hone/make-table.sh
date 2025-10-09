@@ -13,9 +13,8 @@ source ../functions.sh
     printf '\\begin{tabularx}{\\linewidth}{X|rrrr|rrrr}\n'
     printf '\\toprule\n'
     printf 'Benchmark'
-    for _ in {1..2}; do
-        printf ' & \\multicolumn{4}{c|}{%s %s} ' "${JVM}" "${JVM_BEFORE}"
-    done
+    printf ' & \\multicolumn{4}{|c}{%s %s} ' "${JVM}" "${JVM_BEFORE}"
+    printf ' & \\multicolumn{4}{|c}{%s %s} ' "${JVM}" "${JVM_AFTER}"
     printf '\\\\\n'
     for _ in {1..2}; do
         printf '  & {\scshape Strm} & \(\pm\)RSD & \hone{} & \(\pm\)RSD'
@@ -44,7 +43,7 @@ source ../functions.sh
                 "$(ratio "$(perl -E "say ${hopt1} / ${ms1}")")" \
                 "$(perl -E "say (${hopt1_rsd} + ${ms1_rsd})/2")"
         else
-            printf '& \\multicolumn{4}{c}{n/a} '
+            printf '& \\multicolumn{4}{|c}{n/a} '
         fi
         if awk "BEGIN {exit !(${ms2} > 0.001)}"; then
             printf ' & %s & \\texttt{%0.2f\\%%} & %s & \\texttt{%0.2f\\%%}' \

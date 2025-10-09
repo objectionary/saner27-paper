@@ -15,7 +15,7 @@
     <maven.test.skip>true</maven.test.skip>
     <!-- To be provided in the command line: -->
     <jvm.version>???</jvm.version>
-    <hone.version>0.19.0</hone.version>
+    <hone.version>???</hone.version>
   </properties>
   <dependencies>
     <dependency>

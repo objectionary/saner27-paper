@@ -10,6 +10,8 @@ SHELL := bash
 
 export
 
+RUNS=01
+
 SDK=zulu
 JVMS=$(shell cat jvms.txt)
 OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
