@@ -284,6 +284,16 @@ Some parameters are constant and thus need not be present in pragmas.
 For example, the name of the |LambdaMetafactory| class and its call-site details are always the same in all |invokedynamic| instructions.
 By replacing original bytecode instructions with pragmas, we reduce the complexity of \(\varphi\)-expressions.
 
+\subsection{Itermediate \pragma{map} Pragmas}
+\label{sec:intermediate-pragmas}
+
+\tbd{explain it}
+
+% Java type system is flexible enough to allow the following sequence of |map()| operations:
+% \begin{ffcode}
+% IntStream.of(NN).map()
+% \end{ffcode}
+
 \subsection{\pragma{map} and \pragma{filter} Pragmas to \pragma{distill}}
 \label{sec:to-distill}
 
@@ -383,9 +393,10 @@ IntStream.of(NN)
 \subsection{\pragma{distill} Pragmas to $Q.|mapMulti|$ Pragmas}
 \label{sec:to-mapMulti}
 
-Then, we convert all \pragma{distill} pragmas into $Q.|mapMulti|$ pragmas by resolving types and \tbd{something else}.
+Then, we convert all \pragma{distill} pragmas into $Q.|mapMulti|$ pragmas.
+The data in $Q.|distill|$ pragmas is enough to generate $Q.|mapMulti|$ pragmas, ready to become instructions at the next rewriting stage.
 
-\subsection{\(\varphi\)-Expressions to Bytecode}
+\subsection{Pragmas to Instructions and \(\varphi\)-Expressions to Bytecode}
 \label{sec:phi-to-bytecode}
 
 Then, we transform pragmas into instructions.
