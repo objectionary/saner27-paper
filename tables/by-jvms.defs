@@ -18,12 +18,10 @@ ADIFFS=$(foreach jvm,$(JVMS),adiffs/$(jvm).csv)
 
 all: table.tex
 
-.SILENT:
 table.tex: $(ADIFFS) ../by-jvms.defs ../make-table.sh
 	../make-table.sh "$@"
 	cat $@
 
-.SILENT:
 adiffs/%.csv: $(DIFFS) ../by-jvms.defs
 	source ../functions.sh
 	j=$$(basename $@)
@@ -53,7 +51,6 @@ adiffs/%.csv: $(DIFFS) ../by-jvms.defs
 		"$$(average "$${map_after[@]}")" "$$(rsd "$${map_after[@]}")" \
 		> "$@"
 
-.SILENT:
 diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs
 	n=$$(basename $@)
 	n=$${n%.*}
@@ -65,7 +62,6 @@ diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs
 		$$(grep '.map' "after/$${n}.csv" | cut -f5 -d ',') \
 		> "$@"
 
-.SILENT:
 $(RESULTS): $(JAVAS) jvms.txt
 	source "$$HOME/.sdkman/bin/sdkman-init.sh"
 	j=$$(basename $@)

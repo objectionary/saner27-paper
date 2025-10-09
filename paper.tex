@@ -45,6 +45,7 @@
 \author{Yegor Bugayenko}{Huawei, Shenzhen, China}{yegor256@gmail.com}{0000-0001-6370-0678}{}
 \author{Maxim Trunnikov}{Huawei, Shenzhen, China}{mtrunnikov@gmail.com}{0000-0001-8545-4797}{}
 \author{Vladimir Zakharov}{Huawei, Shenzhen, China}{volodya.lombrozo@gmail.com}{0009-0007-2420-5675}{}
+\author{Nikolai Kudasov}{Innopolis University, Kazan, Russia}{n.kudasov@innopolis.com}{...}{}
 \authorrunning{Y. Bugayenko, et al.}
 \titlerunning{Compile-Time Stream Fusion via \texttt{mapMulti}}
 \EventEditors{???}
@@ -105,6 +106,46 @@
 \widowpenalty=5000% to have less widows
 \clubpenalty=5000% to have less orphans
 \interfootnotelinepenalty=10000% to format footnotes better
+
+\newlength{\firstsf}
+\newlength{\secondsf}
+\newlength{\thirdsf}
+\newcommand\settwocapwidths[1]{
+  \setlength{\firstsf}{#1\linewidth}
+  \setlength{\secondsf}{\linewidth - \firstsf - 1em}}
+\newcommand\setthreecapwidths[2]{
+  \setlength{\firstsf}{#1\linewidth}
+  \setlength{\secondsf}{#2\linewidth}
+  \setlength{\thirdsf}{\linewidth - \firstsf - \secondsf - 1em}}
+\newcommand\twofigcaps[4]{
+  \begin{subfigure}[t]{\firstsf}
+  \figcap{#2}
+  \label{fig:#1-left}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{\secondsf}
+  \figcap{#3}
+  \label{fig:#1-right}
+  \end{subfigure}
+  \figcap{#4}
+  \label{fig:#1}}
+\newcommand\threefigcaps[5]{
+  \begin{subfigure}[t]{\firstsf}
+  \figcap{#2}
+  \label{fig:#1-left}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{\secondsf}
+  \figcap{#3}
+  \label{fig:#1-middle}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{\thirdsf}
+  \figcap{#4}
+  \label{fig:#1-right}
+  \end{subfigure}
+  \figcap{#5}
+  \label{fig:#1}}
 
 \begin{document}
 

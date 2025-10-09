@@ -3,7 +3,7 @@
 
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
-SHELL := bash
+SHELL := $(shell env bash -c 'command -v bash')
 .SECONDARY:
 
 TEXS=$(wildcard tex/*.tex)
@@ -15,9 +15,9 @@ RUNS=01
 SUBDIRS=$(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES=$(addsuffix /table.tex,$(SUBDIRS))
 
-export
+export RUNS
 
-.PHONY: all env clean test $(SUBDIRS)
+.PHONY: all env clean test
 
 all: env paper.pdf eloquence
 
@@ -49,7 +49,6 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 %/table.tex: %/Makefile $(SCRIPTS)
 	$(MAKE) -e -C "$$(dirname $<)" table.tex
 
-.SILENT:
 .env/os.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
@@ -69,7 +68,6 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 	) > $@
 	echo "OS: $$(cat $@)"
 
-.SILENT:
 .env/cores.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
@@ -85,7 +83,6 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 	) > $@
 	echo "Cores: $$(cat $@)"
 
-.SILENT:
 .env/ram.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
@@ -101,7 +98,6 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 	) > $@
 	echo "RAM: $$(cat $@)"
 
-.SILENT:
 .env/ghz.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
