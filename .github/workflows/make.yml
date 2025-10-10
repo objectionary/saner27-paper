@@ -61,7 +61,7 @@ jobs:
         with:
           candidate: java
           version: 23.0.2-zulu
-      - run: make
+      - run: make paper.pdf
       - uses: yegor256/latexmk-action@0.17.0
         with:
           document: tex/paper.tex
