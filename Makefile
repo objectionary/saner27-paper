@@ -5,9 +5,9 @@ ifeq ($(firstword $(MAKE_VERSION)),4.0)
   $(error You need GNU make 4.0 or higher, now it's $(MAKE_VERSION))
 endif
 
+SHELL := $(shell env bash -c 'command -v bash')
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
-SHELL := $(shell env bash -c 'command -v bash')
 .SECONDARY:
 
 TEXS=$(wildcard tex/*.tex)
