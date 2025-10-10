@@ -23,6 +23,7 @@
         "\\novale{}": "ignore",
         "\\phino{}": "dummy",
         "\\pragma{}": "dummy",
+        "\\input{}": "dummy",
         "\\streamliner{}": "dummy",
         "\\tbd{}": "ignore",
         "\\url{}": "ignore",

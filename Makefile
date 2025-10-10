@@ -44,7 +44,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 	texqc paper
 
@@ -55,6 +55,9 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 .SILENT:
 %/table.tex: %/Makefile $(SCRIPTS)
 	$(MAKE) -e -C "$$(dirname $<)" table.tex
+
+.env/numbers.tex: Makefile
+	printf '%d\\endinput' "$(NUMBERS)" > $@
 
 .env/os.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
