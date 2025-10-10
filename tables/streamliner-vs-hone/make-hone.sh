@@ -21,7 +21,8 @@ done
 
 mvn --batch-mode --errors --fail-fast clean package \
     "-Djvm.version=$(echo "${v}" | cut -f1 -d'.')" \
-    "-Dhone.version=${HONE_VERSION}"
+    "-Dhone.version=${HONE_VERSION}" \
+    "-Dnumbers=${NUMBERS}"
 mkdir -p "$(dirname "$@")"
 
 cp target/results.csv "${csv}"

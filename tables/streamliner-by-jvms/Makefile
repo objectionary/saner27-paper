@@ -10,13 +10,12 @@ SHELL := $(shell env bash -c 'command -v bash')
 .PRECIOUS:
 
 RUNS=01
-
 STREAMLINER_DIR=../../streamliner
-
 SDK=zulu
-JVMS=$(shell cat jvms.txt)
-OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
-CSVS=$(addsuffix .csv,$(JVMS))
+
+JVMS := $(shell cat jvms.txt)
+OUTS := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
+CSVS := $(addsuffix .csv,$(JVMS))
 
 export SDK JVMS NUMBERS VENDORS
 

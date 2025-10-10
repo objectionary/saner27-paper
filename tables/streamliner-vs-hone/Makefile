@@ -9,20 +9,18 @@ SHELL := $(shell env bash -c 'command -v bash')
 .SECONDARY:
 .PRECIOUS:
 
+RUNS=01
+HONE_VERSION=0.20.2
 STREAMLINER_DIR=../../streamliner
 
-JVM=$(shell head -1 jvm.txt | xargs)
-JVM_SUFFIX=$(shell head -2 jvm.txt | tail -1 | xargs)
-JVM_BEFORE=$(shell head -3 jvm.txt | tail -1 | xargs)
-JVM_AFTER=$(shell head -4 jvm.txt | tail -1 | xargs)
+JVM := $(shell head -1 jvm.txt | xargs)
+JVM_SUFFIX := $(shell head -2 jvm.txt | tail -1 | xargs)
+JVM_BEFORE := $(shell head -3 jvm.txt | tail -1 | xargs)
+JVM_AFTER := $(shell head -4 jvm.txt | tail -1 | xargs)
 
-RUNS=01
-
-JVMS=$(JVM_BEFORE) $(JVM_AFTER)
-OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
-HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).hone))
-
-HONE_VERSION=0.20.2
+JVMS := $(JVM_BEFORE) $(JVM_AFTER)
+OUTS := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
+HONES := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).hone))
 
 export JVM JVM_BEFORE JVM_AFTER STREAMLINER_DIR JVM_SUFFIX HONE_VERSION NUMBERS VENDORS
 

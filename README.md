@@ -1,6 +1,7 @@
 # Java Stream Fusion via 𝜑-Calculus (LaTeX Paper)
 
-[![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/latexmk.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/latexmk.yml)
+[![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/objectionary/hone-paper/blob/master/LICENSE.txt)
 
 Auto-generated PDF is here: [paper.pdf].
 
@@ -8,7 +9,7 @@ This repository contains the paper and all its artifacts.
 In order to rebuild them all and then compile the paper, you need to run:
 
 ```bash
-make -e REPEAT=1
+make -e REPEAT=2 -e NUMBERS=15
 ```
 
 You can provide the following variables via `-e`:
@@ -20,7 +21,12 @@ You can provide the following variables via `-e`:
 * `VENDORS=3` makes our tests use no more than three JVM vendors
 (recommended: 10)
 
-The entire build may take around **three hours**.
+> [!WARNING]
+> The entire build, if you use recommended numbers,
+> may take around **three hours**.
+
+## Prerequisites
+
 You will need to have these ingredients installed:
 
 * [GNU Make] 4+
