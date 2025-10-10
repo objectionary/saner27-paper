@@ -8,7 +8,7 @@ This repository contains the paper and all its artifacts.
 In order to rebuild them all and then compile the paper, you need to run:
 
 ```bash
-make -e REPEAT=1
+make -e REPEAT=2 -e NUMBERS=15
 ```
 
 You can provide the following variables via `-e`:
