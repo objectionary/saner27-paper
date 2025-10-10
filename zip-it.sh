@@ -9,19 +9,19 @@ rm -rf package
 files=(paper.tex cc-by.pdf lipics-logo-bw.pdf bibliography/main.bib)
 while IFS= read -r f; do
     files+=( "${f}" )
-done < <(find tables -name 'table.tex')
+done < <(find tables/ -name 'table.tex' -type f)
 while IFS= read -r f; do
     files+=( "${f}" )
-done < <(find .env -name '*.tex')
+done < <(find .env/ -name '*.tex' -type f)
 
 mkdir package
 for f in "${files[@]}"; do
-    mkdir "package/$(dirname "${f}")"
+    mkdir -p "package/$(dirname "${f}")"
     cp "${f}" "package/${f}"
 done
 
 TLROOT=$(kpsewhich -var-value TEXMFDIST)
-for p in ffcode to-be-determined href-ul eolang iexec; do
+for p in ffcode href-ul eolang iexec; do
     cp "${TLROOT}/tex/latex/${p}/${p}.sty" package
 done
 
