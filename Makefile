@@ -30,7 +30,10 @@ export RUNS NUMBERS VENDORS
 
 .PHONY: all env clean test create-fake-tables texqc
 
-all: env paper.pdf texqc eloquence
+all: env paper.pdf paper.zip texqc eloquence
+
+paper.zip: paper.pdf
+	./zip-it.sh
 
 .SILENT:
 env:
