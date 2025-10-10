@@ -9,7 +9,7 @@ rm -rf package
 files=(paper.tex cc-by.pdf lipics-logo-bw.pdf bibliography/main.bib)
 while IFS= read -r f; do
     files+=( "${f}" )
-done < <(find table -name 'table.tex')
+done < <(find tables -name 'table.tex')
 while IFS= read -r f; do
     files+=( "${f}" )
 done < <(find .env -name '*.tex')
