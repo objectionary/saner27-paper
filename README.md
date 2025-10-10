@@ -18,7 +18,7 @@ Experiments on nine benchmarks introduced by [Biboudis et al.] and
 All tools, benchmarks, and data in this repository
   reproduce the results reported in the paper.
 
-Auto-generated PDF is here: [paper.pdf].
+Auto-generated PDF is here: [paper.pdf] (build by the [CI workflow]).
 
 In order to reproduce the experiments and then compile the paper,
   you need to run:
@@ -107,3 +107,4 @@ some other files irrelevant for our experiment.
 [Java Stream API]: https://docs.oracle.com/javase/8/docs/api/java/util/stream/Stream.html
 [Biboudis et al.]: https://arxiv.org/abs/1406.6631
 [Møller et al.]: https://dl.acm.org/doi/abs/10.1145/3428236
+[CI workflow]: https://github.com/objectionary/hone-paper/actions/workflows/make.yml
