@@ -1,4 +1,4 @@
-Zulu zulu 8.0.362 24.0.2
+Zulu zulu 8.0.462 24.0.2
 Corretto amzn 8.0.442 24.0.2
 GraalVM graal 17.0.12 26.ea.6
 Java.net open 21.0.2 26.ea.7
