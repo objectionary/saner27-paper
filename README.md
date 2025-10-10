@@ -1,6 +1,6 @@
 # Java Stream Fusion via 𝜑-Calculus (LaTeX Paper)
 
-[![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/latexmk.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/latexmk.yml)
+[![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml)
 
 Auto-generated PDF is here: [paper.pdf].
 
