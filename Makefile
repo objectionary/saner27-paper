@@ -123,7 +123,7 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 			  *) printf "$${cpu}" ;;
 			esac
 		elif [ "$$(uname)" == 'Linux' ]; then
-			printf '%s' "$$(awk '/MHz/ {printf "%.2f\n", $4/1000}' /proc/cpuinfo | head -1 | xargs)"
+			printf '%s' "$$(awk '/MHz/ {printf "%.2f\n", $$4/1000}' /proc/cpuinfo | head -1 | xargs)"
 		else
 			echo "Unknown OS, can't get GHz"
 			exit 1
