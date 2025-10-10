@@ -18,7 +18,7 @@ Experiments on nine benchmarks introduced by [Biboudis et al.] and
 All tools, benchmarks, and data in this repository
   reproduce the results reported in the paper.
 
-Auto-generated PDF is here: [paper.pdf] (build by the [CI workflow]).
+Auto-generated PDF is here: [paper.pdf] (built by the [CI workflow]).
 
 In order to reproduce the experiments and then compile the paper,
   you need to run:
@@ -42,7 +42,7 @@ You can provide the following variables via `-e`:
 
 ## Prerequisites
 
-You will need to have these ingredients installed:
+You need to have these ingredients installed:
 
 * [GNU Make] 4+
 * LaTeX with packages (see [DEPENDS.txt](/DEPENDS.txt) for their full list)
@@ -55,7 +55,7 @@ You will need to have these ingredients installed:
 * [texsc]
 * [texqc]
 
-The build will fail on Windows.
+The build fails on Windows.
 You need either Ubuntu or macOS.
 
 ## Docker
@@ -64,7 +64,7 @@ Of course, you can run all experiments and then render the paper using Docker.
 However, be aware that the accuracy of benchmarks may suffer.
 
 First, build the image
-(will take some time,
+(takes some time,
 because it has to install many Java versions from different vendors):
 
 ```bash
@@ -72,7 +72,7 @@ docker build -t hone-paper .
 ```
 
 Then, run the experiments and generate the paper
-(this also will take some time):
+(this also takes some time):
 
 ```bash
 docker run --rm -v $(pwd):/hn -e REPEAT=1 -e NUMBERS=5 hone-paper
