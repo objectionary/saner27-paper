@@ -28,9 +28,9 @@ TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
 export RUNS NUMBERS VENDORS
 
-.PHONY: all env clean test create-fake-tables
+.PHONY: all env clean test create-fake-tables texqc
 
-all: env paper.pdf eloquence
+all: env paper.pdf texqc eloquence
 
 .SILENT:
 env:
@@ -50,6 +50,9 @@ env:
 .SILENT:
 paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
+	texqc paper
+
+texqc:
 	texqc paper
 
 .SILENT:
@@ -80,7 +83,7 @@ create-fake-tables:
 			name=$(grep '^NAME=' /etc/os-release | cut -d= -f2 | tr -d '"')
 			version=$(grep '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '"')
 			if [ -z "$${name}" ]; then
-				printf 'Ubuntu'
+				printf 'Ubuntu %s' "$$(lsb_release -r -s)"
 			else
 				printf '%s %s' "$${name}" "$${version}"
 			fi
