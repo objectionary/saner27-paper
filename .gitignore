@@ -27,6 +27,7 @@ Eo.svg
 iexec.ret
 main.pdf
 node_modules/
+package/
 paper.pdf
 svg-inkscape/
 target/
