@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-name: latexmk
+name: make
 'on':
   push:
     branches:
@@ -32,7 +32,7 @@ jobs:
   #         ec2-instance-type: t3.2xlarge
   #         subnet-id: ${{ secrets.AWS_SUBNET }}
   #         security-group-id: ${{ secrets.AWS_SGROUP }}
-  latexmk:
+  make:
     timeout-minutes: 30
     runs-on: ubuntu-24.04
     steps:
@@ -55,13 +55,13 @@ jobs:
       - run: sudo ln -s /home/runner/vale /bin/vale
       - uses: zauguin/install-texlive@v4.0.0
         with:
-          packages: scheme-basic tikzmark geometry xcolor microtype etoolbox acmart adjustbox algorithmicx algpseudocodex anyfontsize babel-russian bbold biblatex booktabs bussproofs cancel caption catchfile changepage cjk cleveref clicks cm-super cmap comment crumbs csquotes currfile cyrillic datetime debate docshots doi enumitem environ eolang everyshi fdsymbol ffcode float fmtcount fontsize footmisc framed fvextra href-ul hyperxmp hyphen-russian iexec ifmtarg ifoddpage lastpage lh libertine listings listingsutf8 makecell mathtools mdframed microtype naive-ebnf ncctools needspace paralist pdfcol pgf ppt-slides preprint semantic setspace stmaryrd svg textcase textpos tikzfill titling to-be-determined totpages transparent trimspaces upquote wrapfig xstring zref
+          packages: latexmk scheme-basic tikzmark geometry xcolor microtype etoolbox acmart adjustbox algorithmicx algpseudocodex anyfontsize babel-russian bbold biblatex booktabs bussproofs cancel caption catchfile changepage cjk cleveref clicks cm-super cmap comment crumbs csquotes currfile cyrillic datetime debate docshots doi enumitem environ eolang everyshi fdsymbol ffcode float fmtcount fontsize footmisc framed fvextra href-ul hyperxmp hyphen-russian iexec ifmtarg ifoddpage lastpage lh libertine listings listingsutf8 makecell mathtools mdframed microtype naive-ebnf ncctools needspace paralist pdfcol pgf ppt-slides preprint semantic setspace stmaryrd svg textcase textpos tikzfill titling to-be-determined totpages transparent trimspaces upquote wrapfig xstring zref
           texlive_version: 2025
       - uses: sdkman/sdkman-action@main
         with:
           candidate: java
           version: 23.0.2-zulu
-      - run: make -e 'RUNS=01'
+      - run: make
       - uses: yegor256/latexmk-action@0.17.0
         with:
           document: tex/paper.tex
@@ -79,7 +79,7 @@ jobs:
   # terminate-instance:
   #   needs:
   #     - start-instance
-  #     - latexmk
+  #     - make
   #   runs-on: ubuntu-24.04
   #   if: ${{ always() }}
   #   steps:

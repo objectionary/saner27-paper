@@ -445,7 +445,7 @@ private static void distill$0(String x) {
 Not only Java compiler would refuse to compile, but also the JVM refuses to execute this code.
 A value of primitive data type can't be stored to a variable that previously contained an object reference.
 
-To make \pragma{distill} pragmas mergable we insert an intermediate \pragma{distill} pragma between them.
+To make \pragma{distill} pragmas mergeable we insert an intermediate \pragma{distill} pragma between them.
 It performs an explicit boxing of primitive data types:
   converts primitives to objects with the help of |valueOf()| static method available in every wrapper types,
   such as |java.lang.Integer| and |java.lang.Double|.
