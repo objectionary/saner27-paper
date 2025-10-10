@@ -43,6 +43,27 @@ You will need to have these ingredients installed:
 The build will fail on Windows.
 You need either Ubuntu or macOS.
 
+## Docker
+
+You can run all experiments and then render the paper using Docker.
+
+First, build the image
+(will take some time,
+because it has to install many Java versions from different vendors):
+
+```bash
+docker build -t hone-paper .
+```
+
+Then, run the experiments and generate the paper
+(this also will take some time):
+
+```bash
+docker run --rm -v $(pwd):/hn -e REPEAT=1 -e NUMBERS=5 hone-paper
+```
+
+You should have `paper.pdf` built, in your current directory.
+
 ## Repository Structure
 
 This is what subdirectories are for:

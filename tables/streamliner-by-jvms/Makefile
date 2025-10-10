@@ -13,11 +13,11 @@ RUNS=01
 STREAMLINER_DIR=../../streamliner
 SDK=zulu
 
-JVMS := $(shell cat jvms.txt)
-OUTS := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
-CSVS := $(addsuffix .csv,$(JVMS))
+VERSIONS := $(shell cat versions.txt)
+OUTS := $(foreach run,$(RUNS),$(foreach version,$(VERSIONS),$(run)+$(version).out))
+CSVS := $(addsuffix .csv,$(VERSIONS))
 
-export SDK JVMS NUMBERS VENDORS
+export SDK VERSIONS NUMBERS VENDORS
 
 all: table.tex
 

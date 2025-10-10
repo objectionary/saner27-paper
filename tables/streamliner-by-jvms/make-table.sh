@@ -13,15 +13,15 @@ source ../functions.sh
     printf '\\begin{tabularx}{\\linewidth}{X|rr|rr|rr}\n'
     printf '\\toprule\n'
     printf 'Benchmark '
-    for jvm in ${JVMS}; do
-        printf ' & \\multicolumn{2}{|c}{%s %s} ' "${SDK}" "${jvm}"
+    for version in ${VERSIONS}; do
+        printf ' & \\multicolumn{2}{|c}{%s %s} ' "${SDK}" "${version}"
     done
     printf '\\\\\n'
     printf '\\midrule\n'
     while IFS= read -r bench; do
         printf '  \\texttt{%s} ' "${bench}"
-        for jvm in ${JVMS}; do
-            ln=$(grep "${bench}," "${jvm}.csv")
+        for version in ${VERSIONS}; do
+            ln=$(grep "${bench}," "${version}.csv")
             ms=$(echo "${ln}" | cut -f2 -d,)
             ms_rsd=$(echo "${ln}" | cut -f3 -d,)
             opt=$(echo "${ln}" | cut -f4 -d,)

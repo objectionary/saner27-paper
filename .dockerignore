@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+
+*.aux
+*.bbl
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.pdf
+*.ret
+*.svg
+*.swo
+*.swp
+*.xcp
+*~
+.DS_Store
+.env
+.git
+.github
+.gitignore
+.idea
+.vscode
+_eolang
+LICENSE
+README.md
+svg-inkscape
+Thumbs.db
