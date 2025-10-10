@@ -3,10 +3,25 @@
 [![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/objectionary/hone-paper/blob/master/LICENSE.txt)
 
+This repository contains the experimental artifacts
+  and the research paper in LaTeX.
+The research explores a bytecode-to-bytecode optimization technique
+  for the [Java Stream API] that replaces consecutive
+  `map()` and `filter()` operations with a single `mapMulti()` call
+  introduced in Java 16.
+The optimization is implemented declaratively through [φ-calculus] rewriting
+  rules rather than imperative bytecode manipulation.
+Experiments on nine benchmarks introduced by [Biboudis et al.] and
+  used by the study of [Møller et al.] showed that the transformation
+  preserved all program behavior and caused no performance regressions;
+  in several cases it improved execution time.
+All tools, benchmarks, and data in this repository
+  reproduce the results reported in the paper.
+
 Auto-generated PDF is here: [paper.pdf].
 
-This repository contains the paper and all its artifacts.
-In order to rebuild them all and then compile the paper, you need to run:
+In order to reproduce the experiments and then compile the paper,
+  you need to run:
 
 ```bash
 make -e REPEAT=2 -e NUMBERS=15
@@ -88,3 +103,7 @@ some other files irrelevant for our experiment.
 [GNU Make]: https://www.gnu.org/software/make/
 [Streamliner]: https://github.com/cs-au-dk/streamliner
 [GNU Bash]: https://www.gnu.org/software/bash/
+[φ-calculus]: https://arxiv.org/abs/2111.13384
+[Java Stream API]: https://docs.oracle.com/javase/8/docs/api/java/util/stream/Stream.html
+[Biboudis et al.]: https://arxiv.org/abs/1406.6631
+[Møller et al.]: https://dl.acm.org/doi/abs/10.1145/3428236
