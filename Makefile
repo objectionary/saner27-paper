@@ -28,7 +28,7 @@ TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
 export RUNS NUMBERS VENDORS
 
-.PHONY: all env clean test
+.PHONY: all env clean test create-fake-tables
 
 all: env paper.pdf eloquence
 
@@ -59,6 +59,11 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 .SILENT:
 %/table.tex: %/Makefile $(SCRIPTS)
 	$(MAKE) -e -C "$$(dirname $<)" table.tex
+
+create-fake-tables:
+	for t in $(TABLES); do
+		echo "\tbd{table skipped}" > "$${t}"
+	done
 
 .env/numbers.tex: Makefile
 	printf '%d\\endinput' "$(NUMBERS)" > $@

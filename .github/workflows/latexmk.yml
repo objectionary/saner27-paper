@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+name: latexmk
+'on':
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+jobs:
+  latexmk:
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: 'true'
+      - uses: zauguin/install-texlive@v4.0.0
+        with:
+          packages: latexmk multirow threeparttable lineno xurl scheme-basic tikzmark geometry xcolor microtype etoolbox acmart adjustbox algorithmicx algpseudocodex anyfontsize babel-russian bbold biblatex booktabs bussproofs cancel caption catchfile changepage cjk cleveref clicks cm-super cmap comment crumbs csquotes currfile cyrillic datetime debate docshots doi enumitem environ eolang everyshi fdsymbol ffcode float fmtcount fontsize footmisc framed fvextra href-ul hyperxmp hyphen-russian iexec ifmtarg ifoddpage lastpage lh libertine listings listingsutf8 makecell mathtools mdframed microtype naive-ebnf ncctools needspace paralist pdfcol pgf ppt-slides preprint semantic setspace stmaryrd svg textcase textpos tikzfill titling to-be-determined totpages transparent trimspaces upquote wrapfig xstring zref
+          texlive_version: 2025
+      - run: make create-fake-tables
+      - run: make paper.pdf

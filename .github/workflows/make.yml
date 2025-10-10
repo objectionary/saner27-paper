@@ -7,9 +7,9 @@ name: make
   push:
     branches:
       - master
-  pull_request:
-    branches:
-      - master
+concurrency:
+  group: make-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   # start-instance:
   #   runs-on: ubuntu-24.04
