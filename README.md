@@ -20,7 +20,12 @@ You can provide the following variables via `-e`:
 * `VENDORS=3` makes our tests use no more than three JVM vendors
 (recommended: 10)
 
-The entire build may take around **three hours**.
+> [!WARNING]
+> The entire build, if you use recommended numbers,
+> may take around **three hours**.
+
+## Prerequisites
+
 You will need to have these ingredients installed:
 
 * [GNU Make] 4+
