@@ -6,13 +6,15 @@ set -e -o pipefail
 
 rm -rf package
 
-files=(paper.tex cc-by.pdf lipics-logo-bw.pdf bibliography/main.bib)
+files=(paper.tex cc-by.pdf lipics-logo-bw.pdf bibliography/main.bib lipics-v2021.cls)
 while IFS= read -r f; do
     files+=( "${f}" )
 done < <(find tables/ -name 'table.tex' -type f)
-while IFS= read -r f; do
-    files+=( "${f}" )
-done < <(find .env/ -name '*.tex' -type f)
+for d in tex tikz .env; do
+    while IFS= read -r f; do
+        files+=( "${f}" )
+    done < <(find "${d}/" -name '*.tex' -type f)
+done
 
 mkdir package
 for f in "${files[@]}"; do
