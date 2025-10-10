@@ -45,7 +45,8 @@ You need either Ubuntu or macOS.
 
 ## Docker
 
-You can run all experiments and then render the paper using Docker.
+Of course, you can run all experiments and then render the paper using Docker.
+However, be aware that the accuracy of benchmarks may suffer.
 
 First, build the image
 (will take some time,
@@ -62,28 +63,28 @@ Then, run the experiments and generate the paper
 docker run --rm -v $(pwd):/hn -e REPEAT=1 -e NUMBERS=5 hone-paper
 ```
 
-You should have `paper.pdf` built, in your current directory.
+When finished, you should have `paper.pdf` built, in your current directory.
 
 ## Repository Structure
 
-This is what subdirectories are for:
+The subdirectories contain:
 
-* `tex/` contains sections of the paper, in TeX;
+* `tex/` contains sections of the paper, in TeX.
 * `tables/` contains a few directories with standalone Make projects
-that run benchmarks and collect their results, producing TeX tabulars;
-* `tikz/` contains TikZ diagrams for the paper;
+that run benchmarks and collect their results, producing TeX tabulars.
+* `tikz/` contains TikZ diagrams for the paper.
 * `streamliner/` contains [Streamliner] source code, without tests and
 some other files irrelevant for our experiment.
-* `eloquence/` contains scripts for grammar checking of the LaTeX paper;
-* `bibliography/` contains `main.bib` in BibTeX format;
+* `eloquence/` contains scripts for grammar checking of the LaTeX paper.
+* `bibliography/` contains `main.bib` in BibTeX format.
 
 [paper.pdf]: https://github.com/objectionary/hone-paper/blob/gh-pages/paper.pdf
 [Poppler]: https://poppler.freedesktop.org/
 [SdkMan]: https://sdkman.io/
 [Vale]: https://vale.sh/docs/install
-[GNU aspell]: http://aspell.net/
+[GNU Aspell]: http://aspell.net/
 [texqc]: https://rubygems.org/gems/texqc
 [texsc]: https://rubygems.org/gems/texsc
 [GNU Make]: https://www.gnu.org/software/make/
 [Streamliner]: https://github.com/cs-au-dk/streamliner
-[GNU bash]: https://www.gnu.org/software/bash/
+[GNU Bash]: https://www.gnu.org/software/bash/
