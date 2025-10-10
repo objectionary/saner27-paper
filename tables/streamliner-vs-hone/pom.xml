@@ -16,6 +16,7 @@
     <!-- To be provided in the command line: -->
     <jvm.version>???</jvm.version>
     <hone.version>???</hone.version>
+    <numbers>???</numbers>
   </properties>
   <dependencies>
     <dependency>
@@ -106,6 +107,9 @@
             </goals>
             <configuration>
               <executable>java</executable>
+              <environmentVariables>
+                <NUMBERS>${numbers}</NUMBERS>
+              </environmentVariables>
               <arguments>
                 <argument>-jar</argument>
                 <argument>${project.build.directory}/benchmark.jar</argument>
