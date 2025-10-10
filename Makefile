@@ -6,6 +6,7 @@ ifeq ($(firstword $(MAKE_VERSION)),4.0)
 endif
 
 SHELL := $(shell env bash -c 'command -v bash')
+
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
 .SECONDARY:
@@ -61,6 +62,7 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 
 .env/numbers.tex: Makefile
 	printf '%d\\endinput' "$(NUMBERS)" > $@
+	echo "Numbers: $$(cat $@)"
 
 .env/os.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
@@ -72,7 +74,11 @@ $(SUBDIRS): tables/by-jvms.defs tables/pom.xml
 		elif [ "$$(uname)" == 'Linux' ]; then
 			name=$(grep '^NAME=' /etc/os-release | cut -d= -f2 | tr -d '"')
 			version=$(grep '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '"')
-			printf '%s %s' "$${name}" "$${version}"
+			if [ -z "$${name}" ]; then
+				printf 'Ubuntu'
+			else
+				printf '%s %s' "$${name}" "$${version}"
+			fi
 		else
 			echo "Unknown OS, can't get its name"
 			exit 1

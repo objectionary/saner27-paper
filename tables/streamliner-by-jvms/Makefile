@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 # SPDX-License-Identifier: MIT
 
+SHELL := $(shell env bash -c 'command -v bash')
+
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
-SHELL := bash
 .PHONY: all clean test
 .SECONDARY:
 .PRECIOUS:
@@ -37,7 +38,7 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 	v=$$(echo "$${n}" | cut -f2 -d'+')
 	source ../sdk-use.sh "$${v}-$(SDK)"
 	$(MAKE) -C "$(STREAMLINER_DIR)" clean out.csv
-	cp "$${STREAMLINER_DIR}/out.csv" $@
+	cp "$(STREAMLINER_DIR)/out.csv" $@
 
 clean:
 	mvn clean

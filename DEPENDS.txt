@@ -47,12 +47,14 @@ hard ifoddpage
 hard lastpage
 hard lh
 hard libertine
+hard lineno
 hard listings
 hard listingsutf8
 hard makecell
 hard mathtools
 hard mdframed
 hard microtype
+hard multirow
 hard naive-ebnf
 hard ncctools
 hard needspace
@@ -67,6 +69,7 @@ hard stmaryrd
 hard svg
 hard textcase
 hard textpos
+hard threeparttable
 hard tikzfill
 hard titling
 hard to-be-determined
@@ -76,4 +79,5 @@ hard trimspaces
 hard upquote
 hard wrapfig
 hard xstring
+hard xurl
 hard zref

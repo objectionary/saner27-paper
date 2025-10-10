@@ -62,11 +62,6 @@ jobs:
           candidate: java
           version: 23.0.2-zulu
       - run: make paper.pdf
-      - uses: yegor256/latexmk-action@0.17.0
-        with:
-          document: tex/paper.tex
-          opts: -pdf
-          depends: DEPENDS.txt
       - run: |
           mkdir gh-pages
           cp paper.pdf gh-pages

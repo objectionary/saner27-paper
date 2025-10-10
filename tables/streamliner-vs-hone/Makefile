@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 # SPDX-License-Identifier: MIT
 
+SHELL := $(shell env bash -c 'command -v bash')
+
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
-SHELL := bash
 .PHONY: all clean test
 .SECONDARY:
 .PRECIOUS:
