@@ -379,8 +379,8 @@ Stream.of("a", "b").map(s -> (*@\highlight{new File(s)}@*)).map(f -> (*@\highlig
 The body of the concatenated static method in the merged \pragma{distill} pragma would look like this:
 \begin{ffcode}
 private static void distill$0(String x) {
-  (*@\highlight{x =}@*) map$1(x); // stores java.io.File into "x"
-  (*@\highlight{x =}@*) map$2(x); // stores java.nio.Path into "x"
+  (*@\highlight{x =}@*) map$1(x); // stores "java.io.File" into "x"
+  (*@\highlight{x =}@*) map$2(x); // stores "java.nio.Path" into "x"
 }
 \end{ffcode}
 For Java compiler this looks like a type mismatch error.
@@ -430,13 +430,27 @@ int foo();
   However, the bytecode can do this and the JVM executes the bytecode without errors.}
 \end{figure*}
 
-Concatenation doesn't work for two \pragma{distill} pragmas if one of them accepts a data primitive and another one returns an object, for example:
-% \begin{ffcode}
-% IntStream.of(NN).map()
-% \end{ffcode}
-\tbd{explain it}.
+However, concatenation doesn't work for two \pragma{distill} pragmas if one of them returns a data primitive while another one returns an object.
+In this stream pipeline the first |map()| returns primitive data type |int|, while the second |map()| returns an instance of class |String|:
+\begin{ffcode}
+Stream.of("a", "b").map(s -> s.length()).map(x -> Integer.toString(x));
+\end{ffcode}
+The body of the concatenated static method in the merged \pragma{distill} pragma would look like this:
+\begin{ffcode}
+private static void distill$0(String x) {
+  (*@\highlight{x =}@*) map$1(x); // stores "int" into "x"
+  (*@\highlight{x =}@*) map$2(x); // stores "java.lang.String" into "x"
+}
+\end{ffcode}
+Not only Java compiler would refuse to compile, but also the JVM refuses to execute this code.
+A value of primitive data type can't be stored to a variable that previously contained an object reference.
 
-% Java type system is flexible enough to allow the following sequence of |map()| operations:
+To make \pragma{distill} pragmas mergable we insert an intermediate \pragma{distill} pragma between them.
+It performs an explicit boxing of primitive data types:
+  converts primitives to objects with the help of |valueOf()| static method available in every wrapper types,
+  such as |java.lang.Integer| and |java.lang.Double|.
+
+\tbd{continue}
 
 \subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
 \label{sec:to-mapMulti}
