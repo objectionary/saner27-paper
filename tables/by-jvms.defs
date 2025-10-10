@@ -16,6 +16,8 @@ RESULTS=$(BEFORE) $(AFTER)
 DIFFS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),diffs/$(run)+$(jvm).csv))
 ADIFFS=$(foreach jvm,$(JVMS),adiffs/$(jvm).csv)
 
+export NUMBERS VENDORS
+
 all: table.tex
 
 table.tex: $(ADIFFS) ../by-jvms.defs ../make-table.sh
@@ -23,33 +25,7 @@ table.tex: $(ADIFFS) ../by-jvms.defs ../make-table.sh
 	cat $@
 
 adiffs/%.csv: $(DIFFS) ../by-jvms.defs
-	source ../functions.sh
-	j=$$(basename $@)
-	j=$${j%.*}
-	mkdir -p "$$(dirname "$@")"
-	loop_before=()
-	map_before=()
-	loop_after=()
-	map_after=()
-	for d in $$(find diffs/ -name '*.csv'); do
-		n=$$(basename "$${d}")
-		n=$${n%.*}
-		jj=$$(echo "$${n}" | cut -f2 -d'+')
-		if [ ! "$${j}" == "$${jj}" ]; then
-			continue
-		fi
-		loop_before+=($$(cut -f1 -d',' "$${d}"))
-		map_before+=($$(cut -f2 -d',' "$${d}"))
-		loop_after+=($$(cut -f3 -d',' "$${d}"))
-		map_after+=($$(cut -f4 -d',' "$${d}"))
-	done
-	printf "%s,%f,%f,%f,%f,%f,%f,%f,%f\n" \
-		"$${j}" \
-		"$$(average "$${loop_before[@]}")" "$$(rsd "$${loop_before[@]}")" \
-		"$$(average "$${map_before[@]}")" "$$(rsd "$${map_before[@]}")" \
-		"$$(average "$${loop_after[@]}")" "$$(rsd "$${loop_after[@]}")" \
-		"$$(average "$${map_after[@]}")" "$$(rsd "$${map_after[@]}")" \
-		> "$@"
+	../make-adiff.sh $@
 
 diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs
 	n=$$(basename $@)
@@ -63,7 +39,6 @@ diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs
 		> "$@"
 
 $(RESULTS): $(JAVAS) jvms.txt
-	source "$$HOME/.sdkman/bin/sdkman-init.sh"
 	j=$$(basename $@)
 	n=$${j%.*}
 	run=$$(echo "$${n}" | cut -f1 -d'+')

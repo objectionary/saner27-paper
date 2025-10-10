@@ -8,8 +8,6 @@ SHELL := bash
 .SECONDARY:
 .PRECIOUS:
 
-export
-
 STREAMLINER_DIR=../../streamliner
 
 JVM=$(shell head -1 jvm.txt | xargs)
@@ -24,6 +22,8 @@ OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).hone))
 
 HONE_VERSION=0.20.2
+
+export JVM JVM_BEFORE JVM_AFTER STREAMLINER_DIR JVM_SUFFIX HONE_VERSION NUMBERS VENDORS
 
 all: table.tex
 

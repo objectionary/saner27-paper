@@ -8,14 +8,16 @@ SHELL := bash
 .SECONDARY:
 .PRECIOUS:
 
-export
-
 RUNS=01
+
+STREAMLINER_DIR=../../streamliner
 
 SDK=zulu
 JVMS=$(shell cat jvms.txt)
 OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
 CSVS=$(addsuffix .csv,$(JVMS))
+
+export SDK JVMS NUMBERS VENDORS
 
 all: table.tex
 
@@ -34,11 +36,11 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
 	source ../sdk-use.sh "$${v}-$(SDK)"
-	$(MAKE) -C ../streamliner clean out.csv
-	cp ../streamliner/out.csv $@
+	$(MAKE) -C "$(STREAMLINER_DIR)" clean out.csv
+	cp "$${STREAMLINER_DIR}/out.csv" $@
 
 clean:
 	mvn clean
-	$(MAKE) -C ../streamliner clean
+	$(MAKE) -C "$(STREAMLINER_DIR)" clean
 	rm -f ./*.csv ./*.out ./*.hone
 	rm -rf target/ benches/
