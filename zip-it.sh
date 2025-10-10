@@ -6,7 +6,7 @@ set -e -o pipefail
 
 rm -rf package
 
-files=(paper.tex cc-by.pdf lipics-logo-bw.pdf bibliography/main.bib lipics-v2021.cls)
+files=(paper.tex cc-by.pdf lipics-logo-bw.pdf bibliography/main.bib lipics-v2021.cls plainnat-ext.bst)
 while IFS= read -r f; do
     files+=( "${f}" )
 done < <(find tables/ -name 'table.tex' -type f)
