@@ -398,7 +398,7 @@ For the JVM, the |f| variable is just a reference to an object, regardless of it
 Thanks to this behavior of the JVM, we can merge two \pragma{distill} pragmas, even if they return objects of different types.
 
 \begin{figure*}
-\settwocapwidths{0.38}
+\settwocapwidths{0.36}
 \begin{subfigure}[t]{\firstsf}
 \begin{ffcode}
 import java.io.File;
@@ -419,7 +419,7 @@ int foo();
   4: invokespecial # call File constructor
   5: (*@\highlight{astore\_1}@*)      # save reference to "f"
   6: ldc           # load "hello" from pool
-  7: (*@\highlight{astore\_1}@*)      # override "f"
+  7: (*@\highlight{astore\_1}@*)      # override "f" (no error!)
 \end{ffcode}
 \end{subfigure}
 \twofigcaps
