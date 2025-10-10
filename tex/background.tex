@@ -60,7 +60,7 @@ public long map() {
 
 \begin{table}
 \figcap{The ``Ratio'' column contains the time taken by the code of \cref{fig:moller-left} (stream) divided by the time taken by the code of \cref{fig:moller-right} (loop), for the corresponding version of the JVM.}
-\input{tables/map-loop-by-JVMs/table.tex}
+\input{tables/moller-jvms/table.tex}
 \label{tab:moller-jvms}
 \end{table}
 
@@ -105,7 +105,7 @@ At the same time, latest versions experience performance degradation for some be
 
 \begin{table}
 \figcap{The optimization effect of \streamliner{} when measured by a few different versions of Zulu JVM, dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
-\input{tables/streamliner-by-jvms/table.tex}
+\input{tables/streamliner-jvms/table.tex}
 \label{tab:streamliner-jvms}
 \end{table}
 
@@ -147,7 +147,7 @@ public long loop() {
 
 \begin{table}
 \figcap{The time taken by the code of \cref{fig:megamorphic-left} (megamorphic stream) divided by the time taken by the code of \cref{fig:megamorphic-right} (megamorphic loop), for the corresponding version of the JVM.}
-\input{tables/megamorphic-by-JVMs/table.tex}
+\input{tables/megamorphic-jvms/table.tex}
 \label{tab:megamorphic-jvms}
 \end{table}
 
@@ -204,8 +204,8 @@ public int faster() {
 
 \begin{table}
 \figcap{The time taken by the code of \cref{fig:flatMap-left} (\ff{flatMap()}) divided by the time taken by the code of \cref{fig:flatMap-right} (\ff{mapMulti()}), for the corresponding version of the JVM.}
-\input{tables/mapMulti-flatMap-by-JVMs/table.tex}
-\label{tab:flatMap}
+\input{tables/flatMap-jvms/table.tex}
+\label{tab:flatMap-jvms}
 \end{table}
 
 Additionally, since Java~16, the Stream API has been extended with a new method.
@@ -248,8 +248,8 @@ public int loop() {
 
 \begin{table}
 \figcap{The time taken by the code of \cref{fig:mapMulti-left} (\ff{map()}) divided by the time taken by the code of \cref{fig:mapMulti-right} (\ff{mapMulti()}), for the corresponding version of the JVM.}
-\input{tables/map-mapMulti-by-JVMs/table.tex}
-\label{tab:mapMulti}
+\input{tables/mapMulti-jvms/table.tex}
+\label{tab:mapMulti-jvms}
 \end{table}
 
 When |mapMulti()| was introduced, its performance was comparable to that of |map()| and |filter()| methods.
