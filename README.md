@@ -1,6 +1,7 @@
 # Java Stream Fusion via 𝜑-Calculus (LaTeX Paper)
 
 [![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/objectionary/hone-paper/blob/master/LICENSE.txt)
 
 Auto-generated PDF is here: [paper.pdf].
 
