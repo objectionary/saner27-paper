@@ -11,9 +11,9 @@ SHELL := $(shell env bash -c 'command -v bash')
 .SHELLFLAGS := -e -o pipefail -c
 .SECONDARY:
 
-TEXS=$(wildcard tex/*.tex)
-TIKZ=$(wildcard tikz/*.tex)
-SCRIPTS=$(shell find . -name '*.sh' -type f)
+TEXS := $(wildcard tex/*.tex)
+TIKZ := $(wildcard tikz/*.tex)
+SCRIPTS:= $(shell find . -name '*.sh' -type f)
 
 # How many million items to keep in test arrays:
 NUMBERS=1
@@ -23,8 +23,8 @@ REPEAT=1
 VENDORS=1
 
 RUNS := $(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
-SUBDIRS=$(shell find tables -maxdepth 1 -mindepth 1 -type d)
-TABLES=$(addsuffix /table.tex,$(SUBDIRS))
+SUBDIRS := $(shell find tables -maxdepth 1 -mindepth 1 -type d)
+TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
 export RUNS NUMBERS VENDORS
 
