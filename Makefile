@@ -14,7 +14,8 @@ TEXS=$(wildcard tex/*.tex)
 TIKZ=$(wildcard tikz/*.tex)
 SCRIPTS=$(shell find . -name '*.sh' -type f)
 
-RUNS=01
+REPEAT=1
+RUNS := $(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
 SUBDIRS=$(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES=$(addsuffix /table.tex,$(SUBDIRS))

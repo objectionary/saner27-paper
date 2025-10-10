@@ -8,8 +8,12 @@ This repository contains the paper and all its artifacts.
 In order to rebuild them all and then compile the paper, you need to run:
 
 ```bash
-make
+make -e REPEAT=1
 ```
+
+You can provide the following variables via `-e`:
+
+* `REPEAT=5` sets total number of repetitive test runs
 
 The entire build may take around **three hours**.
 You will need to have these ingredients installed:
