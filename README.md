@@ -13,7 +13,12 @@ make -e REPEAT=1
 
 You can provide the following variables via `-e`:
 
-* `REPEAT=5` sets total number of repetitive test runs
+* `REPEAT=5` requests five repetitive test runs
+(recommended: 10)
+* `NUMBERS=7` makes our tests use seven million numbers in test arrays
+(recommended: 100)
+* `VENDORS=3` makes our tests use no more than three JVM vendors
+(recommended: 10)
 
 The entire build may take around **three hours**.
 You will need to have these ingredients installed:

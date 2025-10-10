@@ -9,7 +9,7 @@ SHELL := bash
 .PRECIOUS:
 
 JAVAS=$(wildcard *.java)
-JVMS=$(shell cut -f2 -d' ' jvms.txt)
+JVMS=$(shell cut -f2 -d' ' jvms.txt | head -$${VENDORS})
 BEFORE=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),before/$(run)+$(jvm).csv))
 AFTER=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),after/$(run)+$(jvm).csv))
 RESULTS=$(BEFORE) $(AFTER)

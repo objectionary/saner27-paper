@@ -36,8 +36,16 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(1)
 public class Foo {
 
-    private static final int[] VALUES = IntStream.range(0, 100_000_000)
+    private static final int[] VALUES = IntStream.range(0, count())
         .toArray();
+
+    private static int count() {
+        final String env = System.getenv("NUMBERS");
+        if (env == null) {
+            return 100_000_000;
+        }
+        return Integer.parseInt(env) * 1_000_000;
+    }
 
     @Benchmark
     public long map() {
