@@ -14,8 +14,11 @@ TEXS=$(wildcard tex/*.tex)
 TIKZ=$(wildcard tikz/*.tex)
 SCRIPTS=$(shell find . -name '*.sh' -type f)
 
+# How many million items to keep in test arrays:
 NUMBERS=1
+# How many times to repeat the tests:
 REPEAT=1
+# How many JVMs to test:
 VENDORS=1
 
 RUNS := $(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
