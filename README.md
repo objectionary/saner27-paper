@@ -37,7 +37,7 @@ You can provide the following variables via `-e`:
 (recommended: 10)
 * `ITERATIONS=3` requests JMH to do three measuring iterations
 (recommended: 10)
-* `WARMUPS=2` requests JMH to do three warming-up iterations
+* `WARMUPS=2` requests JMH to do two warming-up iterations
 (recommended: 10)
 
 > [!WARNING]
