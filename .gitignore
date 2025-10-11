@@ -22,6 +22,7 @@ _eolang/
 _minted-main/
 _minted-slidedeck/
 adiffs/
+dependency-reduced-pom.xml
 ebnf.svg
 Eo.svg
 iexec.ret

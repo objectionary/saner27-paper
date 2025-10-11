@@ -31,13 +31,12 @@ out.csv: out/classes pom.xml
 	if java -version 2>&1 | head -1 | grep -qv \"1\.8; then
 		export MAVEN_OPTS="$${opts[*]}"
 	fi
-	# Optimize Java classes, converting streams to loops:
+	# Optimize Java classes, converting streams to loops; new files go to the "out/asm/" directory:
 	mvn exec:java -Dexec.mainClass=dk.casa.streamliner.asm.TransformASM
-	# Run JMH and collect statistics:
-	CP=$$(mvn -q exec:exec -Dexec.executable=echo -Dexec.args="%classpath" 2>/dev/null)
-	"$${JAVA_HOME}/bin/java" -Dfile.encoding=UTF-8 -classpath "out/asm/:$${CP}" org.openjdk.jmh.Main \
-		-rf CSV -rff "out.csv" -r 100ms -w 100ms -wi "$(WARMUPS)" -i "$(ITERATIONS)" \
-		"dk.casa.streamliner.jmh.Test.*"
+	# Copy from out/asm/ to out/classes
+	cp -R out/asm/. out/classes
+	# Build single fat JAR and run all benchmarks:
+	mvn package -Dmaven.main.skip "-Dnumbers=$(NUMBERS)" "-Diterations=$(ITERATIONS)" "-Dwarmups=$(WARMUPS)"
 
 clean:
 	mvn clean

@@ -8,6 +8,8 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <classpath>???</classpath>
+    <iterations>???</iterations>
+    <warmups>???</warmups>
   </properties>
   <dependencies>
     <dependency>
@@ -93,6 +95,63 @@
             <additionalClasspathElement>examples,examples/cases</additionalClasspathElement>
           </additionalClasspathElements>
         </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <finalName>streamliner</finalName>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>org.openjdk.jmh.Main</mainClass>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <id>bench</id>
+            <phase>package</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>java</executable>
+              <environmentVariables>
+                <NUMBERS>${numbers}</NUMBERS>
+              </environmentVariables>
+              <arguments>
+                <argument>-jar</argument>
+                <argument>${project.build.directory}/streamliner.jar</argument>
+                <argument>-rf</argument>
+                <argument>csv</argument>
+                <argument>-r</argument>
+                <argument>100ms</argument>
+                <argument>-w</argument>
+                <argument>100ms</argument>
+                <argument>-i</argument>
+                <argument>${iterations}</argument>
+                <argument>-wi</argument>
+                <argument>${warmups}</argument>
+                <argument>-rff</argument>
+                <argument>${project.build.directory}/out.csv</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
