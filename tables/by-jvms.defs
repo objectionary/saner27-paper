@@ -12,6 +12,8 @@ SHELL := $(shell env bash -c 'command -v bash')
 RUNS=01
 VENDORS=1
 NUMBERS=1
+ITERATIONS=1
+WARMUPS=1
 
 JAVAS=$(wildcard *.java)
 JVMS=$(shell cut -f2 -d' ' jvms.txt | head -$${VENDORS})
@@ -55,7 +57,9 @@ $(RESULTS): $(JAVAS) jvms.txt
 	fi
 	source ../sdk-use.sh "$${v}-$${j}"
 	cp ../pom.xml pom.xml
-	mvn --batch-mode --errors --quiet --fail-fast clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
+	mvn --batch-mode --errors --quiet --fail-fast \
+		"-Diterations=$(ITERATIONS)" "-Dwarmups=$(WARMUPS)" \
+		clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
 	mkdir -p "$$(dirname "$@")"
 	cp target/results.csv "$@"
 	echo "Results saved to $@"

@@ -12,12 +12,15 @@ SHELL := $(shell env bash -c 'command -v bash')
 RUNS=01
 STREAMLINER_DIR=../../streamliner
 SDK=zulu
+ITERATIONS=1
+WARMUPS=1
+NUMBERS=1
 
 VERSIONS := $(shell cat versions.txt)
 OUTS := $(foreach run,$(RUNS),$(foreach version,$(VERSIONS),$(run)+$(version).out))
 CSVS := $(addsuffix .csv,$(VERSIONS))
 
-export SDK VERSIONS NUMBERS VENDORS
+export SDK VERSIONS NUMBERS VENDORS ITERATIONS WARMUPS
 
 all: table.tex
 

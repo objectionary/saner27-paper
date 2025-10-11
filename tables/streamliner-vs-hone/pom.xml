@@ -17,6 +17,8 @@
     <jvm.version>???</jvm.version>
     <hone.version>???</hone.version>
     <numbers>???</numbers>
+    <iterations>???</iterations>
+    <warmups>???</warmups>
   </properties>
   <dependencies>
     <dependency>
@@ -115,6 +117,14 @@
                 <argument>${project.build.directory}/benchmark.jar</argument>
                 <argument>-rf</argument>
                 <argument>csv</argument>
+                <argument>-r</argument>
+                <argument>100ms</argument>
+                <argument>-w</argument>
+                <argument>100ms</argument>
+                <argument>-i</argument>
+                <argument>${iterations}</argument>
+                <argument>-wi</argument>
+                <argument>${warmups}</argument>
                 <argument>-rff</argument>
                 <argument>${project.build.directory}/results.csv</argument>
               </arguments>

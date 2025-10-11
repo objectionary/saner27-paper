@@ -71,7 +71,8 @@ They observed that the stream approach (\cref{fig:moller-right}) suffered from a
 \cref{tab:moller-jvms} shows the data we collected: the degradation is present in versions older than Java~11.
 Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
-We used JMH\footnote{\url{https://github.com/openjdk/jmh}} with 10 warming-up and 10 measuring iterations.
+We used JMH\footnote{\url{https://github.com/openjdk/jmh}} with
+  \input{.env/warmups.tex} warming-up and \input{.env/iterations.tex} measuring iterations.
 The measurement error in each test was less than 1\%.
 The size of the |NN| array was \input{.env/numbers.tex} million.
 The relative standard deviation (RSD), here and in all other tables in the paper, is a measure of relative variability.

@@ -35,6 +35,10 @@ You can provide the following variables via `-e`:
 (recommended: 100)
 * `VENDORS=3` makes our tests use no more than three JVM vendors
 (recommended: 10)
+* `ITERATIONS=3` requests JMH to do three measuring iterations
+(recommended: 10)
+* `WARMUPS=2` requests JMH to do three warming-up iterations
+(recommended: 10)
 
 > [!WARNING]
 > The entire build, if you use recommended numbers,

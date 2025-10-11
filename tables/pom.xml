@@ -12,8 +12,11 @@
   <name>hone-paper</name>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <jvm.version>??</jvm.version>
     <maven.test.skip>true</maven.test.skip>
+    <!-- To be provided in the command line: -->
+    <jvm.version>??</jvm.version>
+    <iterations>???</iterations>
+    <warmups>???</warmups>
   </properties>
   <dependencies>
     <dependency>
@@ -90,6 +93,14 @@
                 <argument>csv</argument>
                 <argument>-rff</argument>
                 <argument>${project.build.directory}/results.csv</argument>
+                <argument>-r</argument>
+                <argument>100ms</argument>
+                <argument>-w</argument>
+                <argument>100ms</argument>
+                <argument>-i</argument>
+                <argument>${iterations}</argument>
+                <argument>-wi</argument>
+                <argument>${warmups}</argument>
               </arguments>
             </configuration>
           </execution>
