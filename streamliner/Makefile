@@ -30,7 +30,8 @@ out.csv: out/classes pom.xml
 	# Optimize Java classes, converting streams to loops:
 	mvn exec:java -Dexec.mainClass=dk.casa.streamliner.asm.TransformASM
 	# Run JMH and collect statistics:
-	mvn jmh:benchmark -Djmh.o=out.csv -Djmh.rf=CSF "-Djmh.benchmarks=dk.casa.streamliner.jmh.Test.*" "-Djmh.jvmArgs=-classpath=out/asm/:$${CP}"
+	CP=$$(mvn -q exec:exec -Dexec.executable=echo -Dexec.args="%classpath" 2>/dev/null)
+	java -Dfile.encoding=UTF-8 -classpath "out/asm/:$${CP}" org.openjdk.jmh.Main -rf CSV -rff "out.csv" "dk.casa.streamliner.jmh.Test.*"
 
 clean:
 	mvn clean

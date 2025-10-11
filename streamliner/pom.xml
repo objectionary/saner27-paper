@@ -94,11 +94,6 @@
           </additionalClasspathElements>
         </configuration>
       </plugin>
-      <plugin>
-        <groupId>pw.krejci</groupId>
-        <artifactId>jmh-maven-plugin</artifactId>
-        <version>0.2.2</version>
-      </plugin>
     </plugins>
   </build>
 </project>
