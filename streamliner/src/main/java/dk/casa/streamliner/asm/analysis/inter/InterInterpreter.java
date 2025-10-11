@@ -139,7 +139,7 @@ public class InterInterpreter extends Interpreter<InterValue> {
 					constant = FlatElement.getTop();
 					PointerElement ptr = PointerElement.TOP;
 					if(fn.value != null)
-						throw new RuntimeException("TODO");
+						throw new RuntimeException("TO DO");
 
 					switch(type.getSort()) {
 						case Type.BOOLEAN:
@@ -225,7 +225,7 @@ public class InterInterpreter extends Interpreter<InterValue> {
 				Type ftype = Type.getType(finsn.desc);
 
 				if(value.pointer == PointerElement.NULL)
-					throw new RuntimeException("TODO");
+					throw new RuntimeException("TO DO");
 				else if(PointerElement.uTOP.leq(value.pointer))
 					return new InterValue(new TypeElement(false, ftype), value.pointer);
 				else if(!value.isValid()) {

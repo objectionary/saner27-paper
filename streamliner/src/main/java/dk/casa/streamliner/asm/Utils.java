@@ -127,8 +127,6 @@ public final class Utils {
 		return StreamSupport.stream(Spliterators.spliterator(mn.instructions.iterator(), mn.instructions.size(), Spliterator.SIZED), false);
 	}
 
-	// TODO: Add hasAncestor method
-	// TODO: Replace usages with this method
 	public static Set<Type> getAncestors(String className) {
 		return getAncestors(Type.getObjectType(className));
 	}
@@ -161,7 +159,6 @@ public final class Utils {
 	}
 
 	/** Get the fields of this class and superclasses
-	 *  TODO: Could also include fields from interfaces?
 	 * */
 	public static Set<Pair<String, FieldNode>> getFields(String className, Predicate<FieldNode> filter) {
 		Set<Pair<String, FieldNode>> result = new HashSet<>();
@@ -262,8 +259,6 @@ public final class Utils {
 					if(returnFrame == null) returnFrame = frameSupplier.apply(f);
 					else returnFrame.merge(f, interpreter);
 					break;
-
-				// TODO: Handle throws?
 			}
 		}
 
