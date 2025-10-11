@@ -30,5 +30,7 @@ main.pdf
 node_modules/
 package/
 paper.pdf
+paper.zip
 svg-inkscape/
 target/
+streamliner/out.csv
