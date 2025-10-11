@@ -12,6 +12,8 @@ SHELL := $(shell env bash -c 'command -v bash')
 RUNS=01
 HONE_VERSION=0.20.2
 STREAMLINER_DIR=../../streamliner
+ITERATIONS=1
+WARMUPS=1
 
 JVM := $(shell head -1 jvm.txt | xargs)
 JVM_SUFFIX := $(shell head -2 jvm.txt | tail -1 | xargs)
@@ -22,7 +24,7 @@ JVMS := $(JVM_BEFORE) $(JVM_AFTER)
 OUTS := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
 HONES := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).hone))
 
-export JVM JVM_BEFORE JVM_AFTER STREAMLINER_DIR JVM_SUFFIX HONE_VERSION NUMBERS VENDORS
+export JVM JVM_BEFORE JVM_AFTER STREAMLINER_DIR JVM_SUFFIX HONE_VERSION NUMBERS VENDORS ITERATIONS WARMUPS
 
 all: table.tex
 

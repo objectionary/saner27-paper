@@ -39,7 +39,7 @@ source ../functions.sh
             c=$(( c + 1 ))
         done
         printf '\\\\\n'
-    done < <(cut -f1 -d, "$(head -1 jvms.txt).csv" | sort)
+    done < <(cut -f1 -d, "$(head -1 versions.txt).csv" | sort)
     printf '\\bottomrule\n'
     printf '\\end{tabularx}\n'
 ) > "${tex}"

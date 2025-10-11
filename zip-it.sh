@@ -32,6 +32,6 @@ pdflatex -interaction=errorstopmode -halt-on-error -shell-escape paper.tex
 bibtex paper
 pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
 pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
-rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc
+rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc ./*.vtc
 zip -x paper.pdf -r paper.zip ./*
 mv paper.zip ..

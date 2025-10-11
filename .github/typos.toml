@@ -3,5 +3,6 @@
 
 [files]
 extend-exclude = [
-    "lipics-v2021.cls"
+    "lipics-v2021.cls",
+    "streamliner/**"
 ]

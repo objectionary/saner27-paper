@@ -21,12 +21,16 @@ NUMBERS=1
 REPEAT=1
 # How many JVMs to test:
 VENDORS=1
+# How many iterations:
+ITERATIONS=1
+# How many warmup iterations:
+WARMUPS=1
 
 RUNS := $(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 SUBDIRS := $(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-export RUNS NUMBERS VENDORS
+export RUNS NUMBERS VENDORS ITERATIONS WARMUPS
 
 .PHONY: all env clean test create-fake-tables texqc
 
@@ -51,7 +55,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/iterations.tex .env/warmups.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 
 texqc: paper.pdf
@@ -73,6 +77,14 @@ create-fake-tables:
 .env/numbers.tex: Makefile
 	printf '%d\\endinput' "$(NUMBERS)" > $@
 	echo "Numbers: $$(cat $@)"
+
+.env/iterations.tex: Makefile
+	printf '%d\\endinput' "$(ITERATIONS)" > $@
+	echo "Iterations: $$(cat $@)"
+
+.env/warmups.tex: Makefile
+	printf '%d\\endinput' "$(WARMUPS)" > $@
+	echo "Warmup iterations: $$(cat $@)"
 
 .env/os.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
