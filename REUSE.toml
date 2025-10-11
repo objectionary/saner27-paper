@@ -36,6 +36,7 @@ path = [
     "**/aspell.en.pws",
     "**/CNAME",
     "**/DEPENDS.txt",
+    "streamliner/**",
     "aspell.en.pws",
     "DEPENDS.txt",
     "rc",

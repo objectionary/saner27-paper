@@ -1,0 +1,11 @@
+*.class
+.claude/
+/*.iml
+/.idea
+/lib
+/misc/out.json
+/misc/out.csv
+/misc/pdfs
+/out
+/RQ2/repos
+/transformed
