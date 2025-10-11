@@ -31,12 +31,11 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 	echo "Generated CSV: $@"
 
 .SILENT:
-%.out:
+%.out: $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
 	n=$$(echo "$@" | sed 's/.out//g')
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
-	source ../sdk-use.sh "$${v}-$(SDK)"
-	$(MAKE) -C "$(STREAMLINER_DIR)" clean out.csv
+	$(MAKE) -C "$(STREAMLINER_DIR)" clean out.csv -e "JVM=$${v}-$(SDK)"
 	cp "$(STREAMLINER_DIR)/out.csv" $@
 
 clean:

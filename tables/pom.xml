@@ -12,7 +12,7 @@
   <name>hone-paper</name>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <jvm.version>16</jvm.version>
+    <jvm.version>??</jvm.version>
     <maven.test.skip>true</maven.test.skip>
   </properties>
   <dependencies>

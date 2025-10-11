@@ -9,9 +9,6 @@ csv=$1
 n=${csv//.out/}
 v=$(echo "${n}" | cut -f2 -d'+')
 
-# shellcheck disable=SC1091
-source ../sdk-use.sh "${v}-${JVM_SUFFIX}"
-
-make -C "${STREAMLINER_DIR}" clean out.csv
+make -C "${STREAMLINER_DIR}" clean out.csv -e "JVM=${v}-${JVM_SUFFIX}"
 
 cp "${STREAMLINER_DIR}/out.csv" "${csv}"
