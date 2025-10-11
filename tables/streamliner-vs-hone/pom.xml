@@ -126,7 +126,7 @@
                 <argument>-wi</argument>
                 <argument>${warmups}</argument>
                 <argument>-rff</argument>
-                <argument>${project.build.directory}/results.csv</argument>
+                <argument>${project.build.directory}/hone-results.csv</argument>
               </arguments>
             </configuration>
           </execution>

@@ -25,4 +25,4 @@ mvn --batch-mode --errors --fail-fast clean package \
     "-Dnumbers=${NUMBERS}" "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}"
 mkdir -p "$(dirname "$@")"
 
-cp target/results.csv "${csv}"
+cp target/hone-results.csv "${csv}"

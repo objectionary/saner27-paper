@@ -31,7 +31,7 @@ out.csv: out/classes pom.xml
 	mvn exec:java -Dexec.mainClass=dk.casa.streamliner.asm.TransformASM
 	# Run JMH and collect statistics:
 	CP=$$(mvn -q exec:exec -Dexec.executable=echo -Dexec.args="%classpath" 2>/dev/null)
-	java -Dfile.encoding=UTF-8 -classpath "out/asm/:$${CP}" org.openjdk.jmh.Main \
+	"$${JAVA_HOME}/bin/java" -Dfile.encoding=UTF-8 -classpath "out/asm/:$${CP}" org.openjdk.jmh.Main \
 		-rf CSV -rff "out.csv" -r 100ms -w 100ms -wi "$${WARMUPS}" -i "$${ITERATIONS}" \
 		"dk.casa.streamliner.jmh.Test.*"
 

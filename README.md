@@ -44,6 +44,8 @@ You can provide the following variables via `-e`:
 > The entire build, if you use recommended numbers,
 > may take around **three hours**.
 
+By default, all these parameters are set to their minimums.
+
 ## Prerequisites
 
 You need to have these ingredients installed:
