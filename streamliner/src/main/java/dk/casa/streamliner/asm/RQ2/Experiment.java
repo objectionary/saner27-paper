@@ -283,8 +283,6 @@ public class Experiment {
 		List<MethodIdentifier> entryPoints = new ArrayList<>();
 		Set<String> classPathFolders = new HashSet<>();
 
-		// TODO: This loop generates entrypoints for methods in classes with the same name.
-		//  The list of class files should be filtered to select the representative class for each name.
 		for(File file : classFiles) {
 			try {
 				ClassNode cn = Utils.loadClassFile(file);
