@@ -26,8 +26,8 @@ Once we turn them into a single software component and reduce the number of opti
 \subsection{We May Choke on Reflection}
 
 At run-time, a programmable inspection of bytecode is possible, with the help of Reflection API.
-This means that a code that relied on to a certain structure of bytecode may stop working after our optimization.
-For example, the following code asserts that the total number of methods in the class equals to two:
+This means that code that relied on a certain structure of bytecode may stop working after our optimization.
+For example, the following code asserts that the total number of methods in the class equals two:
 \begin{ffcode}
 public class Foo {
   void run() {
