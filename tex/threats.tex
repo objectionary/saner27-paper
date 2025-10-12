@@ -1,7 +1,7 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Several factors may threaten the validity of our results.
+A few factors may threaten the validity of our results.
 
 First, both we and \citet{moller2020eliminating} used arrays of \input{.env/numbers.tex} million elements while testing \hone{} and \streamliner{}, respectively.
 The results may differ with arrays of different sizes.
@@ -9,7 +9,7 @@ The results may differ with arrays of different sizes.
 Second, our arrays contained |int| values, a primitive data type.
 The results may differ with other primitive types such as |double| or |long|, or with arrays of objects.
 
-Third, the benchmark we used in our experiment, which was introduced by \citet{biboudis2014clash}, has relatively low complexity, especially compared to the stream pipelines found in Apache Kafka and server-side software modules of \anon{Anonymized Inc.}{Huawei Cloud}.
+Third, the benchmark we used in our experiment, which was introduced by \citet{biboudis2014clash}, has low complexity, especially compared to the stream pipelines found in Apache Kafka and server-side software modules of \anon{Anonymized Inc.}{Huawei Cloud}.
 For example, the benchmark does not test \tbd{what?}.
 Our optimization method may produce different effects with more complex benchmarks.
 

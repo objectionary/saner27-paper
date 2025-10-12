@@ -23,7 +23,26 @@ In future versions, we plan to make it work faster by using a faster technology 
 The current version is implemented as two independent software components written in Java+XSLT and Haskell.
 Once we turn them into a single software component and reduce the number of optimization stages, \hone{} may work faster.
 
-\subsection{Closures}
+\subsection{We May Choke on Reflection}
+
+At run-time, a programmable inspection of bytecode is possible, with the help of Reflection API.
+This means that a code that relied on to a certain structure of bytecode may stop working after our optimization.
+For example, the following code asserts that the total number of methods in the class equals to two:
+\begin{ffcode}
+public class Foo {
+  void run() {
+    int expected = IntStream.of(1).map(x -> x + 1).sum();
+    int found = this.getClass().getDeclaredMethods().length;
+    assert count == expected; } }
+\end{ffcode}
+It uses the stream pipeline just to calculate the number |2|.
+The real point of its presence in the class is to make the compiler generate a supplementary static method for the lambda expression.
+Then, our optimization changes the structure of the bytecode by introducing another static method.
+
+The code breaks after \hone{} optimizes it.
+Fortunately, such an analysis of bytecode in runtime is neither a good practice nor a popular technique.
+
+\subsection{We Don't Fuse Closures}
 
 A lambda expression that captures and retains access to variables from its lexical scope is called a \emph{closure}.
 Our method, in its current version, can't optimize stream operations with closures for two reasons.
@@ -99,7 +118,7 @@ This limitation may be removed in future versions of our method.
 The rewriting rule that transforms pairs of |invokedynamic| and |invokeinterface| instructions to \pragma{map} and \pragma{filter} pragmas can be improved.
 It can capture a few preceding |ILOAD| and |ALOAD| instructions and remember their semantics.
 
-\subsection{Other Intermediate Operations}
+\subsection{We Don't Fuse Other Intermediate Operations}
 
 The |Stream| interface in Java~23 has 40 non-static methods.
 Some are \emph{terminal} operations, like |sum()| and |count()|, while others are \emph{intermediate} operations, like |map()| and |filter()|.
