@@ -133,3 +133,8 @@ for ln in "${ratios[@]}"; do
         exit 1
     fi
 done
+
+if [ ! "100\\endinput" == "$(cat .env/numbers.tex)" ]; then
+    echo "You should run it with NUMBERS=100"
+    exit 1
+fi
