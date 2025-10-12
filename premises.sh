@@ -54,6 +54,17 @@ while IFS= read -r csv; do
     )
 done < <(find tables/flatMap-jvms/adiffs -maxdepth 1 -name '*.csv')
 
+while IFS= read -r csv; do
+    premises+=(
+        "${csv} (\$4/\$2>0.5)"
+        "${csv} (\$8/\$6>1)"
+        "${csv} (\$3<20)"
+        "${csv} (\$5<20)"
+        "${csv} (\$7<20)"
+        "${csv} (\$9<20)"
+    )
+done < <(find tables/mapMulti-jvms/adiffs -maxdepth 1 -name '*.csv')
+
 for ln in "${premises[@]}"; do
     csv=$(echo "${ln}" | cut -f1 -d' ')
     condition=$(echo "${ln}" | cut -f2- -d' ' | tr -d '()')
