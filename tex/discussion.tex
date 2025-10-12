@@ -17,7 +17,7 @@ In such a mature and actively developed project, it is unlikely that developers 
 Professional Java programmers are well aware that stream pipelines generally perform slower than imperative loops.
 Consequently, the absence of streams in performance-sensitive parts of the code explains why our optimizations yielded no measurable improvement.
 
-\subsection{Code Quality Impact}
+\subsection{Potential Code Quality Impact}
 
 Lambda expressions, and stream pipelines in particular, were introduced in Java to improve the expressiveness of the language.
 Stream-based code is often more concise and can be more readable than equivalent procedural loops.
@@ -27,6 +27,7 @@ However, these advantages are frequently offset by performance drawbacks.
 The overhead introduced by lambda expressions in stream pipelines can be substantial.
 For example, the developers of Apache Cassandra reported:
   ``Unfortunately, we quickly realized that Streams and Lambdas were pretty bad from a performance point of view; due to this fact, we stopped using them in hot path.''~\cite{mazinanian2017understanding}
+Programmers have to compromise quality of their code for the sake of performance.
 
 Compile-time optimizations such as those implemented in \hone{} or \streamliner{} may help reconcile this trade-off.
 If programmers can rely on automatic optimizations---such as pipeline fusion or stream unrolling---to eliminate runtime inefficiencies, they may adopt streams more widely.
