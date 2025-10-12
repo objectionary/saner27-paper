@@ -1,20 +1,18 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-The validity of our results may be challenged.
+Several factors may threaten the validity of our results.
 
-First, the size of the array that both we and \citet{moller2020eliminating} used while testing \hone{} and \streamliner{}, respectively, was \input{.env/numbers.tex} million elements.
-With smaller or larger arrays the results may be different.
+First, both we and \citet{moller2020eliminating} used arrays of \input{.env/numbers.tex} million elements while testing \hone{} and \streamliner{}, respectively.
+The results may differ with arrays of different sizes.
 
-Second, it was an array of |int|s, primitive data types.
-With |double| or |long| the results may be different.
-With an array of objects, the results may also be different.
+Second, our arrays contained |int| values, a primitive data type.
+The results may differ with other primitive types such as |double| or |long|, or with arrays of objects.
 
-Third, the complexity of the benchmark that we used in our experiment, which was introduced by \citet{biboudis2014clash}, is low.
-Especially in comparison with the stream pipelines that we found in Apache Kafka and a few server-side software modules of \anon{Anonymized Inc.}{Huawei Cloud}.
-For example, the benchmark doesn't test \tbd{what?}.
-With more complex benchmarks, the effect of our optimization method may be different.
+Third, the benchmark we used in our experiment, which was introduced by \citet{biboudis2014clash}, has relatively low complexity, especially compared to the stream pipelines found in Apache Kafka and server-side software modules of \anon{Anonymized Inc.}{Huawei Cloud}.
+For example, the benchmark does not test \tbd{what?}.
+Our optimization method may produce different effects with more complex benchmarks.
 
 Fourth, we applied our optimization method to the bytecode of Apache Kafka.
-Even though the code base has almost a million lines of code, we can't guarantee that it covers all possible usages of Stream API.
-Applying our method to other Java code bases may give different results, including disruption of functionality.
+Although this codebase contains nearly one million lines of code, we cannot guarantee that it covers all possible Stream API usage patterns.
+Applying our method to other Java codebases may yield different results, including potential disruption of functionality.
