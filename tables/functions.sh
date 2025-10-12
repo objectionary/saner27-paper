@@ -36,7 +36,7 @@ average() {
     perl -E "say ${s} / ${#a[@]}"
 }
 
-# Takes array and returns its RSD (Relative Standard Deviation).
+# Takes array and returns its RSD (Relative Standard Deviation), in percentages.
 rsd() {
     local a=("$@")
     if [ "${#a[@]}" -eq 0 ]; then

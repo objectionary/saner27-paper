@@ -58,7 +58,7 @@ env:
 paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/iterations.tex .env/warmups.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 
-premises: $(TABLES)
+premises: $(TABLES) premises.sh
 	./premises.sh
 
 texqc: paper.pdf
