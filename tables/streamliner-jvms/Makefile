@@ -42,7 +42,6 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 	cp "$(STREAMLINER_DIR)/out.csv" $@
 
 clean:
-	mvn clean
 	$(MAKE) -C "$(STREAMLINER_DIR)" clean
 	rm -f ./*.csv ./*.out ./*.hone
 	rm -rf target/ benches/

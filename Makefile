@@ -165,7 +165,7 @@ create-fake-tables:
 
 .SILENT:
 clean:
-	rm -rf ./*.pdf ./*.dvi ./*.xcp ./*.bbl ./*.blg ./*.out ./*.fls ./*.log ./*.fdb_latexmk ./*.aux ./*.ret ./*.svg ./_eolang ./svg-inkscape
+	rm -rf ./paper.pdf ./paper.zip ./*.dvi ./*.xcp ./*.bbl ./*.blg ./*.out ./*.fls ./*.log ./*.fdb_latexmk ./*.aux ./*.ret ./*.svg ./_eolang ./svg-inkscape
 	for d in $(SUBDIRS); do
 		$(MAKE) -C "$${d}" clean
 	done
