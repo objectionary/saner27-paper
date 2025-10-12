@@ -13,8 +13,8 @@ source ../functions.sh
     printf '\\begin{tabularx}{\\linewidth}{X|rrrr|rrrr}\n'
     printf '\\toprule\n'
     printf 'Benchmark'
-    printf ' & \\multicolumn{4}{c|}{%s %s} ' "${JVM}" "${JVM_BEFORE}"
-    printf ' & \\multicolumn{4}{c}{%s %s} ' "${JVM}" "${JVM_AFTER}"
+    printf ' & \\multicolumn{4}{c|}{%s %s} ' "${JVM}" "${JVM_OLD}"
+    printf ' & \\multicolumn{4}{c}{%s %s} ' "${JVM}" "${JVM_NEW}"
     printf '\\\\\n'
     for _ in {1..2}; do
         printf '  & {\scshape Strm} & \(\pm\)RSD & \hone{} & \(\pm\)RSD'

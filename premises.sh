@@ -86,3 +86,50 @@ for ln in "${premises[@]}"; do
     }
     ' "${csv}" || exit 1
 done
+
+ratios=(
+    # Streamliner results with old JVM:
+    'old.csv allMatch 2,4 <0.5'
+    'old.csv filterCount 2,4 >1.75' # they are slow
+    'old.csv filterMapCount 2,4 >1.75' # they are slow
+    'old.csv megamorphicMaps 2,4 <0.1'
+    'old.csv megamorphicFilters 2,4 <0.1'
+
+    # Hone results with old JVM:
+    'old.csv allMatch 2,6 >0.75' # we don't optimize this one
+    'old.csv filterCount 2,6 <1.25' # we are not degrading the performance
+    'old.csv filterMapCount 2,6 <1.25' # we are not degrading the performance
+    'old.csv megamorphicMaps 2,6 <0.1'
+    'old.csv megamorphicFilters 2,6 <0.1'
+
+    # Streamliner results with new JVM:
+    'new.csv allMatch 2,4 <0.5'
+    'new.csv filterCount 2,4 >1.75' # they are slow
+    'new.csv filterMapCount 2,4 >1.75' # they are slow
+    'new.csv megamorphicMaps 2,4 <0.1'
+    'new.csv megamorphicFilters 2,4 <0.1'
+
+    # Hone results with old JVM:
+    'new.csv allMatch 2,6 >0.75' # we don't optimize this one
+    'new.csv filterCount 2,6 <1.25' # we are not degrading the performance
+    'new.csv filterMapCount 2,6 <1.25' # we are not degrading the performance
+    'new.csv megamorphicMaps 2,6 <0.1'
+    'new.csv megamorphicFilters 2,6 <0.1'
+)
+for ln in "${ratios[@]}"; do
+    csv=$(echo "${ln}" | cut -f1 -d' ')
+    bench=$(echo "${ln}" | cut -f2 -d' ')
+    fields=$(echo "${ln}" | cut -f3 -d' ')
+    bi=$(echo "${fields}" | cut -f1 -d',')
+    ai=$(echo "${fields}" | cut -f2 -d',')
+    formula=$(echo "${ln}" | cut -f4 -d' ')
+    before=$(grep "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${bi}" -d',')
+    after=$(grep "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${ai}" -d',')
+    ratio=$(perl -E "say ${after} / ${before}")
+    if awk "BEGIN {exit !($ratio ${formula})}"; then
+        echo "${bench} on ${csv}:${fields} has correct ratio: ${ratio} (${formula})"
+    else
+        echo "${bench} on ${csv}:${fields} reported wrong ratio: ${ratio} (must be ${formula})"
+        exit 1
+    fi
+done

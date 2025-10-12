@@ -17,14 +17,14 @@ WARMUPS=1
 
 JVM := $(shell head -1 jvm.txt | xargs)
 JVM_SUFFIX := $(shell head -2 jvm.txt | tail -1 | xargs)
-JVM_BEFORE := $(shell head -3 jvm.txt | tail -1 | xargs)
-JVM_AFTER := $(shell head -4 jvm.txt | tail -1 | xargs)
+JVM_OLD := $(shell head -3 jvm.txt | tail -1 | xargs)
+JVM_NEW := $(shell head -4 jvm.txt | tail -1 | xargs)
 
-JVMS := $(JVM_BEFORE) $(JVM_AFTER)
+JVMS := $(JVM_OLD) $(JVM_NEW)
 OUTS := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
 HONES := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).hone))
 
-export JVM JVM_BEFORE JVM_AFTER STREAMLINER_DIR JVM_SUFFIX HONE_VERSION NUMBERS VENDORS ITERATIONS WARMUPS
+export JVM JVM_OLD JVM_NEW STREAMLINER_DIR JVM_SUFFIX HONE_VERSION NUMBERS VENDORS ITERATIONS WARMUPS
 
 all: table.tex
 
@@ -34,7 +34,7 @@ table.tex: join.csv Makefile ../functions.sh ./make-table.sh
 	cat "$@"
 
 .SILENT:
-join.csv: before.csv after.csv Makefile ./make-join.sh
+join.csv: old.csv new.csv Makefile ./make-join.sh
 	./make-join.sh "$@"
 	echo "Created $@"
 

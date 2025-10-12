@@ -9,10 +9,10 @@ csv=$1
 # shellcheck disable=SC1091
 source ../functions.sh
 
-if [ "$csv" == 'before.csv' ]; then
-    v=${JVM_BEFORE}
+if [ "$csv" == 'old.csv' ]; then
+    v=${JVM_OLD}
 else
-    v=${JVM_AFTER}
+    v=${JVM_NEW}
 fi
 
 rm -rf "benches/${v}"
