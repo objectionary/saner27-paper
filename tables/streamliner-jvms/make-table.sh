@@ -13,16 +13,17 @@ source ../functions.sh
     printf '\\begin{tabularx}{\\linewidth}{X|rr|rr|rr}\n'
     printf '\\toprule\n'
     printf 'Benchmark '
-    c=1
+    c=0
+    columns=$(grep -o ' ' <<< "${VERSIONS}" | wc -l)
     for version in ${VERSIONS}; do
-        printf ' & \\multicolumn{2}{c%s}{%s %s} ' "$(if [ "${c}" -lt ${#VERSIONS[@]} ]; then printf '|'; fi)" "${SDK}" "${version}"
+        printf ' & \\multicolumn{2}{c%s}{%s %s} ' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)" "${SDK}" "${version}"
         c=$(( c + 1 ))
     done
     printf '\\\\\n'
     printf '\\midrule\n'
     while IFS= read -r bench; do
         printf '  \\texttt{%s} ' "${bench}"
-        c=1
+        c=0
         for version in ${VERSIONS}; do
             ln=$(grep "${bench}," "${version}.csv")
             ms=$(echo "${ln}" | cut -f2 -d,)
@@ -34,7 +35,7 @@ source ../functions.sh
                     "$(ratio "$(perl -E "say ${opt} / ${ms}")")" \
                     "$(perl -E "say (${opt_rsd} + ${ms_rsd})/2")"
             else
-                printf ' & \\multicolumn{2}{c%s}{n/a}' "$(if [ "${c}" -lt ${#VERSIONS[@]} ]; then printf '|'; fi)"
+                printf ' & \\multicolumn{2}{c%s}{n/a}' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)"
             fi
             c=$(( c + 1 ))
         done
