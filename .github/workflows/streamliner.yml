@@ -24,5 +24,5 @@ jobs:
       - uses: sdkman/sdkman-action@main
         with:
           candidate: java
-          version: 8.0.462
-      - run: make -C streamliner -e JVM=8.0.462
+          version: 8.0.462-zulu
+      - run: make -C streamliner -e JVM=8.0.462-zulu
