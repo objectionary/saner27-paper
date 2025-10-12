@@ -13,7 +13,7 @@ We used the same benchmark, suggested by \citet{biboudis2014clash}, and the twen
 Two benchmarks ran two times slower after the optimization of \streamliner{},
   while after our optimization, their performance didn't degrade.
 Moreover, we found that five benchmarks gained as much performance after our optimization as they did after the optimization of \streamliner{}.
-Our method wasn't able to optimize two benchmarks, while \streamliner{} managed to improve their performance.
-They used the |allMatch()| and |count()| terminal operations, which our method is not intended to optimize.
+Our method wasn't able to optimize one benchmark, while \streamliner{} managed to improve its performance.
+They used the |allMatch()| terminal operations, which our method is not intended to optimize---we only optimize intermediate operations.
 
 We experimentally demonstrated that our optimization didn't disrupt the functionality of 31,799 unit tests in Apache Kafka.
