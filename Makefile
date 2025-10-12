@@ -34,7 +34,7 @@ export RUNS NUMBERS VENDORS ITERATIONS WARMUPS
 
 .PHONY: all env clean test create-fake-tables texqc
 
-all: env paper.pdf paper.zip texqc eloquence
+all: env paper.pdf paper.zip texqc eloquence premises
 
 paper.zip: paper.pdf
 	./zip-it.sh
@@ -55,7 +55,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex premises $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/iterations.tex .env/warmups.tex
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/iterations.tex .env/warmups.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 
 premises: $(TABLES)
