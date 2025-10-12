@@ -16,13 +16,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: 'zulu'
-          java-version: 8
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-jdk-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-jdk-maven-
-      - run: make -C streamliner
+      - uses: sdkman/sdkman-action@main
+        with:
+          candidate: java
+          version: 8.0.462
+      - run: make -C streamliner -e JVM=8.0.462
