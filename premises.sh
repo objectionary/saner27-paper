@@ -4,28 +4,32 @@
 
 set -e -o pipefail
 
-premises=(
-    "tables/moller-jvms/adiffs/zulu.csv (\$4/\$2>\$8/\$6)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$4/\$2>1.0)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$4/\$2<5)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$8/\$6<1.5)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$3<20)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$3>=00)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$5<20)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$5>=0)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$7<20)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$7>=0)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$9<20)"
-    "tables/moller-jvms/adiffs/zulu.csv (\$9>=0)"
-)
+while IFS= read -r csv; do
+    premises+=(
+        "${csv} (\$4/\$2>\$8/\$6)"
+        "${csv} (\$4/\$2>1.0)"
+        "${csv} (\$4/\$2<5)"
+        "${csv} (\$8/\$6<1.5)"
+        "${csv} (\$3<20)"
+        "${csv} (\$3>=00)"
+        "${csv} (\$5<20)"
+        "${csv} (\$5>=0)"
+        "${csv} (\$7<20)"
+        "${csv} (\$7>=0)"
+        "${csv} (\$9<20)"
+        "${csv} (\$9>=0)"
+    )
+done < <(find tables/moller-jvms/adiffs -maxdepth 1 -name '*.csv')
 
-while IFS= read -r f; do
-    premises+=( "${f} (\$4/\$2<5)" )
-    premises+=( "${f} (\$4/\$2>=0)" )
-    premises+=( "${f} (\$3<20)" )
-    premises+=( "${f} (\$3>=0)" )
-    premises+=( "${f} (\$5<20)" )
-    premises+=( "${f} (\$5>=0)" )
+while IFS= read -r csv; do
+    premises+=(
+        "${csv} (\$4/\$2<5)"
+        "${csv} (\$4/\$2>=0)"
+        "${csv} (\$3<20)"
+        "${csv} (\$3>=0)"
+        "${csv} (\$5<20)"
+        "${csv} (\$5>=0)"
+    )
 done < <(find tables/streamliner-jvms -maxdepth 1 -name '*.csv')
 
 for ln in "${premises[@]}"; do
