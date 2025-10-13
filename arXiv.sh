@@ -38,4 +38,4 @@ pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
 rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc ./*.vtc
 
 rm -f "${dir}.zip"
-cd "${dir}" && zip -x paper.pdf -qr "../${zip}" ./* && cd ..
+zip -x paper.pdf -qr "../${zip}" ./*
