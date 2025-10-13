@@ -4,7 +4,8 @@
 
 set -ex -o pipefail
 
-dir=zenodo
+dir=.zenodo
+zip=zenodo.zip
 
 rm -rf "${dir}"
 
@@ -18,6 +19,17 @@ log "This directory contains all files related to the paper."
 
 cp arXiv.zip "${dir}/paper.zip"
 log "The arXiv.zip contains LaTeX sources of the paper."
+
+jars=(
+    "org/eolang/hone-maven-plugin/${HONE_VERSION}/hone-maven-plugin-${HONE_VERSION}.jar"
+    "org/eolang/hone-maven-plugin/${JEO_VERSION}/jeo-maven-plugin-${JEO_VERSION}.jar"
+)
+for jar in "${jars[@]}" ; do
+    url="https://repo1.maven.org/maven2/${jar}"
+    n=$(basename "${jar}")
+    curl -s -o "${dir}/${n}" "${url}"
+    log "The ${n} file is a released version of the product, from Maven Central: ${url}."
+done
 
 while IFS= read -r f; do
     mkdir -p "${dir}/$(dirname "${f}")"
@@ -40,10 +52,10 @@ for ln in "${products[@]}" ; do
     git "--git-dir=${dir}/${d}/.git" "--work-tree=${dir}/${d}" fetch --tags
     git "--git-dir=${dir}/${d}/.git" "--work-tree=${dir}/${d}" checkout "${tag}"
     rm -rf "${dir:?}/${d}/.git"
-    cd "${dir}/${d}" && zip -qr "../${d}.zip" ./* && cd ../..
+    cd "${dir}/${d}" && zip -qr "../${d}-${tag}.zip" ./* && cd ../..
     rm -rf "${dir:?}/${d}"
     log "The ${d}/ directory contains source code of the ${repo} GitHub repository (tag '${tag}')."
 done
 
-rm -f "${dir}.zip"
-cd "${dir}" && zip -qr "../${dir}.zip" ./* && cd ..
+rm -f "${zip}"
+cd "${dir}" && zip -qr "../${zip}" ./* && cd ..
