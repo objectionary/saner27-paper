@@ -25,9 +25,9 @@ NUMBERS=1
 REPEAT=1
 # How many JVMs to test:
 VENDORS=1
-# How many iterations:
+# How many JMH iterations:
 ITERATIONS=1
-# How many warmup iterations:
+# How many JMH warmup iterations:
 WARMUPS=1
 
 RUNS := $(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
@@ -62,7 +62,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 
 premises: $(TABLES) premises.sh
@@ -97,15 +97,23 @@ create-fake-tables:
 	echo "JEO version: $$(cat $@)"
 
 .env/numbers.tex: Makefile
-	printf '%d\\endinput' "$(NUMBERS)" > $@
+	source tables/functions.sh
+	printf '%s\\endinput' "$$(numeral "$(NUMBERS)")" > $@
 	echo "Numbers: $$(cat $@)"
 
+.env/repeat.tex: Makefile
+	source tables/functions.sh
+	printf '%s\\endinput' "$$(numeral "$(REPEAT)")" > $@
+	echo "Repeat: $$(cat $@)"
+
 .env/iterations.tex: Makefile
-	printf '%d\\endinput' "$(ITERATIONS)" > $@
+	source tables/functions.sh
+	printf '%s\\endinput' "$$(numeral "$(ITERATIONS)")" > $@
 	echo "Iterations: $$(cat $@)"
 
 .env/warmups.tex: Makefile
-	printf '%d\\endinput' "$(WARMUPS)" > $@
+	source tables/functions.sh
+	printf '%s\\endinput' "$$(numeral "$(WARMUPS)")" > $@
 	echo "Warmup iterations: $$(cat $@)"
 
 .env/os.tex: Makefile

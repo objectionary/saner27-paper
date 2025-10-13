@@ -4,6 +4,17 @@
 
 set -e -o pipefail
 
+# Number to word
+numeral() {
+    words=(zero one two three four five six seven eight nine ten eleven twelve)
+    local n=$1
+    if [ "${n}" -gt 12 ]; then
+        printf '%d' "${n}"
+    else
+        printf '%s' "${words[]}"
+    fi
+}
+
 # Print float number in three different colors, depending on the value.
 ratio() {
     local float="$1"

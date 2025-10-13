@@ -66,7 +66,7 @@ public long map() {
 
 Modern JVMs handle streams better than their earlier versions.
 We reproduced the experiment of \citet{moller2020eliminating}.
-\Cref{fig:moller} show two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
+\Cref{fig:moller} shows two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
 They observed that the stream approach (\cref{fig:moller-right}) suffered from a ``60\% performance degradation'' compared to the loop-based implementation (\cref{fig:moller-left}).
 \cref{tab:moller-jvms} shows the data we collected: the degradation is present in versions older than Java~11.
 Moreover, the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
@@ -76,7 +76,7 @@ We used JMH\footnote{\url{https://github.com/openjdk/jmh}} with
 The measurement error in each test was less than 1\%.
 The size of the |NN| array was \input{.env/numbers.tex} million.
 The relative standard deviation (RSD), here and in all other tables in the paper, is a measure of relative variability.
-We performed the experiment ten times and then calculated RSD by comparing the standard deviation of collected numbers to the mean.
+We performed the experiment \input{.env/repeat.tex} times and then calculated RSD by comparing the standard deviation of collected numbers to the mean.
 
 In all our measurement experiments we used JVMs installable via SdkMan\footnote{\url{https://sdkman.io/}}.
 Not all versions were available.
