@@ -33,7 +33,7 @@ Their technique may also be used in combination with our optimization method.
 
 \citet{moller2020eliminating} were the first to propose compile-time stream optimization.
 They proposed a method for unrolling stream pipelines into imperative loop-based alternatives and developed \streamliner{}, a command-line tool for automated stream unrolling.
-They demonstrated a significant positive effect of their method on the benchmark previously proposed by \citet{biboudis2014clash}.
+They demonstrated a significant positive effect of their method on an extended version of the benchmark previously proposed by \citet{biboudis2014clash}.
 However, their results are now outdated due to the development of stream optimization mechanisms in modern JIT compilers.
 Unlike our method, \streamliner{} is not limited to a specific Stream API.
 They rely on static analysis of the stream library implementation.

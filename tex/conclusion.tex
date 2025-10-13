@@ -9,7 +9,7 @@ Our method differs fundamentally from existing stream fusion techniques by intro
 Rather than fusing streams via source-level rewrites or bytecode pattern matching, we map bytecode to well-defined structures, apply algebraic rewriting rules to perform fusion, and regenerate optimized bytecode.
 
 We compared the effect of our optimization with that of \streamliner{}, an existing stream unrolling tool previously published by \citet{moller2020eliminating}.
-We used the same benchmark, suggested by \citet{biboudis2014clash}, and the twenty-third version of Zulu JVM.
+We used the same benchmark and the twenty-third version of Zulu JVM.
 Two benchmarks ran two times slower after the optimization of \streamliner{},
   while after our optimization, their performance didn't degrade.
 Moreover, we found that five benchmarks gained as much performance after our optimization as they did after the optimization of \streamliner{}.

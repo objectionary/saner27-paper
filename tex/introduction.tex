@@ -42,10 +42,9 @@ var s = IntStream.of(NN).mapMulti(
 ).sum();
 \end{ffcode}
 
-Also, instead of direct bytecode manipulations used by \streamliner{}, we implemented our optimization pipeline as a rewriting system.
+Also, instead of direct bytecode manipulations used by \streamliner{}, our optimization pipeline is implemented as a rewriting system.
 We disassemble bytecode to \phic{} expressions~\citep{bugayenko2021eolang}, rewrite them, and assemble into bytecode.
 The usage of \phic{} enabled bytecode manipulation through declarative pattern matching and rewriting.
-Our method, implementation wise, is subjectively more readable and simpler, comparing to the one used by \streamliner{}.
 
 We released \hone{} to Maven Central, an open source Maven plugin that implements our method%
   \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/hone-maven-plugin}}}.
