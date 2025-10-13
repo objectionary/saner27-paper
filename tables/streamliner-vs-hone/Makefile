@@ -14,6 +14,10 @@ STREAMLINER_DIR=../../streamliner
 ITERATIONS=1
 WARMUPS=1
 
+HONE_VERSION=0.20.2
+JEO_VERSION=0.14.14
+PHINO_VERSION=0.0.43
+
 JVM := $(shell head -1 jvm.txt | xargs)
 JVM_SUFFIX := $(shell head -2 jvm.txt | tail -1 | xargs)
 JVM_OLD := $(shell head -3 jvm.txt | tail -1 | xargs)

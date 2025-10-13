@@ -67,6 +67,7 @@
               <goal>optimize</goal>
             </goals>
             <configuration>
+              <debug>false</debug>
               <rules>streams/*</rules>
               <phinoVersion>${jeo.version}</phinoVersion>
               <jeoVersion>${jeo.version}</jeoVersion>

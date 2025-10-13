@@ -10,8 +10,8 @@ public abstract class TestBase {
 
     private static int[] array() {
         String env = System.getenv("NUMBERS");
-        if (env == null) {
-            env = "100";
+        if (env == null || env.isEmpty()) {
+            env = "1";
         }
         int len = Integer.parseInt(env) * 1_000_000;
 		int[] array = new int[len];

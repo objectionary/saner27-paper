@@ -430,27 +430,34 @@ int foo();
   However, the bytecode can do this and the JVM executes the bytecode without errors.}
 \end{figure*}
 
-However, concatenation doesn't work for two \pragma{distill} pragmas if one of them returns a data primitive while another one returns an object.
-In this stream pipeline the first |map()| returns primitive data type |int|, while the second |map()| returns an instance of class |String|:
+However, concatenation doesn't work for two \pragma{distill} pragmas if one of them returns a primitive data type while another one accepts a primitive wrapper classes.
+In this stream pipeline the first |map()| returns |int|, while the second |map()| accepts an instance of class |Integer|:
 \begin{ffcode}
-Stream.of("a", "b").map(s -> s.length()).map(x -> Integer.toString(x));
+Stream.of("a", "b").map(s -> s.length()).map((*@\highlight{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
 \end{ffcode}
 The body of the concatenated static method in the merged \pragma{distill} pragma would look like this:
 \begin{ffcode}
 private static void distill$0(String x) {
   (*@\highlight{x =}@*) map$1(x); // stores "int" into "x"
-  (*@\highlight{x =}@*) map$2(x); // stores "java.lang.String" into "x"
+  (*@\highlight{x =}@*) map$2(x); // expects "x" to be a reference to "java.lang.Integer" (*@\label{ln:pop}@*)
 }
 \end{ffcode}
-Not only Java compiler would refuse to compile, but also the JVM refuses to execute this code.
-A value of primitive data type can't be stored to a variable that previously contained an object reference.
+The JVM chokes on this code.
+The value of |x| that is picked up from the stack at the line \cref{ln:pop} is expected to be a reference to an object.
+However, it's an 4-byte integer pushed to the stack by the previous line.
 
 To make \pragma{distill} pragmas mergeable we insert an intermediate \pragma{distill} pragma between them.
 It performs an explicit boxing of primitive data types:
   converts primitives to objects with the help of |valueOf()| static method available in every wrapper types,
   such as |java.lang.Integer| and |java.lang.Double|.
-
-\tbd{continue}
+The code at the line \cref{ln:map-Integer} we automatically covert to this:
+\begin{ffcode}
+Stream.of("a", "b")
+  .map(s -> s.length())
+  (*@\highlight{.map(i -> Integer.valueOf(i))}@*)
+  .map((Integer x) -> x + 1);
+\end{ffcode}
+We insert similar transfer-operations for backward casting, from primitive wrapper classes to primitive data types.
 
 \subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
 \label{sec:to-mapMulti}
