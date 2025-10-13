@@ -13,6 +13,10 @@ Third, the benchmark we used in our experiment, which was introduced by \citet{b
 For example, the benchmark does not test \tbd{what?}.
 Our optimization method may produce different effects with more complex benchmarks.
 
-Fourth, we applied our optimization method to the bytecode of Apache Kafka.
+Fourth, we compared the results of our optimization vs. the results of \streamliner{} using one JVM vendor, in \cref{streamliner-vs-hone}.
+The comparison may yield different results if we use another JVM.
+
+Fifth, we applied our optimization method to the bytecode of Apache Kafka.
 Although this codebase contains nearly one million lines of code, we cannot guarantee that it covers all possible Stream API usage patterns.
 Applying our method to other Java codebases may yield different results, including potential disruption of functionality.
+
