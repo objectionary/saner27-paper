@@ -13,7 +13,7 @@ name: latexmk
 jobs:
   latexmk:
     timeout-minutes: 15
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
         with:
