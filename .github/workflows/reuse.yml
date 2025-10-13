@@ -13,7 +13,7 @@ name: reuse
 jobs:
   reuse:
     timeout-minutes: 15
-    runs-on: ubuntu-24.04
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v5
       - uses: fsfe/reuse-action@v6
