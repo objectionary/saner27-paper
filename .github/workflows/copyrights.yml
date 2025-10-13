@@ -20,6 +20,8 @@ jobs:
         with:
           ignore: >-
             streamliner/**
+            eloquence/**
+            bibliography/**
           globs: >-
             **/LICENSE.txt
             **/*.sh
