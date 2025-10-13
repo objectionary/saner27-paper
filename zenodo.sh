@@ -9,12 +9,21 @@ dir=zenodo
 rm -rf "${dir}"
 
 mkdir "${dir}"
+
+function log {
+    echo "$@" >> "${dir}/README.txt"
+}
+
+log "This directory contains all files related to the paper."
+
 cp arXiv.zip "${dir}/paper.zip"
+log "The arXiv.zip contains LaTeX sources of the paper."
 
 while IFS= read -r f; do
     mkdir -p "${dir}/$(dirname "${f}")"
     cp "${f}" "${dir}/${f}"
 done < <(find tables -name '*.csv' -o -name '*.out')
+log "The tables/ directory contains raw data collected by the JMH."
 
 products=(
     "objectionary/hone-maven-plugin:${HONE_VERSION}"
@@ -25,13 +34,16 @@ products=(
 
 for ln in "${products[@]}" ; do
     repo=$(echo "${ln}" | cut -f1 -d ':')
+    d=$(echo "${repo}" | cut -f2 -d '/')
     tag=$(echo "${ln}" | cut -f2 -d ':')
-    git clone --depth=1 "https://github.com/${repo}" "${dir}/${repo}"
-    git "--git-dir=${dir}/${repo}/.git" fetch --tags
-    git "--git-dir=${dir}/${repo}/.git" checkout "${tag}"
-    rm -rf "${dir:?}/${repo}/.git"
-    zip -qr "${dir:?}/${repo}.zip" "${dir:?}/${repo}"/*
-    rm -rf "${dir:?}/${repo}"
+    git clone --depth=1 "https://github.com/${repo}" "${dir}/${d}"
+    git "--git-dir=${dir}/${d}/.git" fetch --tags
+    git "--git-dir=${dir}/${d}/.git" diff
+    git "--git-dir=${dir}/${d}/.git" checkout "${tag}"
+    rm -rf "${dir:?}/${d}/.git"
+    zip -qjr "${dir:?}/${d}.zip" "${dir:?}/${d}"/*
+    rm -rf "${dir:?}/${d}"
+    log "The ${d}/ directory contains source code of the ${repo} GitHub repository (tag '${tag}')."
 done
 
 zip -qr "${dir}.zip" "${dir}"/*
