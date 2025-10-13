@@ -30,7 +30,8 @@ main.pdf
 node_modules/
 package/
 paper.pdf
-paper.zip
+arXiv.zip
+zenodo.zip
 svg-inkscape/
 target/
 streamliner/out.csv

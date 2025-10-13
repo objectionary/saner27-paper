@@ -34,10 +34,13 @@ export RUNS NUMBERS VENDORS ITERATIONS WARMUPS
 
 .PHONY: all env clean test create-fake-tables texqc
 
-all: env paper.pdf paper.zip texqc eloquence premises
+all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 
-paper.zip: paper.pdf
-	./zip-it.sh
+arXiv.zip: paper.pdf
+	./arXiv.sh
+
+zenodo.zip: paper.pdf promise
+	./zenodo.sh
 
 .SILENT:
 env:
@@ -165,7 +168,7 @@ create-fake-tables:
 
 .SILENT:
 clean:
-	rm -rf ./paper.pdf ./paper.zip ./*.dvi ./*.xcp ./*.bbl ./*.blg ./*.out ./*.fls ./*.log ./*.fdb_latexmk ./*.aux ./*.ret ./*.svg ./_eolang ./svg-inkscape
+	rm -rf ./paper.pdf ./arXiv.zip ./zenodo.zip ./*.dvi ./*.xcp ./*.bbl ./*.blg ./*.out ./*.fls ./*.log ./*.fdb_latexmk ./*.aux ./*.ret ./*.svg ./_eolang ./svg-inkscape
 	for d in $(SUBDIRS); do
 		$(MAKE) -C "$${d}" clean
 	done
