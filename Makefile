@@ -17,7 +17,7 @@ SCRIPTS:= $(shell find . -name '*.sh' -type f)
 
 HONE_VERSION=0.20.2
 JEO_VERSION=0.14.14
-PHINO_VERSION=0.0.0.43
+PHINO_VERSION=0.0.43
 
 # How many million items to keep in test arrays:
 NUMBERS=1
