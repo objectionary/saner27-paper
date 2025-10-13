@@ -36,10 +36,10 @@ export RUNS NUMBERS VENDORS ITERATIONS WARMUPS
 
 all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 
-arXiv.zip: paper.pdf
+arXiv.zip: paper.pdf arXiv.sh
 	./arXiv.sh
 
-zenodo.zip: arXiv.zip
+zenodo.zip: arXiv.zip zenodo.sh
 	./zenodo.sh
 
 .SILENT:

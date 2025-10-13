@@ -16,11 +16,15 @@ while IFS= read -r f; do
     cp "${f}" "${dir}/${f}"
 done < <(find tables -name '*.csv' -o -name '*.out')
 
-git clone --depth=1 https://github.com/objectionary/kafka "${dir}/kafka"
-git "--git-dir=${dir}/kafka/.git" fetch --tags
-git "--git-dir=${dir}/kafka/.git" checkout stable
-rm -rf "${dir}/kafka/.git"
-zip -r "${dir}/kafka.zip" "${dir}"/kafka/*
-rm -rf "${dir}/kafka"
+for ln in kafka:stable hone-maven-plugin:master; do
+    repo=$(echo "${ln}" | cut -f1 -d ':')
+    tag=$(echo "${ln}" | cut -f2 -d ':')
+    git clone --depth=1 "https://github.com/objectionary/${repo}" "${dir}/${repo}"
+    git "--git-dir=${dir}/${repo}/.git" fetch --tags
+    git "--git-dir=${dir}/${repo}/.git" checkout "${tag}"
+    rm -rf "${dir:?}/${repo}/.git"
+    zip -qr "${dir:?}/${repo}.zip" "${dir:?}/${repo}"/*
+    rm -rf "${dir:?}/${repo}"
+done
 
-zip -r "${dir}.zip" "${dir}"/*
+zip -qr "${dir}.zip" "${dir}"/*
