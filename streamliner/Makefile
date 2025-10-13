@@ -24,7 +24,7 @@ all: out.csv
 out/classes: $(JAVAS) pom.xml
 	mvn compile
 
-out.csv: $(JAVAS) pom.xml
+out.csv: out/classes $(JAVAS) pom.xml
 	source ../tables/sdk-use.sh "$(JVM)"
 	opts=()
 	for p in $(PACKAGES); do
