@@ -34,16 +34,16 @@ products=(
 
 for ln in "${products[@]}" ; do
     repo=$(echo "${ln}" | cut -f1 -d ':')
-    d=$(echo "${repo}" | cut -f2 -d '/')
     tag=$(echo "${ln}" | cut -f2 -d ':')
+    d=$(echo "${repo}" | cut -f2 -d '/')
     git clone --depth=1 "https://github.com/${repo}" "${dir}/${d}"
     git "--git-dir=${dir}/${d}/.git" "--work-tree=${dir}/${d}" fetch --tags
     git "--git-dir=${dir}/${d}/.git" "--work-tree=${dir}/${d}" checkout "${tag}"
     rm -rf "${dir:?}/${d}/.git"
-    cd "${dir}" && zip -qr "../${d}.zip" "${d}"/* && cd ..
+    cd "${dir}/${d}" && zip -qr "../${d}.zip" ./* && cd ../..
     rm -rf "${dir:?}/${d}"
     log "The ${d}/ directory contains source code of the ${repo} GitHub repository (tag '${tag}')."
 done
 
 rm -f "${dir}.zip"
-zip -qr "${dir}.zip" "${dir}"/*
+cd "${dir}" && zip -qr "../${dir}.zip" ./* && cd ..

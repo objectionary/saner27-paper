@@ -36,7 +36,7 @@ TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
 export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION
 
-.PHONY: all env clean test create-fake-tables texqc zenodo arXiv
+.PHONY: all env clean test create-fake-tables texqc
 
 all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 
