@@ -4,7 +4,9 @@
 
 set -e -o pipefail
 
-rm -rf package
+dir=arXiv
+
+rm -rf "${dir}"
 
 files=(paper.tex cc-by.pdf lipics-logo-bw.pdf bibliography/main.bib lipics-v2021.cls plainnat-ext.bst)
 while IFS= read -r f; do
@@ -16,22 +18,22 @@ for d in tex tikz .env; do
     done < <(find "${d}/" -name '*.tex' -type f)
 done
 
-mkdir package
+mkdir "${dir}"
 for f in "${files[@]}"; do
-    mkdir -p "package/$(dirname "${f}")"
-    cp "${f}" "package/${f}"
+    mkdir -p "${dir}/$(dirname "${f}")"
+    cp "${f}" "${dir}/${f}"
 done
 
 TLROOT=$(kpsewhich -var-value TEXMFDIST)
 for p in ffcode href-ul eolang iexec; do
-    cp "${TLROOT}/tex/latex/${p}/${p}.sty" package
+    cp "${TLROOT}/tex/latex/${p}/${p}.sty" "${dir}"
 done
 
-cd package || exit 1
+cd "${dir}" || exit 1
 pdflatex -interaction=errorstopmode -halt-on-error -shell-escape paper.tex
 bibtex paper
 pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
 pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
 rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc ./*.vtc
-zip -x paper.pdf -r paper.zip ./*
-mv paper.zip ..
+zip -x paper.pdf -r "${dir}.zip" ./*
+mv "${dir}.zip" ..

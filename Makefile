@@ -32,14 +32,14 @@ TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
 export RUNS NUMBERS VENDORS ITERATIONS WARMUPS
 
-.PHONY: all env clean test create-fake-tables texqc
+.PHONY: all env clean test create-fake-tables texqc zenodo arXiv
 
 all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 
 arXiv.zip: paper.pdf
 	./arXiv.sh
 
-zenodo.zip: paper.pdf promise
+zenodo.zip: arXiv.zip
 	./zenodo.sh
 
 .SILENT:

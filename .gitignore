@@ -28,7 +28,8 @@ Eo.svg
 iexec.ret
 main.pdf
 node_modules/
-package/
+arXiv/
+zenodo/
 paper.pdf
 arXiv.zip
 zenodo.zip
