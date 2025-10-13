@@ -35,5 +35,7 @@ bibtex paper
 pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
 pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
 rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc ./*.vtc
+
+rm -f "${dir}.zip"
 zip -x paper.pdf -r "${dir}.zip" ./*
 mv "${dir}.zip" ..

@@ -11,7 +11,7 @@ rm -rf "${dir}"
 mkdir "${dir}"
 
 function log {
-    echo "$@" >> "${dir}/README.txt"
+    printf '%s\n\n' "$@" >> "${dir}/README.txt"
 }
 
 log "This directory contains all files related to the paper."
@@ -39,10 +39,11 @@ for ln in "${products[@]}" ; do
     git clone --depth=1 "https://github.com/${repo}" "${dir}/${d}"
     git "--git-dir=${dir}/${d}/.git" "--work-tree=${dir}/${d}" fetch --tags
     git "--git-dir=${dir}/${d}/.git" "--work-tree=${dir}/${d}" checkout "${tag}"
-    rm -r "${dir:?}/${d}/.git"
+    rm -rf "${dir:?}/${d}/.git"
     cd "${dir}" && zip -qr "../${d}.zip" "${d}"/* && cd ..
-    rm "${dir:?}/${d}"
+    rm -rf "${dir:?}/${d}"
     log "The ${d}/ directory contains source code of the ${repo} GitHub repository (tag '${tag}')."
 done
 
+rm -f "${dir}.zip"
 zip -qr "${dir}.zip" "${dir}"/*
