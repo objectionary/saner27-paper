@@ -9,6 +9,8 @@ SHELL := $(shell env bash -c 'command -v bash')
 .SECONDARY:
 .PRECIOUS:
 
+JAVAS := $(shell find src -name '*.java' -type f)
+
 NUMBERS=1
 ITERATIONS=1
 WARMUPS=1
@@ -19,10 +21,10 @@ export NUMBERS
 
 all: out.csv
 
-out/classes: pom.xml
-	mvn clean compile
+out/classes: $(JAVAS) pom.xml
+	mvn compile
 
-out.csv: out/classes pom.xml
+out.csv: $(JAVAS) pom.xml
 	source ../tables/sdk-use.sh "$(JVM)"
 	opts=()
 	for p in $(PACKAGES); do

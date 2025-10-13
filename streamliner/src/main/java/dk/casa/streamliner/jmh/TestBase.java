@@ -6,48 +6,18 @@ import org.openjdk.jmh.annotations.State;
 @State(Scope.Thread)
 public abstract class TestBase {
 
-	public static int N = numbers(),
-						 N_outer = numbers(),
-						 N_inner = 10;
+	public static int[] NN = array();
 
-	public int[] v, v_outer, v_inner;
-
-    private static int numbers() {
+    private static int[] array() {
         String env = System.getenv("NUMBERS");
         if (env == null) {
             env = "100";
         }
-        return Integer.parseInt(env) * 1_000_000;
-    }
-
-	public void setUp() {
-		v  = fillArray(N);
-		v_outer = fillArray(N_outer);
-		v_inner = fillArray(N_inner);
-	}
-
-	protected int[] fillArray(int range) {
-		int[] array = new int[range];
-		for (int i = 0; i < range; i++) {
+        int len = Integer.parseInt(env) * 1_000_000;
+		int[] array = new int[len];
+		for (int i = 0; i < array.length; i++) {
 			array[i] = i % 10;
 		}
 		return array;
-	}
-
-	/** From Clash of the Lambdas */
-	abstract public int sum();
-	abstract public int sumOfSquares();
-	abstract public int sumOfSquaresEven();
-	// abstract public int cart();
-	/** From StreamAlg */
-	abstract public int megamorphicMaps();
-	abstract public int megamorphicFilters();
-	// abstract public int flatMapTake();
-	/** Experiment */
-	// abstract public int flatMapTakeRev();
-	abstract public boolean allMatch();
-	/** From StreamAlg (pull-style / adapted) */
-	abstract public long count();
-	abstract public long filterCount();
-	abstract public long filterMapCount();
+    }
 }

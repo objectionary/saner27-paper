@@ -10,34 +10,29 @@ import java.util.stream.IntStream;
 @State(Scope.Thread)
 @Fork(1)
 public class TestStreamOpt extends TestBase {
-	@Setup
-	public void setUp() {
-		super.setUp();
+	@Benchmark
+	public static int sum() {
+		return IntStream.of(NN).sum();
 	}
 
 	@Benchmark
-	public int sum() {
-		return IntStream.of(v).sum();
-	}
-
-	@Benchmark
-	public int sumOfSquares() {
-		return IntStream.of(v)
+	public static int sumOfSquares() {
+		return IntStream.of(NN)
 				.map(d -> d * d)
 				.sum();
 	}
 
 	@Benchmark
-	public int sumOfSquaresEven() {
-		return IntStream.of(v)
+	public static int sumOfSquaresEven() {
+		return IntStream.of(NN)
 				.filter(x -> x % 2 == 0)
 				.map(x -> x * x)
 				.sum();
 	}
 
 	@Benchmark
-	public int megamorphicMaps() {
-		return IntStream.of(v)
+	public static int megamorphicMaps() {
+		return IntStream.of(NN)
 				.map(d -> d * 1)
 				.map(d -> d * 2)
 				.map(d -> d * 3)
@@ -49,8 +44,8 @@ public class TestStreamOpt extends TestBase {
 	}
 
 	@Benchmark
-	public int megamorphicFilters() {
-		return IntStream.of(v)
+	public static int megamorphicFilters() {
+		return IntStream.of(NN)
 				.filter(d -> d > 1)
 				.filter(d -> d > 2)
 				.filter(d -> d > 3)
@@ -62,35 +57,27 @@ public class TestStreamOpt extends TestBase {
 	}
 
 	@Benchmark
-	public boolean allMatch() {
-		return IntStream.of(v).allMatch(x -> x < 10);
+	public static boolean allMatch() {
+		return IntStream.of(NN).allMatch(x -> x < 10);
 	}
 
 	@Benchmark
-	public long count() {
-		return IntStream.of(v).count();
+	public static long count() {
+		return IntStream.of(NN).count();
 	}
 
 	@Benchmark
-	public long filterCount() {
-		return IntStream.of(v)
+	public static long filterCount() {
+		return IntStream.of(NN)
 				.filter(x -> x % 2 == 0)
 				.count();
 	}
 
 	@Benchmark
-	public long filterMapCount() {
-		return IntStream.of(v)
+	public static long filterMapCount() {
+		return IntStream.of(NN)
 				.filter(x -> x % 2 == 0)
 				.map(x -> x * x)
 				.count();
-	}
-
-	public static void main(String[] args) {
-		TestStreamOpt obj = new TestStreamOpt();
-		obj.setUp();
-		for (int i = 0; i < 1000; i++) {
-			obj.allMatch();
-		}
 	}
 }
