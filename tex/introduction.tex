@@ -72,14 +72,14 @@ In summary, the contributions of this paper are:
 \begin{itemize}
   \item We propose a formal, based on \phic{}, intermediate representation for Java bytecode enabling systematic stream fusion via rewrite rules,
     bridging low-level bytecode with high-level algebraic optimization;
-  \item We present \jeo{}, a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
+  \item We present \jeo{} v\input{.env/jeo-version.tex}, a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
       \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/jeo-maven-plugin}}},
     a rewriting system that replaces |map()| and |filter()| operations with |mapMulti()| operations (44 rules),
     also
-    \phino{}, a tool that applies rewriting rules to \phic{} expressions%
+    \phino{} v\input{.env/phino-version.tex}, a tool that applies rewriting rules to \phic{} expressions%
       \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/phino}}},
     and
-    \hone{}, a Maven plugin that automatically optimizes bytecode |.class| files after compilation;
+    \hone{} v\input{.env/hone-version.tex}, a Maven plugin that automatically optimizes bytecode |.class| files after compilation;
   \item We report an experimental evaluation showing that our method of stream fusion
     may be more effective on some benchmarks than \streamliner{}, especially on modern JVMs.
 \end{itemize}

@@ -15,6 +15,10 @@ TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
 SCRIPTS:= $(shell find . -name '*.sh' -type f)
 
+HONE_VERSION=0.20.2
+JEO_VERSION=0.14.14
+PHINO_VERSION=0.0.0.43
+
 # How many million items to keep in test arrays:
 NUMBERS=1
 # How many times to repeat the tests:
@@ -30,7 +34,7 @@ RUNS := $(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 SUBDIRS := $(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-export RUNS NUMBERS VENDORS ITERATIONS WARMUPS
+export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION
 
 .PHONY: all env clean test create-fake-tables texqc zenodo arXiv
 
@@ -58,7 +62,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/iterations.tex .env/warmups.tex
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 
 premises: $(TABLES) premises.sh
@@ -79,6 +83,18 @@ create-fake-tables:
 	for t in $(TABLES); do
 		echo "\tbd{table skipped}" > "$${t}"
 	done
+
+.env/hone-version.tex: Makefile
+	printf '%s\\endinput' "$(HONE_VERSION)" > $@
+	echo "HONE version: $$(cat $@)"
+
+.env/phino-version.tex: Makefile
+	printf '%s\\endinput' "$(PHINO_VERSION)" > $@
+	echo "PHINO version: $$(cat $@)"
+
+.env/jeo-version.tex: Makefile
+	printf '%s\\endinput' "$(JEO_VERSION)" > $@
+	echo "JEO version: $$(cat $@)"
 
 .env/numbers.tex: Makefile
 	printf '%d\\endinput' "$(NUMBERS)" > $@

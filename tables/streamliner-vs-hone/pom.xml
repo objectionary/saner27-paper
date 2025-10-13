@@ -16,6 +16,8 @@
     <!-- To be provided in the command line: -->
     <jvm.version>???</jvm.version>
     <hone.version>???</hone.version>
+    <jeo.version>???</jeo.version>
+    <phino.version>???</phino.version>
     <numbers>???</numbers>
     <iterations>???</iterations>
     <warmups>???</warmups>
@@ -66,6 +68,8 @@
             </goals>
             <configuration>
               <rules>streams/*</rules>
+              <phinoVersion>${jeo.version}</phinoVersion>
+              <jeoVersion>${jeo.version}</jeoVersion>
               <alwaysWithDocker>true</alwaysWithDocker>
               <smallSteps>true</smallSteps>
               <includes>
