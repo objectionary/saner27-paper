@@ -1,14 +1,14 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-In this section, we summarize what we know about earlier studies in the same field.
+In this section, we summarize earlier studies in the field.
 
 \subsection{Deforestation in Functional Languages}
 
 The program transformation that eliminates intermediate structures in functional programs is known as ``deforestation,'' and its application to lists or streams is known as fusion~\citep{hirzel2014catalog}.
-Both have been studied in functional languages since at least the late \novale{Google.Units}{1980s}~\citep{wadler1990deforestation} and were implemented in compilers such as GHC as early as 1993~\citep{gill1993fusion}.
+Both have been studied in functional languages since the late \novale{Google.Units}{1980s}~\citep{wadler1990deforestation} and were implemented in compilers such as GHC in 1993~\citep{gill1993fusion}.
 
-A common approach to deforestation is through ``deductive fusion''~\citep{bird1989calculation,wadler1990deforestation,meijer1991bananas,chin1992fusion,gill1993fusion,takano1995deforestation,bird1997algebra,hamilton2002deforestation,coutts2007,hinze2011fusion}, which relies on rewrite rules that are applied repeatedly to a reference program to produce an optimized one.
+A common approach is ``deductive fusion''~\citep{bird1989calculation,wadler1990deforestation,meijer1991bananas,chin1992fusion,gill1993fusion,takano1995deforestation,bird1997algebra,hamilton2002deforestation,coutts2007,hinze2011fusion}, which repeatedly applies rewrite rules to produce an optimized program.
 Similar techniques have been successfully applied to OCaml and Scala~\citep{kiselyov2017} through staging and metaprogramming.
 A recently proposed \textsc{SuperFusion}~\citep{ji2024superfusion} relies on supercompilation techniques.
 
@@ -16,68 +16,67 @@ A recently proposed \textsc{SuperFusion}~\citep{ji2024superfusion} relies on sup
 
 \citet{kiselyov2017} were the first to propose stream fusion in the Java ecosystem.
 They developed \textit{strymonas}, a library for Scala and OCaml.
-However, the library cannot be adapted to Java since the language lacks metaprogramming capabilities, such as staging, which are available in Scala.
+However, the library cannot be adapted to Java because the language lacks staging and other metaprogramming capabilities available in Scala.
 Furthermore, they require programmers to use alternative streaming mechanisms rather than those provided by the JDK~\citep{kiselyov2024complete}.
 
 \citet{ribeiro2018java} introduced a custom Java library that transforms streams into loops~\citep{ribeiro2019java}.
 However, their solution also requires programmers to switch from the standard Stream API to a custom library.
-While this may be a reasonable approach for new projects, their optimization is not applicable to existing legacy Java applications.
+While this may work for new projects, their optimization is not applicable to legacy Java applications.
 
 \citet{khatchadourian2020safe} proposed a method for detecting stream pipelines suitable for parallelization.
 They implemented a plug-in for Eclipse IDE that identifies refactorable streams.
 They observed a speedup of 3.5x in performance tests.
-This method may be used in combination with our approach to optimize streams to their full potential.
+This method may complement our approach to fully optimize streams.
 
 \citet{basso2022optimizing} proposed stream parallelization as a method for performance optimization.
-Their technique may also be used in combination with our optimization method.
+Their technique may also complement our method.
 
 \citet{moller2020eliminating} were the first to propose compile-time stream optimization.
-They proposed a method for unrolling stream pipelines into imperative loop-based alternatives and developed \streamliner{}, a command-line tool for automated stream unrolling.
-They demonstrated a significant positive effect of their method on an extended version of the benchmark previously proposed by \citet{biboudis2014clash}.
-However, their results are now outdated due to the development of stream optimization mechanisms in modern JIT compilers.
+They proposed unrolling stream pipelines into imperative loops and developed \streamliner{}, a command-line tool for automated stream unrolling.
+They demonstrated significant performance improvements on an extended version of the benchmark by \citet{biboudis2014clash}.
+However, their results are now outdated due to modern JIT compiler optimizations.
 Unlike our method, \streamliner{} is not limited to a specific Stream API.
 They rely on static analysis of the stream library implementation.
 
 Similar stream optimization solutions exist in other object-oriented languages.
 For example, Steno for LINQ queries in C\#~\citep{murray2011steno} and LinqOptimizer for F\#.
-They also use stream unrolling method that transforms a stream pipeline into an imperative loop.
+They also use stream unrolling to transform pipelines into imperative loops.
 
 \subsection{Bytecode Manipulation Frameworks}
 
 % \subsubsection{Instructrion-Level Bytecode Manipulation Frameworks}
 
-A few established frameworks exist for manipulating Java bytecode on a low level.
+Several established frameworks exist for low-level Java bytecode manipulation.
 Byte Buddy\footnote{\url{https://bytebuddy.net/}},
   Javassist\footnote{\url{https://www.javassist.org/}},
   Apache Commons BCEL\footnote{\url{https://commons.apache.org/proper/commons-bcel/}},
-  and ASM\footnote{\url{https://asm.ow2.io/}} are, to the best of our knowledge,
-  among the most widely used frameworks that provide facilities for bytecode analysis and transformation.
+  and ASM\footnote{\url{https://asm.ow2.io/}}
+  are among the most widely used frameworks for bytecode analysis and transformation.
 Their APIs are predominantly \emph{imperative}:
   transformations are expressed as sequences of operations issued by the developer,
   who is also responsible for traversing the underlying code structure.
-While this design offers flexibility and control, it typically requires substantial engineering effort to implement non-trivial, program-wide optimizations.
+While this design offers flexibility and control, it requires substantial effort for non-trivial, program-wide optimizations.
 
 % \subsubsection{Static Analysis Frameworks and Intermediate Representations}
 
-A complementary class of tools translates bytecode into intermediate representations (IRs) primarily for static analysis rather than direct modification.
-Although many of these tools can apply limited optimizations (for example, constant propagation) during IR construction or analysis,
-  they generally do not expose transformation facilities that would allow a developer to modify the IR and regenerate bytecode.
+A complementary class of tools translates bytecode into intermediate representations (IRs) for static analysis rather than modification.
+Although many tools can apply limited optimizations (for example, constant propagation) during IR construction or analysis,
+  they generally do not expose facilities for modifying the IR and regenerating bytecode.
 %
 Doop\footnote{\url{https://github.com/plast-lab/doop}} translates bytecode into Datalog facts and
   performs analyses by evaluating declarative rules over these facts.
-The focus is on scalable, precise analysis rather than instrumentation or code generation.
+It focuses on scalable, precise analysis rather than instrumentation or code generation.
 
 WALA translates bytecode into WALA~IR~\citep{santos2022program}, an extended SSA-style representation intended for analysis.
 The core WALA~IR is immutable and not designed for direct code synthesis.
-Limited transformation and instrumentation capabilities are available via Shrike\footnote{\url{https://github.com/wala/WALA/wiki/Shrike}},
-  which provides bytecode-level rewriting;
-  however, such transformations are implemented imperatively and do not rely on a formal rewriting calculus.
+Shrike\footnote{\url{https://github.com/wala/WALA/wiki/Shrike}} provides limited bytecode-level rewriting,
+  but transformations are implemented imperatively without a formal rewriting calculus.
 
 OPAL~\citep{eichberg2014software} operates directly on Java bytecode and can derive a three-address-code (TAC) representation to facilitate static analyses.
 Recently, \citet{reif2020tacai} introduced TACAI, a TAC-style IR integrated into OPAL and designed to be SSA-like.
 Both TAC OPAL~IR and TACAI are oriented toward analysis.
-Some limited optimizations may be applied during IR construction (for example, constant propagation or pruning of unreachable paths),
-  but neither representation provides a built-in mechanism for declarative transformation.
+Limited optimizations may be applied during IR construction (for example, constant propagation or pruning unreachable paths),
+  but neither provides a mechanism for declarative transformation.
 %
 Similarly, Tai-e~\citep{tian23tai} translates bytecode into an internal IR aimed
   at static analysis tasks rather than bytecode instrumentation or optimization.
@@ -85,28 +84,28 @@ Similarly, Tai-e~\citep{tian23tai} translates bytecode into an internal IR aimed
 % \subsubsection{Assemblers and Disassemblers}
 
 Krakatau\footnote{\url{https://github.com/Storyyeller/Krakatau}} is an assembler and disassembler for Java bytecode
-  that converts class files to a human-readable textual format, permits manual modification, and reassembles the result into class files.
-Its text-based format is syntactically specified, but (to our knowledge) it does not come with a published formal semantics,
-  which complicates rigorous reasoning about transformations via rewriting rules.
-In addition, Krakatau does not provide official integrations with standard Java build toolchains (for example, Maven or Gradle).
+  that converts class files to a human-readable textual format, permits manual modification, and reassembles them.
+Its text-based format is syntactically specified but lacks a published formal semantics,
+  complicating rigorous reasoning about transformations via rewriting rules.
+Krakatau also lacks official integrations with standard Java build toolchains (for example, Maven or Gradle).
 
 % \subsubsection{Optimization Frameworks and Internal IRs}
 
-Soot~\citep{vallee1999soot}\footnote{\url{https://soot-oss.github.io/soot/}} is a framework explicitly designed for program transformation and optimization.
-It provides a few IRs:
-  Baf, a streamlined, stack-based representation close to bytecode but with a reduced and orthogonal instruction set that facilitates manipulation;
-  Jimple, a typed three-address code with a small set of core statements (on the order of tens rather than hundreds), well suited to analysis and optimization;
+Soot~\citep{vallee1999soot}\footnote{\url{https://soot-oss.github.io/soot/}} is a framework designed for program transformation and optimization.
+It provides several IRs:
+  Baf, a streamlined, stack-based representation close to bytecode with a reduced, orthogonal instruction set;
+  Jimple, a typed three-address code with a small set of core statements (tens rather than hundreds);
   Shimple, an SSA-based variant of Jimple; and
-  Grimp, an aggregated form of Jimple intended for decompilation and code inspection.
-Despite the fact that they can be converted to textual files whose main purpose is debugging,
-  these IRs are represented as in-memory structures and are manipulated through Soot's imperative APIs.
-They do not provide a built-in formal rewriting calculus for declarative specification of program-wide transformations.
+  Grimp, an aggregated form of Jimple for decompilation and code inspection.
+These IRs can be converted to textual files for debugging,
+  but are represented as in-memory structures manipulated through Soot's imperative APIs.
+They lack a formal rewriting calculus for declarative specification of program-wide transformations.
 
 GraalVM~\citep{duboscq2013graal} employs an internal IR\footnote{\url{https://dl.acm.org/doi/10.1145/2542142.2542143}}
   that represents programs as graphs combining data-flow and control-flow.
 Nodes typically produce at most one value and the representation adheres to SSA.
-This IR is used within the GraalVM compilation pipeline and is not, to our knowledge, exposed via a stable public API for direct consumption outside that context.
-Moreover, optimizations are implemented as compiler phases rather than through a declarative rewriting mechanism.
+This IR is used within the GraalVM compilation pipeline and is not exposed via a stable public API.
+Optimizations are implemented as compiler phases rather than through declarative rewriting.
 
 % \paragraph{Summary and Positioning}
 
@@ -117,5 +116,5 @@ or
 \item analysis-oriented IRs without direct support for developer-driven code generation (for example, Doop, WALA IR, OPAL TAC/TACAI, Tai-e), while assembler/disassembler tools (for example, Krakatau) provide textual encodings without a formal rewriting semantics.
 \end{inparaenum}
 In contrast, \phino{} offers a \emph{declarative} approach:
-  the developer specifies rewriting rules, and the system automatically discovers all matching sites and applies the transformations across the program.
+  the developer specifies rewriting rules, and the system automatically discovers matching sites and applies transformations.
 This shifts effort from imperative traversal and ad-hoc restructuring toward concise, formally specified rewrites.
