@@ -9,6 +9,15 @@ tex=$1
 # shellcheck disable=SC1091
 source ../functions.sh
 
+csvs=$(find adiffs/ -name '*.csv')
+max=$(wc -l < jvms.txt)
+now=$(echo "$csvs" | wc -l)
+more=$(( max - now ))
+while [ "${more}" -gt 0 ]; do
+    csvs=$(printf '%s\n%s\n' "${csvs}" "$(echo "${csvs}" | tail -1)")
+    more=$(( more - 1 ))
+done
+
 (
     printf '\\begin{tabularx}{\\linewidth}{X|lrr|lrr}\n'
     printf '\\toprule\n'
@@ -38,7 +47,7 @@ source ../functions.sh
                 "$(ratio "$(perl -E "say ${map_before} / ${loop_before}")")" "$(perl -E "say ${map_before_rsd} + ${loop_before_rsd}")" \
                 "${after_v}" \
                 "$(ratio "$(perl -E "say ${map_after} / ${loop_after}")")" "$(perl -E "say ${map_after_rsd} + ${loop_after_rsd}")"
-        done < <(find adiffs/ -name '*.csv')
+        done <<< "${csvs}"
     ) | sort
     printf '\\bottomrule\n'
     printf '\\end{tabularx}\n'
