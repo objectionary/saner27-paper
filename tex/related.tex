@@ -44,9 +44,9 @@ They also use stream unrolling method that transforms a stream pipeline into an 
 
 \subsection{Bytecode Manipulation Frameworks}
 
-\subsubsection{Instructrion-Level Bytecode Manipulation Frameworks}
+% \subsubsection{Instructrion-Level Bytecode Manipulation Frameworks}
 
-There are several established frameworks for manipulating Java bytecode on a low level.
+A few established frameworks exist for manipulating Java bytecode on a low level.
 Byte Buddy\footnote{\url{https://bytebuddy.net/}},
   Javassist\footnote{\url{https://www.javassist.org/}},
   Apache Commons BCEL\footnote{\url{https://commons.apache.org/proper/commons-bcel/}},
@@ -57,12 +57,12 @@ Their APIs are predominantly \emph{imperative}:
   who is also responsible for traversing the underlying code structure.
 While this design offers flexibility and control, it typically requires substantial engineering effort to implement non-trivial, program-wide optimizations.
 
-\subsubsection{Static Analysis Frameworks and Intermediate Representations}
+% \subsubsection{Static Analysis Frameworks and Intermediate Representations}
 
 A complementary class of tools translates bytecode into intermediate representations (IRs) primarily for static analysis rather than direct modification.
-Although many of these tools can apply limited optimizations (e.g., constant propagation) during IR construction or analysis,
+Although many of these tools can apply limited optimizations (for example, constant propagation) during IR construction or analysis,
   they generally do not expose transformation facilities that would allow a developer to modify the IR and regenerate bytecode.
-
+%
 Doop\footnote{\url{https://github.com/plast-lab/doop}} translates bytecode into Datalog facts and
   performs analyses by evaluating declarative rules over these facts.
 The focus is on scalable, precise analysis rather than instrumentation or code generation.
@@ -74,32 +74,32 @@ Limited transformation and instrumentation capabilities are available via Shrike
   however, such transformations are implemented imperatively and do not rely on a formal rewriting calculus.
 
 OPAL~\citep{eichberg2014software} operates directly on Java bytecode and can derive a three-address-code (TAC) representation to facilitate static analyses.
-Rcently, \citet{reif2020tacai} introduced TACAI, a TAC-style IR integrated into OPAL and designed to be SSA-like.
+Recently, \citet{reif2020tacai} introduced TACAI, a TAC-style IR integrated into OPAL and designed to be SSA-like.
 Both TAC OPAL~IR and TACAI are oriented toward analysis.
-Some limited optimizations may be applied during IR construction (e.g., constant propagation or pruning of unreachable paths),
+Some limited optimizations may be applied during IR construction (for example, constant propagation or pruning of unreachable paths),
   but neither representation provides a built-in mechanism for declarative transformation.
-
+%
 Similarly, Tai-e~\citep{tian23tai} translates bytecode into an internal IR aimed
   at static analysis tasks rather than bytecode instrumentation or optimization.
 
-\subsubsection{Assemblers and Disassemblers}
+% \subsubsection{Assemblers and Disassemblers}
 
 Krakatau\footnote{\url{https://github.com/Storyyeller/Krakatau}} is an assembler and disassembler for Java bytecode
   that converts class files to a human-readable textual format, permits manual modification, and reassembles the result into class files.
 Its text-based format is syntactically specified, but (to our knowledge) it does not come with a published formal semantics,
   which complicates rigorous reasoning about transformations via rewriting rules.
-In addition, Krakatau does not provide official integrations with standard Java build toolchains (e.g., Maven or Gradle).
+In addition, Krakatau does not provide official integrations with standard Java build toolchains (for example, Maven or Gradle).
 
-\subsubsection{Optimization Frameworks and Internal IRs}
+% \subsubsection{Optimization Frameworks and Internal IRs}
 
 Soot~\citep{vallee1999soot}\footnote{\url{https://soot-oss.github.io/soot/}} is a framework explicitly designed for program transformation and optimization.
-It provides several IRs:
-  \emph{Baf}, a streamlined, stack-based representation close to bytecode but with a reduced and orthogonal instruction set that facilitates manipulation;
-  \emph{Jimple}, a typed three-address code with a small set of core statements (on the order of tens rather than hundreds), well suited to analysis and optimization;
-  \emph{Shimple}, an SSA-based variant of Jimple; and
-  \emph{Grimp}, an aggregated form of Jimple intended for decompilation and code inspection.
-Despite they can be converted to textual files which main purpose is debugging,
-  these IRs are represented as in-memory structures and are manipulated through Soot’s imperative APIs.
+It provides a few IRs:
+  Baf, a streamlined, stack-based representation close to bytecode but with a reduced and orthogonal instruction set that facilitates manipulation;
+  Jimple, a typed three-address code with a small set of core statements (on the order of tens rather than hundreds), well suited to analysis and optimization;
+  Shimple, an SSA-based variant of Jimple; and
+  Grimp, an aggregated form of Jimple intended for decompilation and code inspection.
+Despite the fact that they can be converted to textual files whose main purpose is debugging,
+  these IRs are represented as in-memory structures and are manipulated through Soot's imperative APIs.
 They do not provide a built-in formal rewriting calculus for declarative specification of program-wide transformations.
 
 GraalVM~\citep{duboscq2013graal} employs an internal IR\footnote{\url{https://dl.acm.org/doi/10.1145/2542142.2542143}}
@@ -108,8 +108,14 @@ Nodes typically produce at most one value and the representation adheres to SSA.
 This IR is used within the GraalVM compilation pipeline and is not, to our knowledge, exposed via a stable public API for direct consumption outside that context.
 Moreover, optimizations are implemented as compiler phases rather than through a declarative rewriting mechanism.
 
-\paragraph{Summary and Positioning}
+% \paragraph{Summary and Positioning}
 
-Across these categories, most tools emphasize either (i) imperative transformation APIs (e.g., ASM, BCEL, Byte Buddy, Javassist, Soot) or (ii) analysis-oriented IRs without direct support for developer-driven code generation (e.g., Doop, WALA IR, OPAL TAC/TACAI, Tai-e), while assembler/disassembler tools (e.g., Krakatau) provide textual encodings without a formal rewriting semantics.
-In contrast, \phino{} offers a \emph{declarative} approach: the developer specifies rewriting rules, and the system automatically discovers all matching sites and applies the transformations across the program.
+Across these categories, most tools emphasize either
+\begin{inparaenum}[a)]
+\item imperative transformation APIs (for example, ASM, BCEL, Byte Buddy, Javassist, Soot)
+or
+\item analysis-oriented IRs without direct support for developer-driven code generation (for example, Doop, WALA IR, OPAL TAC/TACAI, Tai-e), while assembler/disassembler tools (for example, Krakatau) provide textual encodings without a formal rewriting semantics.
+\end{inparaenum}
+In contrast, \phino{} offers a \emph{declarative} approach:
+  the developer specifies rewriting rules, and the system automatically discovers all matching sites and applies the transformations across the program.
 This shifts effort from imperative traversal and ad-hoc restructuring toward concise, formally specified rewrites.
