@@ -16,7 +16,7 @@ TIKZ := $(wildcard tikz/*.tex)
 SCRIPTS:= $(shell find . -name '*.sh' -type f)
 
 HONE_VERSION=0.20.2
-JEO_VERSION=0.14.14
+JEO_VERSION=0.14.15
 PHINO_VERSION=0.0.43
 
 # How many million items to keep in test arrays:
@@ -65,18 +65,18 @@ env:
 paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-shell-escape -latexoption=-halt-on-error paper
 
-premises: $(TABLES) premises.sh
+premises: $(TABLES) premises.sh Makefile
 	./premises.sh
 
-texqc: paper.pdf
+texqc: paper.pdf Makefile
 	texqc paper
 
 .SILENT:
-$(SUBDIRS): tables/by-jvms.defs tables/pom.xml
+$(SUBDIRS): tables/by-jvms.defs tables/pom.xml Makefile
 	$(MAKE) -e -C $@
 
 .SILENT:
-%/table.tex: %/Makefile $(SCRIPTS)
+%/table.tex: %/Makefile $(SCRIPTS) Makefile
 	$(MAKE) -e -C "$$(dirname $<)" table.tex
 
 create-fake-tables:
