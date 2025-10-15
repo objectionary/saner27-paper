@@ -19,7 +19,7 @@ for d in asm other stream utils; do
     rm -rf src/main/java/dk/casa/streamliner/${d}
 done
 
-mvn --batch-mode --errors --fail-fast clean package \
+mvn --update-snapshots --batch-mode --errors --fail-fast clean package \
     "-Djvm.version=$(echo "${v}" | cut -f1 -d'.')" \
     "-Dhone.version=${HONE_VERSION}" \
     "-Djeo.version=${JEO_VERSION}" \

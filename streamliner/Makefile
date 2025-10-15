@@ -33,9 +33,9 @@ out.csv: out/classes $(JAVAS) pom.xml
 	if java -version 2>&1 | head -1 | grep -qv \"1\.8; then
 		export MAVEN_OPTS="$${opts[*]}"
 	fi
-	mvn exec:java -Dexec.mainClass=dk.casa.streamliner.asm.TransformASM
+	mvn exec:java --update-snapshots -Dexec.mainClass=dk.casa.streamliner.asm.TransformASM
 	cp -R out/asm/. out/classes
-	mvn package -Dmaven.main.skip "-Dnumbers=$(NUMBERS)" "-Diterations=$(ITERATIONS)" "-Dwarmups=$(WARMUPS)"
+	mvn package --update-snapshots -Dmaven.main.skip "-Dnumbers=$(NUMBERS)" "-Diterations=$(ITERATIONS)" "-Dwarmups=$(WARMUPS)"
 	cp out/out.csv "$@"
 
 clean:
