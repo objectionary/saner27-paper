@@ -102,7 +102,7 @@ Short pipelines---once vilified for their ``object churn''---now run as fast as 
 
 We benchmarked the \streamliner{} against a few versions of Zulu JVM.
 The results presented in \cref{tab:streamliner-jvms} confirm positive effect in earlier JVMs.
-At the same time, latest versions experience performance degradation for some benchmarks.
+At the same time, latest versions experience performance degradation for some benchmarks: \ff{filterCount} and \ff{filterMapCount}.
 
 \begin{table}
 \figcap{The optimization effect of \streamliner{} when measured by a few different versions of Zulu JVM, dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
@@ -152,7 +152,7 @@ public long loop() {
 \label{tab:megamorphic-jvms}
 \end{table}
 
-We also reproduced another experiment of \citeauthor{moller2020eliminating}, presented in \cref{fig:megamorphic}.
+We also reproduced another experiment of \citet{moller2020eliminating}, presented in \cref{fig:megamorphic}.
 \cref{tab:megamorphic-jvms} shows the data we collected.
 All JVMs spend an order of magnitude more time executing a stream pipeline than a loop.
 
@@ -214,8 +214,6 @@ In Java~15 and earlier, it was possible to use |flatMap| for the same purpose.
 However, it performs an order of magnitude slower.
 \cref{tab:flatMap-jvms} shows that the performance gap is larger in the latest JVM versions.
 
-\subsection{\texttt{mapMulti()} vs \texttt{map()}}
-
 \begin{figure*}
 \settwocapwidths{0.47}
 \begin{subfigure}[t]{\firstsf}
@@ -249,14 +247,4 @@ public int loop() {
 \label{tab:mapMulti-jvms}
 \end{table}
 
-When |mapMulti()| was introduced, its performance was comparable to that of |map()| and |filter()| methods.
-However, \cref{tab:mapMulti-jvms} shows that in recent versions of modern JVMs, |mapMulti()| performs a few times faster than |map()|.
-
-Older JVMs implemented |mapMulti()| as just another combination of map/filter operations.
-Modern JDKs recognize the single-push pattern and eliminate all the operation-chaining overhead.
-
-Moreover, HotSpot's C2 compiler in JDK~8 had strict inlining budgets (max bytecode size, call-depth).
-A |BiConsumer| passed to |mapMulti()| often remained as a virtual call.
-Since JDK 17+, these budgets have been raised and heuristics refined.
-As a result, the small lambda in |mapMulti()| gets fully inlined into the loop, thus fusing the entire pipeline.
-Older JVMs simply would not go deep enough to inline and fuse it.
+\cref{tab:mapMulti-jvms} shows that the performance of |mapMulti()| is similar to the performance of |map()|.
