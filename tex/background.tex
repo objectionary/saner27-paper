@@ -177,10 +177,9 @@ Beyond that, it often gives up because the intermediate representation becomes t
 \begin{subfigure}[t]{\firstsf}
 \begin{ffcode}
 public int slower() {
-  return Stream.of(NN)
+  return IntStream.of(NN)
     .(*@\highlight{flatMap}@*)(
       d -> Stream.of(d * d))
-    .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
 \end{subfigure}
@@ -188,11 +187,10 @@ public int slower() {
 \begin{subfigure}[t]{\secondsf}
 \begin{ffcode}
 public int faster() {
-  return Stream.of(NN)
+  return IntStream.of(NN)
     .(*@\highlight{mapMulti}@*)(
       (d, c) -> {
         c.accept(d * d); })
-    .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
 \end{subfigure}
@@ -223,9 +221,8 @@ However, it performs an order of magnitude slower.
 \begin{subfigure}[t]{\firstsf}
 \begin{ffcode}
 public int map() {
-  return Stream.of(NN)
+  return IntStream.of(NN)
     .(*@\highlight{map}@*)(d -> d * d)
-    .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
 \end{subfigure}
@@ -233,10 +230,9 @@ public int map() {
 \begin{subfigure}[t]{\secondsf}
 \begin{ffcode}
 public int loop() {
-  return Stream.of(NN)
+  return IntStream.of(NN)
     .(*@\highlight{mapMulti}@*)((d, c) ->
       { c.accept(d * d); })
-    .mapToInt(Integer::intValue)
     .sum(); }
 \end{ffcode}
 \end{subfigure}
