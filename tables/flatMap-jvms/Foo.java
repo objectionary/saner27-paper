@@ -5,8 +5,10 @@
 
 package benchmarks;
 
+import paper.Misc;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.openjdk.jmh.annotations.Benchmark;
@@ -31,33 +33,21 @@ import org.openjdk.jmh.annotations.State;
 @Fork(1)
 public class Foo {
 
-    private static final Integer[] VALUES = IntStream.range(0, count())
-        .boxed()
-        .toArray(Integer[]::new);
-
-    private static int count() {
-        final String env = System.getenv("NUMBERS");
-        if (env == null) {
-            return 10_000_000;
-        }
-        return Integer.parseInt(env) * 1_000_000;
-    }
+    public static int[] NN = Misc.makeArray();
 
     @Benchmark
     public int map() {
-        return Stream.of(VALUES)
-            .flatMap((Integer d) -> Stream.of(d * d))
-            .mapToInt(Integer::intValue)
+        return IntStream.of(NN)
+            .flatMap((int d) -> IntStream.of(d * d))
             .sum();
     }
 
     @Benchmark
     public int loop() {
-        return Stream.of(VALUES)
-            .mapMulti((Integer d, Consumer<Integer> consumer) -> {
+        return IntStream.of(NN)
+            .mapMulti((int d, IntConsumer consumer) -> {
                 consumer.accept(d * d);
             })
-            .mapToInt(Integer::intValue)
             .sum();
     }
 

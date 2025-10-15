@@ -5,6 +5,7 @@
 
 package benchmarks;
 
+import paper.Misc;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -32,20 +33,11 @@ import org.openjdk.jmh.annotations.State;
 @Fork(1)
 public class Foo {
 
-    private static final int[] VALUES = IntStream.range(0, count())
-        .toArray();
-
-    private static int count() {
-        final String env = System.getenv("NUMBERS");
-        if (env == null) {
-            return 100_000_000;
-        }
-        return Integer.parseInt(env) * 1_000_000;
-    }
+    private static final int[] NN = Misc.makeArray();
 
     @Benchmark
     public long map() {
-        return IntStream.of(VALUES)
+        return IntStream.of(NN)
             .filter(x -> x % 2 == 0)
             .map(x -> x * x)
             .sum();
@@ -54,9 +46,9 @@ public class Foo {
     @Benchmark
     public long loop() {
         long sum = 0L;
-        for (int i = 0; i < VALUES.length; ++i) {
-            if (VALUES[i] % 2 == 0) {
-                sum += VALUES[i] * VALUES[i];
+        for (int i = 0; i < NN.length; ++i) {
+            if (NN[i] % 2 == 0) {
+                sum += NN[i] * NN[i];
             }
         }
         return sum;
