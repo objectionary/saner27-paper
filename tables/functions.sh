@@ -11,7 +11,7 @@ numeral() {
     if [ "${n}" -gt 12 ]; then
         printf '%d' "${n}"
     else
-        printf '%s' "${words[]}"
+        printf '%s' "${words[n]}"
     fi
 }
 

@@ -30,6 +30,7 @@ ITERATIONS=1
 # How many JMH warmup iterations:
 WARMUPS=1
 
+STAMP := .stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)
 RUNS := $(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 SUBDIRS := $(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
@@ -72,11 +73,7 @@ texqc: paper.pdf Makefile
 	texqc paper
 
 .SILENT:
-$(SUBDIRS): tables/by-jvms.defs tables/pom.xml Makefile
-	$(MAKE) -e -C $@
-
-.SILENT:
-%/table.tex: %/Makefile $(SCRIPTS) Makefile
+%/table.tex: %/Makefile $(SCRIPTS) Makefile $(STAMP)
 	$(MAKE) -e -C "$$(dirname $<)" table.tex
 
 create-fake-tables:
@@ -189,6 +186,10 @@ create-fake-tables:
 		printf '\\endinput\n'
 	) > $@
 	echo "GHz: $$(cat $@)"
+
+.SILENT:
+$(STAMP):
+	touch $@
 
 .SILENT:
 clean:

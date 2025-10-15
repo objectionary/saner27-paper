@@ -38,10 +38,10 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 	n=$$(echo "$@" | sed 's/.out//g')
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
-	$(MAKE) -C "$(STREAMLINER_DIR)" clean out.csv -e "JVM=$${v}-$(SDK)"
+	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean out.csv -e "JVM=$${v}-$(SDK)"
 	cp "$(STREAMLINER_DIR)/out.csv" $@
 
 clean:
-	$(MAKE) -C "$(STREAMLINER_DIR)" clean
+	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean
 	rm -f ./*.csv ./*.out ./*.hone
 	rm -rf target/ benches/

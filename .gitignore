@@ -19,6 +19,7 @@
 .eloquence/
 .env/
 .idea/
+.stamp*
 .zenodo/
 _eolang/
 _minted-main/
