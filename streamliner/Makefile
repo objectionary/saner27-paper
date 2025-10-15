@@ -22,6 +22,8 @@ export NUMBERS
 all: out.csv
 
 out/classes: $(JAVAS) pom.xml
+	mkdir -p src/main/java/paper
+	cp ../tables/Misc.java src/main/java/paper
 	mvn compile
 
 out.csv: out/classes $(JAVAS) pom.xml
@@ -33,8 +35,6 @@ out.csv: out/classes $(JAVAS) pom.xml
 	if java -version 2>&1 | head -1 | grep -qv \"1\.8; then
 		export MAVEN_OPTS="$${opts[*]}"
 	fi
-	mkdir -p src/main/java/paper
-	cp ../tables/Misc.java src/main/java/paper
 	mvn exec:java --update-snapshots -Dexec.mainClass=dk.casa.streamliner.asm.TransformASM
 	cp -R out/asm/. out/classes
 	mvn package --update-snapshots -Dmaven.main.skip "-Dnumbers=$(NUMBERS)" "-Diterations=$(ITERATIONS)" "-Dwarmups=$(WARMUPS)"
