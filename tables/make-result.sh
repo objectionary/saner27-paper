@@ -29,3 +29,5 @@ mvn --batch-mode --errors --quiet --fail-fast \
 
 mkdir -p "$(dirname "${csv}")"
 cp target/results.csv "${csv}"
+
+echo "Generated $csv with iterations=${ITERATIONS}, warmups=${WARMUPS}"

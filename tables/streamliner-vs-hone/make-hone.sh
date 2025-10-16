@@ -23,7 +23,9 @@ mvn --update-snapshots --batch-mode --errors --fail-fast clean package \
     "-Djvm.version=$(echo "${v}" | cut -f1 -d'.')" \
     "-Dhone.version=${HONE_VERSION}" \
     "-Djeo.version=${JEO_VERSION}" \
-    "-Dnumbers=${NUMBERS}" "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}"
+    "-Dnumbers=${NUMBERS}" "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}" >/dev/null 2>&1
 mkdir -p "$(dirname "$@")"
 
 cp target/hone-results.csv "${csv}"
+
+echo "Created ${csv} with iterations=${ITERATIONS}, warmups=${WARMUPS}"

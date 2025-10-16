@@ -49,12 +49,10 @@ join.csv: old.csv new.csv Makefile ./make-join.sh
 .SILENT:
 $(OUTS): %: Makefile ./make-out.sh pom.xml
 	./make-out.sh "$@"
-	echo "Created $@"
 
 .SILENT:
 $(HONES): %: Makefile ./make-hone.sh pom.xml
 	./make-hone.sh "$@"
-	echo "Created $@"
 
 clean:
 	$(MAKE) -C "$${STREAMLINER_DIR}" clean

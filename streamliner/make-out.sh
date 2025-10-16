@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+
+set -e -o pipefail
+
+csv=$1
+
+# shellcheck disable=SC1091
+source ../tables/sdk-use.sh "${JVM}"
+
+opts=()
+for p in java.util java.lang.reflect java.lang.ref java.lang java.util.stream; do
+    opts+=("--add-opens java.base/${p}=ALL-UNNAMED")
+done
+
+if java -version 2>&1 | head -1 | grep -qv \"1\.8; then
+    export MAVEN_OPTS="${opts[*]}"
+fi
+
+mvn exec:java --quiet --update-snapshots -Dexec.mainClass=dk.casa.streamliner.asm.TransformASM >/dev/null 2>&1
+cp -R out/asm/. out/classes
+
+mvn package --update-snapshots -Dmaven.main.skip "-Dnumbers=${NUMBERS}" "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}" >/dev/null 2>&1
+cp out/out.csv "${csv}"
+
+echo "Generated $csv with numbers=${NUMBERS}, iterations=${ITERATIONS}, warmups=${WARMUPS}"

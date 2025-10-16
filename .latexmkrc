@@ -1,3 +1,1 @@
-$latex = 'latex %O --shell-escape %S';
-$pdflatex = 'pdflatex %O --shell-escape %S';
-$clean_ext = 'crumbs';
+$pdflatex = 'pdflatex %O -interaction=batchmode -halt-on-error -shell-escape %S';

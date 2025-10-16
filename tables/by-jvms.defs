@@ -45,7 +45,6 @@ diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs ../make-diff.sh
 .SILENT:
 $(RESULTS): $(JAVAS) jvms.txt ../make-result.sh
 	../make-result.sh $@
-	echo "Generated $@"
 
 clean:
 	mvn --quiet clean
