@@ -30,12 +30,12 @@ source ../functions.sh
             ms_rsd=$(echo "${ln}" | cut -f3 -d,)
             opt=$(echo "${ln}" | cut -f4 -d,)
             opt_rsd=$(echo "${ln}" | cut -f5 -d,)
-            if awk "BEGIN {exit !(${ms} > 0.001)}"; then
+            if awk "BEGIN {exit !(${ms} > 0.0001)}"; then
                 printf ' & %s & %0.2f\\%% ' \
                     "$(ratio "$(perl -E "say ${opt} / ${ms}")")" \
                     "$(perl -E "say (${opt_rsd} + ${ms_rsd})/2")"
             else
-                printf ' & \\multicolumn{2}{c%s}{\texttt{n/a}}' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)"
+                printf ' & \\multicolumn{2}{c%s}{\\texttt{n/a}}' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)"
             fi
             c=$(( c + 1 ))
         done
