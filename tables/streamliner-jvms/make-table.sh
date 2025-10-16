@@ -10,7 +10,7 @@ tex=$1
 source ../functions.sh
 
 (
-    printf '\\begin{tabularx}{\\linewidth}{X|rr|rr|rr}\n'
+    printf '\\begin{tabularx}{\\linewidth}{X|>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)}r|>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)}r|>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)\\arraybackslash}r}\n'
     printf '\\toprule\n'
     printf 'Benchmark '
     c=0
@@ -31,11 +31,11 @@ source ../functions.sh
             opt=$(echo "${ln}" | cut -f4 -d,)
             opt_rsd=$(echo "${ln}" | cut -f5 -d,)
             if awk "BEGIN {exit !(${ms} > 0.001)}"; then
-                printf ' & %s & \\(\\pm\\)\\texttt{%0.2f\\%%} ' \
+                printf ' & %s & %0.2f\\%% ' \
                     "$(ratio "$(perl -E "say ${opt} / ${ms}")")" \
                     "$(perl -E "say (${opt_rsd} + ${ms_rsd})/2")"
             else
-                printf ' & \\multicolumn{2}{c%s}{n/a}' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)"
+                printf ' & \\multicolumn{2}{c%s}{\texttt{n/a}}' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)"
             fi
             c=$(( c + 1 ))
         done

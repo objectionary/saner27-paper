@@ -24,13 +24,13 @@ ratio() {
     fi
     t=$(printf "%0.${digits}f" "${float}")
     if awk "BEGIN {exit !(${float} > 1.25)}"; then
-        tex=$(printf "\\\\textcolor{DarkRed}{%s}" "${t}")
+        tex=$(printf '\\textcolor{DarkRed}{%s}' "${t}")
     elif awk "BEGIN {exit !(${float} < 0.75)}"; then
-        tex=$(printf "\\\\textcolor{DarkGreen}{%s}" "${t}")
+        tex=$(printf '\\textcolor{DarkGreen}{%s}' "${t}")
     else
-        tex=$(printf "%s" "${t}")
+        tex=$(printf '%s' "${t}")
     fi
-    printf "\\\\texttt{%s}" "${tex}"
+    printf '%s' "${tex}"
 }
 
 # Takes array and returns its average.

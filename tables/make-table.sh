@@ -19,9 +19,9 @@ while [ "${more}" -gt 0 ]; do
 done
 
 (
-    printf '\\begin{tabularx}{\\linewidth}{X|lrr|lrr}\n'
+    printf '\\begin{tabularx}{\\linewidth}{X|l>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)}r|l>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)\\arraybackslash}r}\n'
     printf '\\toprule\n'
-    printf 'Vendor & JVM & Ratio & RSD & JVM & Ratio & RSD \\\\\n'
+    printf 'Vendor & JVM & {\\rmfamily Ratio} & {\\rmfamily RSD} & JVM & {\\rmfamily Ratio} & {\\rmfamily RSD} \\\\\n'
     printf '\\midrule\n'
     (
         while IFS= read -r d; do
@@ -41,7 +41,7 @@ done
             loop_new_rsd=$(cut -f7 -d',' "${d}")
             map_new=$(cut -f8 -d',' "${d}")
             map_new_rsd=$(cut -f9 -d',' "${d}")
-            printf '    %s & %s & %s & \\texttt{\\(\\pm\\)%0.2f\\%%} & %s & %s & \\texttt{\\(\\pm\\)%0.2f\\%%} \\\\ \n' \
+            printf '    %s & %s & %s & %0.2f\\%% & %s & %s & %0.2f\\%% \\\\ \n' \
                 "${jvm}" \
                 "${old_v}" \
                 "$(ratio "$(perl -E "say ${map_old} / ${loop_old}")")" "$(perl -E "say ${map_old_rsd} + ${loop_old_rsd}")" \

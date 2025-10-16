@@ -10,7 +10,7 @@ tex=$1
 source ../functions.sh
 
 (
-    printf '\\begin{tabularx}{\\linewidth}{X|rrrr|rrrr}\n'
+    printf '\\begin{tabularx}{\\linewidth}{X|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     printf '\\toprule\n'
     printf 'Benchmark'
     printf ' & \\multicolumn{4}{c|}{%s %s} ' "${JVM}" "${JVM_OLD}"
@@ -37,22 +37,22 @@ source ../functions.sh
         hopt2_rsd=$(echo "${ln}" | cut -f13 -d,)
         printf '  \\texttt{%s} ' "${bench}"
         if awk "BEGIN {exit !(${ms1} > 0.001)}"; then
-            printf '& %s & \\texttt{%0.2f\\%%} & %s & \\texttt{%0.2f\\%%}' \
+            printf '& %s & %0.2f\\%% & %s & %0.2f\\%%' \
                 "$(ratio "$(perl -E "say ${opt1} / ${ms1}")")" \
                 "$(perl -E "say (${opt1_rsd} + ${ms1_rsd})/2")" \
                 "$(ratio "$(perl -E "say ${hopt1} / ${ms1}")")" \
                 "$(perl -E "say (${hopt1_rsd} + ${ms1_rsd})/2")"
         else
-            printf '& \\multicolumn{4}{c|}{n/a} '
+            printf '& \\multicolumn{4}{c|}{\texttt{n/a}} '
         fi
         if awk "BEGIN {exit !(${ms2} > 0.001)}"; then
-            printf ' & %s & \\texttt{%0.2f\\%%} & %s & \\texttt{%0.2f\\%%}' \
+            printf ' & %s & %0.2f\\%% & %s & %0.2f\\%%' \
                 "$(ratio "$(perl -E "say ${opt2} / ${ms2}")")" \
                 "$(perl -E "say (${opt2_rsd} + ${ms2_rsd})/2")" \
                 "$(ratio "$(perl -E "say ${hopt2} / ${ms2}")")" \
                 "$(perl -E "say (${hopt2_rsd} + ${ms2_rsd})/2")"
         else
-            printf '& \\multicolumn{4}{c}{n/a}'
+            printf '& \\multicolumn{4}{c}{\texttt{n/a}}'
         fi
         printf '\\\\\n'
     done < join.csv
