@@ -31,22 +31,22 @@ done
                 continue
             fi
             jvm=$(grep "${j}" jvms.txt | cut -f1 -d' ')
-            before_v=$(grep "${j}" jvms.txt | cut -f3 -d' ')
-            after_v=$(grep "${j}" jvms.txt | cut -f4 -d' ')
-            loop_before=$(cut -f2 -d',' "${d}")
-            loop_before_rsd=$(cut -f3 -d',' "${d}")
-            map_before=$(cut -f4 -d',' "${d}")
-            map_before_rsd=$(cut -f5 -d',' "${d}")
-            loop_after=$(cut -f6 -d',' "${d}")
-            loop_after_rsd=$(cut -f7 -d',' "${d}")
-            map_after=$(cut -f8 -d',' "${d}")
-            map_after_rsd=$(cut -f9 -d',' "${d}")
+            old_v=$(grep "${j}" jvms.txt | cut -f3 -d' ')
+            new_v=$(grep "${j}" jvms.txt | cut -f4 -d' ')
+            loop_old=$(cut -f2 -d',' "${d}")
+            loop_old_rsd=$(cut -f3 -d',' "${d}")
+            map_old=$(cut -f4 -d',' "${d}")
+            map_old_rsd=$(cut -f5 -d',' "${d}")
+            loop_new=$(cut -f6 -d',' "${d}")
+            loop_new_rsd=$(cut -f7 -d',' "${d}")
+            map_new=$(cut -f8 -d',' "${d}")
+            map_new_rsd=$(cut -f9 -d',' "${d}")
             printf '    %s & %s & %s & \\texttt{\\(\\pm\\)%0.2f\\%%} & %s & %s & \\texttt{\\(\\pm\\)%0.2f\\%%} \\\\ \n' \
                 "${jvm}" \
-                "${before_v}" \
-                "$(ratio "$(perl -E "say ${map_before} / ${loop_before}")")" "$(perl -E "say ${map_before_rsd} + ${loop_before_rsd}")" \
-                "${after_v}" \
-                "$(ratio "$(perl -E "say ${map_after} / ${loop_after}")")" "$(perl -E "say ${map_after_rsd} + ${loop_after_rsd}")"
+                "${old_v}" \
+                "$(ratio "$(perl -E "say ${map_old} / ${loop_old}")")" "$(perl -E "say ${map_old_rsd} + ${loop_old_rsd}")" \
+                "${new_v}" \
+                "$(ratio "$(perl -E "say ${map_new} / ${loop_new}")")" "$(perl -E "say ${map_new_rsd} + ${loop_new_rsd}")"
         done <<< "${csvs}"
     ) | sort
     printf '\\bottomrule\n'

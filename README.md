@@ -40,7 +40,7 @@ You can provide the following variables via `-e`:
 * `WARMUPS=2` requests JMH to do two warming-up iterations
 (recommended: 10)
 
-You can just run `make ultimate` to use all recommended values.
+You can just run `make clean ultimate` to use all recommended values.
 
 > [!WARNING]
 > The entire build, if you use recommended numbers,

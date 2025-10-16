@@ -30,10 +30,11 @@ ITERATIONS=1
 # How many JMH warmup iterations:
 WARMUPS=1
 
-STAMP := .stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)
-RUNS := $(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 SUBDIRS := $(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
+
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)
+RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
 export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION
 

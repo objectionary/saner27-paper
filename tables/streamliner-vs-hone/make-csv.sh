@@ -35,11 +35,11 @@ done < <(find . -name "*+${v}.out")
         opt=()
         hopt=()
         bench=$(basename "${f}" | sed 's/.csv//g')
-        while IFS= read -r ln; do
-            readarray -t ms < <(echo "${ln}" | cut -f1 -d,)
-            readarray -t opt < <(echo "${ln}" | cut -f2 -d,)
-            readarray -t hopt < <(echo "${ln}" | cut -f3 -d,)
-        done < <(cat "${f}")
+        while IFS=',' read -r m o h; do
+            ms+=("${m}")
+            opt+=("${o}")
+            hopt+=("${h}")
+        done < "${f}"
         printf '%s,%f,%f,%f,%f,%f,%f\n' "${bench}" \
             "$(average "${ms[@]}")" "$(rsd "${ms[@]}")" \
             "$(average "${opt[@]}")" "$(rsd "${opt[@]}")" \

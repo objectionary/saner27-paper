@@ -27,43 +27,25 @@ export NUMBERS VENDORS
 
 all: table.tex
 
+.SILENT:
 table.tex: $(ADIFFS) ../by-jvms.defs ../make-table.sh
 	../make-table.sh "$@"
 	cat $@
 
-adiffs/%.csv: $(DIFFS) ../by-jvms.defs
+.SILENT:
+adiffs/%.csv: $(DIFFS) ../by-jvms.defs ../make-adiff.sh
 	../make-adiff.sh $@
+	echo "Assembled $@"
 
-diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs
-	n=$$(basename $@)
-	n=$${n%.*}
-	mkdir -p "$$(dirname "$@")"
-	printf "%s,%f,%f,%f,%f\n" \
-		$$(grep '.loop' "before/$${n}.csv" | cut -f5 -d ',') \
-		$$(grep '.map' "before/$${n}.csv" | cut -f5 -d ',') \
-		$$(grep '.loop' "after/$${n}.csv" | cut -f5 -d ',') \
-		$$(grep '.map' "after/$${n}.csv" | cut -f5 -d ',') \
-		> "$@"
+.SILENT:
+diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs ../make-diff.sh
+	../make-diff.sh $@
+	echo "Assembled $@"
 
-$(RESULTS): $(JAVAS) jvms.txt
-	j=$$(basename $@)
-	n=$${j%.*}
-	run=$$(echo "$${n}" | cut -f1 -d'+')
-	j=$$(echo "$${n}" | cut -f2 -d'+')
-	if [[ "$@" =~ before ]]; then
-		v=$$(grep "$${j}" jvms.txt | cut -f3 -d' ')
-	else
-		v=$$(grep "$${j}" jvms.txt | cut -f4 -d' ')
-	fi
-	source ../sdk-use.sh "$${v}-$${j}"
-	cp ../pom.xml pom.xml
-	cp ../Misc.java Misc.java
-	mvn --batch-mode --errors --quiet --fail-fast \
-		"-Diterations=$(ITERATIONS)" "-Dwarmups=$(WARMUPS)" \
-		clean package "-Djvm.version=$$(echo "$${v}" | cut -f1 -d'.')"
-	mkdir -p "$$(dirname "$@")"
-	cp target/results.csv "$@"
-	echo "Results saved to $@"
+.SILENT:
+$(RESULTS): $(JAVAS) jvms.txt ../make-result.sh
+	../make-result.sh $@
+	echo "Generated $@"
 
 clean:
 	mvn --quiet clean

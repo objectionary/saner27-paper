@@ -26,10 +26,12 @@ while IFS= read -r d; do
     if [ ! "${j}" == "${jj}" ]; then
         continue
     fi
-    readarray -t loop_before < <(cut -f1 -d',' "${d}")
-    readarray -t map_before < <(cut -f2 -d',' "${d}")
-    readarray -t loop_after < <(cut -f3 -d',' "${d}")
-    readarray -t map_after < <(cut -f4 -d',' "${d}")
+    while IFS=',' read -r lb mb la ma; do
+        loop_before+=("${lb}")
+        map_before+=("${mb}")
+        loop_after+=("${la}")
+        map_after+=("${ma}")
+    done < "${d}"
 done < <(find diffs/ -name '*.csv')
 
 printf "%s,%f,%f,%f,%f,%f,%f,%f,%f\n" \
