@@ -66,5 +66,5 @@ $(RESULTS): $(JAVAS) jvms.txt
 	echo "Results saved to $@"
 
 clean:
-	mvn clean
+	mvn --quiet clean
 	rm -rf before after diffs adiffs

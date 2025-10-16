@@ -41,5 +41,5 @@ out.csv: out/classes $(JAVAS) pom.xml
 	cp out/out.csv "$@"
 
 clean:
-	mvn clean
+	mvn --quiet clean
 	rm -f out.csv
