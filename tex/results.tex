@@ -139,7 +139,7 @@ The codebase contained 992k lines of Java code and 142k lines of Scala code (1.1
 Then, using their existing Gradle build configuration, we successfully compiled the codebase, making no modifications to it.
 Then, we ran all 31,799 unit tests, which took 120 minutes.
 To make the build more stable, we had to disable 13 flaky unit tests: they were failing sporadically.
-Then we injected our \hone{} plugin into their |build.gradle| file and ran the entire build again on the same machine.
+Then we injected our \hone{} plugin into their |build.gradle| file and ran the entire build again.
 Our optimization affected 15k binary |.class| files.
 This time the build took 165 minutes because of the extra time spent by \hone{} to modify the bytecode after compilation.
 All the tests passed; no other tests were disabled.
