@@ -22,6 +22,7 @@ mvn exec:java --quiet --update-snapshots -Dexec.mainClass=dk.casa.streamliner.as
 cp -R out/asm/. out/classes
 
 mvn package --update-snapshots -Dmaven.main.skip "-Dnumbers=${NUMBERS}" "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}" >/dev/null 2>&1
-cp out/out.csv "${csv}"
 
-echo "Generated $csv with numbers=${NUMBERS}, iterations=${ITERATIONS}, warmups=${WARMUPS}"
+mkdir -p "$(dirname "${csv}")"
+cp out/out.csv "${csv}"
+echo "Generated ${csv} with numbers=${NUMBERS}, iterations=${ITERATIONS}, warmups=${WARMUPS}"

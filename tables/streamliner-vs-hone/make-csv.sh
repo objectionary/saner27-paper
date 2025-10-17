@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 # SPDX-License-Identifier: MIT
 
-set -e -o pipefail
+set -ex -o pipefail
 
 csv=$1
 
@@ -23,8 +23,8 @@ while IFS= read -r f; do
     while IFS= read -r ln; do
         bench=$(echo "${ln}" | cut -f6 -d. | cut -f1 -d'"')
         ms=$(echo "${ln}" | cut -f5 -d,)
-        opt=$(grep "TestStreamOpt.${bench}\"" "${n}.out" | cut -f5 -d,)
-        hopt=$(grep "TestStreamOpt.${bench}\"" "${n}.hone" | cut -f5 -d,)
+        opt=$(grep "TestStreamOpt.${bench}\"" "outs/${n}.out" | cut -f5 -d,)
+        hopt=$(grep "TestStreamOpt.${bench}\"" "hones/${n}.hone" | cut -f5 -d,)
         printf '%s,%s,%s\n' "${ms}" "${opt}" "${hopt}" >> "benches/${v}/${bench}.csv"
     done < <(grep -v Benchmark "${f}" | grep -v TestStreamOpt)
 done < <(find . -name "*+${v}.out")
