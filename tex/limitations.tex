@@ -130,3 +130,15 @@ The |Stream| interface has 21 methods for eleven intermediate operations:
 (some are overloaded).
 Currently, we transform only |map()| and |filter()| (with their overloaded versions).
 We don't see why the method cannot be extended in future versions to transform all intermediate operations.
+
+\subsection{We Don't Profile Internals or Compare with JIT Fusion}
+
+A further limitation of our study is the lack of micro-level profiling.
+We did not collect runtime metrics such as allocation counts, instruction statistics, or JIT inlining traces that could clarify the exact source of the performance gains.
+While our benchmarks show consistent behavior, they do not reveal whether improvements come from fewer virtual calls, reduced allocations, or better inlining.
+In future work, we plan to use profiling tools to analyze the internal effects of our optimizations in modern JVMs and correlate them with
+\(\varphi\)-level transformations.
+
+Another limitation is the absence of direct comparison with JIT-level optimizations such as those in Graal or HotSpot’s stream intrinsics.
+Our results therefore cannot separate the effect of our bytecode rewriting from that of existing JIT optimizations.
+Future studies may benchmark our method alongside JIT-assisted fusion to measure the added value of AOT optimization and identify when both can complement each other.
