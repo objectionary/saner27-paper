@@ -20,14 +20,17 @@ export NUMBERS
 
 all: out.csv
 
+.SILENT:
 out/classes: $(JAVAS) pom.xml
 	mkdir -p src/main/java/paper
 	cp ../tables/Misc.java src/main/java/paper
 	mvn --quiet compile >/dev/null
 
+.SILENT:
 out.csv: out/classes $(JAVAS) pom.xml ./make-out.sh
 	./make-out.sh $@
 
+.SILENT:
 clean:
 	mvn --quiet clean
 	rm -f out.csv

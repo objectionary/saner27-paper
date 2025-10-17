@@ -6,6 +6,7 @@ set -e -o pipefail
 
 csv=$1
 
+n=$(basename "${csv}")
 n=${csv//.hone/}
 v=$(echo "${n}" | cut -f2 -d'+')
 
@@ -24,8 +25,8 @@ mvn --update-snapshots --batch-mode --errors --fail-fast clean package \
     "-Dhone.version=${HONE_VERSION}" \
     "-Djeo.version=${JEO_VERSION}" \
     "-Dnumbers=${NUMBERS}" "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}" >/dev/null 2>&1
-mkdir -p "$(dirname "$@")"
 
+mkdir -p "$(dirname "${csv}")"
 cp target/hone-results.csv "${csv}"
 
 echo "Created ${csv} with numbers=${NUMBERS}, iterations=${ITERATIONS}, warmups=${WARMUPS}"

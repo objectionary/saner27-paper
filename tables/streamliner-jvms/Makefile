@@ -17,7 +17,7 @@ WARMUPS=1
 NUMBERS=1
 
 VERSIONS := $(shell cat versions.txt)
-OUTS := $(foreach run,$(RUNS),$(foreach version,$(VERSIONS),$(run)+$(version).out))
+OUTS := $(foreach run,$(RUNS),$(foreach version,$(VERSIONS),outs/$(run)+$(version).out))
 CSVS := $(addsuffix .csv,$(VERSIONS))
 
 export SDK VERSIONS NUMBERS VENDORS ITERATIONS WARMUPS
@@ -29,19 +29,21 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 	cat $@
 
 .SILENT:
-%.csv: $(OUTS) Makefile ../functions.sh ./make-csv.sh
+$(CSVS): $(OUTS) Makefile ../functions.sh ./make-csv.sh
 	./make-csv.sh $@
 	echo "Generated CSV: $@"
 
 .SILENT:
-%.out: $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
-	n=$$(echo "$@" | sed 's/.out//g')
+$(OUTS): $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
+	n=$$(basename "$@" | sed 's/.out//g')
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
 	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean out.csv -e "JVM=$${v}-$(SDK)"
+	mkdir -p $$(dirname $@)
 	cp "$(STREAMLINER_DIR)/out.csv" $@
 
+.SILENT:
 clean:
 	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean
-	rm -f ./*.csv ./*.out ./*.hone
-	rm -rf target/ benches/
+	rm -f ./*.csv
+	rm -rf target/ benches/ outs/

@@ -47,6 +47,7 @@ diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs ../make-diff.sh
 $(RESULTS): $(JAVAS) jvms.txt ../make-result.sh
 	../make-result.sh $@
 
+.SILENT:
 clean:
 	mvn --quiet clean
 	rm -rf before after diffs adiffs

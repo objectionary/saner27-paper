@@ -5,6 +5,8 @@ ifeq ($(firstword $(MAKE_VERSION)),4.0)
   $(error You need GNU make 4.0 or higher, now it's $(MAKE_VERSION))
 endif
 
+MAKEFLAGS += --no-print-directory
+
 SHELL := $(shell env bash -c 'command -v bash')
 
 .ONESHELL:

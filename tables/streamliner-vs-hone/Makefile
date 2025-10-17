@@ -24,8 +24,8 @@ JVM_OLD := $(shell head -3 jvm.txt | tail -1 | xargs)
 JVM_NEW := $(shell head -4 jvm.txt | tail -1 | xargs)
 
 JVMS := $(JVM_OLD) $(JVM_NEW)
-OUTS := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).out))
-HONES := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),$(run)+$(jvm).hone))
+OUTS := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),outs/$(run)+$(jvm).out))
+HONES := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).hone))
 
 export JVM JVM_OLD JVM_NEW STREAMLINER_DIR JVM_SUFFIX HONE_VERSION JEO_VERSION PHINO_VERSION NUMBERS VENDORS ITERATIONS WARMUPS
 
@@ -56,5 +56,5 @@ $(HONES): %: Makefile ./make-hone.sh pom.xml
 
 clean:
 	$(MAKE) -C "$${STREAMLINER_DIR}" clean
-	rm -f ./*.csv ./*.out ./*.hone table.tex
-	rm -rf target/ benches/
+	rm -f ./*.csv table.tex
+	rm -rf target/ benches/ hones/ outs/
