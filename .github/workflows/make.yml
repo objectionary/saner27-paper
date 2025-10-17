@@ -61,7 +61,7 @@ jobs:
         with:
           candidate: java
           version: 23.0.2-zulu
-      - run: make paper.pdf -e REPEAT=2 -e VENDORS=2 -e NUMBERS=10 -e WARMUPS=2 -e ITERATIONS=5
+      - run: make paper.pdf REPEAT=2 VENDORS=2 NUMBERS=10 WARMUPS=2 ITERATIONS=5
       - run: |
           mkdir gh-pages
           cp paper.pdf gh-pages
