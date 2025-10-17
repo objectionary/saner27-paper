@@ -16,7 +16,7 @@ ITERATIONS=1
 WARMUPS=1
 JVM=8.0.462-zulu
 
-export NUMBERS
+export NUMBERS ITERATIONS WARMUPS JVM
 
 all: out.csv
 
