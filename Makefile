@@ -43,7 +43,7 @@ export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VE
 all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 
 ultimate:
-	$(MAKE) -e NUMBERS=100 -e VENDORS=10 -e ITERATIONS=10 -e WARMUPS=10 -e REPEAT=10
+	$(MAKE) NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
 
 arXiv.zip: paper.pdf arXiv.sh
 	./arXiv.sh

@@ -28,4 +28,4 @@ mkdir -p "$(dirname "$@")"
 
 cp target/hone-results.csv "${csv}"
 
-echo "Created ${csv} with iterations=${ITERATIONS}, warmups=${WARMUPS}"
+echo "Created ${csv} with numbers=${NUMBERS}, iterations=${ITERATIONS}, warmups=${WARMUPS}"

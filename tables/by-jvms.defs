@@ -15,8 +15,9 @@ NUMBERS=1
 ITERATIONS=1
 WARMUPS=1
 
-JAVAS=$(wildcard *.java)
-JVMS=$(shell cut -f2 -d' ' jvms.txt | head -$${VENDORS})
+JAVAS := $(wildcard *.java)
+
+JVMS=$(shell cut -f2 -d' ' jvms.txt | head -$(VENDORS))
 BEFORE=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),before/$(run)+$(jvm).csv))
 AFTER=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),after/$(run)+$(jvm).csv))
 RESULTS=$(BEFORE) $(AFTER)
