@@ -5,7 +5,7 @@ In this section, we answer the research questions using the data collected durin
 
 \subsection{RQ1: \texttt{mapMulti()} Worked Faster than \texttt{map()} + \texttt{filter()}}
 
-To answer \requ{1}, we used the same benchmark that was previously used by \citet{moller2020eliminating}, the authors of \streamliner{}.
+To answer \requ{1}, we used the same benchmark previously used by \citet{moller2020eliminating}, the authors of \streamliner{}.
 \Cref{fig:clash} shows its entire source code without modifications.
 
 \begin{figure*}
@@ -85,16 +85,14 @@ We considered a few other Java benchmarks, but they were not suitable for our ex
 \begin{itemize}
 \item The SPECjbb 2015\(^\text{\textregistered}\)
   didn't use the Stream API\footnote{\url{https://www.spec.org/jbb2015/}};
-\item The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}},
-  available in version 23.11 at the time of writing this paper,
+\item The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}}
+  (version 23.11 at the time of writing)
   didn't use the Stream API~\citep{blackburn2006dacapo};
 \item The Renaissance Benchmark Suite\footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
-  has a benchmark that covers the Stream API,
-  but its pipelines were no longer than two filtering or mapping operations.
+  has a benchmark covering the Stream API,
+  but its pipelines contain at most two filtering or mapping operations.
 \end{itemize}
-Moreover, using the benchmark previously used to test the performance gain of \streamliner{}
-  optimizations helps us draw more reasonable conclusions about the effect of our optimization
-  compared to \streamliner{}.
+Moreover, using the same benchmark as \streamliner{} helps us draw more reasonable conclusions about our optimization's relative effectiveness.
 
 We ran the benchmark on two different versions of Zulu JVM using the same software and hardware environment.
 In this experiment and all others we used
@@ -106,56 +104,51 @@ In this experiment and all others we used
   and \input{.env/ram.tex}~GiB of memory.
 
 \begin{table}
-\figcap{The optimization effect of \streamliner{} (the ``{\scshape Strm}'' column) compared with the effect of our method (the ``\hone{}'' column) when measured by two versions of Zulu JVM; each number is calculated by dividing the time taken by a given stream pipeline after optimization by the time the same pipeline took before optimization.}
+\figcap{Optimization effect of \streamliner{} (``{\scshape Strm}'' column) compared with our method (``\hone{}'' column) on two Zulu JVM versions. Each ratio divides optimized time by original time.}
 \input{tables/streamliner-vs-hone/table.tex}
 \label{tab:streamliner-vs-hone}
 \end{table}
 
-\Cref{tab:streamliner-vs-hone} demonstrates performance measurements that we collected with the help of JMH.
-The ``Benchmark'' column contains the name of the benchmark method.
-The ``{\scshape Strm}'' and ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
+\Cref{tab:streamliner-vs-hone} demonstrates performance measurements collected using JMH.
+The ``Benchmark'' column contains the benchmark method name.
+The ``{\scshape Strm}'' and ``\hone{}'' columns contain ratios of optimized time to original time.
 Numbers below \(1.0\) indicate a positive performance effect, while numbers above \(1.0\) indicate a negative effect.
 
-Three benchmarks didn't run faster, by the latest JVM version, after either our optimization or the optimization of \streamliner{}:
+On the latest JVM version, three benchmarks didn't run faster after either optimization:
   |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
-Two benchmarks ran faster after our optimization,
-  and they also ran similarly fast after the optimization of \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
-We observed zero performance gain after our optimization on two benchmarks: |allMatch| and |count|.
-At the same time, the optimization of \streamliner{} made them run faster.
-The reason is that our optimization method in its presented version
-  doesn't modify the |count()| and |allMatch()| terminal operations of the Stream API.
+Two benchmarks ran faster after our optimization and similarly fast after \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
+Two benchmarks showed zero performance gain after our optimization: |allMatch| and |count|.
+However, \streamliner{} made them run faster.
+Our optimization method doesn't modify the |count()| and |allMatch()| terminal operations.
 
-It is important to note that two benchmarks ran slower after the optimization of \streamliner{},
-  while our optimization didn't degrade their performance: |filterCount| and |filterMapCount|.
+Notably, two benchmarks ran slower after \streamliner{} optimization, while our optimization didn't degrade their performance: |filterCount| and |filterMapCount|.
 
 In summary, across all nine benchmarks, our optimization either preserved execution speed or produced 5x performance improvements, with no measurable cases of performance degradation.
 
 \subsection{RQ2: The Optimization Didn't Disrupt Existing Functionality}
 
 To answer \requ{2}, we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
-First, we made a fork of their GitHub repository |apache/kafka|, tag 4.0.0.
-The codebase contained 992k lines of Java code and 142k lines of Scala code (1.1M lines in total).
-Then, using their existing Gradle build configuration, we successfully compiled the codebase, making no modifications to it.
-Then, we ran all 31,799 unit tests, which took 120 minutes.
-To make the build more stable, we had to disable 13 flaky unit tests: they were failing sporadically.
-Then we injected our \hone{} plugin into their |build.gradle| file and ran the entire build again.
+First, we forked their GitHub repository |apache/kafka| at tag 4.0.0.
+The codebase contained 992k lines of Java code and 142k lines of Scala code (1.1M total).
+We successfully compiled the codebase using their existing Gradle configuration without modifications.
+We ran all 31,799 unit tests, which took 120 minutes.
+To stabilize the build, we disabled 13 flaky tests that failed sporadically.
+We then injected our \hone{} plugin into their |build.gradle| file and ran the build again.
 Our optimization affected 15k binary |.class| files.
-This time the build took 165 minutes because of the extra time spent by \hone{} to modify the bytecode after compilation.
+This time the build took 165 minutes due to the extra time \hone{} spent modifying bytecode after compilation.
 All the tests passed; no other tests were disabled.
 The source code of Kafka and the results of the build are in the GitHub repository:
   \anon{URL anonymized}{\url{https://github.com/objectionary/kafka}}.
 
 We also applied our optimization to three Java microservices used in the infrastructure of \anon{Anonymous Inc.}{Huawei Cloud}.
-Likewise, we didn't experience any disruption to their functionality.
-We didn't get any visible performance improvement either.
-The integration of \hone{} was as simple as adding a few lines
-  to the |pom.xml| file (Maven build configuration) or
-  to the |build.gradle| file (Gradle build configuration).
-Programmers were not required to modify their Java code in any way.
+Likewise, we experienced no disruption to their functionality.
+We observed no visible performance improvement either.
+Integration required only adding a few lines to the |pom.xml| file (Maven) or |build.gradle| file (Gradle).
+Programmers did not need to modify their Java code.
 The optimization of their |.class| files after compilation happened automatically as an extra step in the build pipeline.
 
 We also integrated \hone{} into its own release pipeline, since it is written in Java and automated by Maven.
-Until now, after more than fifty releases, we haven't experienced any disruption of its functionality.
+After more than fifty releases, we have experienced no disruption of its functionality.
 
 In summary, \hone{} optimization introduced no functional regressions.
 Every existing test in Apache Kafka and all examined microservices passed successfully after bytecode modification.
