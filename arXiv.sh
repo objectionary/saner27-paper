@@ -31,10 +31,10 @@ for p in ffcode href-ul eolang iexec; do
 done
 
 cd "${dir}" || exit 1
-pdflatex -interaction=errorstopmode -halt-on-error -shell-escape paper.tex
+pdflatex -interaction=batchmode -halt-on-error -shell-escape paper.tex
 bibtex paper
-pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
-pdflatex -interaction=errorstopmode -halt-on-error paper.tex > /dev/null
+pdflatex -interaction=batchmode -halt-on-error paper.tex > /dev/null
+pdflatex -interaction=batchmode -halt-on-error paper.tex > /dev/null
 rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc ./*.vtc
 
 rm -f "${dir}.zip"

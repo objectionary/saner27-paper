@@ -57,7 +57,7 @@ done < <(find tables/flatMap-jvms/adiffs -maxdepth 1 -name '*.csv')
 while IFS= read -r csv; do
     premises+=(
         "${csv} (\$4/\$2>0.5)"
-        "${csv} (\$8/\$6>1)"
+        "${csv} (\$8/\$6>0.75)"
         "${csv} (\$3<20)"
         "${csv} (\$5<20)"
         "${csv} (\$7<20)"

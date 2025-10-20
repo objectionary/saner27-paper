@@ -4,6 +4,7 @@ aload
 anonymized
 apache
 APIs
+autoboxing
 BCEL
 benchmarking
 BiConsumer
@@ -19,9 +20,13 @@ concat
 dacapo
 DaCapo
 Datalog
+declaratively
+decompilation
+disassembler
 Doop
 dropWhile
 dvipsnames
+encodings
 EOLANG
 filterCount
 filterMapCount
@@ -29,12 +34,15 @@ flatMap
 Graal
 GraalVM
 gradle
+Grimp
 HotSpot
 HotSpot's
 Huawei
 iload
 inlined
 inlining
+integrations
+intrinsics
 invokedynamic
 invokeinterface
 javac
@@ -43,6 +51,7 @@ JDKs
 Jimple
 JVMs
 kafka
+Krakatau
 LINQ
 LinqOptimizer
 MacBook
@@ -66,6 +75,8 @@ refinable
 rewritability
 rgbTerminals
 rulec
+scalable
+Shimple
 SPECjbb
 staticalization
 streamliner
@@ -80,6 +91,7 @@ TACAI
 takeWhile
 tatombox
 testability
+toolchains
 transpiler
 Trunnikov
 usenames
@@ -92,4 +104,3 @@ XML
 XSLT
 yegor
 Zakharov
-declaratively
