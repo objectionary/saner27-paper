@@ -11,14 +11,11 @@ All calls to the lambda expression then become virtual calls to that created ins
 Streams in Java can be slow due to their abstraction overhead~\citep{kiselyov2017,khatchadourian2020study}.
 Each |map()| and |filter()| operation creates a new stream with its own infrastructure.
 For a simple sum of five squares, the stream pipeline invokes the lambda function five times, plus additional overhead from stream machinery:
-
 \begin{ffcode}
 var NN = {1, 2, 3, 4, 5};
 var s = IntStream.of(NN).map((*@\highlight{x -> x * x}@*)).sum();
 \end{ffcode}
-
 This algorithm may be re-written as an imperative loop that doesn't use virtual calls:
-
 \begin{ffcode}
 var s = 0;
 for (i=0; i < NN.length; i++) { s += NN[i] * NN[i]; }
