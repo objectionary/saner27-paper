@@ -31,6 +31,7 @@ EOLANG
 filterCount
 filterMapCount
 flatMap
+generalizability
 Graal
 GraalVM
 gradle

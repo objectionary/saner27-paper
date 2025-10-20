@@ -3,6 +3,8 @@
 
 A few factors may threaten the validity of our results.
 
+\subsection{Internal Validity}
+
 First, both we and \citet{moller2020eliminating} used arrays of \input{.env/numbers.tex} million elements while testing \hone{} and \streamliner{}, respectively.
 The results may differ with arrays of different sizes.
 
@@ -16,6 +18,16 @@ Our optimization method may produce different effects with more complex benchmar
 Fourth, we compared the results of our optimization vs. the results of \streamliner{} using one JVM vendor, in \cref{tab:streamliner-vs-hone}.
 The comparison may yield different results if we use another JVM.
 
+\subsection{External Validity}
+
 Fifth, we applied our optimization method to the bytecode of Apache Kafka.
 Although this codebase contains nearly one million lines of code, we cannot guarantee that it covers all possible Stream API usage patterns.
 Applying our method to other Java codebases may yield different results, including potential disruption of functionality.
+
+Furthermore, the limited diversity of benchmarks and codebases restricts the generalizability of our findings to all Java projects or stream configurations.
+
+\subsection{Construct and Conclusion Validity}
+
+All experiments relied on JMH measurements and were executed on a single hardware configuration.
+Minor variations in timing precision or JIT behavior could affect micro-benchmark outcomes.
+Finally, while we observed consistent performance improvements or neutral effects, we cannot claim universal benefit across all JVM implementations or stream workloads.

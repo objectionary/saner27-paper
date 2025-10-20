@@ -12,8 +12,8 @@ We compared the effect of our optimization with that of \streamliner{}, an exist
 We used the same benchmark and the twenty-third version of Zulu JVM.
 Two benchmarks ran two times slower after the optimization of \streamliner{},
   while after our optimization, their performance didn't degrade.
-Moreover, we found that six benchmarks gained as much performance after our optimization as they did after the optimization of \streamliner{}.
-Our method wasn't able to optimize one benchmark, while \streamliner{} managed to improve its performance.
-It used the |allMatch()| terminal operations, which our method is not intended to optimize---we only optimize intermediate operations.
+Moreover, we found that two benchmarks gained as much performance after our optimization as they did after the optimization of \streamliner{}.
+Our method wasn't able to optimize two benchmarks, while \streamliner{} managed to improve their performance.
+They used |count()| and |allMatch()| terminal operations, which our method is not intended to optimize---we only optimize intermediate operations.
 
 We experimentally demonstrated that our optimization didn't disrupt the functionality of 31,799 unit tests in Apache Kafka.

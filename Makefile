@@ -104,22 +104,22 @@ create-fake-tables:
 	printf '%s\\endinput' "$(JEO_VERSION)" > $@
 	echo "JEO version: $$(cat $@)"
 
-.env/numbers.tex: Makefile
+.env/numbers.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	printf '%s\\endinput' "$$(numeral "$(NUMBERS)")" > $@
 	echo "Numbers: $$(cat $@)"
 
-.env/repeat.tex: Makefile
+.env/repeat.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	printf '%s\\endinput' "$$(numeral "$(REPEAT)")" > $@
 	echo "Repeat: $$(cat $@)"
 
-.env/iterations.tex: Makefile
+.env/iterations.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	printf '%s\\endinput' "$$(numeral "$(ITERATIONS)")" > $@
 	echo "Iterations: $$(cat $@)"
 
-.env/warmups.tex: Makefile
+.env/warmups.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	printf '%s\\endinput' "$$(numeral "$(WARMUPS)")" > $@
 	echo "Warmup iterations: $$(cat $@)"

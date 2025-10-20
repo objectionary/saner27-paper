@@ -116,20 +116,19 @@ The ``Benchmark'' column contains the name of the benchmark method.
 The ``{\scshape Strm}'' and ``\hone{}'' columns contain ratios between the time spent after optimization and the time spent before optimization.
 Numbers below \(1.0\) indicate a positive performance effect, while numbers above \(1.0\) indicate a negative effect.
 
-Three benchmarks don't run faster, by the latest JVM version, after either our optimization or the optimization of \streamliner{}:
+Three benchmarks didn't run faster, by the latest JVM version, after either our optimization or the optimization of \streamliner{}:
   |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
-Two benchmarks run faster after our optimization,
-  and they also run similarly fast after the optimization of \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
+Two benchmarks ran faster after our optimization,
+  and they also ran similarly fast after the optimization of \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
 We observed zero performance gain after our optimization on two benchmarks: |allMatch| and |count|.
-At the same time, the optimization of \streamliner{} makes one of them run at least 5x faster.
+At the same time, the optimization of \streamliner{} made them run faster.
 The reason is that our optimization method in its presented version
-  doesn't modify the |allMatch()| operation of the Stream API.
-The |count| benchmark was not optimized by either our method or \streamliner{} because the implementation of the |count()| method in modern JVMs is as simple as \(O(1)\)---no room for optimization is left.
+  doesn't modify the |count()| and |allMatch()| terminal operations of the Stream API.
 
-It is important to note that two benchmarks run slower after the optimization of \streamliner{},
-  while our optimization doesn't degrade their performance: |filterCount| and |filterMapCount|.
+It is important to note that two benchmarks ran slower after the optimization of \streamliner{},
+  while our optimization didn't degrade their performance: |filterCount| and |filterMapCount|.
 
-In summary, across all nine benchmarks, the optimization either preserved execution speed or produced 5x performance improvements, with no measurable cases of performance degradation.
+In summary, across all nine benchmarks, our optimization either preserved execution speed or produced 5x performance improvements, with no measurable cases of performance degradation.
 
 \subsection{RQ2: The Optimization Didn't Disrupt Existing Functionality}
 
