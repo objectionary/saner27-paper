@@ -47,7 +47,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 ultimate:
 	$(MAKE) NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
 
-arXiv.zip: paper.pdf arXiv.sh
+arXiv.zip: paper.pdf arXiv.sh eloquence
 	./arXiv.sh
 
 zenodo.zip: arXiv.zip zenodo.sh

@@ -94,7 +94,7 @@ The final pragma would have as many parameters as all merged pragmas combined.
 
 The second problem is how bytecode passes captured variables to closures.
 \Cref{fig:closure-right} shows the |ILOAD| instruction placing |z| on the stack.
-This happens between |invokedynamic|+|invokeinterface| pairs.
+This happens between |invokedynamic| and |invokeinterface| pairs.
 The |invokedynamic| pops the value and encapsulates it into the closure object.
 The object then passes the value to the static method implementing the closure's functionality.
 
@@ -135,7 +135,7 @@ Future versions could extend the method to transform all intermediate operations
 A further limitation is the lack of micro-level profiling.
 We did not collect runtime metrics such as allocation counts or JIT inlining traces that could clarify the source of performance gains.
 While our benchmarks show consistent behavior, they do not reveal whether improvements come from fewer virtual calls, reduced allocations, or better inlining.
-Future work will use profiling tools to analyze optimization effects in modern JVMs and correlate them with \(\varphi\)-level transformations.
+Future work may use profiling tools to analyze optimization effects in modern JVMs and correlate them with \(\varphi\)-level transformations.
 
 Another limitation is the absence of comparison with JIT-level optimizations such as Graal or HotSpot's stream intrinsics.
 Our results cannot separate bytecode rewriting effects from existing JIT optimizations.

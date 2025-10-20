@@ -1,19 +1,18 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Stream unrolling, a replacement of stream pipelines with imperative loop-based alternatives, is a powerful technique.
-However, its intrusiveness limits its applicability.
+Stream unrolling replaces stream pipelines with imperative loops.
+This powerful technique is limited by its intrusiveness.
 In modern JVMs, stream fusion via |mapMulti()| may provide comparable performance benefits while being less intrusive.
 
-Our method differs fundamentally from existing stream fusion techniques by introducing a structured formal calculus to represent bytecode semantics.
-Rather than fusing streams via source-level rewrites or bytecode pattern matching, we map bytecode to well-defined structures, apply algebraic rewriting rules to perform fusion, and regenerate optimized bytecode.
+Our method differs from existing stream fusion techniques by introducing a formal calculus for bytecode semantics.
+Rather than fusing streams via source-level rewrites or pattern matching, we map bytecode to well-defined structures, apply algebraic rewriting rules, and regenerate optimized bytecode.
 
-We compared the effect of our optimization with that of \streamliner{}, an existing stream unrolling tool previously published by \citet{moller2020eliminating}.
+We compared our optimization with \streamliner{}, an existing stream unrolling tool by \citet{moller2020eliminating}.
 We used the same benchmark and the twenty-third version of Zulu JVM.
-Two benchmarks ran two times slower after the optimization of \streamliner{},
-  while after our optimization, their performance didn't degrade.
-Moreover, we found that two benchmarks gained as much performance after our optimization as they did after the optimization of \streamliner{}.
-Our method wasn't able to optimize two benchmarks, while \streamliner{} managed to improve their performance.
-They used |count()| and |allMatch()| terminal operations, which our method is not intended to optimize---we only optimize intermediate operations.
+Two benchmarks ran twice as slow after \streamliner{} optimization, while our optimization did not degrade their performance.
+Moreover, two benchmarks gained as much performance from our optimization as from \streamliner{}.
+Our method could not optimize two benchmarks, while \streamliner{} improved their performance.
+These benchmarks used |count()| and |allMatch()| terminal operations, which our method is not intended to optimize.
 
-We experimentally demonstrated that our optimization didn't disrupt the functionality of 31,799 unit tests in Apache Kafka.
+We demonstrated that our optimization did not disrupt the functionality of 31,799 unit tests in Apache Kafka.
