@@ -422,7 +422,7 @@ int foo();
 \end{subfigure}
 \twofigcaps
   {file}
-  {Java compiler refuses to compile this code, failing with an error ``incompatible types: String cannot be converted to File.''}
+  {Java compiler refuses to compile this code, failing with an error \enquote{incompatible types: String cannot be converted to File.}}
   {The bytecode does the same, assigning |String| to the |f| variable earlier declared as |File|.}
   {Java compiler respects types and doesn't allow assigning objects of different classes to the same variable.
   However, the bytecode can do this and the JVM executes the bytecode without errors.}
