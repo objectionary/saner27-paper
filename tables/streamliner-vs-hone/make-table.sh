@@ -36,7 +36,7 @@ source ../functions.sh
         hopt2=$(echo "${ln}" | cut -f12 -d,)
         hopt2_rsd=$(echo "${ln}" | cut -f13 -d,)
         printf '  \\texttt{%s} ' "${bench}"
-        if awk "BEGIN {exit !(${ms1} > 0.0001)}"; then
+        if awk "BEGIN {exit !(${ms1} > 0)}"; then
             printf '& %s & %0.2f\\%% & %s & %0.2f\\%%' \
                 "$(ratio "$(perl -E "say ${opt1} / ${ms1}")")" \
                 "$(perl -E "say (${opt1_rsd} + ${ms1_rsd})/2")" \
@@ -45,7 +45,7 @@ source ../functions.sh
         else
             printf '& \\multicolumn{4}{c|}{\\texttt{n/a}} '
         fi
-        if awk "BEGIN {exit !(${ms2} > 0.0001)}"; then
+        if awk "BEGIN {exit !(${ms2} > 0)}"; then
             printf ' & %s & %0.2f\\%% & %s & %0.2f\\%%' \
                 "$(ratio "$(perl -E "say ${opt2} / ${ms2}")")" \
                 "$(perl -E "say (${opt2_rsd} + ${ms2_rsd})/2")" \
