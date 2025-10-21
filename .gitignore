@@ -19,6 +19,7 @@
 .eloquence/
 .env/
 .idea/
+.image.txt
 .stamp*
 .zenodo/
 _eolang/

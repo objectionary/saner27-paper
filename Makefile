@@ -40,21 +40,29 @@ RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
 export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION
 
-.PHONY: all env clean test create-fake-tables texqc ultimate image
+.PHONY: all env clean test create-fake-tables texqc ultimate docker push
 
 all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 
 ultimate:
 	$(MAKE) NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
 
-docker: image
-	docker run --rm -v $$(pwd):/hn -e REPEAT=$(REPEAT) -e NUMBERS=$(NUMBERS) -e VENDORS=$(VENDORS) -e ITERATIONS=$(ITERATIONS) -e WARMUPS=$(WARMUPS) yegor256/hone-paper
+docker: .image.txt
+	img=$$(cat $<)
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS)
 
-Dockerfile: docker/generate-dockerfile.sh
+Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template
 	./docker/generate-dockerfile.sh $@
 
-image: Dockerfile
-	docker build -t yegor256/hone-paper .
+.image.txt: Dockerfile
+	docker pull yegor256/hone-paper
+	docker buildx build --progress=plain -t hone-paper --platform linux/x86_64 "$$(pwd)"
+	docker buildx build --progress=plain -t hone-paper --platform linux/x86_64 -q "$$(pwd)" > "$@"
+
+push: .image.txt
+	img=$$(cat $<)
+	docker image tag "$${img}" yegor256/hone-paper
+	docker image push yegor256/hone-paper
 
 arXiv.zip: paper.pdf arXiv.sh eloquence
 	./arXiv.sh
