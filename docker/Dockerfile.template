@@ -8,6 +8,9 @@ WORKDIR /hn
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
+COPY DEPENDS.txt .
+RUN /usr/bin/update-depends.sh DEPENDS.txt
+
 COPY tables tables
 RUN curl -s "https://get.sdkman.io" | bash
 
@@ -25,9 +28,6 @@ RUN echo "export M2_HOME=/usr/local/apache-maven/apache-maven-${MAVEN_VERSION}" 
   && tar xzvf "/usr/local/apache-maven/apache-maven-${MAVEN_VERSION}-bin.tar.gz" -C /usr/local/apache-maven/ \
   && update-alternatives --install /usr/bin/mvn mvn "${M2_HOME}/bin/mvn" 1 \
   && update-alternatives --config mvn
-
-COPY DEPENDS.txt .
-RUN /usr/bin/update-depends.sh DEPENDS.txt
 
 COPY . .
 

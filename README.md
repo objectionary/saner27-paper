@@ -70,20 +70,10 @@ You need either Ubuntu or macOS.
 
 Of course, you can run all experiments and then render the paper using Docker.
 However, be aware that the accuracy of benchmarks may suffer.
-
-First, build the image
-(takes some time,
-because it has to install many Java versions from different vendors):
+Just run it like this:
 
 ```bash
-make build
-```
-
-Then, run the experiments and generate the paper
-(this also takes some time):
-
-```bash
-docker run --rm -v $(pwd):/hn -e REPEAT=1 -e NUMBERS=5 hone-paper
+make docker NUMBERS=5
 ```
 
 When finished, you should have `paper.pdf` built, in your current directory.
