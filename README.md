@@ -76,7 +76,7 @@ First, build the image
 because it has to install many Java versions from different vendors):
 
 ```bash
-docker build -t hone-paper .
+make build
 ```
 
 Then, run the experiments and generate the paper

@@ -10,7 +10,9 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 COPY tables tables
 RUN curl -s "https://get.sdkman.io" | bash
-RUN tables/install-all-javas.sh
+
+{{ runs }}
+
 ENV JAVA_HOME=/root/.sdkman/candidates/java/current
 ENV PATH=${JAVA_HOME}/bin:${PATH}
 

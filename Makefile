@@ -40,12 +40,18 @@ RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
 export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION
 
-.PHONY: all env clean test create-fake-tables texqc
+.PHONY: all env clean test create-fake-tables texqc build ultimate
 
 all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 
 ultimate:
 	$(MAKE) NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
+
+Dockerfile: docker/generate-dockerfile.sh
+	./docker/generate-dockerfile.sh $@
+
+build: Dockerfile
+	docker build -t hone-paper .
 
 arXiv.zip: paper.pdf arXiv.sh eloquence
 	./arXiv.sh
