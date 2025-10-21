@@ -4,6 +4,22 @@
 
 set -e -o pipefail
 
+must=(
+    tables/moller-jvms/adiffs
+    tables/streamliner-jvms
+    tables/megamorphic-jvms/adiffs
+    tables/mapMulti-jvms/adiffs
+    tables/flatMap-jvms/adiffs
+    tables/streamliner-vs-hone/old.csv
+    tables/streamliner-vs-hone/new.csv
+)
+for f in "${must[@]}"; do
+    if [ ! -e "${f}" ]; then
+        echo "The file is absent: ${f}"
+        exit 1
+    fi
+done
+
 while IFS= read -r csv; do
     premises+=(
         "${csv} (\$4/\$2>\$8/\$6)"

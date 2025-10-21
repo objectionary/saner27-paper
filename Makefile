@@ -73,7 +73,7 @@ paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex
 	latexmk -pdf paper
 	source ./tables/sdk-use.sh 24.0.2-zulu
 
-premises: $(TABLES) premises.sh Makefile
+premises: $(TABLES) premises.sh Makefile paper.pdf
 	./premises.sh
 
 texqc: paper.pdf Makefile
@@ -81,49 +81,67 @@ texqc: paper.pdf Makefile
 
 .SILENT:
 %/table.tex: %/Makefile $(SCRIPTS) Makefile $(STAMP)
-	$(MAKE) -e -C "$$(dirname $<)" table.tex
+	printf "\n\nMaking TeX table: $@\n"
+	$(MAKE) -e -C "$$(dirname $@)" table.tex
 
 create-fake-tables:
 	for t in $(TABLES); do
 		echo "\tbd{table skipped}" > "$${t}"
 	done
 
+.SILENT:
 .env/mistake.tex: Makefile ./tables/count-mistake.sh $(TABLES)
+	mkdir -p "$$(dirname "$@")"
 	./tables/count-mistake.sh $@
 	echo "Mistake: $$(cat $@)"
 
+.SILENT:
 .env/hone-version.tex: Makefile
+	mkdir -p "$$(dirname "$@")"
 	printf '%s\\endinput' "$(HONE_VERSION)" > $@
 	echo "HONE version: $$(cat $@)"
 
+.SILENT:
 .env/phino-version.tex: Makefile
+	mkdir -p "$$(dirname "$@")"
 	printf '%s\\endinput' "$(PHINO_VERSION)" > $@
 	echo "PHINO version: $$(cat $@)"
 
+.SILENT:
 .env/jeo-version.tex: Makefile
+	mkdir -p "$$(dirname "$@")"
 	printf '%s\\endinput' "$(JEO_VERSION)" > $@
 	echo "JEO version: $$(cat $@)"
 
+.SILENT:
 .env/numbers.tex: Makefile $(STAMP)
 	source tables/functions.sh
+	mkdir -p "$$(dirname "$@")"
 	printf '%s\\endinput' "$$(numeral "$(NUMBERS)")" > $@
 	echo "Numbers: $$(cat $@)"
 
+.SILENT:
 .env/repeat.tex: Makefile $(STAMP)
 	source tables/functions.sh
+	mkdir -p "$$(dirname "$@")"
 	printf '%s\\endinput' "$$(numeral "$(REPEAT)")" > $@
 	echo "Repeat: $$(cat $@)"
 
+.SILENT:
 .env/iterations.tex: Makefile $(STAMP)
 	source tables/functions.sh
+	mkdir -p "$$(dirname "$@")"
 	printf '%s\\endinput' "$$(numeral "$(ITERATIONS)")" > $@
 	echo "Iterations: $$(cat $@)"
 
+.SILENT:
 .env/warmups.tex: Makefile $(STAMP)
 	source tables/functions.sh
+	mkdir -p "$$(dirname "$@")"
 	printf '%s\\endinput' "$$(numeral "$(WARMUPS)")" > $@
 	echo "Warmup iterations: $$(cat $@)"
 
+.SILENT:
 .env/os.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
@@ -147,6 +165,7 @@ create-fake-tables:
 	) > $@
 	echo "OS: $$(cat $@)"
 
+.SILENT:
 .env/cores.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
@@ -162,6 +181,7 @@ create-fake-tables:
 	) > $@
 	echo "Cores: $$(cat $@)"
 
+.SILENT:
 .env/ram.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
@@ -177,6 +197,7 @@ create-fake-tables:
 	) > $@
 	echo "RAM: $$(cat $@)"
 
+.SILENT:
 .env/ghz.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
