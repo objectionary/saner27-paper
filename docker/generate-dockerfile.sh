@@ -18,7 +18,7 @@ mapfile -t jvms < <(printf '%s\n' "${jvms[@]}" | sort | uniq)
 
 runs=''
 for jvm in "${jvms[@]}"; do
-    runs=$(printf '%s\n%s' "${runs}" "RUN source \${HOME}/.sdkman/bin/sdkman-init.sh && echo Y | sdk install java ${jvm}")
+    runs=$(printf '%s\n%s' "${runs}" "RUN source /root/.sdkman/bin/sdkman-init.sh && echo Y | sdk install java ${jvm}")
 done
 
 export runs

@@ -48,13 +48,13 @@ ultimate:
 	$(MAKE) NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
 
 docker: image
-	docker run --rm -v $$(pwd):/hn -e REPEAT=$(REPEAT) -e NUMBERS=$(NUMBERS) -e VENDORS=$(VENDORS) -e ITERATIONS=$(ITERATIONS) -e WARMUPS=$(WARMUPS) hone-paper
+	docker run --rm -v $$(pwd):/hn -e REPEAT=$(REPEAT) -e NUMBERS=$(NUMBERS) -e VENDORS=$(VENDORS) -e ITERATIONS=$(ITERATIONS) -e WARMUPS=$(WARMUPS) yegor256/hone-paper
 
 Dockerfile: docker/generate-dockerfile.sh
 	./docker/generate-dockerfile.sh $@
 
 image: Dockerfile
-	docker build -t hone-paper .
+	docker build -t yegor256/hone-paper .
 
 arXiv.zip: paper.pdf arXiv.sh eloquence
 	./arXiv.sh
