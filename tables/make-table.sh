@@ -19,7 +19,7 @@ while [ "${more}" -gt 0 ]; do
 done
 
 (
-    printf '\\begin{tabularx}{\\linewidth}{X|l>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)}r|l>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)\\arraybackslash}r}\n'
+    printf '\\begin{tabularx}{\\linewidth}{X|l>{\\ttfamily}r>{\\ttfamily}r|l>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     printf '\\toprule\n'
     printf 'Vendor & JVM & {\\rmfamily Ratio} & {\\rmfamily RSD} & JVM & {\\rmfamily Ratio} & {\\rmfamily RSD} \\\\\n'
     printf '\\midrule\n'

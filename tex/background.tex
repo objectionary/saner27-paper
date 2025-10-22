@@ -211,6 +211,7 @@ Since Java~16, the Stream API has been extended with the |mapMulti()| method, in
 In Java~15 and earlier, it was possible to use |flatMap| for the same purpose.
 However, it performed an order of magnitude slower.
 \cref{tab:flatMap-jvms} shows that the performance gap is larger in the latest JVM versions.
+The only exception is GraalVM, where both operations demonstrate similar performance.
 
 \begin{figure*}
 \settwocapwidths{0.47}

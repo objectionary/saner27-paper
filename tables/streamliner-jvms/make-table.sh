@@ -10,14 +10,18 @@ tex=$1
 source ../functions.sh
 
 (
-    printf '\\begin{tabularx}{\\linewidth}{X|>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)}r|>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)}r|>{\\ttfamily}r>{\\ttfamily\\(\\pm\\)\\arraybackslash}r}\n'
+    printf '\\begin{tabularx}{\\linewidth}{X|>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     printf '\\toprule\n'
-    printf 'Benchmark '
+    printf 'Benchmark'
     c=0
     columns=$(grep -o ' ' <<< "${VERSIONS}" | wc -l)
     for version in ${VERSIONS}; do
         printf ' & \\multicolumn{2}{c%s}{%s %s} ' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)" "${SDK}" "${version}"
         c=$(( c + 1 ))
+    done
+    printf '\\\\\n'
+    for version in ${VERSIONS}; do
+        printf ' & {\\rmfamily Ratio} & {\\rmfamily RSD}'
     done
     printf '\\\\\n'
     printf '\\midrule\n'
