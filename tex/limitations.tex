@@ -116,6 +116,17 @@ To our rewriting rules, the two pragmas don't look like two consecutive stream o
 Future versions may remove this limitation.
 The rewriting rule can be improved to capture preceding |ILOAD| and |ALOAD| instructions and remember their semantics.
 
+\subsection{We Don't Fuse Function Objects}
+
+For reasons similar to those explaining why we don't fuse closures, we don't fuse operations that use functional objects instead of lambda expressions, for example:
+\begin{ffcode}
+IntStream.of(NN).map(x -> x + 1).map(new Square()).sum();
+\end{ffcode}
+Here, we assume that the |Square| class implements the |IntUnaryOperator| functional interface.
+Unlike operations using lambda expressions, the second mapping operation is not compiled into |invokedynamic|.
+Instead, it is compiled into |new|, |dup|, |aload|, and |invokespecial| instructions.
+In future versions we plan to transform this chain of instructions into a new pragma that is bi-mapped to \pragma{distill}.
+
 \subsection{We Don't Fuse Other Intermediate Operations}
 
 The |Stream| interface in Java~23 has 40 non-static methods.
@@ -127,7 +138,7 @@ The |Stream| interface has 21 methods for eleven intermediate operations:
 |dropWhile()|, |filter()|, |flatMap()|, |gather()|, |limit()|, |map()|, |mapMulti()|, |peek()|, |skip()|, |sorted()|, and |takeWhile()|
 (some are overloaded).
 Currently, we transform only |map()| and |filter()| with their overloaded versions.
-Future versions could extend the method to transform all intermediate operations.
+In future versions we plan to extend the method to transform all intermediate operations.
 
 \subsection{We Don't Profile Internals or Compare with JIT Fusion}
 
