@@ -56,8 +56,8 @@ Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template
 
 .image.txt: Dockerfile
 	docker pull yegor256/hone-paper
-	docker buildx build --progress=plain -t hone-paper --platform linux/x86_64 "$$(pwd)"
-	docker buildx build --progress=plain -t hone-paper --platform linux/x86_64 -q "$$(pwd)" > "$@"
+	docker buildx build --progress=plain -t hone-paper --platform linux/x86_64 --load "$$(pwd)"
+	docker buildx build -t hone-paper --platform linux/x86_64 -q "$$(pwd)" > "$@"
 
 push: .image.txt
 	img=$$(cat $<)

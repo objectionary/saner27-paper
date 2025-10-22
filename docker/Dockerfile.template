@@ -5,15 +5,17 @@ FROM yegor256/latex
 
 WORKDIR /hn
 
-# Prevent interactive prompts during package installation
+# Prevent interactive prompts during package installation:
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Install LaTeX dependencies:
 COPY DEPENDS.txt .
 RUN /usr/bin/update-depends.sh DEPENDS.txt
 
-COPY tables tables
+# Install SdkMan:
 RUN curl -s "https://get.sdkman.io" | bash
 
+# Install Maven:
 ENV MAVEN_VERSION=3.9.9
 ENV M2_HOME=/usr/local/apache-maven/apache-maven-${MAVEN_VERSION}
 RUN echo "export M2_HOME=/usr/local/apache-maven/apache-maven-${MAVEN_VERSION}" >> "${HOME}/.profile" \
@@ -24,11 +26,14 @@ RUN echo "export M2_HOME=/usr/local/apache-maven/apache-maven-${MAVEN_VERSION}" 
   && update-alternatives --install /usr/bin/mvn mvn "${M2_HOME}/bin/mvn" 1 \
   && update-alternatives --config mvn
 
+# Install all Java versions (this placeholder is replaced by RUN commands, in the generate-dockerfile.sh script):
 {{ runs }}
 
+# This configuration should go after all Java installations (don't know why):
 ENV JAVA_HOME=/root/.sdkman/candidates/java/current
 ENV PATH=${JAVA_HOME}/bin:${PATH}
 
+# Install Phino:
 RUN apt-get update \
   && apt-get --yes install libxml2-utils libc6 \
   && wget -q -O /usr/bin/phino http://phino.objectionary.com/releases/ubuntu-24.04/phino-latest \
@@ -37,6 +42,7 @@ RUN apt-get update \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
+COPY tables tables
 COPY tikz tikz
 COPY tex tex
 COPY streamliner streamliner
