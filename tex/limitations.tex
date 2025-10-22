@@ -38,9 +38,8 @@ public class Foo {
 It uses the stream pipeline just to calculate the number |2|.
 Its real purpose is to make the compiler generate a supplementary static method for the lambda expression.
 Our optimization then changes the bytecode structure by introducing another static method.
-
 The code breaks after \hone{} optimizes it.
-Fortunately, runtime bytecode analysis is neither good practice nor popular.
+Fortunately, such a runtime bytecode analysis is neither good practice nor popular.
 
 \subsection{We Don't Fuse Closures}
 
