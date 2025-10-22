@@ -56,5 +56,5 @@ $(HONES): %: Makefile ./make-hone.sh pom.xml
 
 clean:
 	$(MAKE) -C "$${STREAMLINER_DIR}" clean
-	rm -f ./*.csv table.tex
+	rm -f ./*.csv ./table.tex
 	rm -rf target/ benches/ hones/ outs/

@@ -23,7 +23,7 @@ PHINO_VERSION=0.0.43
 
 # How many million items to keep in test arrays:
 NUMBERS=1
-# How many times to repeat the tests:
+# How many times to repeat the tests (to show RSD):
 REPEAT=1
 # How many JVMs to test:
 VENDORS=1

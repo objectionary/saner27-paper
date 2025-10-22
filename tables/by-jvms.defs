@@ -51,3 +51,4 @@ $(RESULTS): $(JAVAS) jvms.txt ../make-result.sh
 clean:
 	mvn --quiet clean
 	rm -rf before after diffs adiffs
+	rm -rf table.tex
