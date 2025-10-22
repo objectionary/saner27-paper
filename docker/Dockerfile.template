@@ -35,8 +35,8 @@ ENV PATH=${JAVA_HOME}/bin:${PATH}
 
 # Install Phino:
 RUN apt-get update \
-  && apt-get --yes install libxml2-utils libc6 \
-  && wget -q -O /usr/bin/phino http://phino.objectionary.com/releases/ubuntu-24.04/phino-latest \
+  && apt-get --yes install libxml2-utils \
+  && wget -q -O /usr/bin/phino http://phino.objectionary.com/releases/ubuntu-22.04/phino-0.0.0.45 \
   && chmod +x /usr/bin/phino \
   && phino --version \
   && apt-get clean \
