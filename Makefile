@@ -45,7 +45,7 @@ export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VE
 all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 
 ultimate:
-	$(MAKE) NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
 
 docker: .image.txt
 	img=$$(cat $<)
