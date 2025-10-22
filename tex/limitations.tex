@@ -3,6 +3,8 @@
 
 Our method has limitations, some of which may be reduced in future versions.
 
+\subsection{JDK 16, Stream API, and Performance}
+
 We can only optimize bytecode intended for execution with JDK~16 or newer.
 In older versions, the |Stream| interface doesn't have the |mapMulti()| method.
 The code won't work after our optimizations if it's executed by JVM~15 or older.
