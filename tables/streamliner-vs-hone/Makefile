@@ -22,10 +22,10 @@ JVM := $(shell head -1 jvm.txt | xargs)
 JVM_SUFFIX := $(shell head -2 jvm.txt | tail -1 | xargs)
 JVM_OLD := $(shell head -3 jvm.txt | tail -1 | xargs)
 JVM_NEW := $(shell head -4 jvm.txt | tail -1 | xargs)
-
 JVMS := $(JVM_OLD) $(JVM_NEW)
-OUTS := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),outs/$(run)+$(jvm).out))
-HONES := $(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).hone))
+
+OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),outs/$(run)+$(jvm).out))
+HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).hone))
 
 export JVM JVM_OLD JVM_NEW STREAMLINER_DIR JVM_SUFFIX HONE_VERSION JEO_VERSION PHINO_VERSION NUMBERS VENDORS ITERATIONS WARMUPS
 

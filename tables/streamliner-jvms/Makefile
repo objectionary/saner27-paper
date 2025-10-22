@@ -17,8 +17,9 @@ WARMUPS=1
 NUMBERS=1
 
 VERSIONS := $(shell cat versions.txt)
-OUTS := $(foreach run,$(RUNS),$(foreach version,$(VERSIONS),outs/$(run)+$(version).out))
 CSVS := $(addsuffix .csv,$(VERSIONS))
+
+OUTS=$(foreach run,$(RUNS),$(foreach version,$(VERSIONS),outs/$(run)+$(version).out))
 
 export SDK VERSIONS NUMBERS VENDORS ITERATIONS WARMUPS
 
