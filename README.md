@@ -18,6 +18,15 @@ Experiments on nine benchmarks introduced by [Biboudis et al.] and
 All tools, benchmarks, and data in this repository
   reproduce the results reported in the paper.
 
+The study uses the following open source tools:
+
+* [Streamliner] to unroll stream pipelines into loops
+* [hone-maven-plugin] to fuse stream operations using [φ-calculus] rewriting
+rules
+* [Phino] to rewrite [φ-calculus] expressions
+* [jeo-maven-plugin] to covert bytecode to [φ-calculus] and backward
+* [JMH] to benchmark
+
 Auto-generated PDF is here: [paper.pdf] (built by the [CI workflow]).
 
 In order to reproduce the experiments and then compile the paper,
@@ -110,3 +119,7 @@ some other files irrelevant for our experiment.
 [Biboudis et al.]: https://arxiv.org/abs/1406.6631
 [Møller et al.]: https://dl.acm.org/doi/abs/10.1145/3428236
 [CI workflow]: https://github.com/objectionary/hone-paper/actions/workflows/make.yml
+[hone-maven-plugin]: https://github.com/objectionary/hone-maven-plugin
+[jeo-maven-plugin]: https://github.com/objectionary/jeo-maven-plugin
+[Phino]: https://github.com/objectionary/phino
+[JMH]: https://github.com/openjdk/jmh
