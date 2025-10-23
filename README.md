@@ -24,10 +24,10 @@ In order to reproduce the experiments and then compile the paper,
   you need to run:
 
 ```bash
-make -e REPEAT=2 -e NUMBERS=15
+make REPEAT=2 NUMBERS=15
 ```
 
-You can provide the following variables via `-e`:
+You can provide the following variables:
 
 * `REPEAT=5` requests five repetitive test runs
 (recommended: 10)
@@ -40,13 +40,13 @@ You can provide the following variables via `-e`:
 * `WARMUPS=2` requests JMH to do two warming-up iterations
 (recommended: 10)
 
+By default, all these parameters are set to their minimums.
+
 You can just run `make clean ultimate` to use all recommended values.
 
 > [!WARNING]
 > The entire build, if you use recommended numbers,
 > may take around **three hours**.
-
-By default, all these parameters are set to their minimums.
 
 ## Prerequisites
 
@@ -73,10 +73,14 @@ However, be aware that the accuracy of benchmarks may suffer.
 Just run it like this:
 
 ```bash
-make docker NUMBERS=5
+make docker REPEAT=2 NUMBERS=15
 ```
 
 When finished, you should have `paper.pdf` built, in your current directory.
+
+You can't do `make docker ultimate`.
+Instead, you should manually specify all parameters
+  with their recommended values.
 
 ## Repository Structure
 

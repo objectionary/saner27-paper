@@ -56,8 +56,13 @@ Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template
 
 .image.txt: Dockerfile
 	docker pull yegor256/hone-paper
-	docker build --progress=plain -t hone-paper --platform linux/x86_64 --load "$$(pwd)"
-	docker build -t hone-paper --platform linux/x86_64 -q "$$(pwd)" > "$@"
+	opts=()
+	if [ "$$(uname)" == 'Darwin' ]; then
+		opts+=('--platform=linux/x86_64')
+	fi
+	docker build --progress=plain -t hone-paper "$${opts[@]}" --load "$$(pwd)"
+	docker build -t hone-paper "$${opts[@]}" -q "$$(pwd)" > "$@"
+	echo "Docker image is built: $$(cat $@)"
 
 push: .image.txt
 	img=$$(cat $<)

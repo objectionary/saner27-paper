@@ -1,16 +1,79 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 # SPDX-License-Identifier: MIT
 
-FROM yegor256/latex
+FROM ubuntu:24.04
 
 WORKDIR /hn
+
+SHELL ["/bin/bash", "-c"]
 
 # Prevent interactive prompts during package installation:
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Set UTF-8 locale:
+RUN apt-get update && apt-get install --yes --no-install-recommends locales=* \
+  && sed -i -e 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
+  && locale-gen \
+  && update-locale LANG=en_US.UTF-8 \
+  && printf 'LC_ALL=en_US.UTF-8\nLANG=en_US.UTF-8\nLANGUAGE=en_US.UTF-8\n' > /etc/default/locale \
+  && printf 'export LC_ALL=en_US.UTF-8\n' >> "${HOME}/.profile" \
+  && printf 'export LANG=en_US.UTF-8\n' >> "${HOME}/.profile" \
+  && printf 'export LANGUAGE=en_US.UTF-8\n' >> "${HOME}/.profile" \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
+ENV LC_ALL=en_US.UTF-8
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US.UTF-8
+
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends \
+    build-essential=* \
+    ca-certificates=* \
+    curl=* wget=* \
+    libxml2-utils=* \
+    lsb-release=* \
+    libfontconfig1=* \
+    fontconfig=* \
+    software-properties-common=* \
+    unzip=* \
+    zip=* \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
+
+# Install Phino:
+RUN wget -q -O /usr/bin/phino http://phino.objectionary.com/releases/ubuntu-22.04/phino-0.0.0.45 \
+  && chmod +x /usr/bin/phino \
+  && phino --version \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
+
+# Install LaTeX:
+ENV TL_YEAR=2025
+ENV TL_URL=https://ftp.snt.utwente.nl/pub/software/tex/systems/texlive/tlnet
+ENV PATH=${PATH}:/usr/local/texlive/${TL_YEAR}/bin/latest
+
+# hadolint ignore=DL3003
+RUN wget -q --no-check-certificate "${TL_URL}/install-tl.zip" \
+  && unzip -qq install-tl.zip -d install-tl \
+  && cd install-tl/install-tl-* \
+  && perl ./install-tl --scheme=scheme-minimal --no-interaction "--repository=${TL_URL}" \
+  && ln -s "$(ls "/usr/local/texlive/${TL_YEAR}/bin/")" "/usr/local/texlive/${TL_YEAR}/bin/latest" \
+  && cd .. \
+  && rm -rf ./install-tl* \
+  && echo "export PATH=\${PATH}:/usr/local/texlive/${TL_YEAR}/bin/latest" >> "${HOME}/.profile" \
+  && tlmgr init-usertree \
+  && tlmgr option repository "${TL_URL}" \
+  && tlmgr --verify-repo=none install \
+    texliveonfly collection-latex luaotfload l3kernel l3packages latexmk l3build biber xetex collection-fontsrecommended \
+  && chmod -R a+w /usr/local/texlive
+
 # Install LaTeX dependencies:
 COPY DEPENDS.txt .
-RUN /usr/bin/update-depends.sh DEPENDS.txt
+RUN tlmgr option repository "${TL_URL}" \
+  && tlmgr --verify-repo=none update --self \
+  && readarray -t packages < <(cut -d' ' -f2 DEPENDS.txt | uniq) \
+  && tlmgr --verify-repo=none install "${packages[@]}" \
+  && tlmgr --verify-repo=none update "${packages[@]}"
 
 # Install SdkMan:
 RUN curl -s "https://get.sdkman.io" | bash
@@ -32,15 +95,6 @@ RUN echo "export M2_HOME=/usr/local/apache-maven/apache-maven-${MAVEN_VERSION}" 
 # This configuration should go after all Java installations (don't know why):
 ENV JAVA_HOME=/root/.sdkman/candidates/java/current
 ENV PATH=${JAVA_HOME}/bin:${PATH}
-
-# Install Phino:
-RUN apt-get update \
-  && apt-get --yes install libxml2-utils \
-  && wget -q -O /usr/bin/phino http://phino.objectionary.com/releases/ubuntu-22.04/phino-0.0.0.45 \
-  && chmod +x /usr/bin/phino \
-  && phino --version \
-  && apt-get clean \
-  && rm -rf /var/lib/apt/lists/*
 
 COPY tables tables
 COPY tikz tikz
