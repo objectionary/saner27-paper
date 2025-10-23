@@ -38,7 +38,7 @@
 \usepackage[shortlabels]{enumitem} % for changing labes in "enumerate" (must stay last)
 \usepackage[capitalize,nameinlink]{cleveref} % must stay last!
 
-\ifx\authoranonymous\else\nolinenumbers\fi
+\ifx\authoranonymous\relax\else\nolinenumbers\fi
 
 \renewcommand{\topfraction}{0.95}
 \renewcommand{\textfraction}{0.05}

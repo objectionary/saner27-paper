@@ -34,7 +34,7 @@ For example, the following code asserts that the total number of methods in the 
 public class Foo {
   void run() {
     int expected = IntStream.of(1).map(x -> x + 1).sum();
-    int found = this.getClass().getDeclaredMethods().length;
+    int found = this.getClass().(*@\highlight{getDeclaredMethods()}@*).length;
     assert count == expected; } }
 \end{ffcode}
 It uses the stream pipeline just to calculate the number |2|.
@@ -122,7 +122,7 @@ The rewriting rule can be improved to capture preceding |ILOAD| and |ALOAD| inst
 
 For reasons similar to those explaining why we don't fuse closures, we don't fuse operations that use functional objects instead of lambda expressions, for example:
 \begin{ffcode}
-IntStream.of(NN).map(x -> x + 1).map(new Square()).sum();
+IntStream.of(NN).map(x -> x + 1).map((*@\highlight{new Square()}@*)).sum();
 \end{ffcode}
 Here, we assume that the |Square| class implements the |IntUnaryOperator| functional interface.
 Unlike operations using lambda expressions, the second mapping operation is not compiled into |invokedynamic|.
