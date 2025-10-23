@@ -93,7 +93,9 @@ env:
 .SILENT:
 paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex .env/mistake.tex
 	latexmk -pdf paper
-	source ./tables/sdk-use.sh 24.0.2-zulu
+	if [ -e "$${HOME}/.sdkman/bin/sdkman-init.sh" ]; then
+		source ./tables/sdk-use.sh 24.0.2-zulu
+	fi
 
 premises: $(TABLES) premises.sh Makefile paper.pdf
 	./premises.sh
