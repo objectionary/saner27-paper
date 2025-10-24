@@ -25,4 +25,3 @@ mvn package --update-snapshots -Dmaven.main.skip "-Dnumbers=${NUMBERS}" "-Ditera
 
 mkdir -p "$(dirname "${csv}")"
 cp out/out.csv "${csv}"
-echo "Generated ${csv} with numbers=${NUMBERS}, iterations=${ITERATIONS}, warmups=${WARMUPS}"

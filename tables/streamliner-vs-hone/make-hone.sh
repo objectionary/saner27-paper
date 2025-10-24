@@ -28,5 +28,3 @@ mvn --update-snapshots --batch-mode --errors --fail-fast clean package \
 
 mkdir -p "$(dirname "${csv}")"
 cp target/hone-results.csv "${csv}"
-
-echo "Created ${csv} with numbers=${NUMBERS}, iterations=${ITERATIONS}, warmups=${WARMUPS}"

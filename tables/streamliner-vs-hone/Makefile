@@ -49,10 +49,12 @@ join.csv: old.csv new.csv Makefile ./make-join.sh
 .SILENT:
 $(OUTS): %: Makefile ./make-out.sh pom.xml
 	./make-out.sh "$@" >> log.txt
+	echo "Generated $@ with numbers=$(NUMBERS), iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
 $(HONES): %: Makefile ./make-hone.sh pom.xml
 	./make-hone.sh "$@" >> log.txt
+	echo "Generated $@ with numbers=$(NUMBERS), iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 clean:
 	$(MAKE) -C "$${STREAMLINER_DIR}" clean

@@ -46,6 +46,7 @@ diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs ../make-diff.sh
 .SILENT:
 $(RESULTS): $(JAVAS) jvms.txt ../make-result.sh
 	../make-result.sh $@ >> log.txt
+	echo "Generated $@ with numbers=$(NUMBERS), iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
 clean:
