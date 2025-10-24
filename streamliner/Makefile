@@ -24,11 +24,11 @@ all: out.csv
 out/classes: $(JAVAS) pom.xml
 	mkdir -p src/main/java/paper
 	cp ../tables/Misc.java src/main/java/paper
-	mvn --quiet compile >> log.txt
+	mvn --quiet compile >>log.txt 2>&1
 
 .SILENT:
 out.csv: out/classes $(JAVAS) pom.xml ./make-out.sh
-	./make-out.sh $@ >> log.txt
+	./make-out.sh $@ >>log.txt 2>&1
 
 .SILENT:
 clean:

@@ -33,27 +33,27 @@ all: table.tex
 
 .SILENT:
 table.tex: join.csv Makefile ../functions.sh ./make-table.sh
-	./make-table.sh "$@" >> log.txt
+	./make-table.sh "$@" >>log.txt 2>&1
 	cat "$@"
 
 .SILENT:
 join.csv: old.csv new.csv Makefile ./make-join.sh
-	./make-join.sh "$@" >> log.txt
+	./make-join.sh "$@" >>log.txt 2>&1
 	echo "Created $@"
 
 .SILENT:
 %.csv: $(OUTS) $(HONES) Makefile ../functions.sh ./make-csv.sh
-	./make-csv.sh "$@" >> log.txt
+	./make-csv.sh "$@" >>log.txt 2>&1
 	echo "Created $@"
 
 .SILENT:
 $(OUTS): %: Makefile ./make-out.sh pom.xml
-	./make-out.sh "$@" >> log.txt
+	./make-out.sh "$@" >>log.txt 2>&1
 	echo "Generated $@ with numbers=$(NUMBERS), iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
 $(HONES): %: Makefile ./make-hone.sh pom.xml
-	./make-hone.sh "$@" >> log.txt
+	./make-hone.sh "$@" >>log.txt 2>&1
 	echo "Generated $@ with numbers=$(NUMBERS), iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 clean:
