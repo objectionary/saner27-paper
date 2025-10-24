@@ -30,22 +30,22 @@ all: table.tex
 
 .SILENT:
 table.tex: $(ADIFFS) ../by-jvms.defs ../make-table.sh
-	../make-table.sh "$@"
+	../make-table.sh "$@" >> log.txt
 	cat $@
 
 .SILENT:
 adiffs/%.csv: $(DIFFS) ../by-jvms.defs ../make-adiff.sh
-	../make-adiff.sh $@
+	../make-adiff.sh $@ >> log.txt
 	echo "Assembled $@"
 
 .SILENT:
 diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs ../make-diff.sh
-	../make-diff.sh $@
+	../make-diff.sh $@ >> log.txt
 	echo "Assembled $@"
 
 .SILENT:
 $(RESULTS): $(JAVAS) jvms.txt ../make-result.sh
-	../make-result.sh $@
+	../make-result.sh $@ >> log.txt
 
 .SILENT:
 clean:

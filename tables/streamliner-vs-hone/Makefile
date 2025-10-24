@@ -33,26 +33,26 @@ all: table.tex
 
 .SILENT:
 table.tex: join.csv Makefile ../functions.sh ./make-table.sh
-	./make-table.sh "$@"
+	./make-table.sh "$@" >> log.txt
 	cat "$@"
 
 .SILENT:
 join.csv: old.csv new.csv Makefile ./make-join.sh
-	./make-join.sh "$@"
+	./make-join.sh "$@" >> log.txt
 	echo "Created $@"
 
 .SILENT:
 %.csv: $(OUTS) $(HONES) Makefile ../functions.sh ./make-csv.sh
-	./make-csv.sh "$@"
+	./make-csv.sh "$@" >> log.txt
 	echo "Created $@"
 
 .SILENT:
 $(OUTS): %: Makefile ./make-out.sh pom.xml
-	./make-out.sh "$@"
+	./make-out.sh "$@" >> log.txt
 
 .SILENT:
 $(HONES): %: Makefile ./make-hone.sh pom.xml
-	./make-hone.sh "$@"
+	./make-hone.sh "$@" >> log.txt
 
 clean:
 	$(MAKE) -C "$${STREAMLINER_DIR}" clean

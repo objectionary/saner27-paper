@@ -31,7 +31,7 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 
 .SILENT:
 $(CSVS): $(OUTS) Makefile ../functions.sh ./make-csv.sh
-	./make-csv.sh $@
+	./make-csv.sh $@ >> log.txt
 	echo "Generated CSV: $@"
 
 .SILENT:
@@ -39,7 +39,7 @@ $(OUTS): $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
 	n=$$(basename "$@" | sed 's/.out//g')
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
-	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean out.csv -e "JVM=$${v}-$(SDK)"
+	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean out.csv -e "JVM=$${v}-$(SDK)" >> log.txt
 	mkdir -p $$(dirname $@)
 	cp "$(STREAMLINER_DIR)/out.csv" $@
 
