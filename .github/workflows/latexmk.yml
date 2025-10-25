@@ -24,7 +24,7 @@ jobs:
           texlive_version: 2025
       - run: make create-fake-tables
       - run: make paper.pdf arXiv.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: paper
           path: paper.pdf
