@@ -34,3 +34,4 @@ out.csv: out/classes $(JAVAS) pom.xml ./make-out.sh
 clean:
 	mvn --quiet clean
 	rm -f out.csv
+	rm -f log.txt
