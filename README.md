@@ -36,6 +36,8 @@ In order to reproduce the experiments and then compile the paper,
 make REPEAT=2 NUMBERS=15
 ```
 
+If anything goes wrong, check `log.txt` files.
+
 You can provide the following variables:
 
 * `REPEAT=5` requests five repetitive test runs
