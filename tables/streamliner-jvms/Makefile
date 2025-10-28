@@ -31,7 +31,7 @@ table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 
 .SILENT:
 $(CSVS): $(OUTS) Makefile ../functions.sh ./make-csv.sh
-	./make-csv.sh $@ >>log.txt 2>&1
+	./make-csv.sh $@ >>../../log.txt 2>&1
 	echo "Generated CSV: $@"
 
 .SILENT:
