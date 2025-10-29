@@ -55,7 +55,7 @@ Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template
 	./docker/generate-dockerfile.sh $@
 
 .image.txt: Dockerfile
-	docker pull yegor256/hone-paper
+	docker pull --platform=linux/x86_64 yegor256/hone-paper || echo 'Failed to pull Docker image'
 	opts=()
 	if [ "$$(uname)" == 'Darwin' ]; then
 		opts+=('--platform=linux/x86_64')
@@ -67,7 +67,7 @@ Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template
 push: .image.txt
 	img=$$(cat $<)
 	docker image tag "$${img}" yegor256/hone-paper
-	docker image push yegor256/hone-paper
+	docker image push --platform=linux/x86_64 yegor256/hone-paper
 
 arXiv.zip: paper.pdf arXiv.sh eloquence
 	./arXiv.sh
