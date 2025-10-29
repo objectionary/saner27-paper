@@ -81,7 +81,7 @@ env:
 	if [ "$${bash}" -lt 5 ]; then
 	    "$${SHELL}" --version
 	    ps -p $$
-	    echo "$${SHELL} version must be 5 or higher. Current $${SHELL} version: $${bash}"
+	    echo "$${SHELL} version must be 5 or higher; current $${SHELL} version: $${bash}"
 	    exit 1
 	fi
 	if ! printf '%.2f' '0.00' >/dev/null 2>&1; then
