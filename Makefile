@@ -96,6 +96,10 @@ env:
 		echo 'You must install GNU Aspell to enable spell checking'
 		exit 1
 	fi
+	if ! pdflatex --version >/dev/null 2>&1; then
+		echo 'You must install LaTeX to enable PDF rendering'
+		exit 1
+	fi
 	sh="$$(echo ~)/.sdkman/bin/sdkman-init.sh"
 	if ! sdk version > /dev/null 2>&1 && [ ! -e "$${sh}" ]; then
 		echo "Probably 'sdk' is not installed; we couldn't run 'sdk' and didn't find its init file at $${sh}"
