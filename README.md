@@ -12,7 +12,7 @@ The research explores a bytecode-to-bytecode optimization technique
 The optimization is implemented declaratively through [φ-calculus] rewriting
   rules rather than imperative bytecode manipulation.
 Experiments on nine benchmarks introduced by [Biboudis et al.] and
-  used by the study of [Møller et al.] showed that the transformation
+  used by [Møller et al.] showed that the transformation
   preserved all program behavior and caused no performance regressions;
   in several cases it improved execution time.
 All tools, benchmarks, and data in this repository
@@ -21,10 +21,9 @@ All tools, benchmarks, and data in this repository
 The study uses the following open source tools:
 
 * [Streamliner] to unroll stream pipelines into loops
-* [hone-maven-plugin] to fuse stream operations using [φ-calculus] rewriting
-rules
+* [hone-maven-plugin] to fuse stream operations using [φ-calculus] rewriting rules
 * [Phino] to rewrite [φ-calculus] expressions
-* [jeo-maven-plugin] to covert bytecode to [φ-calculus] and backward
+* [jeo-maven-plugin] to convert bytecode to [φ-calculus] and backward
 * [JMH] to benchmark
 
 Auto-generated PDF is here: [paper.pdf] (built by the [CI workflow]).
@@ -36,7 +35,7 @@ In order to reproduce the experiments and then compile the paper,
 make REPEAT=2 NUMBERS=15
 ```
 
-If anything goes wrong, check `log.txt` files.
+If issues occur, check the `log.txt` file.
 
 You can provide the following variables:
 
@@ -53,10 +52,10 @@ You can provide the following variables:
 
 By default, all these parameters are set to their minimums.
 
-You can just run `make clean ultimate` to use all recommended values.
+Run `make clean ultimate` to use all recommended values.
 
 > [!WARNING]
-> The entire build, if you use recommended numbers,
+> The entire build, if you use recommended values,
 > may take around **three hours**.
 
 ## Prerequisites
@@ -74,23 +73,23 @@ You need to have these ingredients installed:
 * [texsc]
 * [texqc]
 
-The build fails on Windows.
+The build is not supported on Windows.
 You need either Ubuntu or macOS.
 
 ## Docker
 
-Of course, you can run all experiments and then render the paper using Docker.
-However, be aware that the accuracy of benchmarks may suffer.
-Just run it like this:
+You can run all experiments and then render the paper using Docker.
+However, benchmark accuracy may be reduced.
+Run it like this:
 
 ```bash
 make docker REPEAT=2 NUMBERS=15
 ```
 
-When finished, you should have `paper.pdf` built, in your current directory.
+When finished, you will have `paper.pdf` built in your current directory.
 
-You can't do `make docker ultimate`.
-Instead, you should manually specify all parameters
+The `make docker ultimate` command is not supported.
+Instead, manually specify all parameters
   with their recommended values.
 
 ## Repository Structure
@@ -99,10 +98,10 @@ The subdirectories contain:
 
 * `tex/` contains sections of the paper, in TeX.
 * `tables/` contains a few directories with standalone Make projects
-that run benchmarks and collect their results, producing TeX tabulars.
+that run benchmarks and collect their results, producing TeX tables.
 * `tikz/` contains TikZ diagrams for the paper.
 * `streamliner/` contains [Streamliner] source code, without tests and
-some other files irrelevant for our experiment.
+some other files irrelevant to this experiment.
 * `eloquence/` contains scripts for grammar checking of the LaTeX paper.
 * `bibliography/` contains `main.bib` in BibTeX format.
 
