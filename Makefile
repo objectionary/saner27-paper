@@ -84,6 +84,10 @@ env:
 	    echo "$${SHELL} version must be 5 or higher; current $${SHELL} version: $${bash}"
 	    exit 1
 	fi
+	if ! docker ps -a >/dev/null 2>&1; then
+		echo 'You must install Docker to let Hone plugin do its optimizations'
+		exit 1
+	fi
 	if ! printf '%.2f' '0.00' >/dev/null 2>&1; then
 		echo 'You must install GNU coreutils to enable floating point number printing'
 		exit 1

@@ -63,6 +63,7 @@ Run `make clean ultimate` to use all recommended values.
 You need to have these ingredients installed:
 
 * [GNU Make] 4+
+* [Docker]
 * LaTeX with packages (see [DEPENDS.txt](/DEPENDS.txt) for their full list)
 * [Poppler]
 * [SdkMan]
@@ -124,3 +125,4 @@ some other files irrelevant to this experiment.
 [jeo-maven-plugin]: https://github.com/objectionary/jeo-maven-plugin
 [Phino]: https://github.com/objectionary/phino
 [JMH]: https://github.com/openjdk/jmh
+[Docker]: https://www.docker.com/
