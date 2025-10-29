@@ -104,6 +104,18 @@ env:
 		echo 'You must install GNU findutils to enable file system traversing'
 		exit 1
 	fi
+	if ! ruby --version >/dev/null 2>&1; then
+		echo 'You must have Ruby installed to run quality checkers'
+		exit 1
+	fi
+	if ! zip --version >/dev/null 2>&1; then
+		echo 'You must have zip installed'
+		exit 1
+	fi
+	if ! unzip -hh >/dev/null 2>&1; then
+		echo 'You must have unzip installed'
+		exit 1
+	fi
 	sh="$$(echo ~)/.sdkman/bin/sdkman-init.sh"
 	if ! sdk version > /dev/null 2>&1 && [ ! -e "$${sh}" ]; then
 		echo "Probably 'sdk' is not installed; we couldn't run 'sdk' and didn't find its init file at $${sh}"
