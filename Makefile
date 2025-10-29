@@ -84,6 +84,10 @@ env:
 	    echo "$${SHELL} version must be 5 or higher. Current $${SHELL} version: $${bash}"
 	    exit 1
 	fi
+	if ! printf '%.2f' '0.00' >/dev/null 2>&1; then
+		echo 'You must install GNU coreutils, to enable floating point number printing'
+		exit 1
+	fi
 	sh="$$(echo ~)/.sdkman/bin/sdkman-init.sh"
 	if ! sdk version > /dev/null 2>&1 && [ ! -e "$${sh}" ]; then
 		echo "Probably 'sdk' is not installed; we couldn't run 'sdk' and didn't find its init file at $${sh}"
