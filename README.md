@@ -73,6 +73,7 @@ You need to have these ingredients installed:
 * [GNU Aspell]
 * [texsc]
 * [texqc]
+* [Docker](https://www.docker.com) (runnining!)
 
 The build fails on Windows.
 You need either Ubuntu or macOS.
