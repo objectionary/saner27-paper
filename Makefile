@@ -85,7 +85,11 @@ env:
 	    exit 1
 	fi
 	if ! printf '%.2f' '0.00' >/dev/null 2>&1; then
-		echo 'You must install GNU coreutils, to enable floating point number printing'
+		echo 'You must install GNU coreutils to enable floating point number printing'
+		exit 1
+	fi
+	if ! pdftotext -v >/dev/null 2>&1; then
+		echo 'You must install Poppler to enable PDF to text conversion'
 		exit 1
 	fi
 	sh="$$(echo ~)/.sdkman/bin/sdkman-init.sh"
