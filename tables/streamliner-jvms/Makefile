@@ -11,12 +11,12 @@ SHELL := $(shell env bash -c 'command -v bash')
 
 RUNS=01
 STREAMLINER_DIR=../../streamliner
-SDK=zulu
 ITERATIONS=1
 WARMUPS=1
 NUMBERS=1
 
-VERSIONS := $(shell cat versions.txt)
+SDK := $(shell head -1 versions.txt)
+VERSIONS := $(shell tail -3 versions.txt)
 CSVS := $(addsuffix .csv,$(VERSIONS))
 
 OUTS=$(foreach run,$(RUNS),$(foreach version,$(VERSIONS),outs/$(run)+$(version).out))
