@@ -47,7 +47,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
 ultimate:
 	$(MAKE) paper.pdf NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
 
-docker: .image.txt
+docker: env .image.txt
 	img=$$(cat $<)
 	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS)
 
