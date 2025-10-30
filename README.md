@@ -32,6 +32,7 @@ In order to reproduce the experiments and then compile the paper,
   you need to run:
 
 ```bash
+git clone --recurse-submodules https://github.com/objectionary/hone-paper.git
 make REPEAT=2 NUMBERS=15
 ```
 
