@@ -108,6 +108,10 @@ env:
 		echo 'You must install GNU findutils to enable file system traversing'
 		exit 1
 	fi
+	if ! sed --version >/dev/null 2>&1; then
+		echo 'You must install GNU findutils to enable gsed'
+		exit 1
+	fi
 	if ! ruby --version >/dev/null 2>&1; then
 		echo 'You must have Ruby installed to run quality checkers'
 		exit 1
