@@ -24,7 +24,8 @@ all: out.csv
 out/classes: $(JAVAS) pom.xml
 	mkdir -p src/main/java/paper
 	cp ../tables/Misc.java src/main/java/paper
-	mvn --quiet compile >>../log.txt 2>&1
+	source ../tables/sdk-use.sh "$(JVM)" >>../log.txt 2>&1
+	mvn --quiet clean compile >>../log.txt 2>&1
 
 .SILENT:
 out.csv: out/classes $(JAVAS) pom.xml ./make-out.sh
@@ -32,5 +33,5 @@ out.csv: out/classes $(JAVAS) pom.xml ./make-out.sh
 
 .SILENT:
 clean:
-	mvn --quiet clean
+	rm -rf target/
 	rm -f out.csv

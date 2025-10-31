@@ -39,7 +39,7 @@ $(OUTS): $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
 	n=$$(basename "$@" | sed 's/.out//g')
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
-	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean out.csv -e "JVM=$${v}-$(SDK)" >>../../log.txt 2>&1
+	$(MAKE) -e -C "$(STREAMLINER_DIR)" "JVM=$${v}-$(SDK)" clean out.csv >>../../log.txt 2>&1
 	mkdir -p $$(dirname $@)
 	cp "$(STREAMLINER_DIR)/out.csv" $@
 
