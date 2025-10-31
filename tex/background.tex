@@ -18,7 +18,7 @@ var s = IntStream.of(NN).map((*@\highlight{x -> x * x}@*)).sum();
 This algorithm can be rewritten as an imperative loop that doesn't use virtual calls:
 \begin{ffcode}
 var s = 0;
-for (i=0; i < NN.length; i++) { s += NN[i] * NN[i]; }
+for (var i = 0; i < NN.length; i++) { s += NN[i] * NN[i]; }
 \end{ffcode}
 
 Performance advantages of the imperative solution were obvious in earlier JVMs.
@@ -68,16 +68,15 @@ They observed a ``60\% performance degradation'' for the stream approach (\cref{
 \cref{tab:moller-jvms} shows the data we collected: the degradation is present only in versions older than Java~11.
 Moreover, some latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
-We used JMH\footnote{\url{https://github.com/openjdk/jmh}} with
+In this and all other experiments, we used JMH\footnote{\url{https://github.com/openjdk/jmh}} with
   \input{.env/warmups.tex} warming-up and \input{.env/iterations.tex} measuring iterations.
 The maximum measurement error observed in all experiments was \input{.env/mistake.tex}\%.
 The size of the |NN| array was \input{.env/numbers.tex} million.
 The relative standard deviation (RSD), here and in all other tables in the paper, is a measure of relative variability.
-We performed the experiment \input{.env/repeat.tex} times and calculated RSD from the standard deviation and mean.
-
+We performed all experiments \input{.env/repeat.tex} times and calculated RSD from the standard deviation and mean.
 In all our measurement experiments we used JVMs installable via SdkMan\footnote{\url{https://sdkman.io/}}.
 Not all versions were available.
-For example, the eighth version of Temurin and the twenty-fourth version of Tencent JVMs were unavailable in SdkMan.
+For example, the eighth version of Temurin and the twenty-fourth version of Tencent JVMs were unavailable in SdkMan, that's why didn't participate in the experiment.
 
 Under the hood, modern HotSpot JVMs have dramatically improved their JIT compilers and runtime machinery compared to the Java~8 era.
 
@@ -154,16 +153,11 @@ We also reproduced another experiment of \citet{moller2020eliminating}, presente
 \cref{tab:megamorphic-jvms} shows the data we collected.
 All JVMs spend an order of magnitude more time executing a stream pipeline than a loop.
 
-First, HotSpot's C2 compiler only inlines methods up to a certain depth and total bytecode size.
-Each |.map| is a small lambda method.
+HotSpot's C2 compiler only inlines methods up to a certain depth and total bytecode size.
+Each |map()| operation is a small lambda method.
 However, chaining seven of them creates a deep call tree.
 Its aggregate bytecode footprint exceeds the inliner's default thresholds.
 Once we exceed the ``max inline levels'' budget, HotSpot stops inlining.
-
-Second, every lambda in the |map()| is an |invokedynamic|-backed call site.
-Each lambda has its own call site that resolves to a specific lambda instance.
-However, when we chain seven operations, the aggregate bytecode size and call depth exceed the inliner's thresholds.
-As a result, HotSpot cannot inline the entire pipeline into a single optimized loop.
 
 HotSpot's optimization of stream pipelines (through inlining, escape analysis, and loop optimizations) is conservative.
 It works best for 2–3 simple operations.
@@ -208,8 +202,8 @@ public int faster() {
 
 Since Java~16, the Stream API has been extended with the |mapMulti()| method, introduced as a generalization for mapping and filtering scenarios.
 
-In Java~15 and earlier, it was possible to use |flatMap| for the same purpose.
-However, it performed an order of magnitude slower.
+In Java~15 and earlier, it was possible to use |flatMap()| for the same purpose.
+However, it performed an order of magnitude slower than |map()| or |filter()|.
 \cref{tab:flatMap-jvms} shows that the performance gap is larger in the latest JVM versions.
 The only exception is GraalVM, where both operations demonstrate similar performance.
 

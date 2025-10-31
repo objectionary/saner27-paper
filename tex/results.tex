@@ -82,7 +82,7 @@ IntStream.of(v)
 \end{figure*}
 
 We considered a few other Java benchmarks, but they were not suitable for our experiments:
-\begin{itemize}
+\begin{inparaenum}[1)]
 \item The SPECjbb 2015\(^\text{\textregistered}\)
   didn't use the Stream API\footnote{\url{https://www.spec.org/jbb2015/}};
 \item The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}}
@@ -91,7 +91,7 @@ We considered a few other Java benchmarks, but they were not suitable for our ex
 \item The Renaissance Benchmark Suite\footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
   has a benchmark covering the Stream API,
   but its pipelines contain at most two filtering or mapping operations.
-\end{itemize}
+\end{inparaenum}
 Moreover, using the same benchmark as \streamliner{} helps us draw more reasonable conclusions about our optimization's relative effectiveness.
 
 We ran the benchmark on two different versions of Zulu JVM using the same software and hardware environment.
@@ -129,7 +129,7 @@ In summary, across all nine benchmarks, our optimization either preserved execut
 
 To answer \requ{2}, we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
 First, we forked their GitHub repository |apache/kafka| at tag 4.0.0.
-The codebase contained 992k lines of Java code and 142k lines of Scala code (1.1M total).
+The codebase contained 992k lines of Java code and 142k lines of Scala code.
 We successfully compiled the codebase using their existing Gradle configuration without modifications.
 We ran all 31,799 unit tests, which took 120 minutes.
 To stabilize the build, we disabled 13 flaky tests that failed sporadically.

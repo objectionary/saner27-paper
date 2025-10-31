@@ -128,7 +128,6 @@ The Java compiler transforms every class into a bytecode file that includes
   attributes~\citep{collberg2007empirical,miecznikowski2002decompiling}.
 We scan every bytecode file using the ASM library\footnote{\url{https://asm.ow2.io/}} and disassemble it into \(\varphi\)-expressions.
 One |.class| file produces one |.phi| file.
-\Cref{fig:jeo} demonstrates how a simple Java class with a stream pipeline inside one of its methods is disassembled into an expression after compilation to bytecode.
 
 \begin{figure*}
 \setthreecapwidths{0.31}{0.27}
@@ -201,6 +200,7 @@ private static int
   {Java class after compilation and disassembly to \(\varphi\)-expression.}
 \end{figure*}
 
+\Cref{fig:jeo} demonstrates how a simple Java class with a stream pipeline inside one of its methods is disassembled into an expression after compilation to bytecode.
 Every bytecode instruction maps to a formation with the \(\varphi\) attribute attached to a relevant dispatch.
 \Cref{fig:jeo-right} shows how we represent four bytecode instructions with four formations.
 These formations are attached to the |body| attribute within the |j$total$0| formation.
@@ -445,7 +445,7 @@ The value of |x| that is picked up from the stack at the line \cref{ln:pop} is e
 However, it's a 4-byte integer pushed to the stack by the previous line.
 
 To make \pragma{distill} pragmas mergeable, we insert an intermediate \pragma{distill} pragma between them.
-It performs explicit boxing by converting primitives to objects using the |valueOf()| static method available in all wrapper types, such as |java.lang.Integer| and |java.lang.Double|.
+It performs explicit boxing by converting primitives to objects using the |valueOf()| static method available in all primitive wrapper classes, such as |java.lang.Integer| and |java.lang.Double|.
 We automatically convert the code at line \cref{ln:map-Integer} to this:
 \begin{ffcode}
 Stream.of("a", "b")
