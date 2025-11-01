@@ -18,7 +18,7 @@ var s = IntStream.of(NN).map((*@\highlight{x -> x * x}@*)).sum();
 This algorithm can be rewritten as an imperative loop that doesn't use virtual calls:
 \begin{ffcode}
 var s = 0;
-for (var i = 0; i < NN.length; i++) { s += NN[i] * NN[i]; }
+for (var i = 0; i < NN.length; i++) s += NN[i] * NN[i];
 \end{ffcode}
 
 Performance advantages of the imperative solution were obvious in earlier JVMs.
