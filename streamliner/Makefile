@@ -18,7 +18,7 @@ JVM=8.0.462-zulu
 
 export NUMBERS ITERATIONS WARMUPS JVM
 
-all: out.csv
+all: out.csv profiling.csv
 
 .SILENT:
 out/classes: $(JAVAS) pom.xml
@@ -32,6 +32,13 @@ out.csv: out/classes $(JAVAS) pom.xml ./make-out.sh
 	./make-out.sh $@ >>../log.txt 2>&1
 
 .SILENT:
+profiling.csv: out/classes $(JAVAS) pom.xml ./make-profile.sh
+	./make-profile.sh $@ >>../log.txt 2>&1
+
+.SILENT:
 clean:
 	rm -rf target/
+	rm -rf out/
 	rm -f out.csv
+	rm -f profiling.csv
+	rm -f profiling.log

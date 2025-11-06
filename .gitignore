@@ -37,6 +37,8 @@ main.pdf
 node_modules/
 paper.pdf
 streamliner/out.csv
+streamliner/profiling.csv
 svg-inkscape/
 target/
 zenodo.zip
+

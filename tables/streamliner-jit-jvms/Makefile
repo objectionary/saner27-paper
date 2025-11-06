@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+
+SHELL := $(shell env bash -c 'command -v bash')
+
+.ONESHELL:
+.SHELLFLAGS := -e -o pipefail -c
+.PHONY: all clean test
+.SECONDARY:
+.PRECIOUS:
+
+RUNS=01
+STREAMLINER_DIR=../../streamliner
+ITERATIONS=1
+WARMUPS=1
+NUMBERS=1
+
+SDK := $(shell head -1 versions.txt)
+VERSIONS := $(shell tail -3 versions.txt)
+CSVS := $(addsuffix .csv,$(VERSIONS))
+
+OUTS=$(foreach run,$(RUNS),$(foreach version,$(VERSIONS),outs/$(run)+$(version).out))
+
+export SDK VERSIONS NUMBERS VENDORS ITERATIONS WARMUPS
+
+all: table.tex
+
+table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
+	./make-table.sh $@
+	cat $@
+
+$(CSVS): $(OUTS) Makefile ../functions.sh ./make-csv.sh
+	./make-csv.sh $@ >>../../log.txt 2>&1
+	echo "Generated CSV: $@"
+
+$(OUTS): $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
+	n=$$(basename "$@" | sed 's/.out//g')
+	run=$$(echo "$${n}" | cut -f1 -d'+')
+	v=$$(echo "$${n}" | cut -f2 -d'+')
+	$(MAKE) -e -C "$(STREAMLINER_DIR)" "JVM=$${v}-$(SDK)" clean profiling.csv >>../../log.txt 2>&1
+	mkdir -p $$(dirname $@)
+	cp "$(STREAMLINER_DIR)/profiling.log" $@
+
+clean:
+	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean
+	rm -f ./*.csv ./table.tex
+	rm -rf target/ benches/ outs/

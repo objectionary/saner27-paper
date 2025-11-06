@@ -107,6 +107,19 @@ At the same time, latest versions experience performance degradation for some be
 \label{tab:streamliner-jvms}
 \end{table}
 
+Performance degradation was observed exclusively on aarch64 processors, while x86-64 systems (Intel Core i7-9750H) maintained similar performance.
+All Java 8 benchmarks demonstrated positive effects from \streamliner{} optimizations.
+This happened because  \streamliner{} made \ff{filterCount} and \ff{filterMapCount} methods suitable for JIT compilation.
+Using the -XX:+PrintCompilation option, we verified compilation patterns across Zulu JVM versions 8, 17, and 21 (data in \cref{tab:streamliner-jit-jvms}).
+In Java 8, only the optimized by \streamliner{} \ff{filterCount} method underwent compilation, whereas the unoptimized version remained unprocessed.
+Later JVM versions compiled both implementations, diminishing \streamliner{} observable impact.
+
+\begin{table}
+\figcap{The \ff{filterCount} method from the \streamliner{} benchmark underwent JIT optimization.}
+\input{tables/streamliner-jit-jvms/table.tex}
+\label{tab:streamliner-jit-jvms}
+\end{table}
+
 \subsection{Remaining Issue}
 
 \begin{figure*}

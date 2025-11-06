@@ -10,6 +10,6 @@ jvm=$1
 source "${HOME}/.sdkman/bin/sdkman-init.sh"
 
 sdk install java "${jvm}" --default <<< "Y"
-sdk use java "${jvm}" --default <<< "Y"
+sdk default java "${jvm}" <<< "Y"
 
 echo "Switched to Java ${jvm}"
