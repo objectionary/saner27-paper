@@ -152,10 +152,11 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 	for t in $(TABLES); do
 		echo "\tbd{table skipped}" > "$${t}"
 	done
-	echo '0.0.0' > .env/jeo-version.tet
-	echo '0.0.0' > .env/hone-version.tet
-	echo '0.0.0' > .env/phino-version.tet
-	echo '0.00' > .env/mistake.tet
+	mkdir -p .env
+	echo '0.0.0' > .env/jeo-version.tex
+	echo '0.0.0' > .env/hone-version.tex
+	echo '0.0.0' > .env/phino-version.tex
+	echo '0.00' > .env/mistake.tex
 
 .SILENT:
 .env/mistake.tex: Makefile ./tables/count-mistake.sh $(TABLES)

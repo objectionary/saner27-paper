@@ -24,8 +24,7 @@ jobs:
       - run: make create-fake-tables
       - uses: yegor256/latexmk-action@0.18.0
         with:
-          cmd: latexmk
-          document: paper.tex
+          cmd: latexmk paper
           opts: -pdf
           depends: DEPENDS.txt
       - uses: actions/upload-artifact@v5
