@@ -148,7 +148,7 @@ texqc: paper.pdf Makefile
 	printf "\n\nMaking TeX table: $@\n"
 	$(MAKE) -e -C "$$(dirname $@)" table.tex
 
-create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex
+create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex
 	for t in $(TABLES); do
 		echo "\tbd{table skipped}" > "$${t}"
 	done
