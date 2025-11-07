@@ -148,14 +148,14 @@ texqc: paper.pdf Makefile
 	printf "\n\nMaking TeX table: $@\n"
 	$(MAKE) -e -C "$$(dirname $@)" table.tex
 
-create-fake-tables: .env/numbers.txt .env/repeat.txt .env/iterations.txt .env/warmups.txt
+create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex
 	for t in $(TABLES); do
 		echo "\tbd{table skipped}" > "$${t}"
 	done
-	echo '0.0.0' > .env/jeo-version.txt
-	echo '0.0.0' > .env/hone-version.txt
-	echo '0.0.0' > .env/phino-version.txt
-	echo '0.00' > .env/mistake.txt
+	echo '0.0.0' > .env/jeo-version.tet
+	echo '0.0.0' > .env/hone-version.tet
+	echo '0.0.0' > .env/phino-version.tet
+	echo '0.00' > .env/mistake.tet
 
 .SILENT:
 .env/mistake.tex: Makefile ./tables/count-mistake.sh $(TABLES)
