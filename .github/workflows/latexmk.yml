@@ -15,6 +15,9 @@ jobs:
     timeout-minutes: 15
     runs-on: ubuntu-24.04
     steps:
+      - run: |
+          sudo apt-get --yes update
+          sudo apt-get --yes install xpdf
       - uses: actions/checkout@v5
         with:
           submodules: 'true'
