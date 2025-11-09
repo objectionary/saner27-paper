@@ -86,8 +86,9 @@ public class TransformASM {
 		        "allMatch"));
         Set<String> jmhOptimiseWCart = new HashSet<>(jmhOptimise);
         transform("dk.casa.streamliner.jmh.TestStreamOpt", jmhOptimiseWCart);
-        Set<String> honeOptimise = new HashSet<>(Arrays.asList("filterCount"));
+        Set<String> honeOptimise = new HashSet<>(Arrays.asList("filterCount", "filterMapCount"));
         transform("org.eolang.hone.jmh.TestFilterCountOpt", honeOptimise);
+        transform("org.eolang.hone.jmh.TestFilterMapCountOpt", honeOptimise);
     }
 
     public static void transform(String cls, Set<String> methodsToOptimise) throws IOException {
