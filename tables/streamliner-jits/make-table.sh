@@ -29,9 +29,9 @@ source ../functions.sh
             ln=$(grep "${bench},${phase}," "${version}.csv")
             jit=$(echo "${ln}" | cut -f3 -d,)
             if [ "${jit}" = "true" ]; then
-                printf ' & \\textcolor{DarkGreen}{+} '
+                printf ' & \\textcolor{DarkGreen}{was} '
             elif [ "${jit}" = "false" ]; then
-                printf ' & \\textcolor{DarkRed}{-} '
+                printf ' & \\textcolor{DarkRed}{wasn'\''t} '
             else
                 echo "Broken line in the CSV: ${ln}"
                 exit 1
