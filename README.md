@@ -64,12 +64,13 @@ Run `make clean ultimate` to use all recommended values.
 You need to have these ingredients installed:
 
 * [GNU Make] 4+
-* [Docker]
+* [Docker] (even if you run it with `make`, not `docker`)
 * LaTeX with packages (see [DEPENDS.txt](/DEPENDS.txt) for their full list)
 * [Poppler]
 * [SdkMan]
 * Ruby 3.3+
 * [GNU Bash] 5+ (not the bash installed by default!)
+* [GNU coreutils], esp. `print`, `awk`, `sed`, `grep`, and `find`
 * [Vale]
 * [GNU Aspell]
 * [texsc]
@@ -127,3 +128,4 @@ some other files irrelevant to this experiment.
 [Phino]: https://github.com/objectionary/phino
 [JMH]: https://github.com/openjdk/jmh
 [Docker]: https://www.docker.com/
+[GNU coreutils]: https://www.gnu.org/software/coreutils/

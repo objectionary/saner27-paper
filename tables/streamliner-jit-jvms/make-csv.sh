@@ -15,21 +15,31 @@ v=${v//.csv/}
 rm -rf "benches/${v}"
 mkdir -p "benches/${v}"
 
+n=TestFilterCount.filterCount
+class=$(echo "${n}" | cut -f1 -d'.')
+method=$(echo "${n}" | cut -f2 -d'.')
 while IFS= read -r f; do
-    name="filterCount"
-    plain="org.eolang.hone.jmh.TestFilterCount::${name}"
-    optimised="org.eolang.hone.jmh.TestFilterCountOpt::${name}"
-    grep -q ${plain} ${f} && echo "${name},true" >> benches/${v}/${name}.csv || echo "filterCount,false" >> benches/${v}/${name}.csv 
-    grep -q ${optimised} ${f} && echo "${name},true" >> benches/${v}/${name}.opt.csv || echo "filterCount,false" >> benches/${v}/${name}.opt.csv 
+    plain="org.eolang.hone.jmh.${class}::${method}"
+    if grep -q "${plain}" "${f}"; then
+        echo "${method},true" >> "benches/${v}/${method}.csv"
+    else
+        echo "${method},false" >> "benches/${v}/${method}.csv"
+    fi
+    optimised="org.eolang.hone.jmh.${class}Opt::${method}"
+    if grep -q "${optimised}" "${f}"; then
+        echo "${method},true" >> "benches/${v}/${method}.opt.csv"
+    else
+        echo "${method},false" >> "benches/${v}/${method}.opt.csv"
+    fi
 done < <(find . -name "*+${v}.out")
 
 (
     while IFS= read -r f; do
         opt=()
         bench=$(basename "${f}" | sed 's/.csv//g')
-        while IFS=',' read -r m o; do
+        while IFS=',' read -r _ o; do
             opt+=("${o}")
         done < "${f}"
-        printf '%s,%s,%s\n' "${bench}" "${opt}"
+        printf '%s,%s\n' "${bench}" "${opt[@]}"
     done < <(find "benches/${v}" -name '*.csv')
 ) > "${csv}"
