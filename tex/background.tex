@@ -66,7 +66,7 @@ We reproduced the experiment of \citet{moller2020eliminating}.
 \Cref{fig:moller} shows two code snippets they tested with Java~13 using the OpenJDK Server~VM (build 13+33).
 They observed a ``60\% performance degradation'' for the stream approach (\cref{fig:moller-right}) compared to the loop (\cref{fig:moller-left}).
 \cref{tab:moller-jvms} shows the data we collected: the degradation is present only in versions older than Java~11.
-Moreover, some latest JVMs calculate the sum of even numbers faster when using a stream of integers.
+Moreover, some of the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
 In this and all other experiments, we used JMH\footnote{\url{https://github.com/openjdk/jmh}} with
   \input{.env/warmups.tex} warming-up and \input{.env/iterations.tex} measuring iterations.
@@ -76,7 +76,7 @@ The relative standard deviation (RSD), here and in all other tables in the paper
 We performed all experiments \input{.env/repeat.tex} times and calculated RSD from the standard deviation and mean.
 In all our measurement experiments we used JVMs installable via SdkMan\footnote{\url{https://sdkman.io/}}.
 Not all versions were available.
-For example, the eighth version of Temurin and the twenty-fourth version of Tencent JVMs were unavailable in SdkMan, that's why didn't participate in the experiment.
+For example, the eighth version of Temurin and the twenty-fourth version of Tencent JVMs were unavailable in SdkMan, that's why they didn't participate in the experiment.
 
 Under the hood, modern HotSpot JVMs have dramatically improved their JIT compilers and runtime machinery compared to the Java~8 era.
 
@@ -99,9 +99,9 @@ Short pipelines---once vilified for their ``object churn''---now run as fast as 
 
 We benchmarked the \streamliner{} against a few versions of Zulu JVM.
 The results presented in \cref{tab:streamliner-jvms} confirm a positive effect in earlier JVMs.
-At the same time, latest versions experience performance degradation for two benchmarks: \ff{filterCount} and \ff{filterMapCount}
+At the same time, the latest versions experience performance degradation for two benchmarks: \ff{filterCount} and \ff{filterMapCount}
   (\cref{fig:clash} shows their Java source code).
-This happened because in recent JVM versions, their unoptimized code was compiled by JIT, while in earlier version it was not.
+This happened because in recent JVM versions, their unoptimized code was compiled by JIT, while in earlier versions it was not.
 Using the |-XX:+PrintCompilation| JVM runtime option, we confirmed this (\cref{tab:streamliner-jits}).
 In Java 8, only the optimized code of the \ff{filterCount} benchmark underwent JIT compilation,
   whereas the unoptimized version remained unprocessed by JIT.
