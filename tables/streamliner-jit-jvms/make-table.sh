@@ -21,21 +21,24 @@ source ../functions.sh
     done
     printf '\\\\\n'
     printf '\\midrule\n'
-    while IFS= read -r bench; do
-        printf '  \\texttt{%s} ' "${bench}"
+    while IFS= read -r xln; do
+        bench=$(echo "${xln}" | cut -f1 -d,)
+        phase=$(echo "${xln}" | cut -f2 -d,)
+        printf '  \\texttt{%s} (%s \\streamliner{}) ' "${bench}" "${phase}"
         for version in ${VERSIONS}; do
-            ln=$(grep "${bench}," "${version}.csv")
-            jit=$(echo "${ln}" | cut -f2 -d,)
-            if [ "$jit" = "true" ]; then
-              printf ' & + '
-            elif [ "$jit" = "false" ]; then
-              printf ' & - '
+            ln=$(grep "${bench},${phase}," "${version}.csv")
+            jit=$(echo "${ln}" | cut -f3 -d,)
+            if [ "${jit}" = "true" ]; then
+                printf ' & \\textcolor{DarkGreen}{+} '
+            elif [ "${jit}" = "false" ]; then
+                printf ' & \\textcolor{DarkRed}{-} '
             else
-              printf ' & %s ' "${jit}"
+                echo "Broken line in the CSV: ${ln}"
+                exit 1
             fi
         done
         printf '\\\\\n'
-    done < <(cut -f1 -d, "$(head -2 versions.txt | tail -1).csv" | sort)
+    done < "$(head -2 versions.txt | tail -1).csv"
     printf '\\bottomrule\n'
     printf '\\end{tabularx}\n'
 ) > "${tex}"

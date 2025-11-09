@@ -10,7 +10,7 @@ csv=$1
 source ../functions.sh
 
 v=$(basename "${csv}")
-v=${v//.csv/}
+v=${v//\.csv/}
 
 rm -rf "benches/${v}"
 mkdir -p "benches/${v}"
@@ -20,26 +20,28 @@ class=$(echo "${n}" | cut -f1 -d'.')
 method=$(echo "${n}" | cut -f2 -d'.')
 while IFS= read -r f; do
     plain="org.eolang.hone.jmh.${class}::${method}"
+    b="benches/${v}/${method}.csv"
     if grep -q "${plain}" "${f}"; then
-        echo "${method},true" >> "benches/${v}/${method}.csv"
+        echo "${method},true" >> "${b}"
     else
         echo "${method},false" >> "benches/${v}/${method}.csv"
     fi
     optimised="org.eolang.hone.jmh.${class}Opt::${method}"
+    b="benches/${v}/${method}.opt.csv"
     if grep -q "${optimised}" "${f}"; then
-        echo "${method},true" >> "benches/${v}/${method}.opt.csv"
+        echo "${method},true" >> "${b}"
     else
-        echo "${method},false" >> "benches/${v}/${method}.opt.csv"
+        echo "${method},false" >> "${b}"
     fi
 done < <(find . -name "*+${v}.out")
 
 (
     while IFS= read -r f; do
         opt=()
-        bench=$(basename "${f}" | sed 's/.csv//g')
+        bench=$(basename "${f}" | sed 's/\.csv//g')
         while IFS=',' read -r _ o; do
             opt+=("${o}")
         done < "${f}"
-        printf '%s,%s\n' "${bench}" "${opt[@]}"
+        printf '%s,%s,%s\n' "${bench//\.opt/}" "$(if [[ "${bench}" =~ ^.*\.opt$ ]]; then printf 'after'; else printf 'before'; fi)" "${opt[@]}"
     done < <(find "benches/${v}" -name '*.csv')
 ) > "${csv}"

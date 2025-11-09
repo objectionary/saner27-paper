@@ -10,7 +10,7 @@ csv=$1
 source ../functions.sh
 
 v=$(basename "${csv}")
-v=${v//.csv/}
+v=${v//\.csv/}
 
 rm -rf "benches/${v}"
 mkdir -p "benches/${v}"
