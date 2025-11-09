@@ -99,8 +99,13 @@ Short pipelines---once vilified for their ``object churn''---now run as fast as 
 
 We benchmarked the \streamliner{} against a few versions of Zulu JVM.
 The results presented in \cref{tab:streamliner-jvms} confirm a positive effect in earlier JVMs.
-At the same time, latest versions experience performance degradation for two benchmarks: \ff{filterCount} and \ff{filterMapCount}.
-\Cref{fig:clash} shows their Java source code.
+At the same time, latest versions experience performance degradation for two benchmarks: \ff{filterCount} and \ff{filterMapCount}
+  (\cref{fig:clash} shows their Java source code).
+This happened because in recent JVM versions, their unoptimized code was compiled by JIT, while in earlier version it was not.
+Using the |-XX:+PrintCompilation| JVM runtime option, we confirmed this (\cref{tab:streamliner-jit-jvms}).
+In Java 8, only the optimized code of the \ff{filterCount} benchmark underwent JIT compilation,
+  whereas the unoptimized version remained unprocessed by JIT.
+In later JVMs, JIT compiled both implementations, thus diminishing the effect of \streamliner{}.
 
 \begin{table}
 \figcap{The optimization effect of \streamliner{} on different Zulu JVM versions. Each ratio divides optimized time by original time. \Cref{fig:clash} shows Java source code of each benchark.}
@@ -108,14 +113,7 @@ At the same time, latest versions experience performance degradation for two ben
 \label{tab:streamliner-jvms}
 \end{table}
 
-Performance degradation was observed exclusively on aarch64 processors, while x86-64 systems (Intel Core i7-9750H) maintained similar performance.
-All Java 8 benchmarks demonstrated positive effects after \streamliner{} optimizations.
-This happened because  \streamliner{} made the code of \ff{filterCount} and \ff{filterMapCount} benchmarks suitable for JIT compilation.
-Using the |-XX:+PrintCompilation| JVM runtime option, we verified compilation patterns across Zulu JVM versions 8, 17, and 21.
-\Cref{tab:streamliner-jit-jvms} shows the results obtained.
-In Java 8, only the optimized code of the \ff{filterCount} benchmark underwent JIT compilation,
-  whereas the unoptimized version remained unprocessed by JIT.
-In later JVMs, JIT compiled both implementations, thus diminishing the effect of \streamliner{}.
+% Performance degradation was observed exclusively on aarch64 processors, while x86-64 systems (Intel Core i7-9750H) maintained similar performance.
 
 \begin{table}
 \figcap{A few benchmarks weren't compiled by JIT.}

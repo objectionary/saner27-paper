@@ -38,7 +38,7 @@ source ../functions.sh
             fi
         done
         printf '\\\\\n'
-    done < "$(head -2 versions.txt | tail -1).csv"
+    done < <(sort "$(head -2 versions.txt | tail -1).csv")
     printf '\\bottomrule\n'
     printf '\\end{tabularx}\n'
 ) > "${tex}"

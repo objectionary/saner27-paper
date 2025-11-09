@@ -3,5 +3,7 @@
   "extends": [
     "config:recommended"
   ],
-  "ignoreDeps": ["org.soot-oss:soot"]
+  "ignoreDeps": [
+    "org.soot-oss:soot"
+  ]
 }

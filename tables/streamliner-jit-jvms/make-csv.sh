@@ -15,25 +15,26 @@ v=${v//\.csv/}
 rm -rf "benches/${v}"
 mkdir -p "benches/${v}"
 
-n=TestFilterCount.filterCount
-class=$(echo "${n}" | cut -f1 -d'.')
-method=$(echo "${n}" | cut -f2 -d'.')
-while IFS= read -r f; do
-    plain="org.eolang.hone.jmh.${class}::${method}"
-    b="benches/${v}/${method}.csv"
-    if grep -q "${plain}" "${f}"; then
-        echo "${method},true" >> "${b}"
-    else
-        echo "${method},false" >> "benches/${v}/${method}.csv"
-    fi
-    optimised="org.eolang.hone.jmh.${class}Opt::${method}"
-    b="benches/${v}/${method}.opt.csv"
-    if grep -q "${optimised}" "${f}"; then
-        echo "${method},true" >> "${b}"
-    else
-        echo "${method},false" >> "${b}"
-    fi
-done < <(find . -name "*+${v}.out")
+for n in TestFilterCount.filterCount TestFilterMapCount.filterMapCount; do
+    class=$(echo "${n}" | cut -f1 -d'.')
+    method=$(echo "${n}" | cut -f2 -d'.')
+    while IFS= read -r f; do
+        plain="org.eolang.hone.jmh.${class}::${method}"
+        b="benches/${v}/${method}.csv"
+        if grep -q "${plain}" "${f}"; then
+            echo "${method},true" >> "${b}"
+        else
+            echo "${method},false" >> "benches/${v}/${method}.csv"
+        fi
+        optimised="org.eolang.hone.jmh.${class}Opt::${method}"
+        b="benches/${v}/${method}.opt.csv"
+        if grep -q "${optimised}" "${f}"; then
+            echo "${method},true" >> "${b}"
+        else
+            echo "${method},false" >> "${b}"
+        fi
+    done < <(find . -name "*+${v}.out")
+done
 
 (
     while IFS= read -r f; do
