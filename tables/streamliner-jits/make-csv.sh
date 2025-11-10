@@ -24,7 +24,7 @@ for n in TestFilterCount.filterCount TestFilterMapCount.filterMapCount; do
         if grep -q "${plain}" "${f}"; then
             echo "${method},true" >> "${b}"
         else
-            echo "${method},false" >> "benches/${v}/${method}.csv"
+            echo "${method},false" >> "${b}"
         fi
         optimised="org.eolang.hone.jmh.${class}Opt::${method}"
         b="benches/${v}/${method}.opt.csv"
@@ -43,6 +43,25 @@ done
         while IFS=',' read -r _ o; do
             opt+=("${o}")
         done < "${f}"
-        printf '%s,%s,%s\n' "${bench//\.opt/}" "$(if [[ "${bench}" =~ ^.*\.opt$ ]]; then printf 'after'; else printf 'before'; fi)" "${opt[@]}"
+        for value in "${opt[@]}"; do
+            if [[ "$value" != "true" && "$value" != "false" ]]; then
+                echo "ERROR: Invalid boolean value '$value' in file $f" >&2
+                exit 1
+            fi
+        done
+        # There might be multiple entries
+        # Like:
+        # filterCount,true
+        # filterCount,false
+        # Thus, we need to determine the overall result
+        # Apply AND operation to all boolean values
+        result="true"
+        for value in "${opt[@]}"; do
+            if [[ "$value" == "false" ]]; then
+                result="false"
+                break
+            fi
+        done
+        printf '%s,%s,%s\n' "${bench//\.opt/}" "$(if [[ "${bench}" =~ ^.*\.opt$ ]]; then printf 'after'; else printf 'before'; fi)" "${result}"
     done < <(find "benches/${v}" -name '*.csv')
 ) > "${csv}"
