@@ -131,7 +131,7 @@ env:
 	fi
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex .env/mistake.tex
+paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex .env/mistake.tex
 	latexmk -pdf paper
 	if [ -e "$${HOME}/.sdkman/bin/sdkman-init.sh" ]; then
 		source ./tables/sdk-use.sh 24.0.2-zulu
@@ -148,7 +148,7 @@ texqc: paper.pdf Makefile
 	printf "\n\nMaking TeX table: $@\n"
 	$(MAKE) -e -C "$$(dirname $@)" table.tex
 
-create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex
+create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex
 	for t in $(TABLES); do
 		echo "\tbd{table skipped}" > "$${t}"
 	done
@@ -287,6 +287,15 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 		printf '\\endinput\n'
 	) > $@
 	echo "GHz: $$(cat $@)"
+
+.SILENT:
+.env/arch.tex: Makefile
+	mkdir -p "$$(dirname "$@")"
+	(
+		printf '%s' "$$(uname -m)"
+		printf '\\endinput\n'
+	) > $@
+	echo "Arch: $$(cat $@)"
 
 .SILENT:
 $(STAMP):
