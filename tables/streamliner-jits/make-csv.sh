@@ -21,14 +21,14 @@ for n in TestFilterCount.filterCount TestFilterMapCount.filterMapCount; do
     while IFS= read -r f; do
         plain="org.eolang.hone.jmh.${class}::${method}"
         b="benches/${v}/${method}.csv"
-        if grep -q "${plain}" "${f}"; then
+        if grep -F -q "${plain}" "${f}"; then
             echo "${method},true" >> "${b}"
         else
             echo "${method},false" >> "${b}"
         fi
         optimised="org.eolang.hone.jmh.${class}Opt::${method}"
         b="benches/${v}/${method}.opt.csv"
-        if grep -q "${optimised}" "${f}"; then
+        if grep -F -q "${optimised}" "${f}"; then
             echo "${method},true" >> "${b}"
         else
             echo "${method},false" >> "${b}"

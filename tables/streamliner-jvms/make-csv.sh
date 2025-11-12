@@ -19,9 +19,9 @@ while IFS= read -r f; do
     while IFS= read -r ln; do
         bench=$(echo "${ln}" | cut -f6 -d. | cut -f1 -d'"')
         ms=$(echo "${ln}" | cut -f5 -d,)
-        opt=$(grep "TestStreamOpt.${bench}\"" "${f}" | cut -f5 -d,)
+        opt=$(grep -F "dk.casa.streamliner.jmh.TestStreamOpt.${bench}\"" "${f}" | cut -f5 -d,)
         printf "%s,%s\n" "${ms}" "${opt}" >> "benches/${v}/${bench}.csv"
-    done < <(grep -v Benchmark "${f}" | grep -v TestStreamOpt)
+    done < <(grep -F 'dk.casa.streamliner.jmh.TestStream.' "${f}")
 done < <(find . -name "*+${v}.out")
 
 (

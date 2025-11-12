@@ -27,12 +27,12 @@ done
         while IFS= read -r d; do
             j=$(basename "${d}")
             j=${j%.*}
-            if ! grep -q "${j}" jvms.txt; then
+            if ! grep -F -q "${j}" jvms.txt; then
                 continue
             fi
-            jvm=$(grep "${j}" jvms.txt | cut -f1 -d' ')
-            old_v=$(grep "${j}" jvms.txt | cut -f3 -d' ')
-            new_v=$(grep "${j}" jvms.txt | cut -f4 -d' ')
+            jvm=$(grep -F "${j}" jvms.txt | cut -f1 -d' ')
+            old_v=$(grep -F "${j}" jvms.txt | cut -f3 -d' ')
+            new_v=$(grep -F "${j}" jvms.txt | cut -f4 -d' ')
             loop_old=$(cut -f2 -d',' "${d}")
             loop_old_rsd=$(cut -f3 -d',' "${d}")
             map_old=$(cut -f4 -d',' "${d}")

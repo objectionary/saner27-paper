@@ -29,7 +29,7 @@ source ../functions.sh
         printf '  \\texttt{%s} ' "${bench}"
         c=0
         for version in ${VERSIONS}; do
-            ln=$(grep "${bench}," "${version}.csv")
+            ln=$(grep -F "${bench}," "${version}.csv")
             ms=$(echo "${ln}" | cut -f2 -d,)
             ms_rsd=$(echo "${ln}" | cut -f3 -d,)
             opt=$(echo "${ln}" | cut -f4 -d,)

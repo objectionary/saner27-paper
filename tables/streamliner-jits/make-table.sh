@@ -26,7 +26,7 @@ source ../functions.sh
         phase=$(echo "${xln}" | cut -f2 -d,)
         printf '  \\texttt{%s} (%s \\streamliner{}) ' "${bench}" "${phase}"
         for version in ${VERSIONS}; do
-            ln=$(grep "${bench},${phase}," "${version}.csv")
+            ln=$(grep -F "${bench},${phase}," "${version}.csv")
             jit=$(echo "${ln}" | cut -f3 -d,)
             if [ "${jit}" = "true" ]; then
                 printf ' & \\textcolor{DarkGreen}{was} '
