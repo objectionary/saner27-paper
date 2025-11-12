@@ -298,7 +298,7 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 .env/arch.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
-		printf '%s' "$$(uname -m)"
+		printf '%s' "$$(uname -m | sed 's/_/\\_/g')"
 		printf '\\endinput\n'
 	) > $@
 	echo "Arch: $$(cat $@)"
