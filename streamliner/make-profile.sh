@@ -14,7 +14,7 @@ for p in java.util java.lang.reflect java.lang.ref java.lang java.util.stream; d
     opts+=("--add-opens java.base/${p}=ALL-UNNAMED")
 done
 
-if java -version 2>&1 | head -1 | grep -qv \"1\.8; then
+if java -version 2>&1 | head -1 | ${GREP} -qv \"1\.8; then
     export MAVEN_OPTS="${opts[*]}"
 fi
 

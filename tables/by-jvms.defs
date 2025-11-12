@@ -15,6 +15,10 @@ NUMBERS=1
 ITERATIONS=1
 WARMUPS=1
 DUP_VENDORS=false
+PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
+FIND := $(shell which gfind 2>/dev/null || echo find)
+GREP := $(shell which ggrep 2>/dev/null || echo grep)
+SED := $(shell which gsed 2>/dev/null || echo sed)
 
 JAVAS := $(wildcard *.java)
 
@@ -25,7 +29,7 @@ RESULTS=$(BEFORE) $(AFTER)
 DIFFS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),diffs/$(run)+$(jvm).csv))
 ADIFFS=$(foreach jvm,$(JVMS),adiffs/$(jvm).csv)
 
-export NUMBERS VENDORS DUP_VENDORS
+export NUMBERS VENDORS DUP_VENDORS GREP PRINTF FIND SED
 
 all: table.tex
 

@@ -15,13 +15,18 @@ ITERATIONS=1
 WARMUPS=1
 NUMBERS=1
 
+PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
+FIND := $(shell which gfind 2>/dev/null || echo find)
+GREP := $(shell which ggrep 2>/dev/null || echo grep)
+SED := $(shell which gsed 2>/dev/null || echo sed)
+
 SDK := $(shell head -1 versions.txt)
 VERSIONS := $(shell tail -3 versions.txt)
 CSVS := $(addsuffix .csv,$(VERSIONS))
 
 OUTS=$(foreach run,$(RUNS),$(foreach version,$(VERSIONS),outs/$(run)+$(version).out))
 
-export SDK VERSIONS NUMBERS VENDORS ITERATIONS WARMUPS
+export SDK VERSIONS NUMBERS VENDORS ITERATIONS WARMUPS PRINTF FIND GREP SED
 
 all: table.tex
 
@@ -36,7 +41,7 @@ $(CSVS): $(OUTS) Makefile ../functions.sh ./make-csv.sh
 
 .SILENT:
 $(OUTS): $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
-	n=$$(basename "$@" | sed 's/.out//g')
+	n=$$(basename "$@" | $(SED) 's/.out//g')
 	run=$$(echo "$${n}" | cut -f1 -d'+')
 	v=$$(echo "$${n}" | cut -f2 -d'+')
 	$(MAKE) -e -C "$(STREAMLINER_DIR)" "JVM=$${v}-$(SDK)" clean out.csv >>../../log.txt 2>&1

@@ -13,9 +13,21 @@ SHELL := $(shell env bash -c 'command -v bash')
 .SHELLFLAGS := -e -o pipefail -c
 .SECONDARY:
 
+# Local override for $(PRINTF)
+# Then use $(PRINTF) instead of $(PRINTF).
+# More info right here:
+# https://github.com/objectionary/hone-paper/issues/59
+PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
+# Local override for GNU find on macOS
+FIND := $(shell which gfind 2>/dev/null || echo find)
+# Local override for GNU grep on macOS
+GREP := $(shell which ggrep 2>/dev/null || echo grep)
+# Local override for GNU sed on macOS
+SED := $(shell which gsed 2>/dev/null || echo sed)
+
 TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
-SCRIPTS:= $(shell find . -name '*.sh' -type f)
+SCRIPTS:= $(shell $(FIND) . -name '*.sh' -type f)
 
 HONE_VERSION=0.20.3
 JEO_VERSION=0.14.15
@@ -34,13 +46,14 @@ WARMUPS=1
 # Set it to "true" in order to see duplicate vendors in tables
 DUP_VENDORS=false
 
-SUBDIRS := $(shell find tables -maxdepth 1 -mindepth 1 -type d)
+
+SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
 STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
-export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS
+export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
 .PHONY: all env clean test create-fake-tables texqc ultimate docker push
 
@@ -90,11 +103,11 @@ env:
 		echo 'You must install Docker to let Hone plugin do its optimizations'
 		exit 1
 	fi
-	if ! echo 'foo' | grep -F 'foo' >/dev/null; then
-		echo 'Your grep does not work as expected'
+	if ! echo 'foo' | $(GREP) -F 'foo' >/dev/null; then
+		echo 'Your $(GREP) does not work as expected'
 		exit 1
 	fi
-	if ! printf '%.2f' '0.00' >/dev/null 2>&1; then
+	if ! $(PRINTF) '%.2f' '0.00' >/dev/null 2>&1; then
 		echo 'You must install GNU coreutils to enable floating point number printing'
 		exit 1
 	fi
@@ -110,12 +123,12 @@ env:
 		echo 'You must install LaTeX to enable PDF rendering'
 		exit 1
 	fi
-	if ! find --version >/dev/null 2>&1; then
-		echo 'You must install GNU findutils to enable file system traversing'
+	if ! $(FIND) --version >/dev/null 2>&1; then
+		echo 'You must install GNU $(FIND)utils to enable file system traversing'
 		exit 1
 	fi
-	if ! sed --version >/dev/null 2>&1; then
-		echo 'You must install GNU findutils to enable gsed'
+	if ! $(SED) --version >/dev/null 2>&1; then
+		echo 'You must install GNU sed to enable gsed'
 		exit 1
 	fi
 	if ! ruby --version >/dev/null 2>&1; then
@@ -132,7 +145,7 @@ env:
 	fi
 	sh="$$(echo ~)/.sdkman/bin/sdkman-init.sh"
 	if ! sdk version > /dev/null 2>&1 && [ ! -e "$${sh}" ]; then
-		echo "Probably 'sdk' is not installed; we couldn't run 'sdk' and didn't find its init file at $${sh}"
+		echo "Probably 'sdk' is not installed; we couldn't run 'sdk' and didn't $(FIND) its init file at $${sh}"
 		exit 1
 	fi
 
@@ -151,7 +164,7 @@ texqc: paper.pdf Makefile
 
 .SILENT:
 %/table.tex: %/Makefile $(SCRIPTS) Makefile $(STAMP)
-	printf "\n\nMaking TeX table: $@\n"
+	$(PRINTF) "\n\nMaking TeX table: $@\n"
 	$(MAKE) -e -C "$$(dirname $@)" table.tex
 
 create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex
@@ -173,47 +186,47 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 .SILENT:
 .env/hone-version.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
-	printf '%s\\endinput' "$(HONE_VERSION)" > $@
+	$(PRINTF) '%s\\endinput' "$(HONE_VERSION)" > $@
 	echo "HONE version: $$(cat $@)"
 
 .SILENT:
 .env/phino-version.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
-	printf '%s\\endinput' "$(PHINO_VERSION)" > $@
+	$(PRINTF) '%s\\endinput' "$(PHINO_VERSION)" > $@
 	echo "PHINO version: $$(cat $@)"
 
 .SILENT:
 .env/jeo-version.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
-	printf '%s\\endinput' "$(JEO_VERSION)" > $@
+	$(PRINTF) '%s\\endinput' "$(JEO_VERSION)" > $@
 	echo "JEO version: $$(cat $@)"
 
 .SILENT:
 .env/numbers.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	mkdir -p "$$(dirname "$@")"
-	printf '%s\\endinput' "$$(numeral "$(NUMBERS)")" > $@
+	$(PRINTF) '%s\\endinput' "$$(numeral "$(NUMBERS)")" > $@
 	echo "Numbers: $$(cat $@)"
 
 .SILENT:
 .env/repeat.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	mkdir -p "$$(dirname "$@")"
-	printf '%s\\endinput' "$$(numeral "$(REPEAT)")" > $@
+	$(PRINTF) '%s\\endinput' "$$(numeral "$(REPEAT)")" > $@
 	echo "Repeat: $$(cat $@)"
 
 .SILENT:
 .env/iterations.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	mkdir -p "$$(dirname "$@")"
-	printf '%s\\endinput' "$$(numeral "$(ITERATIONS)")" > $@
+	$(PRINTF) '%s\\endinput' "$$(numeral "$(ITERATIONS)")" > $@
 	echo "Iterations: $$(cat $@)"
 
 .SILENT:
 .env/warmups.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	mkdir -p "$$(dirname "$@")"
-	printf '%s\\endinput' "$$(numeral "$(WARMUPS)")" > $@
+	$(PRINTF) '%s\\endinput' "$$(numeral "$(WARMUPS)")" > $@
 	echo "Warmup iterations: $$(cat $@)"
 
 .SILENT:
@@ -221,22 +234,22 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
-			printf '%s %s' \
+			$(PRINTF) '%s %s' \
 				"$$(sw_vers -productName | xargs)" \
 				"$$(sw_vers -productVersion | xargs)"
 		elif [ "$$(uname)" == 'Linux' ]; then
-			name=$(grep '^NAME=' /etc/os-release | cut -d= -f2 | tr -d '"')
-			version=$(grep '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '"')
+			name=$($(GREP) '^NAME=' /etc/os-release | cut -d= -f2 | tr -d '"')
+			version=$($(GREP) '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '"')
 			if [ -z "$${name}" ]; then
-				printf 'Ubuntu %s' "$$(lsb_release -r -s)"
+				$(PRINTF) 'Ubuntu %s' "$$(lsb_release -r -s)"
 			else
-				printf '%s %s' "$${name}" "$${version}"
+				$(PRINTF) '%s %s' "$${name}" "$${version}"
 			fi
 		else
 			echo "Unknown OS, can't get its name"
 			exit 1
 		fi
-		printf '\\endinput\n'
+		$(PRINTF) '\\endinput\n'
 	) > $@
 	echo "OS: $$(cat $@)"
 
@@ -245,14 +258,14 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
-			printf '%d' "$$(sysctl -n hw.ncpu | xargs)"
+			$(PRINTF) '%d' "$$(sysctl -n hw.ncpu | xargs)"
 		elif [ "$$(uname)" == 'Linux' ]; then
-			printf '%d' "$$(nproc | xargs)"
+			$(PRINTF) '%d' "$$(nproc | xargs)"
 		else
 			echo "Unknown OS, can't count cores"
 			exit 1
 		fi
-		printf '\\endinput\n'
+		$(PRINTF) '\\endinput\n'
 	) > $@
 	echo "Cores: $$(cat $@)"
 
@@ -261,14 +274,14 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
-			printf '%d' "$$(( $$(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))"
+			$(PRINTF) '%d' "$$(( $$(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))"
 		elif [ "$$(uname)" == 'Linux' ]; then
-			printf '%d' "$$(( $$(grep MemTotal /proc/meminfo | awk '{print $$2}') / 1024 / 1024 ))"
+			$(PRINTF) '%d' "$$(( $$($(GREP) MemTotal /proc/meminfo | awk '{print $$2}') / 1024 / 1024 ))"
 		else
 			echo "Unknown OS, can't get memory size"
 			exit 1
 		fi
-		printf '\\endinput\n'
+		$(PRINTF) '\\endinput\n'
 	) > $@
 	echo "RAM: $$(cat $@)"
 
@@ -279,18 +292,18 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 		if [ "$$(uname)" == 'Darwin' ]; then
 			cpu=$$(sysctl -n machdep.cpu.brand_string)
 			case "$${cpu}" in
-			  *M1*) printf '3.2' ;;
-			  *M2*) printf '3.5' ;;
-			  *M3*) printf '4.0' ;;
-			  *) printf "$${cpu}" ;;
+			  *M1*) $(PRINTF) '3.2' ;;
+			  *M2*) $(PRINTF) '3.5' ;;
+			  *M3*) $(PRINTF) '4.0' ;;
+			  *) $(PRINTF) "$${cpu}" ;;
 			esac
 		elif [ "$$(uname)" == 'Linux' ]; then
-			printf '%s' "$$(awk '/MHz/ {printf "%.2f\n", $$4/1000}' /proc/cpuinfo | head -1 | xargs)"
+			$(PRINTF) '%s' "$$(awk '/MHz/ {$(PRINTF) "%.2f\n", $$4/1000}' /proc/cpuinfo | head -1 | xargs)"
 		else
 			echo "Unknown OS, can't get GHz"
 			exit 1
 		fi
-		printf '\\endinput\n'
+		$(PRINTF) '\\endinput\n'
 	) > $@
 	echo "GHz: $$(cat $@)"
 
@@ -298,8 +311,8 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 .env/arch.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
-		printf '%s' "$$(uname -m | sed 's/_/\\_/g')"
-		printf '\\endinput\n'
+		$(PRINTF) '%s' "$$(uname -m | sed 's/_/\\_/g')"
+		$(PRINTF) '\\endinput\n'
 	) > $@
 	echo "Arch: $$(cat $@)"
 

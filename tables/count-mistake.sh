@@ -21,6 +21,6 @@ if [ -z "${max}" ]; then
     max=0
 fi
 
-printf '%0.3f\\endinput' "${max}" > "${tex}"
+${PRINTF} '%0.3f\\endinput' "${max}" > "${tex}"
 
 echo "Found ${#mistakes[@]} mistakes, maximum is ${max}"

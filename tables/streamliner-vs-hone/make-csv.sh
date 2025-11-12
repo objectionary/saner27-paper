@@ -19,14 +19,14 @@ rm -rf "benches/${v}"
 mkdir -p "benches/${v}"
 
 while IFS= read -r f; do
-    n=$(basename "${f}" | sed 's/.out//g')
+    n=$(basename "${f}" | ${SED} 's/.out//g')
     while IFS= read -r ln; do
         bench=$(echo "${ln}" | cut -f6 -d. | cut -f1 -d'"')
         ms=$(echo "${ln}" | cut -f5 -d,)
-        opt=$(grep -F "TestStreamOpt.${bench}\"" "outs/${n}.out" | cut -f5 -d,)
-        hopt=$(grep -F "TestStreamOpt.${bench}\"" "hones/${n}.hone" | cut -f5 -d,)
-        printf '%s,%s,%s\n' "${ms}" "${opt}" "${hopt}" >> "benches/${v}/${bench}.csv"
-    done < <(grep -F 'dk.casa.streamliner.jmh.TestStream.' "${f}")
+        opt=$(${GREP} -F "TestStreamOpt.${bench}\"" "outs/${n}.out" | cut -f5 -d,)
+        hopt=$(${GREP} -F "TestStreamOpt.${bench}\"" "hones/${n}.hone" | cut -f5 -d,)
+        ${PRINTF} '%s,%s,%s\n' "${ms}" "${opt}" "${hopt}" >> "benches/${v}/${bench}.csv"
+    done < <(${GREP} -F 'dk.casa.streamliner.jmh.TestStream.' "${f}")
 done < <(find . -name "*+${v}.out")
 
 (
@@ -34,13 +34,13 @@ done < <(find . -name "*+${v}.out")
         ms=()
         opt=()
         hopt=()
-        bench=$(basename "${f}" | sed 's/.csv//g')
+        bench=$(basename "${f}" | ${SED} 's/.csv//g')
         while IFS=',' read -r m o h; do
             ms+=("${m}")
             opt+=("${o}")
             hopt+=("${h}")
         done < "${f}"
-        printf '%s,%f,%f,%f,%f,%f,%f\n' "${bench}" \
+        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f\n' "${bench}" \
             "$(average "${ms[@]}")" "$(rsd "${ms[@]}")" \
             "$(average "${opt[@]}")" "$(rsd "${opt[@]}")" \
             "$(average "${hopt[@]}")" "$(rsd "${hopt[@]}")"

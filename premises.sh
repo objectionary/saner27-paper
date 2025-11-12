@@ -35,7 +35,7 @@ while IFS= read -r csv; do
         "${csv} (\$9<20)"
         "${csv} (\$9>=0)"
     )
-done < <(find tables/moller-jvms/adiffs -maxdepth 1 -name '*.csv')
+done < <($(FIND) tables/moller-jvms/adiffs -maxdepth 1 -name '*.csv')
 
 while IFS= read -r csv; do
     premises+=(
@@ -46,7 +46,7 @@ while IFS= read -r csv; do
         "${csv} (\$5<20)"
         "${csv} (\$5>=0)"
     )
-done < <(find tables/streamliner-jvms -maxdepth 1 -name '*.csv')
+done < <($(FIND) tables/streamliner-jvms -maxdepth 1 -name '*.csv')
 
 while IFS= read -r csv; do
     premises+=(
@@ -57,7 +57,7 @@ while IFS= read -r csv; do
         "${csv} (\$7<20)"
         "${csv} (\$9<20)"
     )
-done < <(find tables/megamorphic-jvms/adiffs -maxdepth 1 -name '*.csv')
+done < <($(FIND) tables/megamorphic-jvms/adiffs -maxdepth 1 -name '*.csv')
 
 while IFS= read -r csv; do
     premises+=(
@@ -68,7 +68,7 @@ while IFS= read -r csv; do
         "${csv} (\$7<20)"
         "${csv} (\$9<20)"
     )
-done < <(find tables/flatMap-jvms/adiffs -maxdepth 1 -name '*.csv')
+done < <($(FIND) tables/flatMap-jvms/adiffs -maxdepth 1 -name '*.csv')
 
 while IFS= read -r csv; do
     premises+=(
@@ -79,7 +79,7 @@ while IFS= read -r csv; do
         "${csv} (\$7<20)"
         "${csv} (\$9<20)"
     )
-done < <(find tables/mapMulti-jvms/adiffs -maxdepth 1 -name '*.csv')
+done < <($(FIND) tables/mapMulti-jvms/adiffs -maxdepth 1 -name '*.csv')
 
 for ln in "${premises[@]}"; do
     csv=$(echo "${ln}" | cut -f1 -d' ')
@@ -139,8 +139,8 @@ for ln in "${ratios[@]}"; do
     bi=$(echo "${fields}" | cut -f1 -d',')
     ai=$(echo "${fields}" | cut -f2 -d',')
     formula=$(echo "${ln}" | cut -f4 -d' ')
-    before=$(grep -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${bi}" -d',')
-    after=$(grep -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${ai}" -d',')
+    before=$($(GREP) -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${bi}" -d',')
+    after=$($(GREP) -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${ai}" -d',')
     ratio=$(perl -E "say ${after} / ${before}")
     if awk "BEGIN {exit !($ratio ${formula})}"; then
         echo "${bench} on ${csv}:${fields} has correct ratio: ${ratio} (${formula})"

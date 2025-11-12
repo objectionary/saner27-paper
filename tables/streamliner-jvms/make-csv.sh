@@ -19,22 +19,22 @@ while IFS= read -r f; do
     while IFS= read -r ln; do
         bench=$(echo "${ln}" | cut -f6 -d. | cut -f1 -d'"')
         ms=$(echo "${ln}" | cut -f5 -d,)
-        opt=$(grep -F "dk.casa.streamliner.jmh.TestStreamOpt.${bench}\"" "${f}" | cut -f5 -d,)
-        printf "%s,%s\n" "${ms}" "${opt}" >> "benches/${v}/${bench}.csv"
-    done < <(grep -F 'dk.casa.streamliner.jmh.TestStream.' "${f}")
-done < <(find . -name "*+${v}.out")
+        opt=$(${GREP} -F "dk.casa.streamliner.jmh.TestStreamOpt.${bench}\"" "${f}" | cut -f5 -d,)
+        ${PRINTF} "%s,%s\n" "${ms}" "${opt}" >> "benches/${v}/${bench}.csv"
+    done < <(${GREP} -F 'dk.casa.streamliner.jmh.TestStream.' "${f}")
+done < <(${FIND} . -name "*+${v}.out")
 
 (
     while IFS= read -r f; do
         ms=()
         opt=()
-        bench=$(basename "${f}" | sed 's/.csv//g')
+        bench=$(basename "${f}" | ${SED} 's/.csv//g')
         while IFS=',' read -r m o; do
             ms+=("${m}")
             opt+=("${o}")
         done < "${f}"
-        printf '%s,%f,%f,%f,%f\n' "${bench}" \
+        ${PRINTF} '%s,%f,%f,%f,%f\n' "${bench}" \
             "$(average "${ms[@]}")" "$(rsd "${ms[@]}")" \
             "$(average "${opt[@]}")" "$(rsd "${opt[@]}")"
-    done < <(find "benches/${v}" -name '*.csv')
+    done < <(${FIND} "benches/${v}" -name '*.csv')
 ) > "${csv}"
