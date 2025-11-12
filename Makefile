@@ -31,6 +31,8 @@ VENDORS=1
 ITERATIONS=1
 # How many JMH warmup iterations:
 WARMUPS=1
+# Set it to "true" in order to see duplicate vendors in tables
+DUP_VENDORS=false
 
 SUBDIRS := $(shell find tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
@@ -38,7 +40,7 @@ TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
-export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION
+export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS
 
 .PHONY: all env clean test create-fake-tables texqc ultimate docker push
 

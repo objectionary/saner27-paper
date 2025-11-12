@@ -10,13 +10,15 @@ tex=$1
 source ../functions.sh
 
 csvs=$(find adiffs/ -name '*.csv')
-max=$(wc -l < jvms.txt)
-now=$(echo "$csvs" | wc -l)
-more=$(( max - now ))
-while [ "${more}" -gt 0 ]; do
-    csvs=$(printf '%s\n%s\n' "${csvs}" "$(echo "${csvs}" | tail -1)")
-    more=$(( more - 1 ))
-done
+if [ "${DUP_VENDORS}" = 'true' ] ; then
+    max=$(wc -l < jvms.txt)
+    now=$(echo "${csvs}" | wc -l)
+    more=$(( max - now ))
+    while [ "${more}" -gt 0 ]; do
+        csvs=$(printf '%s\n%s\n' "${csvs}" "$(echo "${csvs}" | tail -1)")
+        more=$(( more - 1 ))
+    done
+fi
 
 (
     printf '\\begin{tabularx}{\\linewidth}{X|l>{\\ttfamily}r>{\\ttfamily}r|l>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
