@@ -15,13 +15,13 @@ csv=$1
         opt1_rsd=$(echo "${ln}" | cut -f5 -d,)
         hopt1=$(echo "${ln}" | cut -f6 -d,)
         hopt1_rsd=$(echo "${ln}" | cut -f7 -d,)
-        ms2=$(grep -F "${bench}," new.csv | cut -f2 -d,)
-        ms2_rsd=$(grep -F "${bench}," new.csv | cut -f3 -d,)
-        opt2=$(grep -F "${bench}," new.csv | cut -f4 -d,)
-        opt2_rsd=$(grep -F "${bench}," new.csv | cut -f5 -d,)
-        hopt2=$(grep -F "${bench}," new.csv | cut -f6 -d,)
-        hopt2_rsd=$(grep -F "${bench}," new.csv | cut -f7 -d,)
-        printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "${bench}" \
+        ms2=$(${GREP} -F "${bench}," new.csv | cut -f2 -d,)
+        ms2_rsd=$(${GREP} -F "${bench}," new.csv | cut -f3 -d,)
+        opt2=$(${GREP} -F "${bench}," new.csv | cut -f4 -d,)
+        opt2_rsd=$(${GREP} -F "${bench}," new.csv | cut -f5 -d,)
+        hopt2=$(${GREP} -F "${bench}," new.csv | cut -f6 -d,)
+        hopt2_rsd=$(${GREP} -F "${bench}," new.csv | cut -f7 -d,)
+        ${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "${bench}" \
             "${ms1}" "${ms1_rsd}" \
             "${opt1}" "${opt1_rsd}" \
             "${hopt1}" "${hopt1_rsd}" \

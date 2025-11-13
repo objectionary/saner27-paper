@@ -14,6 +14,11 @@ STREAMLINER_DIR=../../streamliner
 ITERATIONS=1
 WARMUPS=1
 
+PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
+FIND := $(shell which gfind 2>/dev/null || echo find)
+GREP := $(shell which ggrep 2>/dev/null || echo grep)
+SED := $(shell which gsed 2>/dev/null || echo sed)
+
 HONE_VERSION=0.20.3
 JEO_VERSION=0.14.15
 PHINO_VERSION=0.0.43
@@ -27,7 +32,7 @@ JVMS := $(JVM_OLD) $(JVM_NEW)
 OUTS=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),outs/$(run)+$(jvm).out))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).hone))
 
-export JVM JVM_OLD JVM_NEW STREAMLINER_DIR JVM_SUFFIX HONE_VERSION JEO_VERSION PHINO_VERSION NUMBERS VENDORS ITERATIONS WARMUPS
+export JVM JVM_OLD JVM_NEW STREAMLINER_DIR JVM_SUFFIX HONE_VERSION JEO_VERSION PHINO_VERSION NUMBERS VENDORS ITERATIONS WARMUPS PRINTF FIND GREP SED
 
 all: table.tex
 

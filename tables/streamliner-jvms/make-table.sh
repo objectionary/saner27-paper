@@ -10,41 +10,41 @@ tex=$1
 source ../functions.sh
 
 (
-    printf '\\begin{tabularx}{\\linewidth}{X|>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
-    printf '\\toprule\n'
-    printf 'Benchmark'
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    ${PRINTF} '\\toprule\n'
+    ${PRINTF} 'Benchmark'
     c=0
-    columns=$(grep -o ' ' <<< "${VERSIONS}" | wc -l)
+    columns=$(${GREP} -o ' ' <<< "${VERSIONS}" | wc -l)
     for version in ${VERSIONS}; do
-        printf ' & \\multicolumn{2}{c%s}{%s %s} ' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)" "${SDK}" "${version}"
+        ${PRINTF} ' & \\multicolumn{2}{c%s}{%s %s} ' "$(if [ "${c}" -lt "${columns}" ]; then $(PRINTF) '|'; fi)" "${SDK}" "${version}"
         c=$(( c + 1 ))
     done
-    printf '\\\\\n'
+    ${PRINTF} '\\\\\n'
     for version in ${VERSIONS}; do
-        printf ' & {\\rmfamily Ratio} & {\\rmfamily RSD}'
+        ${PRINTF} ' & {\\rmfamily Ratio} & {\\rmfamily RSD}'
     done
-    printf '\\\\\n'
-    printf '\\midrule\n'
+    ${PRINTF} '\\\\\n'
+    ${PRINTF} '\\midrule\n'
     while IFS= read -r bench; do
-        printf '  \\texttt{%s} ' "${bench}"
+        ${PRINTF} '  \\texttt{%s} ' "${bench}"
         c=0
         for version in ${VERSIONS}; do
-            ln=$(grep -F "${bench}," "${version}.csv")
+            ln=$(${GREP} -F "${bench}," "${version}.csv")
             ms=$(echo "${ln}" | cut -f2 -d,)
             ms_rsd=$(echo "${ln}" | cut -f3 -d,)
             opt=$(echo "${ln}" | cut -f4 -d,)
             opt_rsd=$(echo "${ln}" | cut -f5 -d,)
             if awk "BEGIN {exit !(${ms} > 0)}"; then
-                printf ' & %s & %0.2f\\%% ' \
+                ${PRINTF} ' & %s & %0.2f\\%% ' \
                     "$(ratio "$(perl -E "say ${opt} / ${ms}")")" \
                     "$(perl -E "say (${opt_rsd} + ${ms_rsd})/2")"
             else
-                printf ' & \\multicolumn{2}{c%s}{\\texttt{n/a}}' "$(if [ "${c}" -lt "${columns}" ]; then printf '|'; fi)"
+                ${PRINTF} ' & \\multicolumn{2}{c%s}{\\texttt{n/a}}' "$(if [ "${c}" -lt "${columns}" ]; then $(PRINTF) '|'; fi)"
             fi
             c=$(( c + 1 ))
         done
-        printf '\\\\\n'
+        ${PRINTF} '\\\\\n'
     done < <(cut -f1 -d, "$(head -2 versions.txt | tail -1).csv" | sort)
-    printf '\\bottomrule\n'
-    printf '\\end{tabularx}\n'
+    ${PRINTF} '\\bottomrule\n'
+    ${PRINTF} '\\end{tabularx}\n'
 ) > "${tex}"

@@ -9,32 +9,32 @@ tex=$1
 # shellcheck disable=SC1091
 source ../functions.sh
 
-csvs=$(find adiffs/ -name '*.csv')
+csvs=$(${FIND} adiffs/ -name '*.csv')
 if [ "${DUP_VENDORS}" = 'true' ] ; then
     max=$(wc -l < jvms.txt)
     now=$(echo "${csvs}" | wc -l)
     more=$(( max - now ))
     while [ "${more}" -gt 0 ]; do
-        csvs=$(printf '%s\n%s\n' "${csvs}" "$(echo "${csvs}" | tail -1)")
+        csvs=$(${PRINTF} '%s\n%s\n' "${csvs}" "$(echo "${csvs}" | tail -1)")
         more=$(( more - 1 ))
     done
 fi
 
 (
-    printf '\\begin{tabularx}{\\linewidth}{X|l>{\\ttfamily}r>{\\ttfamily}r|l>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
-    printf '\\toprule\n'
-    printf 'Vendor & JVM & {\\rmfamily Ratio} & {\\rmfamily RSD} & JVM & {\\rmfamily Ratio} & {\\rmfamily RSD} \\\\\n'
-    printf '\\midrule\n'
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|l>{\\ttfamily}r>{\\ttfamily}r|l>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    ${PRINTF} '\\toprule\n'
+    ${PRINTF} 'Vendor & JVM & {\\rmfamily Ratio} & {\\rmfamily RSD} & JVM & {\\rmfamily Ratio} & {\\rmfamily RSD} \\\\\n'
+    ${PRINTF} '\\midrule\n'
     (
         while IFS= read -r d; do
             j=$(basename "${d}")
             j=${j%.*}
-            if ! grep -F -q "${j}" jvms.txt; then
+            if ! ${GREP} -F -q "${j}" jvms.txt; then
                 continue
             fi
-            jvm=$(grep -F "${j}" jvms.txt | cut -f1 -d' ')
-            old_v=$(grep -F "${j}" jvms.txt | cut -f3 -d' ')
-            new_v=$(grep -F "${j}" jvms.txt | cut -f4 -d' ')
+            jvm=$(${GREP} -F "${j}" jvms.txt | cut -f1 -d' ')
+            old_v=$(${GREP} -F "${j}" jvms.txt | cut -f3 -d' ')
+            new_v=$(${GREP} -F "${j}" jvms.txt | cut -f4 -d' ')
             loop_old=$(cut -f2 -d',' "${d}")
             loop_old_rsd=$(cut -f3 -d',' "${d}")
             map_old=$(cut -f4 -d',' "${d}")
@@ -43,7 +43,7 @@ fi
             loop_new_rsd=$(cut -f7 -d',' "${d}")
             map_new=$(cut -f8 -d',' "${d}")
             map_new_rsd=$(cut -f9 -d',' "${d}")
-            printf '    %s & %s & %s & %0.2f\\%% & %s & %s & %0.2f\\%% \\\\ \n' \
+            ${PRINTF} '    %s & %s & %s & %0.2f\\%% & %s & %s & %0.2f\\%% \\\\ \n' \
                 "${jvm}" \
                 "${old_v}" \
                 "$(ratio "$(perl -E "say ${map_old} / ${loop_old}")")" "$(perl -E "say ${map_old_rsd} + ${loop_old_rsd}")" \
@@ -51,6 +51,6 @@ fi
                 "$(ratio "$(perl -E "say ${map_new} / ${loop_new}")")" "$(perl -E "say ${map_new_rsd} + ${loop_new_rsd}")"
         done <<< "${csvs}"
     ) | sort
-    printf '\\bottomrule\n'
-    printf '\\end{tabularx}\n'
+    ${PRINTF} '\\bottomrule\n'
+    ${PRINTF} '\\end{tabularx}\n'
 ) > "${tex}"

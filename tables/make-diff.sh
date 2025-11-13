@@ -11,9 +11,9 @@ n=${n%.*}
 
 mkdir -p "$(dirname "${csv}")"
 
-printf "%f,%f,%f,%f\n" \
-    "$(grep -F '.loop' "before/${n}.csv" | cut -f5 -d ',')" \
-    "$(grep -F '.map' "before/${n}.csv" | cut -f5 -d ',')" \
-    "$(grep -F '.loop' "after/${n}.csv" | cut -f5 -d ',')" \
-    "$(grep -F '.map' "after/${n}.csv" | cut -f5 -d ',')" \
+${PRINTF} "%f,%f,%f,%f\n" \
+    "$(${GREP} -F '.loop' "before/${n}.csv" | cut -f5 -d ',')" \
+    "$(${GREP} -F '.map' "before/${n}.csv" | cut -f5 -d ',')" \
+    "$(${GREP} -F '.loop' "after/${n}.csv" | cut -f5 -d ',')" \
+    "$(${GREP} -F '.map' "after/${n}.csv" | cut -f5 -d ',')" \
     > "${csv}"

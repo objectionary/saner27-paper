@@ -12,7 +12,7 @@ rm -rf "${dir}"
 mkdir "${dir}"
 
 function log {
-    printf '%s\n\n' "$@" >> "${dir}/README.txt"
+    ${PRINTF} '%s\n\n' "$@" >> "${dir}/README.txt"
 }
 
 log "This directory contains all files related to the paper."
@@ -34,7 +34,7 @@ done
 while IFS= read -r f; do
     mkdir -p "${dir}/$(dirname "${f}")"
     cp "${f}" "${dir}/${f}"
-done < <(find tables -name '*.csv' -o -name '*.out')
+done < <(${FIND} tables -name '*.csv' -o -name '*.out')
 log "The tables/ directory contains raw data collected by the JMH."
 
 products=(

@@ -9,9 +9,9 @@ numeral() {
     words=(zero one two three four five six seven eight nine ten eleven twelve)
     local n=$1
     if [ "${n}" -gt 12 ]; then
-        printf '%d' "${n}"
+        ${PRINTF} '%d' "${n}"
     else
-        printf '%s' "${words[n]}"
+        ${PRINTF} '%s' "${words[n]}"
     fi
 }
 
@@ -22,15 +22,15 @@ ratio() {
     if [ -z "${digits}" ]; then
         digits=3
     fi
-    t=$(printf "%0.${digits}f" "${float}")
+    t=$(${PRINTF} "%0.${digits}f" "${float}")
     if awk "BEGIN {exit !(${float} > 1.25)}"; then
-        tex=$(printf '\\textcolor{DarkRed}{%s}' "${t}")
+        tex=$(${PRINTF} '\\textcolor{DarkRed}{%s}' "${t}")
     elif awk "BEGIN {exit !(${float} < 0.75)}"; then
-        tex=$(printf '\\textcolor{DarkGreen}{%s}' "${t}")
+        tex=$(${PRINTF} '\\textcolor{DarkGreen}{%s}' "${t}")
     else
-        tex=$(printf '%s' "${t}")
+        tex=$(${PRINTF} '%s' "${t}")
     fi
-    printf '%s' "${tex}"
+    ${PRINTF} '%s' "${tex}"
 }
 
 # Takes array and returns its average.

@@ -32,9 +32,9 @@ while IFS= read -r d; do
         loop_after+=("${la}")
         map_after+=("${ma}")
     done < "${d}"
-done < <(find diffs/ -name '*.csv')
+done < <(${FIND} diffs/ -name '*.csv')
 
-printf "%s,%f,%f,%f,%f,%f,%f,%f,%f\n" \
+${PRINTF} "%s,%f,%f,%f,%f,%f,%f,%f,%f\n" \
     "${j}" \
     "$(average "${loop_before[@]}")" "$(rsd "${loop_before[@]}")" \
     "$(average "${map_before[@]}")" "$(rsd "${map_before[@]}")" \

@@ -9,14 +9,19 @@ SHELL := $(shell env bash -c 'command -v bash')
 .SECONDARY:
 .PRECIOUS:
 
-JAVAS := $(shell find src -name '*.java' -type f)
+JAVAS := $(shell $(FIND) src -name '*.java' -type f)
 
 NUMBERS=1
 ITERATIONS=1
 WARMUPS=1
 JVM=8.0.462-zulu
 
-export NUMBERS ITERATIONS WARMUPS JVM
+PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
+FIND := $(shell which gfind 2>/dev/null || echo find)
+GREP := $(shell which ggrep 2>/dev/null || echo grep)
+SED := $(shell which gsed 2>/dev/null || echo sed)
+
+export NUMBERS ITERATIONS WARMUPS JVM PRINTF FIND GREP SED
 
 all: out.csv profiling.csv
 
