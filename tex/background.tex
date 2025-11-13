@@ -56,7 +56,10 @@ public long map() {
 \end{figure*}
 
 \begin{table}
-\figcap{The ``Ratio'' column shows stream time divided by loop time. It compares \cref{fig:moller-left} with \cref{fig:moller-right} for each JVM version.}
+\figcap{%
+  The ``Ratio'' column shows stream time divided by loop time.
+  It compares \cref{fig:moller-left} with \cref{fig:moller-right} for each JVM version.
+  The numbrers demonstrate that the performance of streams was improved since earlier JVM versions.}
 \input{tables/moller-jvms/table.tex}
 \label{tab:moller-jvms}
 \end{table}
@@ -117,7 +120,9 @@ In Java 8, only the optimized code of the \ff{filterCount} benchmark underwent J
 In later JVMs, JIT compiled both implementations, thus diminishing the effect of \streamliner{}.
 
 \begin{table}
-\figcap{The optimization effect of \streamliner{} on different Zulu JVM versions. Each ratio divides optimized time by original time. \Cref{fig:clash} shows Java source code of each benchmark.}
+\figcap{%
+  The optimization effect of \streamliner{} on different Zulu JVM versions.
+  Each ratio divides optimized time by original time. \Cref{fig:clash} shows Java source code of each benchmark.}
 \input{tables/streamliner-jvms/table.tex}
 \label{tab:streamliner-jvms}
 \end{table}
@@ -167,7 +172,9 @@ public long loop() {
 \end{figure*}
 
 \begin{table}
-\figcap{Stream time divided by loop time for each JVM version. Compares \cref{fig:megamorphic-left} (stream) with \cref{fig:megamorphic-right} (loop).}
+\figcap{%
+  Stream time divided by loop time for each JVM version.
+  Compares \cref{fig:megamorphic-left} (stream) with \cref{fig:megamorphic-right} (loop).}
 \input{tables/megamorphic-jvms/table.tex}
 \label{tab:megamorphic-jvms}
 \end{table}
@@ -218,7 +225,10 @@ public int faster() {
 \end{figure*}
 
 \begin{table}
-\figcap{\ff{flatMap()} time divided by \ff{mapMulti()} time for each JVM version. Compares \cref{fig:flatMap-left} with \cref{fig:flatMap-right}.}
+\figcap{%
+  \ff{flatMap()} time divided by \ff{mapMulti()} time for each JVM version.
+  Compares \cref{fig:flatMap-left} with \cref{fig:flatMap-right}.
+  Except GraalVM, in all JVMs, \ff{flatMap()} performs a few times slower than \ff{mapMulti()}.}
 \input{tables/flatMap-jvms/table.tex}
 \label{tab:flatMap-jvms}
 \end{table}
@@ -258,7 +268,9 @@ public int loop() {
 \end{figure*}
 
 \begin{table}
-\figcap{\ff{map()} time divided by \ff{mapMulti()} time for each JVM version. Compares \cref{fig:mapMulti-left} with \cref{fig:mapMulti-right}.}
+\figcap{%
+  \ff{map()} time divided by \ff{mapMulti()} time for each JVM version.
+  Compares \cref{fig:mapMulti-left} with \cref{fig:mapMulti-right}.}
 \input{tables/mapMulti-jvms/table.tex}
 \label{tab:mapMulti-jvms}
 \end{table}
