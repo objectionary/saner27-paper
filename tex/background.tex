@@ -113,11 +113,20 @@ We benchmarked the \streamliner{} against a few versions of Zulu JVM.
 The results presented in \cref{tab:streamliner-jvms} confirm a positive effect in earlier JVMs.
 At the same time, the latest versions experience performance degradation for two benchmarks: \ff{filterCount} and \ff{filterMapCount}
   (\cref{fig:clash} shows their Java source code).
-This happened because in recent JVM versions, their unoptimized code was compiled by JIT, while in earlier versions it was not.
-Using the |-XX:+PrintCompilation| JVM runtime option, we confirmed this (\cref{tab:streamliner-jits}).
-In Java 8, only the optimized code of the \ff{filterCount} benchmark underwent JIT compilation,
-  whereas the unoptimized version remained unprocessed by JIT.
-In later JVMs, JIT compiled both implementations, thus diminishing the effect of \streamliner{}.
+
+This performance regression can be attributed to significant advancements in JIT compilation capabilities in modern JVM implementations.
+The enhanced JIT compiler independently optimized both the \streamliner{}-optimized and baseline methods,
+thereby diminishing the relative performance gains achieved by \streamliner{}.
+To empirically validate this hypothesis, we employed the \href{https://docs.oracle.com/en/java/javase/17/docs/specs/man/java.html}{-Xint} JVM startup option,
+which disables JIT compilation and consequently eliminates all JIT optimization benefits.
+Our experimental results, presented in \cref{tab:streamliner-jits}, confirm that with JIT compilation disabled,
+the benchmarks exhibit restored optimization effects from \streamliner{}.
+
+% -Xint
+% https://docs.oracle.com/en/java/javase/17/docs/specs/man/java.html
+% Runs the application in interpreted-only mode.
+% Compilation to native code is disabled, and all bytecode is executed by the interpreter.
+% The performance benefits offered by the just-in-time (JIT) compiler aren't present in this mode.
 
 \begin{table}
 \figcap{%
@@ -130,7 +139,8 @@ In later JVMs, JIT compiled both implementations, thus diminishing the effect of
 % Performance degradation was observed exclusively on aarch64 processors, while x86-64 systems (Intel Core i7-9750H) maintained similar performance.
 
 \begin{table}
-\figcap{A few benchmarks weren't compiled by JIT.}
+    \figcap{The optimisation effect of \streamliner{} on different Zulu JVM versions with disabled JIT.
+  Each ratio divides optimized time by original time. \Cref{fig:clash} shows Java source code of each benchmark.}
 \input{tables/streamliner-jits/table.tex}
 \label{tab:streamliner-jits}
 \end{table}

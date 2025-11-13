@@ -218,5 +218,54 @@
         </plugins>
       </build>
     </profile>
+    <profile>
+      <id>jitless</id>
+      <properties>
+        <benchmark.includes>dk.casa.streamliner.jmh.*</benchmark.includes>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.6.2</version>
+            <executions>
+              <execution>
+                <id>bench</id>
+                <phase>package</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <executable>java</executable>
+                  <environmentVariables>
+                    <NUMBERS>${numbers}</NUMBERS>
+                  </environmentVariables>
+                  <arguments>
+                    <argument>-jar</argument>
+                    <argument>${project.build.directory}/streamliner.jar</argument>
+                    <argument>-rf</argument>
+                    <argument>csv</argument>
+                    <argument>-r</argument>
+                    <argument>100ms</argument>
+                    <argument>-w</argument>
+                    <argument>100ms</argument>
+                    <argument>-i</argument>
+                    <argument>${iterations}</argument>
+                    <argument>-wi</argument>
+                    <argument>${warmups}</argument>
+                    <argument>-rff</argument>
+                    <argument>${project.build.directory}/profiling.csv</argument>
+                    <argument>${benchmark.includes}</argument>
+                    <argument>-jvmArgs</argument>
+                    <argument>-Xint</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
   </profiles>
 </project>
