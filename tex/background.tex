@@ -52,7 +52,7 @@ public long map() {
   {moller}
   {Imperative style.}
   {Functional style, using a stream pipeline.}
-  {Two variants of computing sums of even squares suggested by \citet{moller2020eliminating}.}
+  {Two variants of computing sums of even squares suggested by \citet{moller2020eliminating} to demonstrate that the usage of the Stream API degrades performance.}
 \end{figure*}
 
 \begin{table}
@@ -131,7 +131,9 @@ the benchmarks exhibit restored optimization effects from \streamliner{}.
 \begin{table}
 \figcap{%
   The optimization effect of \streamliner{} on different Zulu JVM versions.
-  Each ratio divides optimized time by original time. \Cref{fig:clash} shows Java source code of each benchmark.}
+  Each ratio divides optimized time by original time.
+  \Cref{fig:clash} shows Java source code of each benchmark.
+  On latest JVM versions, the effect of optimization for some benchmarks is negative.}
 \input{tables/streamliner-jvms/table.tex}
 \label{tab:streamliner-jvms}
 \end{table}
@@ -177,14 +179,15 @@ public long loop() {
 \twofigcaps
   {megamorphic}
   {Benchmark implemented with Java streams.}
-  {Benchmark implemented with a for loop.}
-  {Two variants of the ``megamorphic'' benchmark suggested by \citet{moller2020eliminating}.}
+  {Benchmark implemented with a loop.}
+  {Two variants of the ``megamorphic'' benchmark suggested by \citet{moller2020eliminating} as an example of a long stream pipeline with many itermediate operations.}
 \end{figure*}
 
 \begin{table}
 \figcap{%
   Stream time divided by loop time for each JVM version.
-  Compares \cref{fig:megamorphic-left} (stream) with \cref{fig:megamorphic-right} (loop).}
+  Compares \cref{fig:megamorphic-left} (stream) with \cref{fig:megamorphic-right} (loop).
+  On all JVM versions, the performance of the stream is by order of magnitude lower than the performance of an imperative loop.}
 \input{tables/megamorphic-jvms/table.tex}
 \label{tab:megamorphic-jvms}
 \end{table}
@@ -231,7 +234,10 @@ public int faster() {
   {flatMap}
   {Benchmark implemented with \texttt{flatMap()}.}
   {Benchmark implemented with \texttt{mapMulti()}.}
-  {Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
+  {%
+    Two variants of mapping implemented using different methods of the \texttt{Stream} interface.
+    Both variants are functionally equivalent.
+    \Cref{fig:flatMap-left} uses the \ff{flatMap()} method available since the first version of the Stream API, while \cref{fig:flatMap-right} uses \ff{mapMulti()} available only since the sixteens version of the API.}
 \end{figure*}
 
 \begin{table}
@@ -274,13 +280,16 @@ public int loop() {
   {mapMulti}
   {Benchmark implemented with \texttt{map()}.}
   {Benchmark implemented with \texttt{mapMulti()}.}
-  {Two variants of mapping implemented using different methods of the \texttt{Stream} interface.}
+  {%
+    Two variants of mapping implemented using different methods of the \texttt{Stream} interface.
+    Both variants are functionally equivalent.}
 \end{figure*}
 
 \begin{table}
 \figcap{%
   \ff{map()} time divided by \ff{mapMulti()} time for each JVM version.
-  Compares \cref{fig:mapMulti-left} with \cref{fig:mapMulti-right}.}
+  Compares \cref{fig:mapMulti-left} with \cref{fig:mapMulti-right}.
+  The performance of both operations are comparable.}
 \input{tables/mapMulti-jvms/table.tex}
 \label{tab:mapMulti-jvms}
 \end{table}

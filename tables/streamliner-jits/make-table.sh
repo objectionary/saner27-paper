@@ -16,7 +16,7 @@ source ../functions.sh
     c=0
     columns=$(${GREP} -o ' ' <<< "${VERSIONS}" | wc -l)
     for version in ${VERSIONS}; do
-        ${PRINTF} ' & \\multicolumn{2}{c%s}{%s %s} ' "$(if [ "${c}" -lt "${columns}" ]; then $(PRINTF) '|'; fi)" "${SDK}" "${version}"
+        ${PRINTF} ' & \\multicolumn{2}{c%s}{%s %s} ' "$(if [ "${c}" -lt "${columns}" ]; then ${PRINTF} '|'; fi)" "${SDK}" "${version}"
         c=$(( c + 1 ))
     done
     ${PRINTF} '\\\\\n'
