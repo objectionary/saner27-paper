@@ -10,10 +10,10 @@ n=$(basename "$@" | ${SED} 's/.out//g')
 v=$(echo "${n}" | cut -f2 -d'+')
 
 if [ "${NUMBERS}" -gt 1 ]; then
-    export NUMBERS=1
+    NUMBERS=1
 fi
 
-${MAKE} -e -C "${STREAMLINER_DIR}" "JVM=${v}-${SDK}" clean jitless.csv
+${MAKE} -e -C "${STREAMLINER_DIR}" "NUMBERS=${NUMBERS}" "JVM=${v}-${SDK}" clean jitless.csv
 mkdir -p "$(dirname "${csv}")"
 
 cp "${STREAMLINER_DIR}/jitless.csv" "${csv}"
