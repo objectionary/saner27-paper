@@ -9,7 +9,6 @@ SHELL := $(shell env bash -c 'command -v bash')
 .SECONDARY:
 .PRECIOUS:
 
-
 PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
 FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
@@ -41,7 +40,7 @@ out.csv: out/classes $(JAVAS) pom.xml ./make-out.sh
 profiling.csv: out/classes $(JAVAS) pom.xml ./make-profile.sh
 	./make-profile.sh $@ >>../log.txt 2>&1
 
-# .SILENT:
+.SILENT:
 jitless.csv: out/classes $(JAVAS) pom.xml ./make-out-without-jit.sh
 	./make-out-without-jit.sh $@ >>../log.txt 2>&1
 

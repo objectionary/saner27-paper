@@ -48,4 +48,3 @@ source ../functions.sh
     ${PRINTF} '\\bottomrule\n'
     ${PRINTF} '\\end{tabularx}\n'
 ) > "${tex}"
-

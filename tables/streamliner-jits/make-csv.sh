@@ -41,4 +41,3 @@ done < <(${FIND} . -name "*+${v}.out")
             "$(average "${opt[@]}")" "$(rsd "${opt[@]}")"
     done < <(${FIND} "benches/${v}" -name '*.csv')
 ) > "${csv}"
-

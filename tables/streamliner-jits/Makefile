@@ -15,6 +15,7 @@ ITERATIONS=1
 WARMUPS=1
 NUMBERS=1
 
+MAKE := $(shell which gmake 2>/dev/null || echo make)
 PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
 FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
@@ -26,7 +27,7 @@ CSVS := $(addsuffix .csv,$(VERSIONS))
 
 OUTS=$(foreach run,$(RUNS),$(foreach version,$(VERSIONS),outs/$(run)+$(version).out))
 
-export SDK VERSIONS NUMBERS VENDORS ITERATIONS WARMUPS PRINTF FIND GREP SED
+export SDK VERSIONS NUMBERS VENDORS ITERATIONS WARMUPS PRINTF FIND GREP SED MAKE STREAMLINER_DIR
 
 all: table.tex
 
@@ -39,12 +40,8 @@ $(CSVS): $(OUTS) Makefile ../functions.sh ./make-csv.sh
 	echo "Generated CSV: $@"
 
 $(OUTS): $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
-	n=$$(basename "$@" | $(SED) 's/.out//g')
-	run=$$(echo "$${n}" | cut -f1 -d'+')
-	v=$$(echo "$${n}" | cut -f2 -d'+')
-	$(MAKE) -e -C "$(STREAMLINER_DIR)" "JVM=$${v}-$(SDK)" clean jitless.csv >>../../log.txt 2>&1
-	mkdir -p $$(dirname $@)
-	cp "$(STREAMLINER_DIR)/jitless.csv" $@
+	./make-out.sh $@ >>../../log.txt 2>&1
+	echo "Generated out CSV: $@"
 
 clean:
 	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean
