@@ -9,7 +9,10 @@ jvm=$1
 # shellcheck disable=SC1091
 source "${HOME}/.sdkman/bin/sdkman-init.sh"
 
-sdk install java "${jvm}" --default <<< "Y"
+if [ ! -e "${HOME}/.sdkman/candidates/java/${jvm}" ]; then
+    sdk install java "${jvm}" --default <<< "Y"
+fi
+
 sdk default java "${jvm}" <<< "Y"
 
 echo "Switched to Java ${jvm}"
