@@ -327,6 +327,7 @@ clean:
 	rm -rf ./.eloquence
 	rm -rf ./.arXiv ./.zenodo
 	rm -rf ./.env
+	rm -f log.txt
 	for d in $(SUBDIRS); do
 		$(MAKE) -C "$${d}" clean
 	done
