@@ -35,22 +35,22 @@ all: table.tex
 
 .SILENT:
 table.tex: $(ADIFFS) ../by-jvms.defs ../make-table.sh
-	../make-table.sh "$@" >>../log.txt 2>&1
+	../make-table.sh "$@" >>../../log.txt 2>&1
 	cat $@
 
 .SILENT:
 adiffs/%.csv: $(DIFFS) ../by-jvms.defs ../make-adiff.sh
-	../make-adiff.sh $@ >>../log.txt 2>&1
+	../make-adiff.sh $@ >>../../log.txt 2>&1
 	echo "Assembled $@"
 
 .SILENT:
 diffs/%.csv: before/%.csv after/%.csv ../by-jvms.defs ../make-diff.sh
-	../make-diff.sh $@ >>../log.txt 2>&1
+	../make-diff.sh $@ >>../../log.txt 2>&1
 	echo "Assembled $@"
 
 .SILENT:
 $(RESULTS): $(JAVAS) jvms.txt ../make-result.sh
-	../make-result.sh $@ >>../log.txt 2>&1
+	../make-result.sh $@ >>../../log.txt 2>&1
 	echo "Generated $@ with numbers=$(NUMBERS), iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
