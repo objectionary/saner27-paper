@@ -17,7 +17,7 @@ function log {
 
 log "This directory contains all files related to the paper."
 
-cp arXiv.zip "${dir}/paper.zip"
+cp arXiv.zip "${dir}"
 log "The arXiv.zip contains LaTeX sources of the paper."
 
 jars=(

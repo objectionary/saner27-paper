@@ -86,7 +86,7 @@ push: .image.txt
 
 arXiv.zip: paper.pdf arXiv.sh
 	$(PRINTF) "\n👉🏻 Packaging %s...\n" "$@"
-	./arXiv.sh
+	./arXiv.sh >>log.txt 2>&1
 	$(PRINTF) '👇🏻 ZIP archive for arXiv saved to %s (%s)\n' "$@" "$$(du -sh "$@" | cut -f1)"
 
 zenodo.zip: arXiv.zip zenodo.sh
