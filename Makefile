@@ -156,6 +156,7 @@ paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex
 	if [ -e "$${HOME}/.sdkman/bin/sdkman-init.sh" ]; then
 		source ./tables/sdk-use.sh 24.0.2-zulu
 	fi
+	echo "👇🏻 The PDF paper was built and saved to $@"
 
 premises: $(TABLES) premises.sh Makefile paper.pdf
 	./premises.sh
