@@ -148,6 +148,7 @@ env:
 		echo "Probably 'sdk' is not installed; we couldn't run 'sdk' and didn't $(FIND) its init file at $${sh}"
 		exit 1
 	fi
+	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
 paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex .env/mistake.tex
