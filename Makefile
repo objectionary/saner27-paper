@@ -57,7 +57,7 @@ export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VE
 
 .PHONY: all env clean test create-fake-tables texqc ultimate docker push
 
-all: env paper.pdf arXiv.zip zenodo.zip texqc eloquence premises
+all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	$(MAKE) paper.pdf NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
@@ -84,11 +84,15 @@ push: .image.txt
 	docker image tag "$${img}" yegor256/hone-paper
 	docker image push --platform=linux/x86_64 yegor256/hone-paper
 
-arXiv.zip: paper.pdf arXiv.sh eloquence
+arXiv.zip: paper.pdf arXiv.sh
+	$(PRINTF) "\n👉🏻 Packaging %s...\n" "$@"
 	./arXiv.sh
+	$(PRINTF) '👇🏻 ZIP archive for arXiv saved to %s (%s)\n' "$@" "$$(du -sh "$@" | cut -f1)"
 
 zenodo.zip: arXiv.zip zenodo.sh
-	./zenodo.sh
+	$(PRINTF) '\n👉🏻 Packaging %s...\n' "$@"
+	./zenodo.sh >>log.txt 2>&1
+	$(PRINTF) '👇🏻 ZIP archive for Zenodo saved to %s (%s)\n' "$@" "$$(du -sh "$@" | cut -f1)"
 
 .SILENT:
 env:

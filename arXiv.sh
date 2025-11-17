@@ -12,7 +12,7 @@ rm -rf "${dir}"
 files=(paper.tex cc-by.pdf lipics-logo-bw.pdf bibliography/main.bib lipics-v2021.cls plainnat-ext.bst)
 while IFS= read -r f; do
     files+=( "${f}" )
-done < <(find tables/ -name 'table.tex' -type f)
+done < <(find tables/ \( -name 'table.tex' -o -name 'seconds.tex' \) -type f)
 for d in tex tikz .env; do
     while IFS= read -r f; do
         files+=( "${f}" )
@@ -31,10 +31,11 @@ for p in ffcode href-ul eolang iexec; do
 done
 
 cd "${dir}" || exit 1
-pdflatex -interaction=batchmode -halt-on-error -shell-escape paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error -shell-escape paper.tex
 bibtex paper
-pdflatex -interaction=batchmode -halt-on-error paper.tex > /dev/null
-pdflatex -interaction=batchmode -halt-on-error paper.tex > /dev/null
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+
 rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc ./*.vtc
 
 rm -f "${dir}.zip"
