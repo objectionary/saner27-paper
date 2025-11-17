@@ -164,24 +164,29 @@ texqc: paper.pdf Makefile
 
 .SILENT:
 %/table.tex: %/Makefile $(SCRIPTS) Makefile $(STAMP)
-	$(PRINTF) "\n\nMaking TeX table: $@\n"
+	start=$$(date '+%s.%N')
+	$(PRINTF) "\n👉🏻 Making TeX table: %s...\n" "$@"
 	$(MAKE) -e -C "$$(dirname $@)" table.tex
+	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
+	$(PRINTF) '👍🏻 TeX table was built for \e[1m%s\e[0m in %ds\n\n' "$@" "$${sec}"
+	$(PRINTF) '%d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
 
 create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex
 	for t in $(TABLES); do
-		echo "\tbd{table skipped}" > "$${t}"
+		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
+		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
 	done
 	mkdir -p .env
-	echo '0.0.0' > .env/jeo-version.tex
-	echo '0.0.0' > .env/hone-version.tex
-	echo '0.0.0' > .env/phino-version.tex
-	echo '0.00' > .env/mistake.tex
+	$(PRINTF) '0.0.0' > .env/jeo-version.tex
+	$(PRINTF) '0.0.0' > .env/hone-version.tex
+	$(PRINTF) '0.0.0' > .env/phino-version.tex
+	$(PRINTF) '0.00' > .env/mistake.tex
 
 .SILENT:
 .env/mistake.tex: Makefile ./tables/count-mistake.sh $(TABLES)
 	mkdir -p "$$(dirname "$@")"
 	./tables/count-mistake.sh $@
-	echo "Mistake: $$(cat $@)"
+	echo "Mistake: $$(cat $@)\n"
 
 .SILENT:
 .env/hone-version.tex: Makefile

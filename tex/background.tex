@@ -60,8 +60,7 @@ public long map() {
   The ``Ratio'' column shows stream time divided by loop time.
   It compares \cref{fig:moller-left} with \cref{fig:moller-right} for each JVM version.
   The numbrers demonstrate that the performance of streams was improved since earlier JVM versions.}
-\input{tables/moller-jvms/table.tex}
-\label{tab:moller-jvms}
+\intabular{moller-jvms}
 \end{table}
 
 Modern JVMs handle streams better than their earlier versions.
@@ -134,8 +133,7 @@ the benchmarks exhibit restored optimization effects from \streamliner{}.
   Each ratio divides optimized time by original time.
   \Cref{fig:clash} shows Java source code of each benchmark.
   On latest JVM versions, the effect of optimization for some benchmarks is negative.}
-\input{tables/streamliner-jvms/table.tex}
-\label{tab:streamliner-jvms}
+\intabular{streamliner-jvms}
 \end{table}
 
 % Performance degradation was observed exclusively on aarch64 processors, while x86-64 systems (Intel Core i7-9750H) maintained similar performance.
@@ -143,8 +141,7 @@ the benchmarks exhibit restored optimization effects from \streamliner{}.
 \begin{table}
     \figcap{The optimisation effect of \streamliner{} on different Zulu JVM versions with disabled JIT.
   Each ratio divides optimized time by original time. \Cref{fig:clash} shows Java source code of each benchmark.}
-\input{tables/streamliner-jits/table.tex}
-\label{tab:streamliner-jits}
+\intabular{streamliner-jits}
 \end{table}
 
 \subsection{Remaining Issue}
@@ -188,8 +185,7 @@ public long loop() {
   Stream time divided by loop time for each JVM version.
   Compares \cref{fig:megamorphic-left} (stream) with \cref{fig:megamorphic-right} (loop).
   On all JVM versions, the performance of the stream is by order of magnitude lower than the performance of an imperative loop.}
-\input{tables/megamorphic-jvms/table.tex}
-\label{tab:megamorphic-jvms}
+\intabular{megamorphic-jvms}
 \end{table}
 
 We also reproduced another experiment of \citet{moller2020eliminating}, presented in \cref{fig:megamorphic}.
@@ -245,8 +241,7 @@ public int faster() {
   \ff{flatMap()} time divided by \ff{mapMulti()} time for each JVM version.
   Compares \cref{fig:flatMap-left} with \cref{fig:flatMap-right}.
   Except GraalVM, in all JVMs, \ff{flatMap()} performs a few times slower than \ff{mapMulti()}.}
-\input{tables/flatMap-jvms/table.tex}
-\label{tab:flatMap-jvms}
+\intabular{flatMap-jvms}
 \end{table}
 
 Since Java~16, the Stream API has been extended with the |mapMulti()| method, introduced as a generalization for mapping and filtering scenarios.
@@ -290,8 +285,7 @@ public int loop() {
   \ff{map()} time divided by \ff{mapMulti()} time for each JVM version.
   Compares \cref{fig:mapMulti-left} with \cref{fig:mapMulti-right}.
   The performance of both operations are comparable.}
-\input{tables/mapMulti-jvms/table.tex}
-\label{tab:mapMulti-jvms}
+\intabular{mapMulti-jvms}
 \end{table}
 
 \cref{tab:mapMulti-jvms} shows that the performance of |mapMulti()| is similar to the performance of |map()|.

@@ -36,8 +36,10 @@ log.txt
 main.pdf
 node_modules/
 paper.pdf
+seconds.tex
 streamliner/out.csv
 streamliner/profiling.csv
 svg-inkscape/
+table.tex
 target/
 zenodo.zip
