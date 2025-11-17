@@ -188,7 +188,7 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 .env/mistake.tex: Makefile ./tables/count-mistake.sh $(TABLES)
 	mkdir -p "$$(dirname "$@")"
 	./tables/count-mistake.sh $@
-	echo "Mistake: $$(cat $@)\n"
+	echo "The maximum mistake is $$(cat $@)\n"
 
 .SILENT:
 .env/hone-version.tex: Makefile
