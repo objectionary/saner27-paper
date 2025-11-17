@@ -151,12 +151,12 @@ env:
 	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
-paper.pdf: paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex .env/mistake.tex
+paper.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex .env/mistake.tex
 	latexmk -pdf paper >>log.txt 2>&1
 	if [ -e "$${HOME}/.sdkman/bin/sdkman-init.sh" ]; then
 		source ./tables/sdk-use.sh 24.0.2-zulu
 	fi
-	echo "👇🏻 The PDF paper was built and saved to $@"
+	echo "👇🏻 The PDF paper was successfully built and saved to $@ ($$(du -sh "$@" | cut -f1))"
 
 premises: $(TABLES) premises.sh Makefile paper.pdf
 	./premises.sh
@@ -188,7 +188,7 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 .env/mistake.tex: Makefile ./tables/count-mistake.sh $(TABLES)
 	mkdir -p "$$(dirname "$@")"
 	./tables/count-mistake.sh $@
-	echo "The maximum mistake is $$(cat $@)\n"
+	echo "The maximum mistake is $$(cat $@)"
 
 .SILENT:
 .env/hone-version.tex: Makefile
