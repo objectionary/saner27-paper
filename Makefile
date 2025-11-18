@@ -175,7 +175,7 @@ texqc: paper.pdf Makefile
 	$(MAKE) -e -C "$$(dirname $@)" table.tex
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '👍🏻 TeX table was built for \e[1m%s\e[0m in %ds\n\n' "$@" "$${sec}"
-	$(PRINTF) '%d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
+	$(PRINTF) '%'\''d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
 
 create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex
 	for t in $(TABLES); do
