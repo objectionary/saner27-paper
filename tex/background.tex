@@ -116,10 +116,11 @@ At the same time, the latest versions experience performance degradation for two
 This performance regression can be attributed to significant advancements in JIT compilation capabilities in modern JVM implementations.
 The enhanced JIT compiler independently optimized both the \streamliner{}-optimized and baseline methods,
 thereby diminishing the relative performance gains achieved by \streamliner{}.
-To empirically validate this hypothesis, we employed the \href{https://docs.oracle.com/en/java/javase/17/docs/specs/man/java.html}{-Xint} JVM startup option,
-which disables JIT compilation and consequently eliminates all JIT optimization benefits.
+To empirically validate this hypothesis,
+  we employed the \href{https://docs.oracle.com/en/java/javase/17/docs/specs/man/java.html}{-Xint} JVM startup option,
+  which disables JIT compilation and consequently eliminates all JIT optimization benefits.
 Our experimental results, presented in \cref{tab:streamliner-jits}, confirm that with JIT compilation disabled,
-the benchmarks exhibit restored optimization effects from \streamliner{}.
+  the benchmarks exhibit restored optimization effects from \streamliner{}.
 
 % -Xint
 % https://docs.oracle.com/en/java/javase/17/docs/specs/man/java.html
