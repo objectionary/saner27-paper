@@ -60,7 +60,10 @@ export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VE
 all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
+	start=$$(date '+%s.%N')
 	$(MAKE) paper.pdf NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
+	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
+	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$@" "$${sec}"
 
 docker: env .image.txt
 	img=$$(cat $<)
