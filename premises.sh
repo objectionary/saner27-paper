@@ -15,7 +15,7 @@ must=(
 )
 for f in "${must[@]}"; do
     if [ ! -e "${f}" ]; then
-        echo "The file is absent: ${f}"
+        echo "⚠️ The file is absent: ${f}"
         exit 1
     fi
 done
@@ -91,7 +91,7 @@ for ln in "${premises[@]}"; do
     awk -F',' -v cond="${condition}" '
     {
         if (!('"${condition}"')) {
-            print "Error: Premise \"'"${condition}"'\" failed for line in '"${csv}"':", $0
+            print "⚠️ Premise \"'"${condition}"'\" failed for line in '"${csv}"':", $0
             exit 1
         }
     }
@@ -145,12 +145,12 @@ for ln in "${ratios[@]}"; do
     if awk "BEGIN {exit !($ratio ${formula})}"; then
         echo "${bench} on ${csv}:${fields} has correct ratio: ${ratio} (${formula})"
     else
-        echo "${bench} on ${csv}:${fields} reported wrong ratio: ${ratio} (must be ${formula})"
+        echo "⚠️ ${bench} on ${csv}:${fields} reported wrong ratio: ${ratio} (must be ${formula})"
         exit 1
     fi
 done
 
 if [ ! "100\\endinput" == "$(cat .env/numbers.tex)" ]; then
-    echo "You should run it with NUMBERS=100"
+    echo "⚠️ You should run it with NUMBERS=100"
     exit 1
 fi
