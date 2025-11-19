@@ -445,7 +445,8 @@ The value of |x| that is picked up from the stack at the line \cref{ln:pop} is e
 However, it's a 4-byte integer pushed to the stack by the previous line.
 
 To make \pragma{distill} pragmas mergeable, we insert an intermediate \pragma{distill} pragma between them.
-It performs explicit boxing by converting primitives to objects using the |valueOf()| static method available in all primitive wrapper classes, such as |java.lang.Integer| and |java.lang.Double|.
+It performs explicit boxing by converting primitives to objects using the |valueOf()| static method
+  available in all primitive wrapper classes, such as |Integer| and |Double| from the |java.lang| package.
 We automatically convert the code at line \cref{ln:map-Integer} to this:
 \begin{ffcode}
 Stream.of("a", "b")

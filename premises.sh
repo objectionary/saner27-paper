@@ -139,8 +139,8 @@ for ln in "${ratios[@]}"; do
     bi=$(echo "${fields}" | cut -f1 -d',')
     ai=$(echo "${fields}" | cut -f2 -d',')
     formula=$(echo "${ln}" | cut -f4 -d' ')
-    before=$($(GREP) -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${bi}" -d',')
-    after=$($(GREP) -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${ai}" -d',')
+    before=$(${GREP} -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${bi}" -d',')
+    after=$(${GREP} -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${ai}" -d',')
     ratio=$(perl -E "say ${after} / ${before}")
     if awk "BEGIN {exit !($ratio ${formula})}"; then
         echo "${bench} on ${csv}:${fields} has correct ratio: ${ratio} (${formula})"
