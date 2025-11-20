@@ -71,20 +71,20 @@ They observed a ``60\% performance degradation'' for the stream approach (\cref{
 Moreover, some of the latest JVMs calculate the sum of even numbers faster when using a stream of integers.
 
 In this and all other experiments, we used JMH\footnote{\url{https://github.com/openjdk/jmh}} with
-  \input{.env/warmups.tex} warming-up and \input{.env/iterations.tex} measuring iterations.
+  \input{_env/warmups.tex} warming-up and \input{_env/iterations.tex} measuring iterations.
 We used
   a bare metal
-  \input{.env/os.tex}
+  \input{_env/os.tex}
   at
-  \input{.env/ghz.tex}~GHz
-  \input{.env/arch.tex}
+  \input{_env/ghz.tex}~GHz
+  \input{_env/arch.tex}
   machine
-  with \input{.env/cores.tex}~cores
-  and \input{.env/ram.tex}~GiB of memory.
-The maximum measurement error observed in all experiments was \input{.env/mistake.tex}\%.
-The size of the |NN| array was \input{.env/numbers.tex} million.
+  with \input{_env/cores.tex}~cores
+  and \input{_env/ram.tex}~GiB of memory.
+The maximum measurement error observed in all experiments was \input{_env/mistake.tex}\%.
+The size of the |NN| array was \input{_env/numbers.tex} million.
 The relative standard deviation (RSD), here and in all other tables in the paper, is a measure of relative variability.
-We performed all experiments \input{.env/repeat.tex} times and calculated RSD from the standard deviation and mean.
+We performed all experiments \input{_env/repeat.tex} times and calculated RSD from the standard deviation and mean.
 In all our measurement experiments we used JVMs installable via SdkMan\footnote{\url{https://sdkman.io/}}.
 Not all versions were available.
 For example, the eighth version of Temurin and the twenty-fourth version of Tencent JVMs were unavailable in SdkMan, that's why they didn't participate in the experiment.

@@ -14,7 +14,7 @@ files=(paper.tex bibliography/main.bib plainnat-ext.bst)
 while IFS= read -r f; do
     files+=( "${f}" )
 done < <(find tables/ \( -name 'table.tex' -o -name 'seconds.tex' \) -type f)
-for d in tex tikz .env; do
+for d in tex tikz _env; do
     while IFS= read -r f; do
         files+=( "${f}" )
     done < <(find "${d}/" -name '*.tex' -type f)
@@ -43,4 +43,4 @@ rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.o
 rm -rf bibliography
 
 rm -f "${dir}.zip"
-zip -x paper.pdf -qr "../${zip}" ./*
+zip -x paper.pdf -qr "../${zip}" . .*

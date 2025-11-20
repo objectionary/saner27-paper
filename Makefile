@@ -160,7 +160,7 @@ env:
 	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
-paper.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/hone-version.tex .env/jeo-version.tex .env/phino-version.tex .env/mistake.tex
+paper.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex
 	latexmk -pdf paper >>log.txt 2>&1
 	if [ -e "$${HOME}/.sdkman/bin/sdkman-init.sh" ]; then
 		source ./tables/sdk-use.sh 24.0.2-zulu
@@ -188,71 +188,71 @@ texqc: paper.pdf Makefile
 		$(PRINTF) '%'\''d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
 	fi
 
-create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex
+create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex
 	for t in $(TABLES); do
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
 	done
-	mkdir -p .env
-	$(PRINTF) '0.0.0' > .env/jeo-version.tex
-	$(PRINTF) '0.0.0' > .env/hone-version.tex
-	$(PRINTF) '0.0.0' > .env/phino-version.tex
-	$(PRINTF) '0.00' > .env/mistake.tex
+	mkdir -p _env
+	$(PRINTF) '0.0.0' > _env/jeo-version.tex
+	$(PRINTF) '0.0.0' > _env/hone-version.tex
+	$(PRINTF) '0.0.0' > _env/phino-version.tex
+	$(PRINTF) '0.00' > _env/mistake.tex
 
 .SILENT:
-.env/mistake.tex: Makefile ./tables/count-mistake.sh $(TABLES)
+_env/mistake.tex: Makefile ./tables/count-mistake.sh $(TABLES)
 	mkdir -p "$$(dirname "$@")"
 	./tables/count-mistake.sh $@
 	echo "The maximum mistake is $$(cat $@)"
 
 .SILENT:
-.env/hone-version.tex: Makefile
+_env/hone-version.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$(HONE_VERSION)" > $@
 	echo "HONE version: $$(cat $@)"
 
 .SILENT:
-.env/phino-version.tex: Makefile
+_env/phino-version.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$(PHINO_VERSION)" > $@
 	echo "PHINO version: $$(cat $@)"
 
 .SILENT:
-.env/jeo-version.tex: Makefile
+_env/jeo-version.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$(JEO_VERSION)" > $@
 	echo "JEO version: $$(cat $@)"
 
 .SILENT:
-.env/numbers.tex: Makefile $(STAMP)
+_env/numbers.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(NUMBERS)")" > $@
 	echo "Numbers: $$(cat $@)"
 
 .SILENT:
-.env/repeat.tex: Makefile $(STAMP)
+_env/repeat.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(REPEAT)")" > $@
 	echo "Repeat: $$(cat $@)"
 
 .SILENT:
-.env/iterations.tex: Makefile $(STAMP)
+_env/iterations.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(ITERATIONS)")" > $@
 	echo "Iterations: $$(cat $@)"
 
 .SILENT:
-.env/warmups.tex: Makefile $(STAMP)
+_env/warmups.tex: Makefile $(STAMP)
 	source tables/functions.sh
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(WARMUPS)")" > $@
 	echo "Warmup iterations: $$(cat $@)"
 
 .SILENT:
-.env/os.tex: Makefile
+_env/os.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
@@ -276,7 +276,7 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 	echo "OS: $$(cat $@)"
 
 .SILENT:
-.env/cores.tex: Makefile
+_env/cores.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
@@ -292,7 +292,7 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 	echo "Cores: $$(cat $@)"
 
 .SILENT:
-.env/ram.tex: Makefile
+_env/ram.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
@@ -308,7 +308,7 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 	echo "RAM: $$(cat $@)"
 
 .SILENT:
-.env/ghz.tex: Makefile
+_env/ghz.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
 		if [ "$$(uname)" == 'Darwin' ]; then
@@ -330,7 +330,7 @@ create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/wa
 	echo "GHz: $$(cat $@)"
 
 .SILENT:
-.env/arch.tex: Makefile
+_env/arch.tex: Makefile
 	mkdir -p "$$(dirname "$@")"
 	(
 		$(PRINTF) '%s' "$$(uname -m | sed 's/_/\\_/g')"
@@ -348,7 +348,7 @@ clean:
 	rm -rf ./.stamp_*
 	rm -rf ./.eloquence
 	rm -rf ./.arXiv ./.zenodo
-	rm -rf ./.env
+	rm -rf ./_env
 	rm -f log.txt
 	for d in $(SUBDIRS); do
 		$(MAKE) -C "$${d}" clean

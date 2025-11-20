@@ -17,7 +17,7 @@
 .claude/
 .DS_Store
 .eloquence/
-.env/
+_env/
 .idea/
 .image.txt
 .stamp*

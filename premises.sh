@@ -150,7 +150,7 @@ for ln in "${ratios[@]}"; do
     fi
 done
 
-if [ ! "100\\endinput" == "$(cat .env/numbers.tex)" ]; then
+if [ ! "100\\endinput" == "$(cat _env/numbers.tex)" ]; then
     echo "⚠️ You should run it with NUMBERS=100"
     exit 1
 fi

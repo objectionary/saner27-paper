@@ -17,12 +17,12 @@
 *.xcp
 *~
 .DS_Store
-.env
 .git
 .github
 .gitignore
 .idea
 .vscode
+_env
 _eolang
 LICENSE
 README.md
