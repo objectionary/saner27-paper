@@ -40,7 +40,7 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 
 rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc ./*.vtc ./*.ret
-rm -rf ./_eolang/*.pl
+rm -rf bibliography
 
 rm -f "${dir}.zip"
 zip -x paper.pdf -qr "../${zip}" ./*

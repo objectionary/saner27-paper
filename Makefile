@@ -46,6 +46,8 @@ WARMUPS=1
 # Set it to "true" in order to see duplicate vendors in tables
 DUP_VENDORS=false
 
+# Skip recalculation of TeX tables, use existing files
+BYPASS=false
 
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
@@ -63,7 +65,7 @@ ultimate:
 	start=$$(date '+%s.%N')
 	$(MAKE) paper.pdf NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
-	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$@" "$${sec}"
+	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
 
 docker: env .image.txt
 	img=$$(cat $<)
@@ -173,12 +175,18 @@ texqc: paper.pdf Makefile
 
 .SILENT:
 %/table.tex: %/Makefile $(SCRIPTS) Makefile $(STAMP)
-	start=$$(date '+%s.%N')
-	$(PRINTF) "\n👉🏻 Making TeX table: %s...\n" "$@"
-	$(MAKE) -e -C "$$(dirname $@)" table.tex
-	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
-	$(PRINTF) '👍🏻 TeX table was built for \e[1m%s\e[0m in %ds\n\n' "$@" "$${sec}"
-	$(PRINTF) '%'\''d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
+	if [ "$(BYPASS)" == 'true' ]; then
+		touch $@
+		cat $@
+		echo "👍🏻 TeX table recalculation bypassed"
+	else
+		start=$$(date '+%s.%N')
+		$(PRINTF) "\n👉🏻 Making TeX table: %s...\n" "$@"
+		$(MAKE) -e -C "$$(dirname $@)" table.tex
+		sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
+		$(PRINTF) '👍🏻 TeX table was built for \e[1m%s\e[0m in %ds\n\n' "$@" "$${sec}"
+		$(PRINTF) '%'\''d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
+	fi
 
 create-fake-tables: .env/numbers.tex .env/repeat.tex .env/iterations.tex .env/warmups.tex .env/os.tex .env/cores.tex .env/ram.tex .env/ghz.tex .env/arch.tex
 	for t in $(TABLES); do
