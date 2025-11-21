@@ -107,7 +107,9 @@
 \keywords{Java, Object-Oriented Programming, Object Calculus}
 
 \def\trans{\mathrel{\leadsto}}
-\ifdefined\anon\else
+\ifdefined\anon
+  \renewcommand\anon[2]{\ifx\authoranonymous\relax{\textcolor{red}{#1}}\else{#2}\fi}
+\else
   \newcommand\anon[2]{\ifx\authoranonymous\relax{\textcolor{red}{#1}}\else{#2}\fi}
 \fi
 \newcommand\figcap[1]{%
