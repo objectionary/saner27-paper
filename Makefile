@@ -160,8 +160,10 @@ env:
 	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
-paper.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex
-	latexmk -pdf paper >>log.txt 2>&1
+%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex
+	n=$$(basename "$@")
+	n=$${n%.*}
+	latexmk -pdf "$${n}" >>log.txt 2>&1
 	if [ -e "$${HOME}/.sdkman/bin/sdkman-init.sh" ]; then
 		source ./tables/sdk-use.sh 24.0.2-zulu
 	fi

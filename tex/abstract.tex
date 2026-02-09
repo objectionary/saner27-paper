@@ -9,10 +9,10 @@ In functional languages such as Haskell, this problem is addressed through strea
 Inspired by this idea, \streamliner{} was the first tool to perform ahead-of-time, bytecode-to-bytecode stream optimization for Java by unrolling stream pipelines into imperative loops.
 %
 In this paper, we introduce an open-source optimizer that takes a different approach.
-Instead of unrolling streams into loops, it merges consecutive |map()| and |filter()| operations into a single |mapMulti()| call, available since Java 16.
+Instead of unrolling streams into loops, it merges consecutive \ff{map()} and \ff{filter()} operations into a single \ff{mapMulti()} call, available since Java 16.
 Our method avoids several limitations of \streamliner{}, including its sensitivity to escaping objects in lambda expressions and its restrictions on assigning or passing streams as variables.
 %
 We evaluated our optimizer on nine benchmarks and observed superior performance in two cases and comparable results in most others.
-We also applied it to the bytecode of Apache Kafka, successfully executing all 31,799 unit tests without failures, and deployed it in three server-side modules at Huawei Cloud without any observable disruption.
+We also applied it to the bytecode of Apache Kafka, successfully executing all 31,799 unit tests without failures.
 
 \end{abstract}

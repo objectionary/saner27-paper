@@ -16,12 +16,14 @@ var s = IntStream.of(NN) (*@\label{ln:stream-start}@*)
 \end{ffcode}
 It can be optimized by joining two |map()| operations into one:
 \begin{ffcode}
-var s = IntStream.of(NN).map(x -> (*@\highlight{x * x + 1}@*)).sum();
+var s = IntStream.of(NN).map(
+  x -> (*@\highlight{x * x + 1}@*)).sum();
 \end{ffcode}
 It can be further unrolled into an imperative loop:
 \begin{ffcode}
 var s = 0;
-for (var i = 0; i < NN.length; i++) s = NN[i] * NN[i] + 1;
+for (var i = 0; i < NN.length; i++)
+  s = NN[i] * NN[i] + 1;
 \end{ffcode}
 
 The first ahead-of-time (AOT) bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.

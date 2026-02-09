@@ -94,10 +94,10 @@ We considered a few other Java benchmarks, but they were not suitable for our ex
 \end{inparaenum}
 Moreover, using the same benchmark as \streamliner{} helps us draw more reasonable conclusions about our optimization's relative effectiveness.
 
-\begin{table}
+\begin{table*}
 \figcap{Optimization effect of \streamliner{} (``{\scshape Strm}'' column) compared with our method (``\hone{}'' column) on two Zulu JVM versions. Each ratio divides optimized time by original time.}
 \intabular{streamliner-vs-hone}
-\end{table}
+\end{table*}
 
 We ran the benchmark on two different versions of Zulu JVM
 \Cref{tab:streamliner-vs-hone} demonstrates performance measurements collected using JMH.
@@ -130,13 +130,6 @@ This time the build took 165 minutes due to the extra time \hone{} spent modifyi
 All the tests passed; no other tests were disabled.
 The source code of Kafka and the results of the build are in the GitHub repository:
   \anon{URL anonymized}{\url{https://github.com/objectionary/kafka}}.
-
-We also applied our optimization to three Java microservices used in the infrastructure of Huawei Cloud.
-Likewise, we experienced no disruption to their functionality.
-We observed no visible performance improvement either.
-Integration required only adding a few lines to the |pom.xml| file (Maven) or |build.gradle| file (Gradle).
-Programmers did not need to modify their Java code.
-The optimization of their |.class| files after compilation happened automatically as an extra step in the build pipeline.
 
 We also integrated \hone{} into its own release pipeline, since it is written in Java and automated by Maven.
 After more than fifty releases, we have experienced no disruption of its functionality.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025 Yegor Bugayenko
+# SPDX-License-Identifier: MIT
+
 *.aux
 *.bbl
 *.blg
@@ -38,6 +41,7 @@ main.pdf
 node_modules/
 paper.pdf
 seconds.tex
+soap26.pdf
 streamliner/out.csv
 streamliner/profiling.csv
 svg-inkscape/
