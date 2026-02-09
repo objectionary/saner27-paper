@@ -18,7 +18,8 @@ var s = IntStream.of(NN).map((*@\highlight{x -> x * x}@*)).sum();
 This algorithm can be rewritten as an imperative loop that doesn't use virtual calls:
 \begin{ffcode}
 var s = 0;
-for (var i = 0; i < NN.length; i++) s += NN[i] * NN[i];
+for (var i = 0; i < NN.length; i++)
+  s += NN[i] * NN[i];
 \end{ffcode}
 
 Performance advantages of the imperative solution were obvious in earlier JVMs.
@@ -53,13 +54,13 @@ public long map() {
   {Two variants of computing sums of even squares suggested by \citet{moller2020eliminating} to demonstrate that the usage of the Stream API degrades performance.}
 \end{figure*}
 
-\begin{table*}
+\begin{table}
 \figcap{%
   The ``Ratio'' column shows stream time divided by loop time.
   It compares \cref{fig:moller-left} with \cref{fig:moller-right} for each JVM version.
   The numbrers demonstrate that the performance of streams was improved since earlier JVM versions.}
 \intabular{moller-jvms}
-\end{table*}
+\end{table}
 
 Modern JVMs handle streams better than their earlier versions.
 We reproduced the experiment of \citet{moller2020eliminating}.
@@ -100,7 +101,6 @@ Intermediate objects created by the Stream API can now be optimized away.
 If the JIT proves that they never escape the method boundary, it eliminates the allocation entirely through scalar replacement.
 This transforms what used to be dozens of fleeting allocations and GC events into pure register operations.
 
-By contrast, a manually written loop often presents less-uniform control flow.
+By contrast, a manually written loop often presents less uniform control flow.
 It hides opportunities for scalar replacement and may not be profiled as comprehensively by the compiler.
 Short pipelines---once vilified for their ``object churn''---now run as fast as or faster than equivalent for-loops.
-

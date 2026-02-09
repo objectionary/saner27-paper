@@ -35,9 +35,9 @@ source ../functions.sh
             opt=$(echo "${ln}" | cut -f4 -d,)
             opt_rsd=$(echo "${ln}" | cut -f5 -d,)
             if awk "BEGIN {exit !(${ms} > 0)}"; then
-                ${PRINTF} ' & %s & %0.2f\\%% ' \
+                ${PRINTF} ' & %s & %s ' \
                     "$(ratio "$(perl -E "say ${opt} / ${ms}")")" \
-                    "$(perl -E "say (${opt_rsd} + ${ms_rsd})/2")"
+                    "$(per "$(perl -E "say (${opt_rsd} + ${ms_rsd})/2")")"
             else
                 ${PRINTF} ' & \\multicolumn{2}{c%s}{\\texttt{n/a}}' "$(if [ "${c}" -lt "${columns}" ]; then $(PRINTF) '|'; fi)"
             fi

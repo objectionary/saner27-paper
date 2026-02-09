@@ -43,12 +43,14 @@ fi
             loop_new_rsd=$(cut -f7 -d',' "${d}")
             map_new=$(cut -f8 -d',' "${d}")
             map_new_rsd=$(cut -f9 -d',' "${d}")
-            ${PRINTF} '    %s & %s & %s & %0.2f\\%% & %s & %s & %0.2f\\%% \\\\ \n' \
+            ${PRINTF} '    %s & %s & %s & %s & %s & %s & %s \\\\ \n' \
                 "${jvm}" \
                 "${old_v}" \
-                "$(ratio "$(perl -E "say ${map_old} / ${loop_old}")")" "$(perl -E "say ${map_old_rsd} + ${loop_old_rsd}")" \
+                "$(ratio "$(perl -E "say ${map_old} / ${loop_old}")")" \
+                "$(per "$(perl -E "say ${map_old_rsd} + ${loop_old_rsd}")")" \
                 "${new_v}" \
-                "$(ratio "$(perl -E "say ${map_new} / ${loop_new}")")" "$(perl -E "say ${map_new_rsd} + ${loop_new_rsd}")"
+                "$(ratio "$(perl -E "say ${map_new} / ${loop_new}")")" \
+                "$(per "$(perl -E "say ${map_new_rsd} + ${loop_new_rsd}")")"
         done <<< "${csvs}"
     ) | sort
     ${PRINTF} '\\bottomrule\n'

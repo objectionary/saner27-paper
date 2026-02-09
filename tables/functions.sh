@@ -15,12 +15,30 @@ numeral() {
     fi
 }
 
+# Print percents.
+per() {
+    local float="$1"
+    local digits="$2"
+    if [ -z "${digits}" ]; then
+        if [ -n "${COMPACT}" ]; then
+            digits=1
+        else
+            digits=2
+        fi
+    fi
+    ${PRINTF} "%0.${digits}f\\\\%%" "${float}"
+}
+
 # Print float number in three different colors, depending on the value.
 ratio() {
     local float="$1"
     local digits="$2"
     if [ -z "${digits}" ]; then
-        digits=3
+        if [ -n "${COMPACT}" ]; then
+            digits=2
+        else
+            digits=3
+        fi
     fi
     t=$(${PRINTF} "%0.${digits}f" "${float}")
     if awk "BEGIN {exit !(${float} > 1.25)}"; then

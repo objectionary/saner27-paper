@@ -39,6 +39,9 @@ all: table.tex
 .SILENT:
 table.tex: join.csv Makefile ../functions.sh ./make-table.sh
 	./make-table.sh "$@" >>../../log.txt 2>&1
+	n=$$(basename "$@")
+	n=$${n%.*}
+	COMPACT=1 ./make-table.sh "$${n}-compact.tex" >>../../log.txt 2>&1
 	cat "$@"
 
 .SILENT:

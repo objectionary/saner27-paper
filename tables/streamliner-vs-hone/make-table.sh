@@ -37,20 +37,20 @@ source ../functions.sh
         hopt2_rsd=$(echo "${ln}" | cut -f13 -d,)
         ${PRINTF} '  \\texttt{%s} ' "${bench}"
         if awk "BEGIN {exit !(${ms1} > 0)}"; then
-            ${PRINTF} '& %s & %0.2f\\%% & %s & %0.2f\\%%' \
+            ${PRINTF} '& %s & %s & %s & %s' \
                 "$(ratio "$(perl -E "say ${opt1} / ${ms1}")")" \
-                "$(perl -E "say (${opt1_rsd} + ${ms1_rsd})/2")" \
+                "$(per "$(perl -E "say (${opt1_rsd} + ${ms1_rsd})/2")")" \
                 "$(ratio "$(perl -E "say ${hopt1} / ${ms1}")")" \
-                "$(perl -E "say (${hopt1_rsd} + ${ms1_rsd})/2")"
+                "$(per "$(perl -E "say (${hopt1_rsd} + ${ms1_rsd})/2")")"
         else
             ${PRINTF} '& \\multicolumn{4}{c|}{\\texttt{n/a}} '
         fi
         if awk "BEGIN {exit !(${ms2} > 0)}"; then
-            ${PRINTF} ' & %s & %0.2f\\%% & %s & %0.2f\\%%' \
+            ${PRINTF} ' & %s & %s & %s & %s' \
                 "$(ratio "$(perl -E "say ${opt2} / ${ms2}")")" \
-                "$(perl -E "say (${opt2_rsd} + ${ms2_rsd})/2")" \
+                "$(per "$(perl -E "say (${opt2_rsd} + ${ms2_rsd})/2")")" \
                 "$(ratio "$(perl -E "say ${hopt2} / ${ms2}")")" \
-                "$(perl -E "say (${hopt2_rsd} + ${ms2_rsd})/2")"
+                "$(per "$(perl -E "say (${hopt2_rsd} + ${ms2_rsd})/2")")"
         else
             ${PRINTF} '& \\multicolumn{4}{c}{\\texttt{n/a}}'
         fi

@@ -32,6 +32,9 @@ all: table.tex
 
 table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh
 	./make-table.sh $@
+	n=$$(basename "$@")
+	n=$${n%.*}
+	COMPACT=1 ./make-table.sh "$${n}-compact.tex"
 	cat $@
 
 .SILENT:
