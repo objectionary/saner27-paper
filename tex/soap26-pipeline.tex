@@ -96,7 +96,7 @@ private static int
 Each instruction becomes a formation qualified by a dispatch (e.g., $Q.class$ for classes, $Q.method$ for methods); parameterized instructions like \ff{ILOAD} carry their parameters as attributes.
 Java names are prefixed with \ff{j\textdollar{}} to distinguish them from meta-attributes.
 
-The Java compiler translates lambda expressions into a pair of \ff{invokedynamic} and \ff{invokeinterface}~\citep{rose2009bytecodes}.
+The Java compiler translates lambda expressions into \ff{invokedynamic} and \ff{invokeinterface} instruction pairs~\citep{rose2009bytecodes}.
 We re\-write these pairs into \pragma{filter} or \pragma{map} pragmas---\phic{} formations that temporarily carry rewriting data but don't exist in the final bytecode.
 
 Both \pragma{filter} and \pragma{map} are then unified into \pragma{distill}, an abstraction accepting an item and returning \ff{void}.
