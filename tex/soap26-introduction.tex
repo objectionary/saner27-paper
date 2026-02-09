@@ -50,7 +50,7 @@ We disassemble bytecode to \phic{} expressions~\citep{bugayenko2021eolang}, rewr
 The usage of \phic{} enabled bytecode manipulation through declarative pattern matching and rewriting.
 
 We released \hone{} to Maven Central, an open source Maven plugin that implements our method%
-  \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/hone-maven-plugin}}}.
+  \footnote{\anon[URL anonymized]{\url{https://github.com/objectionary/hone-maven-plugin}}}.
 Any Java project may optimize its bytecode after compilation by adding our plugin to their Maven or Gradle build configuration.
 The integration of the plugin doesn't expect a programmer to make any modifications to the source code.
 
@@ -72,10 +72,10 @@ In summary, the contributions of this paper are:
 \begin{inparaenum}[1)]
   \item We propose a formal intermediate representation for Java bytecode based on \phic{}, enabling systematic stream fusion via rewrite rules and bridging low-level bytecode with high-level algebraic optimization;
   \item We present \jeo{} v\input{_env/jeo-version.tex}, a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
-      \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/jeo-maven-plugin}}};
+      \footnote{\anon[URL anonymized]{\url{https://github.com/objectionary/jeo-maven-plugin}}};
     a rewriting system with 44 rules that replaces \ff{map} and \ff{filter} operations with \ff{mapMulti} operations;
     \phino{} v\input{_env/phino-version.tex}, a tool that applies rewriting rules to \phic{} expressions%
-      \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/phino}}};
+      \footnote{\anon[URL anonymized]{\url{https://github.com/objectionary/phino}}};
     and \hone{} v\input{_env/hone-version.tex}, a Maven plugin that automatically optimizes bytecode \ff{.class} files after compilation;
   \item We report an experimental evaluation showing that our method of stream fusion
     may be more effective on some benchmarks than \streamliner{}, especially on modern JVMs.

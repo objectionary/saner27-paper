@@ -3,7 +3,7 @@
 
 \PassOptionsToPackage{english}{babel}
 \PassOptionsToPackage{svgnames}{xcolor}
-\documentclass[sigplan,screen,nonacm]{acmart}
+\documentclass[sigplan,screen,nonacm,anonymous]{acmart}
 \makeatletter\let\@authorsaddresses\@empty\makeatother
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -64,11 +64,6 @@
 \keywords{Java, Object-Oriented Programming}
 
 \def\trans{\mathrel{\leadsto}}
-\ifdefined\anon
-  \renewcommand\anon[2]{\ifx\authoranonymous\relax{\textcolor{red}{#1}}\else{#2}\fi}
-\else
-  \newcommand\anon[2]{\ifx\authoranonymous\relax{\textcolor{red}{#1}}\else{#2}\fi}
-\fi
 \newcommand\figcap[1]{%
   % \Description{#1}%
   \caption{#1}%
@@ -76,11 +71,11 @@
 \newcommand\pragma[1]{\texttt{\texorpdfstring{\(\Phi\)}{Q}.#1}}
 \newcommand\novale[2]{#2}
 \newcommand\highlight[1]{{\color{orange}\ifmmode\text{#1}\else#1\fi}}
-\newcommand\hone{\anon{T1}{\scshape Hone}}
+\newcommand\hone{\anon[T1]{\scshape Hone}}
 \newcommand\tool[1]{{\sffamily #1}}
 \newcommand\streamliner{{\scshape Streamliner}}
-\newcommand\jeo{\anon{T2}{\scshape Jeo}}
-\newcommand\phino{\anon{T3}{{\scshape Phino}}}
+\newcommand\jeo{\anon[T2]{\scshape Jeo}}
+\newcommand\phino{\anon[T3]{{\scshape Phino}}}
 \newcommand\requ[1]{\textbf{RQ#1}}
 \newcommand\intabular[1]{%
   \begin{center}%
