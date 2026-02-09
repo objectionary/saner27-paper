@@ -9,14 +9,14 @@ The full calculus was introduced by \citet{bugayenko2021eolang}; we use a subset
 Because \phic{} uses composable symbolic structures, its expressions are amenable to rule-based rewriting.
 For example, the following rule transforms \ff{IMUL} to \ff{IADD}, where \(B_1\) and \(B_2\) match any sequence of key–value pairs:
 \begin{phiquation*}
-R_1:\quad \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
+ \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation*}
 Rules may use functions from \phino{}, our rewriting engine.
 The following rule renames classes matching a pattern:
 \begin{phiquation*}
-R_2:\quad [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
-  \qquad\qquad\text{when}\quad \highlight{|matches|}(|"\char94Nums\textdollar{}"|, e_1)
-  \qquad\qquad\text{where}\quad e_2 := \highlight{|concat|}(|"Op"|, name).
+ [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
+   \qquad\qquad\text{when}\quad |matches| {(} |"\char94Nums\textdollar{}"| {,} e_1 {)}
+   \qquad\qquad\text{where}\quad e_2 := |concat| {(} |"Op"| {,} |name| {)} {.}
 \end{phiquation*}
 Rules are applied repeatedly until none match; order is irrelevant.
 

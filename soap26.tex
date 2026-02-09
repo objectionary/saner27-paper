@@ -86,7 +86,7 @@
 \makeatletter
 \newcommand\frg[2]{%
   \def\param{#1}%
-  {\color{gray}\overbracket[0.4pt][1pt]{\color{orange}#2}^{{\ifx\param\empty\else\color{gray}\text{\sffamily#1}\fi}}}}
+  {\overbracket[0.4pt][1pt]{#2}^{{\ifx\param\empty\else\color{gray}\text{\sffamily#1}\fi}}}}
 \makeatother
 
 \lstset{backgroundcolor=\color{white}}
