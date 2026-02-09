@@ -9,7 +9,7 @@ At runtime, when the JVM encounters an \ff{invokedynamic} instruction, it create
 All calls to the lambda expression then become virtual calls to that created instance.
 
 Streams in Java can be slow due to their abstraction overhead~\citep{kiselyov2017,khatchadourian2020study}.
-Each \ff{map()} and \ff{filter()} operation creates a new stream with its own infrastructure.
+Each \ff{map} and \ff{filter} operation creates a new stream with its own infrastructure.
 For a simple sum of five squares, the stream pipeline invokes the lambda function five times, plus additional overhead from stream machinery:
 \begin{ffcode}
 var NN = {1, 2, 3, 4, 5};

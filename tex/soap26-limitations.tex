@@ -1,8 +1,8 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Our method requires JDK~16 or newer due to \ff{mapMulti()}, is hardwired to the Stream API tested on JDK~24, and currently transforms only \ff{map()} and \ff{filter()} among the eleven intermediate operations (\ff{dropWhile()}, \ff{flatMap()}, \ff{gather()}, \ff{limit()}, \ff{peek()}, \ff{skip()}, \ff{sorted()}, \ff{takeWhile()}, etc.).
-We cannot fuse closures---lambdas capturing outer variables--- because bytecode places \ff{ILOAD}/\ff{ALOAD} instructions between stream operations, breaking the consecutive pattern our rewriting rules expect.
+Our method requires JDK~16 or newer due to \ff{mapMulti}, is hardwired to the Stream API tested on JDK~24, and currently transforms only \ff{map} and \ff{filter} among the eleven intermediate operations (\ff{dropWhile}, \ff{flatMap}, \ff{gather}, \ff{limit}, \ff{peek}, \ff{skip}, \ff{sorted}, \ff{takeWhile}, etc.).
+We cannot fuse closures --- lambdas capturing outer variables --- because bytecode places \ff{ILOAD} and \ff{ALOAD} instructions between stream operations, breaking the consecutive pattern our rewriting rules expect.
 Similarly, we cannot fuse functional objects (e.g., \ff{new Square()} instead of lambdas) as they compile to \ff{new}/\ff{invokespecial} rather than \ff{invokedynamic}.
 Code relying on Reflection to inspect bytecode structure may break, though such practice is uncommon.
 Line metadata may be damaged, affecting debugging.

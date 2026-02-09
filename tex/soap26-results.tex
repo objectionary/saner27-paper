@@ -11,7 +11,7 @@ We used the same benchmark as \citet{moller2020eliminating}, since other Java be
 \end{table*}
 
 On the latest JVM, three benchmarks (\ff{sum}, \ff{sumOfSquares}, \ff{sumOfSquaresEven}) showed no improvement from either method.
-Two benchmarks (\ff{megamorphicFilters}, \ff{megamorphicMaps}) ran faster with both.
+Two benchmarks (\ff{megamorphic*}) ran faster with both.
 Two benchmarks (\ff{allMatch}, \ff{count}) improved only with \streamliner{}, as our method doesn't modify these terminal operations.
 Notably, two benchmarks (\ff{filterCount}, \ff{filterMapCount}) ran slower after \streamliner{} but showed no degradation with our method.
 Overall, our optimization either preserved speed or produced up to 5x improvements, with no performance degradation.

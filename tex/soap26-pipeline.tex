@@ -101,5 +101,5 @@ We re\-write these pairs into \pragma{filter} or \pragma{map} pragmas---\phic{} 
 
 Both \pragma{filter} and \pragma{map} are then unified into \pragma{distill}, an abstraction accepting an item and returning \ff{void}.
 Consecutive \pragma{distill} pragmas are merged by concatenating their lambda bodies.
-Finally, \pragma{distill} pragmas become \pragma{mapMulti} pragmas, which generate new private static methods containing the merged logic plus a call to the \ff{Consumer}'s \ff{accept()} method.
+Finally, \pragma{distill} pragmas become \pragma{mapMulti} pragmas, which generate new private static methods containing the merged logic plus a call to the \ff{Consumer}'s \ff{accept} method.
 The pragmas are then transformed back into instructions and reassembled into bytecode via ASM.
