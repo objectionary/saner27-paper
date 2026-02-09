@@ -1,7 +1,7 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-\textbf{RQ1: \texttt{mapMulti()} Worked Faster than \texttt{map()} + \texttt{filter()}}.
+\textbf{RQ1: \texttt{mapMulti()} worked faster than \texttt{map()} + \texttt{filter()}}.
 We used the same benchmark as \citet{moller2020eliminating}, since other Java benchmarks (SPECjbb~2015, DaCapo, Renaissance) either don't use the Stream API or contain only trivial pipelines.
 \Cref{tab:streamliner-vs-hone} shows JMH measurements on two Zulu JVM versions; ratios below \(1.0\) indicate speedup.
 
@@ -16,7 +16,7 @@ Two benchmarks (\ff{allMatch}, \ff{count}) improved only with \streamliner{}, as
 Notably, two benchmarks (\ff{filterCount}, \ff{filterMapCount}) ran slower after \streamliner{} but showed no degradation with our method.
 Overall, our optimization either preserved speed or produced up to 5x improvements, with no performance degradation.
 
-\textbf{RQ2: The Optimization Didn't Disrupt Existing Functionality}.
+\textbf{RQ2: The optimization didn't disrupt existing functionality}.
 We applied \hone{} to Apache Kafka (tag~4.0.0): 992k lines of Java, 142k lines of Scala, 31,799 unit tests.
 After disabling 13 flaky tests, the original build took 120 minutes; with \hone{} injected into \ff{build.gradle}, it took 165 minutes and affected 15k \ff{.class} files.
 All tests passed without additional modifications.
