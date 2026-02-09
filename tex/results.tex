@@ -106,26 +106,26 @@ The ``{\scshape Strm}'' and ``\hone{}'' columns contain ratios of optimized time
 Numbers below \(1.0\) indicate a positive performance effect, while numbers above \(1.0\) indicate a negative effect.
 
 On the latest JVM version, three benchmarks didn't run faster after either optimization:
-  |sum|, |sumOfSquares|, and |sumOfSquaresEven|.
-Two benchmarks ran faster after our optimization and similarly fast after \streamliner{}: |megamorphicFilters| and |megamorphicMaps|.
-Two benchmarks showed zero performance gain after our optimization: |allMatch| and |count|.
+  \ff{sum}, \ff{sumOfSquares}, and \ff{sumOfSquaresEven}.
+Two benchmarks ran faster after our optimization and similarly fast after \streamliner{}: \ff{megamorphicFilters} and \ff{megamorphicMaps}.
+Two benchmarks showed zero performance gain after our optimization: \ff{allMatch} and \ff{count}.
 However, \streamliner{} made them run faster.
-Our optimization method doesn't modify the |count()| and |allMatch()| terminal operations.
+Our optimization method doesn't modify the \ff{count()} and \ff{allMatch()} terminal operations.
 
-Notably, two benchmarks ran slower after \streamliner{} optimization, while our optimization didn't degrade their performance: |filterCount| and |filterMapCount|.
+Notably, two benchmarks ran slower after \streamliner{} optimization, while our optimization didn't degrade their performance: \ff{filterCount} and \ff{filterMapCount}.
 
 In summary, across all nine benchmarks, our optimization either preserved execution speed or produced 5x performance improvements, with no measurable cases of performance degradation.
 
 \subsection{RQ2: The Optimization Didn't Disrupt Existing Functionality}
 
 To answer \requ{2}, we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
-First, we forked their GitHub repository |apache/kafka| at tag 4.0.0.
+First, we forked their GitHub repository \ff{apache/kafka} at tag 4.0.0.
 The codebase contained 992k lines of Java code and 142k lines of Scala code.
 We successfully compiled the codebase using their existing Gradle configuration without modifications.
 We ran all 31,799 unit tests, which took 120 minutes.
 To stabilize the build, we disabled 13 flaky tests that failed sporadically.
-We then injected our \hone{} plugin into their |build.gradle| file and ran the build again.
-Our optimization affected 15k binary |.class| files.
+We then injected our \hone{} plugin into their \ff{build.gradle} file and ran the build again.
+Our optimization affected 15k binary \ff{.class} files.
 This time the build took 165 minutes due to the extra time \hone{} spent modifying bytecode after compilation.
 All the tests passed; no other tests were disabled.
 The source code of Kafka and the results of the build are in the GitHub repository:

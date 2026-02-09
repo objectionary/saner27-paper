@@ -6,7 +6,7 @@ Our method has limitations, some of which may be reduced in future versions.
 \subsection{JDK 16, Stream API, and Performance}
 
 We can only optimize bytecode intended for execution with JDK~16 or newer.
-In older versions, the |Stream| interface doesn't have the |mapMulti()| method.
+In older versions, the \ff{Stream} interface doesn't have the \ff{mapMulti()} method.
 The code won't work after our optimizations if it's executed by JVM~15 or older.
 Future versions of the method cannot overcome this limitation.
 
@@ -37,7 +37,7 @@ public class Foo {
     int found = this.getClass().(*@\highlight{getDeclaredMethods()}@*).length;
     assert count == expected; } }
 \end{ffcode}
-It uses the stream pipeline just to calculate the number |2|.
+It uses the stream pipeline just to calculate the number \ff{2}.
 Its real purpose is to make the compiler generate a supplementary static method for the lambda expression.
 Our optimization then changes the bytecode structure by introducing another static method.
 The code breaks after \hone{} optimizes it.
@@ -49,9 +49,9 @@ A lambda expression that captures variables from its lexical scope is called a \
 Our method cannot optimize stream operations with closures for two reasons.
 \Cref{fig:closure} illustrates both.
 It shows a stream pipeline and the bytecode it compiles to.
-The |map()| operation uses |z|, a variable from the |foo()| scope.
-The |invokedynamic| instruction creates an object that encapsulates this variable.
-When |map()| calls the object's method, it passes the variable to the compiler-generated static method, along with |x|.
+The \ff{map()} operation uses \ff{z}, a variable from the \ff{foo()} scope.
+The \ff{invokedynamic} instruction creates an object that encapsulates this variable.
+When \ff{map()} calls the object's method, it passes the variable to the compiler-generated static method, along with \ff{x}.
 
 \begin{figure*}
 \settwocapwidths{0.47}
@@ -86,7 +86,7 @@ ireturn
 
 The first problem is the unpredictable number of parameters in compiler-generated static methods.
 Instead of accepting a single argument (the item to map), the generated static method in \cref{fig:closure-left} accepts two arguments.
-The first is the item to map, while the second is |z|, the variable from the outer scope.
+The first is the item to map, while the second is \ff{z}, the variable from the outer scope.
 Depending on the source code, the number of captured variables may differ.
 
 Currently, all \pragma{distill} pragmas have exactly one parameter, making them easily mergeable.
@@ -94,13 +94,13 @@ Future versions could join the parameters of all \pragma{distill} pragmas.
 The final pragma would have as many parameters as all merged pragmas combined.
 
 The second problem is how bytecode passes captured variables to closures.
-\Cref{fig:closure-right} shows the |ILOAD| instruction placing |z| on the stack.
-This happens between |invokedynamic| and |invokeinterface| pairs.
-The |invokedynamic| pops the value and encapsulates it into the closure object.
+\Cref{fig:closure-right} shows the \ff{ILOAD} instruction placing \ff{z} on the stack.
+This happens between \ff{invokedynamic} and \ff{invokeinterface} pairs.
+The \ff{invokedynamic} pops the value and encapsulates it into the closure object.
 The object then passes the value to the static method implementing the closure's functionality.
 
 As explained in \cref{sec:to-pragmas}, we rewrite such pairs of instructions into either \pragma{map} or \pragma{filter} pragmas.
-The bytecode of \cref{fig:closure-right} would be rewritten to two pragmas with an |ILOAD| instruction between them:
+The bytecode of \cref{fig:closure-right} would be rewritten to two pragmas with an \ff{ILOAD} instruction between them:
 \begin{phiquation*}
 [[ \dots,
   i7 -> [[ @ -> Q.filter, \dots ]],
@@ -108,15 +108,15 @@ The bytecode of \cref{fig:closure-right} would be rewritten to two pragmas with 
   i9 -> [[ @ -> Q.map, \dots ]], \dots
 ]]
 \end{phiquation*}
-More closures would add more |ILOAD| instructions between them.
-If a closure uses class attributes, the compiler places an |ALOAD| instruction before the |invokedynamic|, putting the |this| reference on the stack.
+More closures would add more \ff{ILOAD} instructions between them.
+If a closure uses class attributes, the compiler places an \ff{ALOAD} instruction before the \ff{invokedynamic}, putting the \ff{this} reference on the stack.
 
 Then, both \pragma{filter} and \pragma{map} are transformed to \pragma{distill}.
-Our method cannot merge them because the |ILOAD| stays in between.
+Our method cannot merge them because the \ff{ILOAD} stays in between.
 To our rewriting rules, the two pragmas don't look like two consecutive stream operations anymore.
 
 Future versions may remove this limitation.
-The rewriting rule can be improved to capture preceding |ILOAD| and |ALOAD| instructions and remember their semantics.
+The rewriting rule can be improved to capture preceding \ff{ILOAD} and \ff{ALOAD} instructions and remember their semantics.
 
 \subsection{We Don't Fuse Function Objects}
 
@@ -124,22 +124,22 @@ For reasons similar to those explaining why we don't fuse closures, we don't fus
 \begin{ffcode}
 IntStream.of(NN).map(x -> x + 1).map((*@\highlight{new Square()}@*)).sum();
 \end{ffcode}
-Here, we assume that the |Square| class implements the |IntUnaryOperator| functional interface.
-Unlike operations using lambda expressions, the second mapping operation is not compiled into |invokedynamic|.
-Instead, it is compiled into |new|, |dup|, |aload|, and |invokespecial| instructions.
+Here, we assume that the \ff{Square} class implements the \ff{IntUnaryOperator} functional interface.
+Unlike operations using lambda expressions, the second mapping operation is not compiled into \ff{invokedynamic}.
+Instead, it is compiled into \ff{new}, \ff{dup}, \ff{aload}, and \ff{invokespecial} instructions.
 In future versions we plan to transform this chain of instructions into a new pragma that is bi-mapped to \pragma{distill}.
 
 \subsection{We Don't Fuse Other Intermediate Operations}
 
-The |Stream| interface in Java~23 has 40 non-static methods.
-Some are \emph{terminal} operations (|sum()|, |count()|), while others are \emph{intermediate} operations (|map()|, |filter()|).
+The \ff{Stream} interface in Java~23 has 40 non-static methods.
+Some are \emph{terminal} operations (\ff{sum()}, \ff{count()}), while others are \emph{intermediate} operations (\ff{map()}, \ff{filter()}).
 Terminal operations produce a result or side effect; intermediate operations transform streams.
 
 Our method is supposed to fuse intermediate operations only.
-The |Stream| interface has 21 methods for eleven intermediate operations:
-|dropWhile()|, |filter()|, |flatMap()|, |gather()|, |limit()|, |map()|, |mapMulti()|, |peek()|, |skip()|, |sorted()|, and |takeWhile()|
+The \ff{Stream} interface has 21 methods for eleven intermediate operations:
+\ff{dropWhile()}, \ff{filter()}, \ff{flatMap()}, \ff{gather()}, \ff{limit()}, \ff{map()}, \ff{mapMulti()}, \ff{peek()}, \ff{skip()}, \ff{sorted()}, and \ff{takeWhile()}
 (some are overloaded).
-Currently, we transform only |map()| and |filter()| with their overloaded versions.
+Currently, we transform only \ff{map()} and \ff{filter()} with their overloaded versions.
 In future versions we plan to extend the method to transform all intermediate operations.
 
 \subsection{We Don't Profile Internals or Compare with JIT Fusion}
