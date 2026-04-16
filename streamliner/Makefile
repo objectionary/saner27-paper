@@ -46,9 +46,4 @@ jitless.csv: out/classes $(JAVAS) pom.xml ./make-out-without-jit.sh
 
 .SILENT:
 clean:
-	rm -rf target/
-	rm -rf out/
-	rm -f out.csv
-	rm -f profiling.csv
-	rm -f profiling.log
-	rm -f jitless.csv
+	git clean -fdX
