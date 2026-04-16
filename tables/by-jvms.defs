@@ -58,6 +58,4 @@ $(RESULTS): $(JAVAS) jvms.txt ../make-result.sh
 
 .SILENT:
 clean:
-	rm -rf pom.xml target/
-	rm -rf before after diffs adiffs
-	rm -rf table.tex
+	git clean -fdX

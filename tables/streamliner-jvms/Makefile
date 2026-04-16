@@ -54,5 +54,4 @@ $(OUTS): $(STREAMLINER_DIR)/Makefile $(STREAMLINER_DIR)/pom.xml
 .SILENT:
 clean:
 	$(MAKE) -e -C "$(STREAMLINER_DIR)" clean
-	rm -f ./*.csv ./table.tex
-	rm -rf target/ benches/ outs/
+	git clean -fdX
