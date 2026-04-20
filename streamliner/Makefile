@@ -14,7 +14,7 @@ FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
 SED := $(shell which gsed 2>/dev/null || echo sed)
 
-JAVAS := $(shell $(FIND) src -name '*.java' -type f)
+JAVAS := $(shell $(FIND) src -name '*.java' -type f -not -path '*/paper/*')
 
 NUMBERS=1
 ITERATIONS=1
