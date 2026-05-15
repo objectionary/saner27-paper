@@ -6,7 +6,7 @@
 % may look in the arXiv. Uncomment it and then compile the document with
 % the "make paper.pdf".
 %
-% \def\arXiv{}
+\def\arXiv{}
 
 \PassOptionsToPackage{english}{babel}
 \PassOptionsToPackage{svgnames}{xcolor}
@@ -15,7 +15,7 @@
   \settopmatter{printfolios=false,printccs=false,printacmref=false}
   \makeatletter\let\@authorsaddresses\@empty\makeatother
 \else
-  \documentclass[runningheads]{llncs}
+  \documentclass[runningheads,anonymous]{llncs}
 \fi
 \makeatletter\let\@authorsaddresses\@empty\makeatother
 \usepackage[utf8]{inputenc}
