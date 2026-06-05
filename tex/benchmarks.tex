@@ -6,27 +6,50 @@ However, none of them are suitable for our research.
 
 We considered a few classic Java benchmarks.
 The SPECjbb 2015\(^\text{\textregistered}\)
-  didn't use the Stream API\footnote{\url{https://www.spec.org/jbb2015/}};
-The DaCapo benchmark\footnote{\url{https://github.com/dacapobench/dacapobench}}
+  didn't use the Stream API\footnote{\url{https://www.spec.org/jbb2015/}}.
+The DaCapo benchmark%
+  \footnote{\url{https://github.com/dacapobench/dacapobench}}
   (version 23.11 at the time of writing)
-  didn't use the Stream API~\citep{blackburn2006dacapo};
-The Renaissance Benchmark Suite\footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
+  didn't use the Stream API~\citep{blackburn2006dacapo}.
+The Renaissance Benchmark Suite%
+  \footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
   has a benchmark covering the Stream API,
   but its pipelines contain at most two filtering or mapping operations.
 
-The one of \citet{biboudis2014clash}, which was the first one reaction to the
-  introduction of Stream API in Java~8 in 2014,
-  only mesaures the performance of \ff{map()} and \ff{filter()} methods.
+The one by \citet{biboudis2014clash}, which was the first reaction to the
+  introduction of the Stream API in Java~8 in 2014,
+  only measures the performance of \ff{map()} and \ff{filter()} methods.
 This set of benchmarks was used by \citet{moller2020eliminating}
   and \citet{bugayenko2026soap}.
 
 We considered a few other Java benchmarks,
-  but they were not suitable for our experiments either:
-% list here what we have in the README in the objectionary/sabj25 repo
+  but they were not suitable for our experiments either.
+\citet{rosales2023profiling} go further with \ff{StreamProf},
+  the first dedicated stream profiler for the JVM,
+  yet they target the runtime overhead of \ff{map()}, \ff{filter()},
+  and \ff{reduce()} rather than the breadth of the API.
+A few open-source projects on GitHub benchmark streams as well,
+  yet each stays narrow:
+  one measures only \ff{sort()} and \ff{toString()}
+  to tell when a parallel stream pays
+  off\footnote{\url{https://github.com/keaz/java-stream-benchmark}};
+  another studies the internals of parallel streams
+  across a range of thread
+  counts\footnote{\url{https://github.com/Pask423/stream-benchmarks}};
+  a third compares streams against ordinary \ff{for}
+  loops\footnote{\url{https://github.com/phonty29/stream-benchmarks}};
+  and a fourth contrasts \ff{mapMulti()} with
+  \ff{flatMap()}\footnote{\url{https://github.com/Nikolas-Charalambidis/java-16-mapmulti-benchmark}}.
+The SoftwareMill blog benchmarks a single log-processing pipeline
+  of \ff{map()}, \ff{filter()}, and
+  \ff{collect(groupingBy())}\footnote{\url{https://softwaremill.com/benchmarking-java-streams/}},
+  again touching only a handful of methods.
+None of them exercise the full set of terminal and intermediate methods,
+  let alone their combinations.
 
-We created our own benchmarks and published to the open GitHub repository:
+We created our own benchmarks and published them to the open GitHub repository:
   \anon{anonymized}{objectionary/sabj25}.
-It consists of four pipelines, show at \cref{fig:sabj25}.
+It consists of four pipelines, shown in \cref{fig:sabj25}.
 
 \begin{figure*}
 \newcommand\bmhead[1]{\textcolor{orange}{#1}:}
@@ -97,6 +120,6 @@ IntStream.of(v)
   .count();
 \end{ffcode}
 \end{multicols}
-\figcap{Java code of the benchmark that we used in our experiments.}
+\figcap{Java code of the benchmark we used in our experiments.}
 \label{fig:sabj25}
 \end{figure*}
