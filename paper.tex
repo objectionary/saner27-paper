@@ -6,7 +6,7 @@
 % may look in the arXiv. Uncomment it and then compile the document with
 % the "make paper.pdf".
 %
-\def\arXiv{}
+% \def\arXiv{}
 
 \PassOptionsToPackage{english}{babel}
 \PassOptionsToPackage{svgnames}{xcolor}
@@ -15,12 +15,14 @@
   \settopmatter{printfolios=false,printccs=false,printacmref=false}
   \makeatletter\let\@authorsaddresses\@empty\makeatother
 \else
-  \documentclass[runningheads,anonymous]{llncs}
+  \documentclass[sigplan,screen,review,anonymous]{acmart}
 \fi
 \makeatletter\let\@authorsaddresses\@empty\makeatother
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[numbers]{natbib}
+\ifdefined\arXiv
+  \usepackage[numbers]{natbib}
+\fi
 \usepackage[noframes]{ffcode}
 \usepackage{anyfontsize}
 \usepackage{booktabs}
@@ -51,7 +53,6 @@
 \usepackage[shortlabels]{enumitem} % for changing labes in "enumerate" (must stay last)
 \usepackage[capitalize,nameinlink]{cleveref} % must stay last!
 
-
 \renewcommand{\topfraction}{0.95}
 \renewcommand{\textfraction}{0.05}
 \renewcommand{\floatpagefraction}{0.9}
@@ -76,32 +77,22 @@
   \orcid{0009-0007-2420-5675}
   \email{volodya.lombrozo@gmail.com}
   \affiliation{Huawei\city{Shenzhen}\country{China}}
-  %
-  \author{Nikolai Kudasov}
-  \orcid{0000-0001-6572-7292}
-  \email{n.kudasov@innopolis.ru}
-  \affiliation{Innopolis University\city{Kazan}\country{Russia}}
-  \ccsdesc[100]{Object-Oriented Programming}
-  \keywords{Java, Object-Oriented Programming, Object Calculus}
 \else
-  \titlerunning{Compile-Time Stream Fusion via \texttt{mapMulti}}
-  \author{%
-    Yegor Bugayenko\inst{1}\orcidID{0000-0001-6370-0678}
-    \and
-    Maxim Trunnikov\inst{1}\orcidID{0000-0001-8545-4797}
-    \and
-    Vladimir Zakharov\inst{1}\orcidID{0009-0007-2420-5675}
-    \and
-    Nikolai Kudasov\inst{2}\orcidID{0000-0001-6572-7292}}
-  \authorrunning{Y. Bugayenko et al.}
-  \institute{%
-    Huawei, Shenzhen, China\\
-    \email{yegor256@gmail.com}\\
-    \email{mtrunnikov@gmail.com}\\
-    \email{volodya.lombrozo@gmail.com}
-    \and
-    Innopolis University, Kazan, Russia\\
-    \email{n.kudasov@innopolis.ru}}
+  \author{Yegor Bugayenko}
+  \orcid{0000-0001-6370-0678}
+  \email{yegor256@gmail.com}
+  \affiliation{Huawei\city{Shenzhen}\country{China}}
+  \affiliation{Innopolis University\city{Moscow}\country{Russia}}
+  %
+  \author{Maxim Trunnikov}
+  \orcid{0000-0001-8545-4797}
+  \email{mtrunnikov@gmail.com}
+  \affiliation{Huawei\city{Shenzhen}\country{China}}
+  %
+  \author{Vladimir Zakharov}
+  \orcid{0009-0007-2420-5675}
+  \email{volodya.lombrozo@gmail.com}
+  \affiliation{Huawei\city{Shenzhen}\country{China}}
 \fi
 
 \def\trans{\mathrel{\leadsto}}
@@ -187,17 +178,15 @@
 
 \begin{document}
 
-\raggedbottom
+\begin{abstract}
+\input{tex/abstract}
+\end{abstract}
 
-\ifdefined\arXiv
-  \input{tex/abstract}
+\ifdefined\arXiv\else
+\keywords{Java \and Object-Oriented Programming \and Object Calculus}
 \fi
 
 \maketitle
-
-\ifdefined\arXiv\else
-  \input{tex/abstract}
-\fi
 
 \newcommand\sctn[2]{
   \section{#1}
@@ -205,7 +194,8 @@
   \input{tex/#2}}
 \sctn{Introduction}{introduction}
 \sctn{Background}{background}
-\sctn{Optimization Pipeline}{pipeline}
+\sctn{Benchmark}{benchmark}
+\sctn{Method}{method}
 \sctn{Results}{results}
 \sctn{Threats to Validity}{threats}
 \sctn{Related Work}{related}
@@ -215,6 +205,7 @@
 % \sctn{Acknowledgement}{acknowledgement}
 
 \hbadness=10000
+
 \bibliographystyle{./plainnat-ext}
 \bibliography{bibliography/main}
 

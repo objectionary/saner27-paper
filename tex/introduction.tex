@@ -1,93 +1,91 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}} introduced in Java~8 makes stream processing more expressive~\citep{kiselyov2017}.
+The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}}
+  introduced in Java~8 makes stream processing
+  more expressive~\citep{kiselyov2017}.
 However, it relies heavily on virtual calls to temporary objects.
-Consequently, streams may work slower than procedural imperative loops~\citep{khatchadourian2020study}.
+Consequently, streams may work slower than procedural
+  imperative loops~\citep{khatchadourian2020study}.
 
-Stream fusion may help by reducing stream operations and virtual calls~\citep{hirzel2014catalog}.
-Consider the following Java stream pipeline:
+\citet{bugayenko2026soap} discovered
+  that any combination of adjacent \ff{map()} and \ff{filter()} operations
+  may be safely replaced
+  by a single \ff{mapMulti()}, thus decreasing the number of objects
+  and increasing performance.
+They introduced an optimization method that
+  converts bytecode to \phic{}
+  expressions~\citep{bugayenko2021eolang,kudasov2022formalizing},
+  lifts opcodes to so-called pragmas by rewriting rules,
+  fuses them,
+  and then lowers back to opcodes.
+The expressiveness of the rewriting system makes the method extendable.
+
+Their experiments proved that this pipeline, when the \ff{s} stream
+  has a hundred million elements:
 \begin{ffcode}
-var NN = new int[] {1, 1, 2, 3, 5, 8, 13};
-var s = IntStream.of(NN) (*@\label{ln:stream-start}@*)
-  .map(x -> (*@\highlight{x * x}@*))
-  .map(x -> (*@\highlight{x + 1}@*))
-  .sum(); (*@\label{ln:stream-end}@*)
+s.map(x -> x*2).filter(x -> x>10).sum();
 \end{ffcode}
-It can be optimized by joining two \ff{map()} operations into one:
+Takes twice as long as this alternative:
 \begin{ffcode}
-var s = IntStream.of(NN).map(
-  x -> (*@\highlight{x * x + 1}@*)).sum();
-\end{ffcode}
-It can be further unrolled into an imperative loop:
-\begin{ffcode}
-var s = 0;
-for (var i = 0; i < NN.length; i++)
-  s += NN[i] * NN[i] + 1;
-\end{ffcode}
-
-The first ahead-of-time (AOT) bytecode-to-bytecode optimizer called \streamliner{} was introduced by \citet{moller2020eliminating}.
-It \emph{unrolls} some stream pipelines by transforming them into loops, thus eliminating virtual calls.
-However, this approach has limitations.
-For example, objects may not escape from lambda expressions.
-Additionally, streams may not be assigned to variables or passed as method arguments.
-Moreover, \streamliner{} increased performance in older JVMs, but we couldn't reproduce similar results in JVMs newer than 17.
-Our experiments showed that \streamliner{} may \emph{reduce} performance of short pipelines in recent JVM versions.
-
-In Java~16, the Stream API was extended with the \ff{mapMulti()} method, which works similarly to \ff{flatMap()} but is an order of magnitude faster.
-We implemented stream \emph{fusion} by combining pairs of \ff{map()} and \ff{filter()} operations into a single \ff{mapMulti()} operation.
-We don't replace streams with loops but merge multiple stream operations into a single one.
-The snippet at the lines \ref{ln:stream-start}--\ref{ln:stream-end} would look like this, after our optimization:
-
-\begin{ffcode}
-var s = IntStream.of(NN).mapMulti(
-  (x, c) -> { (*@\highlight{c.accept(x * x + 1)}@*); }
+s.mapMulti(
+  (x, c) -> {
+    x = x*2;
+    if (x>10) c.accept(x);
+  }
 ).sum();
 \end{ffcode}
+However, in Java~25, the Stream API has more than two methods, and
+  whether other methods can be fused was left unanswered.
 
-Instead of direct bytecode manipulation, our optimization pipeline is implemented as a rewriting system.
-We disassemble bytecode to \phic{} expressions~\citep{bugayenko2021eolang}, rewrite them, and assemble into bytecode.
-The usage of \phic{} enabled bytecode manipulation through declarative pattern matching and rewriting.
-
-We released \hone{} to Maven Central, an open source Maven plugin that implements our method%
-  \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/hone-maven-plugin}}}.
-Any Java project may optimize its bytecode after compilation by adding our plugin to their Maven or Gradle build configuration.
-The integration of the plugin doesn't expect a programmer to make any modifications to the source code.
-
-We asked the following research questions:
+In our study, we asked the following research questions:
 \begin{description}
-  \item[\requ{1}] Can replacing sequences of \ff{map()} and \ff{filter()} operations with a single \ff{mapMulti()} operation provide performance gains similar to stream unrolling?
-  \item[\requ{2}] Can stream fusion via \ff{mapMulti()} be applied safely, not disrupting the functionality of existing stream pipelines?
+  \item[\requ{2}] Can stream fusion via \ff{mapMulti()}
+    be applied to all non-terminal stream operations?
+  \item[\requ{1}] Can fusion of all non-terminal operations
+    have a visible effect on mature open source Java repositories?
 \end{description}
 
-Our results were as follows:
-On two of nine benchmarks used by \citet{moller2020eliminating}, our optimization outperformed \streamliner{}.
-On five benchmarks, our optimization matched \streamliner{}.
-Our method didn't optimize two benchmarks because they use terminal stream operations that our method is not intended to optimize.
-Optimization of Apache Kafka bytecode didn't cause any of its 31,799 unit tests in 1,511 test suites to fail.
+The problem of streams being slow was studied earlier
+  with a few benchmarks.
+The first set of benchmarks was introduced by \tbd{who?}.
+Later, \citet{moller2020eliminating} refined it.
+However, even though it is the most current, it covers only
+  two non-terminal methods of the entire Stream arsenal:
+  \ff{map()} and \ff{filter()}.
+To fill this gap, we introduced a new set of benchmarks
+  that extends the existing one
+  by involving all Stream non-terminal operations.
+Then, we found that our method has a positive effect
+  on all introduced benchmarks.
 
-Based on the results, we can provide the following answers to our RQs:
-First, stream fusion via \ff{mapMulti()} can provide performance gains comparable to or better than stream unrolling.
-Second, our optimization has fewer applicability limitations in production Java systems compared with \streamliner{}.
+We extended the rewriting system of \hone{}%
+  \footnote{\anon{URL anonymized}
+    {\url{https://github.com/objectionary/hone-maven-plugin}}},
+  an open source Maven plugin
+  created earlier by \citet{bugayenko2026soap}.
+Then, we integrated the plugin into 20 Java projects and confirmed that
+  their test suites don't break after our optimizations.
+However, we didn't see any visible performance gain in any of them.
 
 In summary, the contributions of this paper are:
 \begin{itemize}
-  \item We propose a formal intermediate representation for Java bytecode based on \phic{}, enabling systematic stream fusion via rewrite rules and bridging low-level bytecode with high-level algebraic optimization;
-  \item We present \jeo{} v\input{_env/jeo-version.tex}, a Maven plugin for bidirectional mapping between Java bytecode and \phic{} expressions%
-      \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/jeo-maven-plugin}}};
-    a rewriting system with 44 rules that replaces \ff{map()} and \ff{filter()} operations with \ff{mapMulti()} operations;
-    \phino{} v\input{_env/phino-version.tex}, a tool that applies rewriting rules to \phic{} expressions%
-      \footnote{\anon{URL anonymized}{\url{https://github.com/objectionary/phino}}};
-    and \hone{} v\input{_env/hone-version.tex}, a Maven plugin that automatically optimizes bytecode \ff{.class} files after compilation;
-  \item We report an experimental evaluation showing that our method of stream fusion
-    may be more effective on some benchmarks than \streamliner{}, especially on modern JVMs.
-  \item We demonstrate by experiment that our method doesn't disrupt
-    the functionality of 31,799 unit tests in Apache Kafka.
+  \item We extend the existing rewriting system \hone{}
+    to enable lifting of all non-terminal methods to \pragma{distill} pragmas,
+    fusion of \pragma{distill} pragmas,
+    and then lowering of them back to opcodes;
+  \item We present a new set of benchmarks for Java Stream API.
+  \item We show the performance effect of the extended method
+    on the presented benchmarks.
+  \item We demonstrate by experiment that the extended version
+    of the method doesn't break the functionality
+    of 20 open source Java projects.
 \end{itemize}
 
 The rest of the paper is structured as follows.
-\Cref{sec:background} explains the state of the art in Java stream optimization and introduces the reader to \phic{};
-\Cref{sec:pipeline} outlines the steps of our optimization pipeline;
+\Cref{sec:background} explains the details of Java Stream API;
+\Cref{sec:benchmark} presents new benchmarks;
+\Cref{sec:method} outlines the steps of our optimization pipeline;
 \Cref{sec:results} describes the obtained results;
 \Cref{sec:threats} highlights some threats to the validity of the results;
 \Cref{sec:related} presents a review of related work;

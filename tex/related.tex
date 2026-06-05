@@ -5,25 +5,37 @@ In this section, we summarize earlier studies in the field.
 
 \subsection{Deforestation Exists in Functional Languages}
 
-The program transformation that eliminates intermediate structures in functional programs is known as ``deforestation.''
-Its application to lists or streams is known as fusion~\citep{hirzel2014catalog}.
-Both have been studied in functional languages since the late \novale{Google.Units}{1980s}~\citep{wadler1990deforestation}.
+The program transformation that eliminates intermediate structures
+  in functional programs is known as ``deforestation.''
+Its application to lists or streams is known
+  as fusion~\citep{hirzel2014catalog}.
+Both have been studied in functional languages since
+  the late \novale{Google.Units}{1980s}~\citep{wadler1990deforestation}.
 They were implemented in compilers such as GHC in 1993~\citep{gill1993fusion}.
 
-A common approach is ``deductive fusion''~\citep{bird1989calculation,wadler1990deforestation,meijer1991bananas,chin1992fusion,gill1993fusion,takano1995deforestation,bird1997algebra,hamilton2002deforestation,coutts2007,hinze2011fusion}, which repeatedly applies rewrite rules to produce an optimized program.
-Similar techniques have been successfully applied to OCaml and Scala~\citep{kiselyov2017} through staging and metaprogramming.
-A recently proposed \textsc{SuperFusion}~\citep{ji2024superfusion} relies on supercompilation techniques.
+A common approach is ``deductive fusion''~\citep{bird1989calculation,wadler1990deforestation,meijer1991bananas,chin1992fusion,gill1993fusion,takano1995deforestation,bird1997algebra,hamilton2002deforestation,coutts2007,hinze2011fusion}, which repeatedly
+  applies rewrite rules to produce an optimized program.
+Similar techniques have been successfully applied
+  to OCaml and Scala~\citep{kiselyov2017} through staging and metaprogramming.
+A recently proposed \textsc{SuperFusion}~\citep{ji2024superfusion}
+  relies on supercompilation techniques.
 
 \subsection{Stream Fusion Exists in Object-Oriented Languages}
 
-\citet{kiselyov2017} were the first to propose stream fusion in the Java ecosystem.
+\citet{kiselyov2017} were the first to propose stream fusion
+  in the Java ecosystem.
 They developed \textit{strymonas}, a library for Scala and OCaml.
-However, the library cannot be adapted to Java because the language lacks staging and other metaprogramming capabilities available in Scala.
-Furthermore, they require programmers to use alternative streaming mechanisms instead of the JDK's~\citep{kiselyov2024complete}.
+However, the library cannot be adapted to Java because the language
+  lacks staging and other metaprogramming capabilities available in Scala.
+Furthermore, they require programmers to use alternative streaming
+  mechanisms instead of the JDK's~\citep{kiselyov2024complete}.
 
-\citet{ribeiro2018java} introduced a custom Java library that transforms streams into loops.
-However, their solution also requires programmers to switch from the standard Stream API to a custom library.
-While this may work for new projects, their optimization is not applicable to legacy Java applications.
+\citet{ribeiro2018java} introduced a custom Java library
+  that transforms streams into loops.
+However, their solution also requires programmers to switch
+  from the standard Stream API to a custom library.
+While this may work for new projects, their optimization
+  is not applicable to legacy Java applications.
 
 \citet{khatchadourian2020safe} proposed a method for detecting stream pipelines suitable for parallelization.
 They implemented a plug-in for Eclipse IDE that identifies refactorable streams.
@@ -45,8 +57,6 @@ For example, Steno for LINQ queries in C\#~\citep{murray2011steno} and LinqOptim
 
 \subsection{Different Bytecode Manipulation Frameworks Exist}
 
-% \subsubsection{Instructrion-Level Bytecode Manipulation Frameworks}
-
 Several established frameworks exist for low-level Java bytecode manipulation.
 Byte Buddy\footnote{\url{https://bytebuddy.net/}},
   Javassist\footnote{\url{https://www.javassist.org/}},
@@ -56,8 +66,6 @@ Byte Buddy\footnote{\url{https://bytebuddy.net/}},
 Their APIs are predominantly \emph{imperative}.
 Transformations are expressed as sequences of operations issued by the developer, who must also traverse the underlying code structure.
 While this design offers flexibility and control, it requires substantial effort for non-trivial optimizations.
-
-% \subsubsection{Static Analysis Frameworks and Intermediate Representations}
 
 A complementary class of tools translates bytecode into intermediate representations (IRs) for static analysis rather than modification.
 Although many tools can apply limited optimizations during IR construction, they generally do not expose facilities for modifying the IR and regenerating bytecode.
@@ -76,14 +84,10 @@ Limited optimizations may be applied during IR construction, but neither provide
 %
 Similarly, Tai-e~\citep{tian23tai} translates bytecode into an internal IR aimed at static analysis rather than instrumentation or optimization.
 
-% \subsubsection{Assemblers and Disassemblers}
-
 Krakatau\footnote{\url{https://github.com/Storyyeller/Krakatau}} is an assembler and disassembler for Java bytecode.
 It converts class files to a human-readable textual format, permits manual modification, and reassembles them.
 Its text-based format is syntactically specified but lacks published formal semantics, complicating rigorous reasoning about transformations.
 Krakatau also lacks official integrations with standard Java build toolchains.
-
-% \subsubsection{Optimization Frameworks and Internal IRs}
 
 Soot~\citep{vallee1999soot}\footnote{\url{https://soot-oss.github.io/soot/}} is a framework designed for program transformation and optimization.
 It provides several IRs:
@@ -98,8 +102,6 @@ GraalVM~\citep{duboscq2013graal} employs an internal IR\footnote{\url{https://dl
 Nodes typically produce at most one value and the representation adheres to SSA.
 This IR is used within the GraalVM compilation pipeline and is not exposed via a stable public API.
 Optimizations are implemented as compiler phases rather than declarative rewriting.
-
-% \paragraph{Summary and Positioning}
 
 Across these categories, most tools emphasize either
 \begin{inparaenum}[a)]

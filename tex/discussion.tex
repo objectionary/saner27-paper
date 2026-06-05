@@ -3,50 +3,47 @@
 
 In this section we subjectively speculate about the results obtained.
 
-\subsection{Kafka Performance Gain}
+\subsection{Performance Gain}
 
-We were unable to obtain any conclusive evidence regarding the effect of our optimization of Kafka unit tests.
+We were unable to obtain any conclusive evidence regarding the effect
+  of our optimization of test suits in existing open source projects.
 The total test duration before and after optimization remained nearly identical.
-Differences were less than 1\% across ten experimental runs, each lasting over two hours.
-Individual test execution times fluctuated between runs, varying by up to five times in either direction.
-This observation is consistent with \citet{georges2007statistically},
-  who noted that statistically rigorous performance evaluation requires dedicated benchmarking tools.
-We conclude that any optimization effect was orders of magnitude smaller than measurement noise.
+Differences were less than 1\% across five experimental runs.
+We conclude that any optimization effect was orders of magnitude
+  smaller than measurement noise.
 
-Apache Kafka is a widely used open-source system.
-At the time of writing, its codebase had over 900,000 lines of Java code, over 20,000 merged pull requests, 19,000 resolved issues, contributions from over 1,000 developers, and over 30,000 GitHub stars.
-In such a mature and actively developed project, it is unlikely that developers would rely on the Stream API for performance-critical data processing.
-Professional Java programmers are well aware that stream pipelines generally perform slower than imperative loops.
-Consequently, the absence of streams in performance-sensitive parts of the code explains why our optimizations yielded no measurable improvement.
+The projects that we used are widely used open-source systems.
+It is unlikely that their developers would rely on the Stream API
+  for performance-critical data processing.
+Professional Java programmers are well aware that stream pipelines
+  generally perform slower than imperative loops.
+Consequently, the absence of streams in performance-sensitive
+  parts of the code explains why our optimizations
+  yielded no measurable improvement.
 
 \subsection{Potential Code Quality Impact}
 
-Lambda expressions, and stream pipelines in particular, were introduced in Java to improve the expressiveness of the language.
-Stream-based code is often more concise and can be more readable than equivalent procedural loops.
-Greater readability is associated with higher maintainability, fewer defects, and lower maintenance costs.
+Lambda expressions, and stream pipelines in particular,
+  were introduced in Java to improve the expressiveness of the language.
+Stream-based code is often more concise and can be more readable
+  than equivalent procedural loops.
+Greater readability is associated with higher maintainability,
+  fewer defects, and lower maintenance costs.
 
 However, these advantages are frequently offset by performance drawbacks.
-The overhead introduced by lambda expressions in stream pipelines can be substantial.
+The overhead introduced by lambda expressions in stream pipelines
+  can be substantial.
 For example, the developers of Apache Cassandra reported:
-  ``Unfortunately, we quickly realized that Streams and Lambdas were pretty bad from a performance point of view; due to this fact, we stopped using them in hot path.''~\cite{mazinanian2017understanding}
+  ``Unfortunately, we quickly realized that Streams and Lambdas were
+  pretty bad from a performance point of view; due to this fact,
+  we stopped using them in hot path.''~\cite{mazinanian2017understanding}
 Programmers have to compromise the quality of their code for performance.
 
-Compile-time optimizations such as those implemented in \hone{} or \streamliner{} may help reconcile this trade-off.
-If programmers can rely on automatic optimizations---such as pipeline fusion or stream unrolling---they may adopt streams more widely.
-This would allow them to write more expressive and maintainable code than procedural loops, while retaining acceptable performance.
-Improved readability could reduce defect rates and lower the overall cost of maintenance.
-
-\subsection{Benefits of Using \(\varphi\)-Calculus}
-
-The bytecode modifications suggested in this paper could be done without IR and rewriting rules.
-\streamliner{}, for example, uses the ASM library to alter bytecode instructions.
-However, using \phic{} as an IR enabled us to express bytecode transformations declaratively, through rewriting rules.
-This helped us eliminate control-flow boilerplate and reduce the likelihood of inconsistent edits.
-
-Moreover, \phic{} provided a uniform, formally defined structure for all bytecode entities---classes, methods, instructions, and metadata.
-This uniformity made the optimization pipeline easier to reason about, extend, and reproduce.
-New optimizations could be added simply by defining additional rules, without altering the rewriting engine itself.
-Overall, the declarative, algebraic nature of \phic{} led to clearer, more maintainable code.
-
-In summary, adopting \phic{} transformed our optimizer from an imperative engineering exercise into a declarative, rule-based rewriting system.
-This shift simplified implementation, improved transparency and correctness reasoning, and accelerated experimentation with new optimizations compared to direct bytecode APIs.
+Compile-time optimizations such as those implemented in \hone{}
+  may help reconcile this trade-off.
+If programmers can rely on automatic optimizations---such as pipeline
+  fusion---they may adopt streams more widely.
+This would allow them to write more expressive and maintainable code
+  than procedural loops, while retaining acceptable performance.
+Improved readability could reduce defect rates and lower
+  the overall cost of maintenance.
