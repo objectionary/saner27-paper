@@ -9,5 +9,43 @@ Non-terminal methods, like \ff{limit()} or \ff{peek()},
   terminal methods, like \ff{count()} or \ff{sum()},
   return something else, turning a pipeline into a result,
   like a count of elements or their sum.
-In this research we are interested only in fusing
-  adjacent operations that both involve non-terminal methods.
+
+Stream fusion is a process of replacing two or more adjacent non-terminal
+  operations with one non-terminal operation.
+The result of stream fusion is still a stream, but with fewer operations.
+Stream unrolling is a process of replacing a stream with an imperative
+  alternative, such as a loop.
+The performance of either a fused or unrolled stream
+  is expected to be higher than of the original stream.
+However, the advantage of stream fusion comparing to stream unrolling
+  is that is may be applied to stream in their intermediate
+  state---when they are not yet expected to be terminated.
+For example, a stream may be created in a method and then returned
+  for further processing:
+\\
+\begin{ffcode}
+Stream<String> titles() {
+  return db.query("SELECT * FROM book")
+    .filter(b -> b.year() > 2025)
+    .filter(b -> b.cost() < 19.99)
+    .map(b -> b.title()); }
+\end{ffcode}
+\\
+Stream unrolling cannot be applied here,
+  since the stream lacks a terminal operation.
+We can't convert it to a loop yet.
+However, stream fusion can be applied.
+Three non-terminal operations can, for example,
+  be replaced with a single \ff{mapMulti()}.
+While stream unrolling has its own advantages too,
+  this research is concerned only about stream fusion.
+
+We classify all non-terminal operations that may participate in stream fusion
+  as either passive or active.
+A passive one, like \ff{filter()} or \ff{map()}, may communicate with the
+  stream that is sending them items one by one, only through the
+  values they return back to the stream.
+An active one, like \ff{takeWhile()} or \ff{limit()}, may communicate through
+  the \ff{end()} method of the \ff{Sink} interface.
+An active operation may ask the stream to stop sending items,
+  while passive ones have no control over stream behavior.

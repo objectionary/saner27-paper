@@ -3,23 +3,36 @@
 
 Our bytecode-to-bytecode optimization pipeline consists of six steps:
 \begin{enumerate}
-\item Transform bytecode \ff{.class} files into \(\varphi\)-expressions (\cref{sec:bytecode-to-phi});
-\item Rewrite \ff{invokedynamic}+\ff{invokeinterface} pairs of instructions into single \pragma{map} and \pragma{filter} pragmas (\cref{sec:to-pragmas}), which are intermediate abstractions that look like bytecode instructions and stay in the \(\varphi\)-expression temporarily;
-\item Rewrite \pragma{map} and \pragma{filter} pragmas into a \pragma{distill} pragma (\cref{sec:to-distill});
-\item Repeatedly merge two consecutive \pragma{distill} pragmas into one (\cref{sec:merge-distill});
-\item Rewrite \pragma{distill} pragmas into \pragma{mapMulti} pragmas (\cref{sec:to-mapMulti});
-\item Transform \(\varphi\)-expressions back into bytecode \ff{.class} files (\cref{sec:phi-to-bytecode}).
+\item Transform bytecode \ff{.class} files into
+  \(\varphi\)-expressions (\cref{sec:bytecode-to-phi});
+\item Rewrite \ff{invokedynamic}+\ff{invokeinterface} pairs of instructions
+  into single \pragma{map}, \pragma{filter}, \pragma{peek}, and similar
+  pragmas (\cref{sec:to-pragmas}),
+  which are intermediate abstractions that look like bytecode instructions
+  and stay in the \(\varphi\)-expression temporarily;
+\item Lift pragmas by rewriting them
+  into a \pragma{distill} pragma (\cref{sec:to-distill});
+\item Repeatedly merge two consecutive
+  \pragma{distill} pragmas into one (\cref{sec:merge-distill});
+\item Lower \pragma{distill} pragmas by rewriting them
+  into \pragma{mapMulti} pragmas (\cref{sec:to-mapMulti});
+\item Transform \(\varphi\)-expressions back into
+  bytecode \ff{.class} files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
 
 In this section, we explain each step in detail.
-For brevity, the following description intentionally skips some implementation details.
+For brevity, the following description intentionally
+  skips some implementation details.
 
 \subsection{\phic{}}
 
-To reason about and transform bytecode structurally, we encode it as \(\varphi\)-expressions,
-a minimal, uniform representation that exposes both instructions and metadata in a single composable form.
+To reason about and transform bytecode structurally,
+  we encode it as \(\varphi\)-expressions,
+  a minimal, uniform representation that exposes both instructions
+  and metadata in a single composable form.
 The full version of the calculus was introduced by \citet{bugayenko2021eolang}.
-In our optimization method, we use a subset of it, which is sufficient to represent instructions and metadata of Java bytecode.
+In our optimization method, we use a subset of it,
+  which is sufficient to represent instructions and metadata of Java bytecode.
 
 \begin{figure*}
 \settwocapwidths{0.34}
@@ -54,14 +67,18 @@ int neg(int);
   {nums}
   {Java class.}
   {Fragment of bytecode after disassembling.}
-  {Java class and its bytecode after compilation and disassembling. Bytecode instructions are highlighted, while everything else is metadata.}
+  {Java class and its bytecode after compilation and disassembling.
+    Bytecode instructions are highlighted, while everything else is metadata.}
 \end{figure*}
 
 \Cref{fig:nums} shows a simple Java class and the bytecode to which it compiles.
-The bytecode was disassembled using the \tool{javap} command line tool (part of OpenJDK) with the \ff{-v} argument to see all metadata.
-For brevity, some parts of the bytecode presentation were skipped, such as the definition of the constructor and line numbers metadata.
+The bytecode was disassembled using the \tool{javap} command line
+  tool (part of OpenJDK) with the \ff{-v} argument to see all metadata.
+For brevity, some parts of the bytecode presentation were skipped,
+  such as the definition of the constructor and line numbers metadata.
 
-The bytecode at \Cref{fig:nums-right} may be transformed to the following \(\varphi\)-expression:
+The bytecode at \Cref{fig:nums-right} may be transformed
+  to the following \(\varphi\)-expression:
 \begin{phiquation}
 \label{eq:nums}
 [[ |j\textdollar{}nums| -> [[
@@ -71,8 +88,10 @@ The bytecode at \Cref{fig:nums-right} may be transformed to the following \(\var
     body -> [[ i2 -> \frg{formation}{ [[ @ -> Q.|iconst\_m1| ]] }, i3 -> [[ @ -> Q.iload, v0 -> 1 ]],
       i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
 \end{phiquation}
-The subset of \phic{} that we use resembles S-expressions, a notation for nested list (tree-structured) data.
-Each \(\varphi\)-expression consists of four primitive constructs: attributes, data, dispatches, and formations.
+The subset of \phic{} that we use resembles S-expressions,
+  a notation for nested list (tree-structured) data.
+Each \(\varphi\)-expression consists of four primitive constructs:
+  attributes, data, dispatches, and formations.
 They are highlighted in \cref{eq:nums}.
 
 An \emph{attribute} is an identifier that either starts with a lowercase English letter
