@@ -17,6 +17,7 @@
     <jvm.version>???</jvm.version>
     <hone.version>???</hone.version>
     <jeo.version>???</jeo.version>
+    <phino.version>???</phino.version>
     <iterations>???</iterations>
     <warmups>???</warmups>
   </properties>
@@ -128,7 +129,6 @@
                   <rules>streams/*</rules>
                   <phinoVersion>${phino.version}</phinoVersion>
                   <jeoVersion>${jeo.version}</jeoVersion>
-                  <alwaysWithDocker>true</alwaysWithDocker>
                   <smallSteps>true</smallSteps>
                   <includes>
                     <glob>/target/classes/sabj25/Main.class</glob>
