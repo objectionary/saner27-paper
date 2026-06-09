@@ -9,53 +9,69 @@ tex=$1
 # shellcheck disable=SC1091
 source ../functions.sh
 
+keys=()
+labels=()
+while IFS= read -r ln; do
+    [ -z "${ln}" ] && continue
+    name=$(echo "${ln}" | awk '{print $1}')
+    suffix=$(echo "${ln}" | awk '{print $2}')
+    version=$(echo "${ln}" | awk '{print $4}')
+    keys+=("${version}-${suffix}")
+    labels+=("${name} ${version}")
+done < <(head -4 jvms.txt)
+jvms=${#keys[@]}
+
+benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
+
 (
-    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    spec='X'
+    for ((i = 0; i < jvms; i++)); do
+        if [ "$((i + 1))" -lt "${jvms}" ]; then
+            spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r"
+        else
+            spec="${spec}|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r"
+        fi
+    done
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{%s}\n' "${spec}"
     ${PRINTF} '\\toprule\n'
     ${PRINTF} 'Benchmark'
-    ${PRINTF} ' & \\multicolumn{4}{c|}{%s %s} ' "${JVM}" "${JVM_OLD}"
-    ${PRINTF} ' & \\multicolumn{4}{c}{%s %s} ' "${JVM}" "${JVM_NEW}"
+    for ((i = 0; i < jvms; i++)); do
+        if [ "$((i + 1))" -lt "${jvms}" ]; then
+            ${PRINTF} ' & \\multicolumn{2}{c|}{%s}' "${labels[i]}"
+        else
+            ${PRINTF} ' & \\multicolumn{2}{c}{%s}' "${labels[i]}"
+        fi
+    done
     ${PRINTF} '\\\\\n'
-    for _ in {1..2}; do
-        ${PRINTF} '  & {\scshape Strm} & \(\pm\)RSD & \hone{} & \(\pm\)RSD'
+    for ((i = 0; i < jvms; i++)); do
+        ${PRINTF} ' & {\\scshape Ratio} & \\(\\pm\\)RSD'
     done
     ${PRINTF} '\\\\\n'
     ${PRINTF} '\\midrule\n'
-    while IFS= read -r ln; do
-        bench=$(echo "${ln}" | cut -f1 -d,)
-        ms1=$(echo "${ln}" | cut -f2 -d,)
-        ms1_rsd=$(echo "${ln}" | cut -f3 -d,)
-        opt1=$(echo "${ln}" | cut -f4 -d,)
-        opt1_rsd=$(echo "${ln}" | cut -f5 -d,)
-        hopt1=$(echo "${ln}" | cut -f6 -d,)
-        hopt1_rsd=$(echo "${ln}" | cut -f7 -d,)
-        ms2=$(echo "${ln}" | cut -f8 -d,)
-        ms2_rsd=$(echo "${ln}" | cut -f9 -d,)
-        opt2=$(echo "${ln}" | cut -f10 -d,)
-        opt2_rsd=$(echo "${ln}" | cut -f11 -d,)
-        hopt2=$(echo "${ln}" | cut -f12 -d,)
-        hopt2_rsd=$(echo "${ln}" | cut -f13 -d,)
-        ${PRINTF} '  \\texttt{%s} ' "${bench}"
-        if awk "BEGIN {exit !(${ms1} > 0)}"; then
-            ${PRINTF} '& %s & %s & %s & %s' \
-                "$(ratio "$(perl -E "say ${opt1} / ${ms1}")")" \
-                "$(per "$(perl -E "say (${opt1_rsd} + ${ms1_rsd})/2")")" \
-                "$(ratio "$(perl -E "say ${hopt1} / ${ms1}")")" \
-                "$(per "$(perl -E "say (${hopt1_rsd} + ${ms1_rsd})/2")")"
-        else
-            ${PRINTF} '& \\multicolumn{4}{c|}{\\texttt{n/a}} '
-        fi
-        if awk "BEGIN {exit !(${ms2} > 0)}"; then
-            ${PRINTF} ' & %s & %s & %s & %s' \
-                "$(ratio "$(perl -E "say ${opt2} / ${ms2}")")" \
-                "$(per "$(perl -E "say (${opt2_rsd} + ${ms2_rsd})/2")")" \
-                "$(ratio "$(perl -E "say ${hopt2} / ${ms2}")")" \
-                "$(per "$(perl -E "say (${hopt2_rsd} + ${ms2_rsd})/2")")"
-        else
-            ${PRINTF} '& \\multicolumn{4}{c}{\\texttt{n/a}}'
-        fi
+    while IFS= read -r bench; do
+        [ -z "${bench}" ] && continue
+        ${PRINTF} '  \\texttt{%s}' "${bench}"
+        for ((i = 0; i < jvms; i++)); do
+            ln=$(${GREP} "^${bench}," "csvs/${keys[i]}.csv" || true)
+            ms=$(echo "${ln}" | cut -f2 -d,)
+            ms_rsd=$(echo "${ln}" | cut -f3 -d,)
+            hopt=$(echo "${ln}" | cut -f4 -d,)
+            hopt_rsd=$(echo "${ln}" | cut -f5 -d,)
+            if [ "$((i + 1))" -lt "${jvms}" ]; then
+                bar='|'
+            else
+                bar=''
+            fi
+            if [ -n "${ms}" ] && awk "BEGIN {exit !(${ms} > 0)}"; then
+                ${PRINTF} ' & %s & %s' \
+                    "$(ratio "$(perl -E "say ${hopt} / ${ms}")")" \
+                    "$(per "$(perl -E "say (${hopt_rsd} + ${ms_rsd})/2")")"
+            else
+                ${PRINTF} ' & \\multicolumn{2}{c%s}{\\texttt{n/a}}' "${bar}"
+            fi
+        done
         ${PRINTF} '\\\\\n'
-    done < join.csv
+    done <<< "${benches}"
     ${PRINTF} '\\bottomrule\n'
     ${PRINTF} '\\end{tabularx}\n'
 ) > "${tex}"

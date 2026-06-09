@@ -49,54 +49,28 @@ None of them exercise the full set of terminal and intermediate methods,
 
 We created our own benchmarks and published them to the open GitHub repository:
   \anon{anonymized}{objectionary/sabj25}.
-It consists of four pipelines, shown in \cref{fig:sabj25}.
+It consists of four pipelines over an array of one million numbers,
+  shown in \cref{fig:sabj25}.
+Each one stresses a different facet of the API:
+  \ff{scalar} chains only one-to-one scalar conversions,
+  \ff{stateless} exercises every stateless operation,
+  \ff{stateful} combines the operations that must remember state,
+  and \ff{megamorphic} repeats \ff{map()} and \ff{filter()}
+  until the call sites turn megamorphic.
 
 \begin{figure*}
-\newcommand\bmhead[1]{\textcolor{orange}{#1}:}
-\begin{multicols}{3}
-\begin{ffcode}
-(*@\bmhead{allMatch}@*)
-IntStream.of(v)
-  .allMatch(
-    x -> x < 10);
-
-(*@\bmhead{sum}@*)
-IntStream.of(v)
-  .sum();
-
-(*@\bmhead{sumOfSquares}@*)
-IntStream.of(v)
-  .sum();
-
-(*@\bmhead{sumOfSquaresEven}@*)
-IntStream.of(v)
-  .sum();
-\end{ffcode}
+\IfFileExists{tables/sabj25-jvms/main/scalar.tex}{%
+\begin{multicols}{2}
+\input{tables/sabj25-jvms/main/scalar.tex}
+\input{tables/sabj25-jvms/main/stateful.tex}
 \columnbreak
-\begin{ffcode}
-(*@\bmhead{megamorphicMaps}@*)
-IntStream.of(v)
-  .sum();
-
-(*@\bmhead{megamorphicFilters}@*)
-IntStream.of(v)
-  .sum();
-\end{ffcode}
-\columnbreak
-\begin{ffcode}
-(*@\bmhead{count}@*)
-IntStream.of(v)
-  .count();
-
-(*@\bmhead{filterCount}@*)
-IntStream.of(v)
-  .count();
-
-(*@\bmhead{filterMapCount}@*)
-IntStream.of(v)
-  .count();
-\end{ffcode}
+\input{tables/sabj25-jvms/main/stateless.tex}
+\input{tables/sabj25-jvms/main/megamorphic.tex}
 \end{multicols}
-\figcap{Java code of the benchmark we used in our experiments.}
+}{%
+\tbd{benchmark sources not extracted in this build}%
+}
+\figcap{Java code of the benchmarks we used in our experiments,
+  extracted verbatim from \ff{Main.java} in the \ff{sabj25} repository.}
 \label{fig:sabj25}
 \end{figure*}

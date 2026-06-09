@@ -7,10 +7,19 @@ set -e -o pipefail
 csv=$1
 
 n=$(basename "${csv}")
-n=${csv//.out/}
+n=${n%.*}
 v=$(echo "${n}" | cut -f2 -d'+')
 
-make -C "${STREAMLINER_DIR}" clean out.csv -e "JVM=${v}-${JVM_SUFFIX}"
+# shellcheck disable=SC1091
+source ../sdk-use.sh "${v}"
+
+rm -rf src
+mkdir -p src
+cp -r sabj25/src/main src/main
+
+mvn --batch-mode --errors --fail-fast clean package \
+    "-Djvm.version=$(echo "${v}" | cut -f1 -d'.')" \
+    "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}"
 
 mkdir -p "$(dirname "${csv}")"
-cp "${STREAMLINER_DIR}/out.csv" "${csv}"
+cp target/results.csv "${csv}"
