@@ -43,7 +43,9 @@ We classify all non-terminal operations that may participate in stream fusion
 A passive one, like \ff{filter()} or \ff{map()}, may communicate with the
   stream that is sending them items one by one, only through the
   values they return back to the stream.
-An active one, like \ff{takeWhile()} or \ff{limit()}, may communicate through
+An active one may communicate through
   the \ff{end()} method of the \ff{Sink} interface.
+Java SDK 25 has only two active operations: \ff{takeWhile()} and \ff{limit()}.
 An active operation may ask the stream to stop sending items,
   while passive ones have no control over stream behavior.
+In our study we only fuse passive operations.

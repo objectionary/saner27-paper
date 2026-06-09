@@ -10,10 +10,11 @@ However, Stream API has many more methods that may be fused thus
 In this study we extend the scope of the proposed optimization by
   creating a method and software for fusing of
   all non-terminal Stream operations into \ff{mapMulti()}.
-We introduced a new benchmark
+We introduced a new set of benchmarks
   for measuring the performance of Java Stream pipelines.
-We evaluated the effect of our method on the new benchmark and
-  found its effect being more than 200\% on a few pipelines.
+We evaluated the effect of our method on the new benchmarks and
+  found its effect being more than 10x on a few of them.
 We also validated the soundness of our method by applying it to
-  20 open source Java projects and running their test suits before and after
+  \input{_env/repos.tex}
+  open source Java projects and running their test suits before and after
   optimization: none of them broke.

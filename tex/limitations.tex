@@ -6,27 +6,34 @@ Our method has limitations, some of which may be reduced in future versions.
 \subsection{We May Choke on Reflection}
 
 At runtime, bytecode can be inspected using the Reflection API.
-Code relying on specific bytecode structure may stop working after optimization.
-For example, the following code asserts that the total number of methods in the class equals two:
+Code relying on specific bytecode structure
+  may stop working after optimization.
+For example, the following code asserts that the total number
+  of methods in the class equals two:
 \begin{ffcode}
 public class Foo {
   void run() {
     int expected = IntStream.of(1).map(x -> x + 1).sum();
-    int found = this.getClass().(*@\highlight{getDeclaredMethods()}@*).length;
+    int found = this.getClass()
+      .(*@\highlight{getDeclaredMethods()}@*).length;
     assert count == expected; } }
 \end{ffcode}
 It uses the stream pipeline just to calculate the number \ff{2}.
-Its real purpose is to make the compiler generate a supplementary static method for the lambda expression.
-Our optimization then changes the bytecode structure by introducing another static method.
+Its real purpose is to make the compiler generate
+  a supplementary static method for the lambda expression.
+Our optimization then changes the bytecode structure
+  by introducing another static method.
 The code breaks after \hone{} optimizes it.
-Fortunately, such a runtime bytecode analysis is neither good practice nor popular.
+Fortunately, such a runtime bytecode analysis
+  is neither good practice nor popular.
 
 \subsection{We Don't Fuse Function Objects}
 
 We don't fuse operations that use functional objects instead
   of lambda expressions, for example:
 \begin{ffcode}
-IntStream.of(NN).map(x -> x + 1).map((*@\highlight{new Square()}@*)).sum();
+IntStream.of(NN).map(x -> x + 1)
+  .map((*@\highlight{new Square()}@*)).sum();
 \end{ffcode}
 Here, we assume that the \ff{Square} class implements
   the \ff{IntUnaryOperator} functional interface.

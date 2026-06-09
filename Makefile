@@ -29,7 +29,7 @@ TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
 SCRIPTS:= $(shell $(FIND) . -name '*.sh' -type f)
 
-HONE_VERSION=1.0-SNAPSHOT
+HONE_VERSION=0.27.0
 JEO_VERSION=0.15.2
 PHINO_VERSION=0.0.77
 
@@ -162,7 +162,7 @@ env:
 	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
-%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex
+%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex
 	n=$$(basename "$@")
 	n=$${n%.*}
 	latexmk -pdf "$${n}" >>log.txt 2>&1
@@ -254,6 +254,13 @@ _env/warmups.tex: Makefile $(STAMP)
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(WARMUPS)")" > $@
 	echo "Warmup iterations: $$(cat $@)"
+
+.SILENT:
+_env/repos.tex: Makefile $(STAMP)
+	source tables/functions.sh
+	mkdir -p "$$(dirname "$@")"
+	$(PRINTF) '%s\\endinput' "$$(numeral "$(REPOS)")" > $@
+	echo "Repos: $$(cat $@)"
 
 .SILENT:
 _env/os.tex: Makefile
