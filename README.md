@@ -26,6 +26,8 @@ You can provide the following variables:
 (recommended: 100)
 * `VENDORS=3` makes our tests use no more than three JVM vendors
 (recommended: 10)
+* `REPOS=5` passes five open source repositories through Hone
+(recommended: 15)
 * `ITERATIONS=3` requests JMH to do three measuring iterations
 (recommended: 10)
 * `WARMUPS=2` requests JMH to do two warming-up iterations

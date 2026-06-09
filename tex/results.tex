@@ -32,5 +32,25 @@ In summary, across all benchmarks, our optimization either
 To answer \requ{2}, we applied our optimization to the bytecode
   of a few mature open source Java repositories.
 
+\begin{table*}
+\figcap{Effect of fusion on the test suites of open source repositories}
+\intabular{oss-repos}
+\end{table*}
+
+We cloned a few mature open source Java repositories,
+  built each of them with Maven,
+  and measured the time taken by their unit test suites.
+Then, we applied \hone{} to the compiled \ff{.class} files
+  and measured the test execution time again.
+\Cref{tab:oss-repos} reports, for each repository,
+  the number of Java lines of code,
+  the total number of compiled classes,
+  the number of classes referencing \ff{java.util.stream},
+  and the number of classes actually modified by \hone{}.
+The ``Ratio'' column is the test time after fusion
+  divided by the time before;
+  numbers below \(1.0\) indicate a speedup,
+  while numbers above \(1.0\) indicate a slowdown.
+
 In summary, \hone{} optimization introduced no functional regressions,
   but didn't produce any visible optimization effect.

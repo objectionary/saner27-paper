@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+
+set -e -o pipefail
+
+csv=$1
+
+n=$(basename "${csv}")
+n=${n%.*}
+slug=$(echo "${n}" | cut -f2 -d'+')
+
+repo=""
+sha=""
+while read -r r s; do
+    [ -z "${r}" ] && continue
+    if [ "$(echo "${r}" | ${SED} 's:/:_:g')" = "${slug}" ]; then
+        repo="${r}"
+        sha="${s}"
+        break
+    fi
+done < projects.txt
+test -n "${repo}" || { echo "No repository for slug ${slug} in projects.txt"; exit 1; }
+
+# shellcheck disable=SC1091
+source ../sdk-use.sh "${JVM}"
+
+mkdir -p "$(dirname "${csv}")"
+work="work/${slug}"
+rm -rf "${work}"
+mkdir -p "${work}"
+git -C "${work}" init -q
+git -C "${work}" remote add origin "https://github.com/${repo}.git"
+git -C "${work}" fetch --depth 1 -q origin "${sha}"
+git -C "${work}" checkout -q FETCH_HEAD
+echo "checked out ${repo} at ${sha}"
+
+timeout=$(command -v gtimeout || command -v timeout || echo '')
+budget=1200
+flags=(--batch-mode --errors -ntp -q -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip)
+
+now() {
+    perl -MTime::HiRes=time -E 'printf("%.3f\n", time)'
+}
+
+mvnt() {
+    local rc=0
+    if [ -n "${timeout}" ]; then
+        "${timeout}" "${budget}" mvn "${flags[@]}" "$@" || rc=$?
+    else
+        mvn "${flags[@]}" "$@" || rc=$?
+    fi
+    return "${rc}"
+}
+
+loc=""
+if command -v cloc >/dev/null 2>&1; then
+    loc=$(cloc --quiet --csv --include-lang=Java "${work}" 2>/dev/null | awk -F',' '$2=="Java"{print $5; exit}')
+fi
+loc=${loc:-$(${FIND} "${work}" -name '*.java' -not -path '*/target/*' -print0 | xargs -0 cat 2>/dev/null | wc -l | tr -d ' ' || true)}
+loc=${loc:-0}
+echo "Java lines of code in ${repo}: ${loc}"
+
+count_classes() {
+    ${FIND} "${work}" -type f -path '*/target/classes/*.class' | wc -l | tr -d ' '
+}
+
+count_streams() {
+    ${FIND} "${work}" -type f -path '*/target/classes/*.class' \
+        -exec "${GREP}" -lE 'java/util/stream/(Int|Long|Double)?Stream' {} + 2>/dev/null \
+        | wc -l | tr -d ' '
+}
+
+count_edits() {
+    local -a stats=()
+    while IFS= read -r -d '' f; do
+        stats+=("${f}")
+    done < <(${FIND} "${work}" -type f -name 'hone-statistics.csv' -print0)
+    if [ "${#stats[@]}" -eq 0 ]; then
+        echo 0
+    else
+        awk -F',' 'FNR==1{next} $(NF-1)+0>0{m+=1} END{print m+0}' "${stats[@]}"
+    fi
+}
+
+rc=0
+mvnt -f "${work}" test || rc=$?
+streams=$(count_streams || true)
+streams=${streams:-0}
+echo "classes referencing java.util.stream in ${repo}: ${streams}"
+if [ "${rc}" -ne 0 ]; then
+    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
+    rm -rf "${work}"
+    exit 0
+fi
+
+start=$(now)
+rc=0
+mvnt -f "${work}" initialize surefire:test || rc=$?
+before=$(perl -E "say $(now) - ${start}")
+if [ "${rc}" -ne 0 ]; then
+    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped\n' "${repo}" "${sha}" "${loc}" "${streams}" "${before}" > "${csv}"
+    rm -rf "${work}"
+    exit 0
+fi
+classes=$(count_classes || true)
+classes=${classes:-0}
+echo "tests of ${repo} passed before fusion in ${before}s, ${classes} classes compiled"
+
+hstart=$(now)
+mvnt --update-snapshots -f "${work}" \
+    "org.eolang:hone-maven-plugin:${HONE_VERSION}:pull" \
+    "-Dhone.phino-version=${PHINO_VERSION}" \
+    "-Dhone.jeo-version=${JEO_VERSION}" || echo "failed to pull the Hone image for ${repo}"
+while IFS= read -r -d '' cdir; do
+    module=$(dirname "$(dirname "${cdir}")")
+    echo "applying Hone in ${module}"
+    mvnt --update-snapshots -f "${module}" \
+        "org.eolang:hone-maven-plugin:${HONE_VERSION}:optimize" \
+        "-Dhone.rules=streams/*" \
+        "-Dhone.phino-version=${PHINO_VERSION}" \
+        "-Dhone.jeo-version=${JEO_VERSION}" \
+        "-Dhone.small-steps=true" || echo "Hone failed in ${module} for ${repo}"
+done < <(${FIND} "${work}" -type d -path '*/target/classes' -print0)
+hone=$(perl -E "say $(now) - ${hstart}")
+edits=$(count_edits || true)
+edits=${edits:-0}
+echo "Hone modified ${edits} classes of ${repo} in ${hone}s"
+
+mvnt -f "${work}" initialize surefire:test || true
+start=$(now)
+rc=0
+mvnt -f "${work}" initialize surefire:test || rc=$?
+after=$(perl -E "say $(now) - ${start}")
+out=pass
+[ "${rc}" -eq 0 ] || out=fail
+${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s\n' \
+    "${repo}" "${sha}" "${loc}" "${classes}" "${streams}" "${edits}" \
+    "${before}" "${hone}" "${after}" "${out}" > "${csv}"
+rm -rf "${work}"
+echo "tests of ${repo} ended ${out} after fusion in ${after}s"

@@ -39,6 +39,8 @@ NUMBERS=1
 REPEAT=1
 # How many JVMs to test:
 VENDORS=1
+# How many open source repositories to pass through Hone:
+REPOS=1
 # How many JMH iterations:
 ITERATIONS=1
 # How many JMH warmup iterations:
@@ -52,10 +54,10 @@ BYPASS=false
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
-export RUNS NUMBERS VENDORS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
+export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
 .PHONY: all env clean test create-fake-tables texqc ultimate docker push
 
@@ -63,7 +65,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=10 ITERATIONS=10 WARMUPS=10 REPEAT=10
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=10 REPOS=15 ITERATIONS=10 WARMUPS=10 REPEAT=10
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
 

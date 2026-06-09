@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+
+set -e -o pipefail
+
+tex=$1
+
+# shellcheck disable=SC1091
+source ../functions.sh
+
+# Print integer in thousands, e.g. 3412 becomes 3.4k.
+kilo() {
+    local n=$1
+    if [ "${n}" -ge 1000 ]; then
+        perl -E "printf('%.1fk', ${n} / 1000)"
+    else
+        ${PRINTF} '%d' "${n}"
+    fi
+}
+
+slugs=()
+names=()
+while read -r repo _; do
+    [ -z "${repo}" ] && continue
+    slugs+=("$(echo "${repo}" | ${SED} 's:/:_:g')")
+    names+=("$(basename "${repo}")")
+done < <(head -"${REPOS:-1}" projects.txt)
+
+(
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|rrrr|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    ${PRINTF} '\\toprule\n'
+    ${PRINTF} 'Repository & LoC & Classes & Streams & Edits & {\\scshape Ratio} & \\(\\pm\\)RSD\\\\\n'
+    ${PRINTF} '\\midrule\n'
+    for ((i = 0; i < ${#slugs[@]}; i++)); do
+        csv="csvs/${slugs[i]}.csv"
+        [ -f "${csv}" ] || continue
+        IFS=, read -r repo loc classes streams edits before before_rsd after after_rsd < "${csv}"
+        ${PRINTF} '  \\texttt{%s}' "${names[i]}"
+        if [ -n "${before}" ] && awk "BEGIN {exit !(${before} > 0)}"; then
+            ${PRINTF} ' & %s & %s & %s & %s & %s & %s' \
+                "$(kilo "${loc}")" "${classes}" "${streams}" "${edits}" \
+                "$(ratio "$(perl -E "say ${after} / ${before}")")" \
+                "$(per "$(perl -E "say (${before_rsd} + ${after_rsd}) / 2")")"
+        else
+            ${PRINTF} ' & \\multicolumn{6}{c}{\\texttt{n/a}}'
+        fi
+        ${PRINTF} '\\\\\n'
+    done
+    ${PRINTF} '\\bottomrule\n'
+    ${PRINTF} '\\end{tabularx}\n'
+) > "${tex}"

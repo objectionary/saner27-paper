@@ -1,0 +1,6 @@
+*.csv
+*.tex
+csvs/
+runs/
+target/
+work/
