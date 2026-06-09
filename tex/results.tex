@@ -1,52 +1,36 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-In this section, we answer the research questions using the data collected during the experiments.
+In this section, we answer the research questions
+  using the data collected during the experiments.
 
-\subsection{RQ1: \texttt{mapMulti()} Worked Faster than \texttt{map()} + \texttt{filter()}}
+\subsection{RQ1: \texttt{mapMulti()} Can Be Applied
+  to All Non-Terminal Operations}
 
-To answer \requ{1}, we used the same benchmark previously used by \citet{moller2020eliminating}, the authors of \streamliner{}.
-\Cref{fig:clash} shows its entire source code without modifications.
+To answer \requ{1}, we used our new benchmarks,
+  introduced in \cref{sec:benchmarks}.
 
 \begin{table*}
-\figcap{Optimization effect of \streamliner{} (``{\scshape Strm}'' column) compared with our method (``\hone{}'' column) on two Zulu JVM versions. Each ratio divides optimized time by original time.}
-\intabular{streamliner-vs-hone}
+\figcap{Optimization effect}
+\intabular{sabj25-jvms}
 \end{table*}
 
-We ran the benchmark on two different versions of Zulu JVM
-\Cref{tab:streamliner-vs-hone} demonstrates performance measurements collected using JMH.
+We ran the benchmark on a few JVMs.
+\Cref{tab:sabj25-jvms} demonstrates performance
+  measurements collected using JMH.
 The ``Benchmark'' column contains the benchmark method name.
-The ``{\scshape Strm}'' and ``\hone{}'' columns contain ratios of optimized time to original time.
-Numbers below \(1.0\) indicate a positive performance effect, while numbers above \(1.0\) indicate a negative effect.
+Numbers below \(1.0\) indicate a positive performance effect,
+  while numbers above \(1.0\) indicate a negative effect.
 
-On the latest JVM version, three benchmarks didn't run faster after either optimization:
-  \ff{sum}, \ff{sumOfSquares}, and \ff{sumOfSquaresEven}.
-Two benchmarks ran faster after our optimization and similarly fast after \streamliner{}: \ff{megamorphicFilters} and \ff{megamorphicMaps}.
-Two benchmarks showed zero performance gain after our optimization: \ff{allMatch} and \ff{count}.
-However, \streamliner{} made them run faster.
-Our optimization method doesn't modify the \ff{count()} and \ff{allMatch()} terminal operations.
+In summary, across all benchmarks, our optimization either
+  preserved execution speed or produced 5x performance improvements,
+  with no measurable cases of performance degradation.
 
-Notably, two benchmarks ran slower after \streamliner{} optimization, while our optimization didn't degrade their performance: \ff{filterCount} and \ff{filterMapCount}.
+\subsection{RQ2: Fusion Doesn't Have a Visible effect
+  on Mature Open Source Java Repositories}
 
-In summary, across all nine benchmarks, our optimization either preserved execution speed or produced 5x performance improvements, with no measurable cases of performance degradation.
+To answer \requ{2}, we applied our optimization to the bytecode
+  of a few mature open source Java repositories.
 
-\subsection{RQ2: The Optimization Didn't Disrupt Existing Functionality}
-
-To answer \requ{2}, we applied our optimization to the bytecode of Apache Kafka\footnote{\url{https://kafka.apache.org/}}.
-First, we forked their GitHub repository \ff{apache/kafka} at tag 4.0.0.
-The codebase contained 992k lines of Java code and 142k lines of Scala code.
-We successfully compiled the codebase using their existing Gradle configuration without modifications.
-We ran all 31,799 unit tests, which took 120 minutes.
-To stabilize the build, we disabled 13 flaky tests that failed sporadically.
-We then injected our \hone{} plugin into their \ff{build.gradle} file and ran the build again.
-Our optimization affected 15k binary \ff{.class} files.
-This time the build took 165 minutes due to the extra time \hone{} spent modifying bytecode after compilation.
-All the tests passed; no other tests were disabled.
-The source code of Kafka and the results of the build are in the GitHub repository:
-  \anon{URL anonymized}{\url{https://github.com/objectionary/kafka}}.
-
-We also integrated \hone{} into its own release pipeline, since it is written in Java and automated by Maven.
-After more than fifty releases, we have experienced no disruption of its functionality.
-
-In summary, \hone{} optimization introduced no functional regressions.
-Every existing test in Apache Kafka and all examined microservices passed successfully after bytecode modification.
+In summary, \hone{} optimization introduced no functional regressions,
+  but didn't produce any visible optimization effect.

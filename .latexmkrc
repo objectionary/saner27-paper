@@ -1,1 +1,1 @@
-$pdflatex = 'pdflatex %O -interaction=errorstopmode -halt-on-error -shell-escape %S';
+$pdflatex = 'pdflatex %O -interaction=nonstopmode -halt-on-error -shell-escape %S';

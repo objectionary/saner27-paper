@@ -22,7 +22,6 @@ source ../sdk-use.sh "${v}-${j}"
 major=$(echo "${v}" | cut -f1 -d'.')
 
 cp ../pom.xml pom.xml
-cp ../Misc.java Misc.java
 mvn --batch-mode --errors --quiet --fail-fast \
     "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}" \
     clean package "-Djvm.version=${major}"

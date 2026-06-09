@@ -5,7 +5,6 @@
 
 package benchmarks;
 
-import paper.Misc;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -33,7 +32,7 @@ import org.openjdk.jmh.annotations.State;
 @Fork(1)
 public class Foo {
 
-    private static final int[] NN = Misc.makeArray();
+    private static final int[] NN = {1, 2, 3, 4, 5};
 
     @Benchmark
     public long map() {
