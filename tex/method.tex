@@ -94,28 +94,35 @@ Each \(\varphi\)-expression consists of four primitive constructs:
   attributes, data, dispatches, and formations.
 They are highlighted in \cref{eq:nums}.
 
-An \emph{attribute} is an identifier that either starts with a lowercase English letter
+An \emph{attribute} is an identifier that either starts
+  with a lowercase English letter
   or equals \(\varphi\),
   for example \ff{j\textdollar{}nums} or \ff{maxs}.
-A \emph{data} is either an integer or a string in double quotes, for example \ff{32} or \ff{"neg"}.
+A \emph{data} is either an integer or a string in double quotes,
+  for example \ff{32} or \ff{"neg"}.
 A \emph{dispatch} consists of \(\Phi\) followed by a sequence of attribute names
   separated by dots, for example \(\Phi.\ff{iconst\_m1}\) or \(\Phi.|class|\).
 A \emph{formation}
-  is an ordered set of key-value pairs, where keys are attributes and values are either
+  is an ordered set of key-value pairs,
+  where keys are attributes and values are either
   formations, dispatches, or data; for example \phiq{ [[ @ -> Q.ireturn ]] }.
 
-Because \phic{} is defined through composable symbolic structures, its expressions are amenable to rule-based rewriting.
+Because \phic{} is defined through composable symbolic structures,
+  its expressions are amenable to rule-based rewriting.
 For example, the following rule replaces the multiplication operator with addition.
 It transforms the \ff{IMUL} instruction to \ff{IADD} in \cref{fig:nums-right}:
 \begin{phiquation}
 R_1:\quad \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation}
 Here, the left subterm is the pattern and the right one is the replacement.
-The variables \(B_1\) and \(B_2\) match any sequence of key–value pairs, possibly empty.
-Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression representing modified bytecode.
+The variables \(B_1\) and \(B_2\) match any sequence of key–value pairs,
+  possibly empty.
+Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression
+  representing modified bytecode.
 This can then be reassembled into executable Java bytecode.
 
-A rule may use some functions pre-defined in \phino{}, our rewriting engine, for example:
+A rule may use some functions pre-defined in \phino{},
+  our rewriting engine, for example:
 \begin{phiquation}
 R_2:\quad [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
   \qquad\qquad\text{when}\quad \highlight{|matches|}(|"\char94Nums\textdollar{}"|, e_1)

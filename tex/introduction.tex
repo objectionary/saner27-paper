@@ -23,13 +23,10 @@ The expressiveness of the rewriting system makes the method extendable.
 
 Their experiments proved that this pipeline, when the \ff{s} stream
   has a hundred million elements:
-\\
 \begin{ffcode}
 s.map(x -> x*2).filter(x -> x>10).sum();
 \end{ffcode}
-\\
 Takes twice as long as this alternative:
-\\
 \begin{ffcode}
 s.mapMulti(
   (x, c) -> {
@@ -38,7 +35,6 @@ s.mapMulti(
   }
 ).sum();
 \end{ffcode}
-\\
 However, in Java~25, the Stream API has more than two methods, and
   whether other methods can be fused was left unanswered.
 
