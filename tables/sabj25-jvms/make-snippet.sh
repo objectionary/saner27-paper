@@ -12,21 +12,16 @@ name=${name%.*}
 mkdir -p "$(dirname "${tex}")"
 
 {
-    ${PRINTF} '\\begin{ffcode}[basicstyle=\\scriptsize\\ttfamily,breaklines=true]\n'
+    ${PRINTF} '\\begin{ffcode}[basicstyle=\\small\\ttfamily,breaklines=true]\n'
     awk -v m="${name}" '
-        /@Benchmark/ {
-            line=$0; sub(/^    /, "", line); buf=line "\n";
-            inside=1; depth=0; started=0; found=0; next
+        $0 ~ ("long " m "\\(") { method=1; next }
+        method && $0 ~ /Arrays\.stream\(/ {
+            match($0, /^ */); indent=RLENGTH; capture=1
         }
-        inside {
-            line=$0; sub(/^    /, "", line); buf=buf line "\n"
-            if ($0 ~ "long " m "\\(") found=1
-            depth += gsub(/{/, "{") - gsub(/}/, "}")
-            if (depth > 0) started=1
-            if (started && depth == 0) {
-                if (found) { printf "%s", buf; exit }
-                inside=0; buf=""
-            }
+        capture {
+            line=substr($0, indent + 1)
+            if ($0 ~ /\.sum\(\)/) { sub(/,[ \t]*$/, "", line); print line; exit }
+            print line
         }
     ' sabj25/src/main/Main.java
     ${PRINTF} '\\end{ffcode}\n'
