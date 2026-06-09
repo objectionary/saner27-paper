@@ -29,7 +29,7 @@ TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
 SCRIPTS:= $(shell $(FIND) . -name '*.sh' -type f)
 
-HONE_VERSION=0.27.0
+HONE_VERSION=0.27.1
 JEO_VERSION=0.15.2
 PHINO_VERSION=0.0.77
 
