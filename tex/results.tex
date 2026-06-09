@@ -22,9 +22,13 @@ The ``Benchmark'' column contains the benchmark method name.
 Numbers below \(1.0\) indicate a positive performance effect,
   while numbers above \(1.0\) indicate a negative effect.
 
-In summary, across all benchmarks, our optimization either
-  preserved execution speed or produced 5x performance improvements,
-  with no measurable cases of performance degradation.
+In summary, on most pipelines and JVMs our optimization either
+  preserved execution speed or substantially improved it,
+  most dramatically on \ff{megamorphic}.
+The exceptions are the \ff{longlar} and \ff{stateless} pipelines on GraalVM,
+  where fusion slowed execution down;
+  we explain this in \cref{sec:discussion} as a side effect
+  of GraalVM already fusing these pipelines on its own.
 
 \subsection{RQ2: Fusion Doesn't Have a Visible effect
   on Mature Open Source Java Repositories}

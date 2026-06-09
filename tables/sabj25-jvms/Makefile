@@ -25,7 +25,7 @@ PHINO_VERSION=0.0.77
 SABJ25_REPO=https://github.com/objectionary/sabj25.git
 
 JVMS := $(shell head -4 jvms.txt | awk '{print $$4 "-" $$2}')
-BENCHES=scalar stateless stateful megamorphic
+BENCHES=scalar longlar stateless stateful megamorphic
 
 BASES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),bases/$(run)+$(jvm).csv))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).csv))

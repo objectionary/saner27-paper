@@ -3,6 +3,48 @@
 
 In this section we subjectively speculate about the results obtained.
 
+\subsection{Fusion Versus a Mature JIT}
+
+\Cref{tab:sabj25-jvms} shows that our optimization helps every JVM
+  on most pipelines, yet on GraalVM two of them,
+  \ff{longlar} and \ff{stateless}, run slower after fusion.
+We read this not as a defect of fusion itself,
+  but as a consequence of how much the underlying JIT already does.
+
+The \ff{longlar} pipeline is the only one that stays entirely
+  with primitive \ff{long} values and never boxes,
+  and \ff{stateless} boxes only through intermediate \ff{Double} objects
+  that never escape the pipeline.
+On both, GraalVM's baseline is two to three times faster
+  than the same code on the HotSpot~C2 compiler that the other JVMs use.
+This gap suggests that GraalVM's optimizing compiler
+  already fuses the intermediate operations and,
+  through escape analysis and scalar replacement,
+  keeps the values in registers without allocating any objects.
+
+Our rewrite collapses the whole chain into a single \ff{mapMulti()} call.
+On C2, which leaves each \ff{filter()} and \ff{map()} stage
+  as a separate \ff{Sink} object, this is a clear win.
+On GraalVM the fusion has already happened,
+  so there is no headroom left to exploit.
+Worse, the single \ff{mapMulti()} routes every element
+  through a generic \ff{BiConsumer} sink and an indirect \ff{accept()} call
+  that the original straight-line stream avoided,
+  and we conjecture that this indirection defeats the escape analysis
+  that previously eliminated the boxing,
+  pushing GraalVM back into real allocation.
+The slowdown visible in \cref{tab:sabj25-jvms} follows.
+
+GraalVM still gains on \ff{megamorphic},
+  where the many distinct lambdas defeat even its own inlining,
+  which confirms that our rewrite helps precisely where the JIT
+  cannot fuse on its own.
+We therefore read these two cells as a sign that the benefit of fusion
+  depends on the maturity of the JIT:
+  the less a runtime fuses by itself, the more our rewrite has to offer,
+  and a sufficiently advanced compiler can render it redundant
+  or even counterproductive.
+
 \subsection{Performance Gain}
 
 We were unable to obtain any conclusive evidence regarding the effect

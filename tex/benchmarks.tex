@@ -49,10 +49,12 @@ None of them exercise the full set of terminal and intermediate methods,
 
 We created our own benchmarks and published them to the open GitHub repository:
   \anon{anonymized}{objectionary/sabj25}.
-It consists of four pipelines over an array of one million numbers,
+It consists of five pipelines over an array of one million numbers,
   shown in \cref{fig:sabj25}.
 Each one stresses a different facet of the API:
   \ff{scalar} chains only one-to-one scalar conversions,
+  \ff{longlar} mirrors \ff{scalar} but stays entirely
+  with primitive \ff{long} values to avoid all boxing,
   \ff{stateless} exercises every stateless operation,
   \ff{stateful} combines the operations that must remember state,
   and \ff{megamorphic} repeats \ff{map()} and \ff{filter()}
@@ -62,6 +64,7 @@ Each one stresses a different facet of the API:
 \IfFileExists{tables/sabj25-jvms/main/scalar.tex}{%
 \begin{multicols}{2}
 \input{tables/sabj25-jvms/main/scalar.tex}
+\input{tables/sabj25-jvms/main/longlar.tex}
 \input{tables/sabj25-jvms/main/stateful.tex}
 \columnbreak
 \input{tables/sabj25-jvms/main/stateless.tex}
