@@ -12,6 +12,7 @@ SHELL := $(shell env bash -c 'command -v bash')
 RUNS=01
 ITERATIONS=1
 WARMUPS=1
+VENDORS=1
 
 PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
 FIND := $(shell which gfind 2>/dev/null || echo find)
@@ -24,7 +25,7 @@ PHINO_VERSION=0.0.77
 
 SABJ25_REPO=https://github.com/objectionary/sabj25.git
 
-JVMS := $(shell head -4 jvms.txt | awk '{print $$4 "-" $$2}')
+JVMS := $(shell head -$(VENDORS) jvms.txt | awk '{print $$4 "-" $$2}')
 BENCHES=scalar longlar stateless stateful megamorphic
 
 BASES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),bases/$(run)+$(jvm).csv))
@@ -32,7 +33,7 @@ HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).csv))
 CSVS=$(foreach jvm,$(JVMS),csvs/$(jvm).csv)
 SNIPPETS=$(foreach bench,$(BENCHES),main/$(bench).tex)
 
-export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS PRINTF FIND GREP SED
+export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS VENDORS PRINTF FIND GREP SED
 
 all: table.tex
 

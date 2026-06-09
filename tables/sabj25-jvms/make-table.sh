@@ -18,7 +18,7 @@ while IFS= read -r ln; do
     version=$(echo "${ln}" | awk '{print $4}')
     keys+=("${version}-${suffix}")
     labels+=("${name} ${version}")
-done < <(head -4 jvms.txt)
+done < <(head -"${VENDORS:-1}" jvms.txt)
 jvms=${#keys[@]}
 
 benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)

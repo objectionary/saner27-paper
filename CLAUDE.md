@@ -25,7 +25,7 @@ JMH runs in AverageTime mode, milliseconds (set in `Main.java`);
 ## How results become a TeX table
 
 `jvms.txt` lists JVMs as `vendor suffix lts-version ea-version`;
-  only the first 4 rows are used.
+  only the first `VENDORS` rows are used.
 The build matrix is `RUNS` by `JVMS`, producing per-run CSVs
   `bases/NN+jvm.csv` (baseline) and `hones/NN+jvm.csv` (optimized).
 `make-csv.sh` averages each benchmark's score over runs into `csvs/jvm.csv`,
@@ -41,6 +41,6 @@ Ratio below 1 means Hone is faster; it is red above 1.25 and green below 0.75.
 `REPEAT`, `ITERATIONS`, `WARMUPS`, `NUMBERS`, and `VENDORS` all default to 1.
 `make ultimate` raises them to the recommended values for the real paper.
 `REPEAT` sets the run count (`RUNS=01,02,...`), which makes RSD meaningful.
-`ITERATIONS` and `WARMUPS` flow into JMH; this table fixes 4 JVMs, 1M numbers.
+`ITERATIONS` and `WARMUPS` flow into JMH; `VENDORS` picks how many JVMs, 1M numbers.
 A `.stamp_N_R_V_I_W` file gates rebuilds, so a knob change re-runs benchmarks.
 `make BYPASS=true` reuses existing `table.tex` files without re-measuring.
