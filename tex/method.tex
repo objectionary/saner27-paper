@@ -74,10 +74,10 @@ int neg(int);
 \end{figure*}
 
 \Cref{fig:nums} shows a simple Java class and the bytecode to which it compiles.
-The bytecode was disassembled using the \tool{javap} command line
+We disassembled the bytecode using the \tool{javap} command line
   tool (part of OpenJDK) with the \ff{-v} argument to see all metadata.
-For brevity, some parts of the bytecode presentation were skipped,
-  such as the definition of the constructor and line numbers metadata.
+For brevity, we skipped some parts of the bytecode presentation,
+  such as the definition of the constructor and the line-number metadata.
 The bytecode at \Cref{fig:nums-right} may be transformed
   to the \(\varphi\)-expression at \Cref{fig:nums-phi}.
 The subset of \phic{} that we use resembles S-expressions,
@@ -127,7 +127,7 @@ Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression
   representing modified bytecode.
 This can then be reassembled into executable Java bytecode.
 
-A rule may use some functions pre-defined in \phino{},
+A rule may use functions predefined in \phino{},
   our rewriting engine, for example:
 \begin{phiquation}
 R_2:\quad [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
@@ -138,11 +138,11 @@ The ``when'' part specifies that the \ff{matches()} function
   must return true for this rule to be applicable.
 The function returns true only if the \(e_1\) variable contains data
   that matches the \ff{\textasciicircum{}Nums\textdollar{}} regular expression.
-Then, when the rule is being applied, the ``where'' part is executed
+Then, when the rule is applied, the ``where'' part is executed
   and the \(e_2\) variable is set to the data calculated
   by the \ff{concat()} function.
-After the application of this rule to the \(\varphi\)-expression
-  of \cref{eq:nums}, the class \ff{Nums} is renamed to \ff{OpNums}.
+Applying this rule to the \(\varphi\)-expression of \cref{eq:nums}
+  renames the class \ff{Nums} to \ff{OpNums}.
 
 A collection of rewriting rules constitutes a rewriting system.
 We apply the rules in no particular order.
