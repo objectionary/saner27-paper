@@ -47,22 +47,7 @@ The SoftwareMill blog benchmarks a single log-processing pipeline
 None of them exercise the full set of terminal and intermediate methods,
   let alone their combinations.
 
-We created our own benchmarks and published them to the open GitHub repository:
-  \anon{anonymized}{objectionary/sabj25}.
-It consists of a few dozen stream pipelines,
+We created our 12 benchmarks and published them to the open GitHub repository%
+  \footnote{\url{https://github.com/objectionary/sabj25}}.
+Each benchmark consists of a few stream pipelines,
   each one stressing a different facet of the API.
-\Cref{fig:sabj25} shows two of them, most notable for our experiment.
-
-\begin{figure*}
-\newcommand\sabj[1]{%
-  \highlight{\ff{#1:}}\\
-  \input{tables/sabj25-jvms/main/#1.tex}}
-\begin{multicols}{2}
-\sabj{scalar}
-\sabj{longlar}
-\columnbreak
-\sabj{stateless}
-\end{multicols}
-\figcap{Java code of a few benchmarks participated in our experiment.}
-\label{fig:sabj25}
-\end{figure*}

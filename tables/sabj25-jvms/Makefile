@@ -5,7 +5,7 @@ SHELL := $(shell env bash -c 'command -v bash')
 
 .ONESHELL:
 .SHELLFLAGS := -e -o pipefail -c
-.PHONY: all clean test snippets
+.PHONY: all clean test
 .SECONDARY:
 .PRECIOUS:
 
@@ -26,31 +26,22 @@ PHINO_VERSION=0.0.77
 SABJ25_REPO=https://github.com/objectionary/sabj25.git
 
 JVMS := $(shell head -$(VENDORS) jvms.txt | awk '{print $$4 "-" $$2}')
-BENCHES=scalar longlar stateless stateful megamorphic
 
 BASES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),bases/$(run)+$(jvm).csv))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).csv))
 CSVS=$(foreach jvm,$(JVMS),csvs/$(jvm).csv)
-SNIPPETS=$(foreach bench,$(BENCHES),main/$(bench).tex)
 
 export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS VENDORS PRINTF FIND GREP SED
 
 all: table.tex
 
 .SILENT:
-table.tex: $(CSVS) $(SNIPPETS) Makefile ../functions.sh ./make-table.sh jvms.txt
+table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh jvms.txt
 	./make-table.sh "$@" >>../../log.txt 2>&1
 	n=$$(basename "$@")
 	n=$${n%.*}
 	COMPACT=1 ./make-table.sh "$${n}-compact.tex" >>../../log.txt 2>&1
 	cat "$@"
-
-snippets: $(SNIPPETS)
-
-.SILENT:
-main/%.tex: Makefile ./make-snippet.sh | sabj25
-	./make-snippet.sh "$@" >>../../log.txt 2>&1
-	echo "Extracted $@ from sabj25/src/main/Main.java"
 
 .SILENT:
 csvs/%.csv: $(BASES) $(HONES) Makefile ../functions.sh ./make-csv.sh
