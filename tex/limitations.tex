@@ -15,7 +15,7 @@ public class Foo {
       .map(x -> x + 1).sum();
     int found = this.getClass()
       .(*@\highlight{getDeclaredMethods()}@*).length;
-    assert count == expected; } }
+    assert found == expected; } }
 \end{ffcode}
 It uses the stream pipeline just to calculate the number \ff{2}.
 Its real purpose is to make the compiler generate
@@ -36,7 +36,7 @@ Here, we assume that \ff{Square} implements
   the \ff{IntUnaryOperator} functional interface.
 Unlike operations using lambda expressions,
   the second mapping operation is not compiled into \ff{invokedynamic}.
-Instead, it is compiled into \ff{new}, \ff{dup}, \ff{aload},
+Instead, it is compiled into \ff{new}, \ff{dup},
   and \ff{invokespecial} instructions.
 
 A further limitation is the lack of micro-level profiling.

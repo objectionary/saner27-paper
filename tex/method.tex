@@ -91,7 +91,7 @@ Each \(\varphi\)-expression consists of four primitive constructs:
 [[ |j\textdollar{}nums| -> [[
   @ -> Q.class, access -> \frg{data}{ 32 }, \frg{attribute}{ supername } -> "java/lang/Object", name -> "Nums",
   |j\textdollar{}neg| -> [[ @ -> \frg{dispatch}{ Q.method }, access -> 0, descriptor -> \frg{data}{ "(I)I" },
-    maxs -> [[ m1 -> 2, m2 -> 2 ]], params -> [[]], name -> "neg"
+    maxs -> [[ m1 -> 2, m2 -> 2 ]], params -> [[]], name -> "neg",
     body -> [[ i2 -> \frg{formation}{ [[ @ -> Q.|iconst\_m1| ]] }, i3 -> [[ @ -> Q.iload, v0 -> 1 ]],
       i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
 \end{phiquation}
@@ -474,7 +474,7 @@ void foo() {
 \hfill
 \begin{subfigure}[t]{\secondsf}
 \begin{ffcode}
-int foo();
+void foo();
   1: new           # make instance of File
   2: dup
   3: ldc           # load "a.txt" from pool
@@ -591,12 +591,12 @@ IntStream.of(NN)
     to \ff{Consumer\#accept()}.}
 \end{figure*}
 
-\subsection{Lowering Pragmas to to Bytecode}
+\subsection{Lowering Pragmas to Bytecode}
 \label{sec:phi-to-bytecode}
 
 Then, we transform pragmas into instructions.
-We may have only three pragma types: \pragma{map},
-  \pragma{filter}, and \pragma{mapMulti}.
+We may have as many pragma types as there are non-terminal non-short-circuiting
+  methods in the \ff{Stream} interface.
 Their transformation into instructions is trivial since they
   contain all the information originally present in the instructions.
 

@@ -21,7 +21,7 @@ They introduced an optimization method that
   and then lowers back to opcodes.
 The expressiveness of the rewriting system makes the method extendable.
 
-Their experiments proved that this pipeline, when a stream
+Their experiments showed that this pipeline, when a stream
   has a hundred million elements:
 \begin{ffcode}
 s.map(x -> x * 2).filter(x -> x > 10).sum();
@@ -32,15 +32,15 @@ s.mapMulti((x, c) -> {
   x = x * 2;
   if (x > 10) c.accept(x); } ).sum();
 \end{ffcode}
-However, in Java~25, the Stream API has more than two methods.
+However, in Java~25, the Stream API has 22 non-terminal methods.
 Whether other methods can be fused safely and effectively
   was left unanswered.
 
 In our study, we asked the following research questions:
 \begin{description}
   \item[\requ{1}] Can stream fusion via \ff{mapMulti()}
-    be applied to all non-terminal stream operations?
-  \item[\requ{2}] Can fusion of all non-terminal operations
+    be applied to all non-terminal non-short-circuiting stream operations?
+  \item[\requ{2}] Can fusion of all non-terminal non-short-circuiting operations
     have a visible effect on mature open source Java repositories?
 \end{description}
 
@@ -55,7 +55,7 @@ To fill this gap, we introduced a new set of benchmarks
   that extends the existing one
   by covering all non-terminal Stream operations.
 Then, we found that our method has a positive effect
-  on all introduced benchmarks.
+  on 3 out of 12 introduced benchmarks.
 
 We extended the rewriting system of \hone{}%
   \footnote{\anon{URL anonymized}
