@@ -29,7 +29,7 @@ TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
 SCRIPTS:= $(shell $(FIND) . -name '*.sh' -type f)
 
-HONE_VERSION=1.0-SNAPSHOT
+HONE_VERSION=0.27.3
 JEO_VERSION=0.15.2
 PHINO_VERSION=0.0.77
 
@@ -65,7 +65,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=10 REPOS=15 ITERATIONS=10 WARMUPS=10 REPEAT=10
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=5 REPOS=15 ITERATIONS=10 WARMUPS=10 REPEAT=10
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
 
