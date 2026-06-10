@@ -35,12 +35,15 @@ s.mapMulti((x, c) -> {
 However, in Java~25, the Stream API has 22 non-terminal methods.
 Whether other methods can be fused safely and effectively
   was left unanswered.
+We call a stream operation \emph{sink-free} if it interacts
+  with the pipeline only by receiving and emitting items,
+  never controlling the traversal of the stream (\cref{sec:background}).
 
 In our study, we asked the following research questions:
 \begin{description}
   \item[\requ{1}] Can stream fusion via \ff{mapMulti()}
-    be applied to all non-terminal non-short-circuiting stream operations?
-  \item[\requ{2}] Can fusion of all non-terminal non-short-circuiting operations
+    be applied to all sink-free stream operations?
+  \item[\requ{2}] Can fusion of all sink-free operations
     have a visible effect on mature open source Java repositories?
 \end{description}
 
@@ -70,9 +73,9 @@ However, we didn't see any visible performance gain in any of them.
 In summary, the contributions of this paper are:
 \begin{itemize}
   \item We extend the existing rewriting system \hone{}
-    to enable lifting of all JDK~25 non-terminal non-short-circuiting
-    methods to \pragma{distill} pragmas,
-    fusion of \pragma{distill} pragmas,
+    to enable lifting of all JDK~25 sink-free
+    methods to \pragma{distill} and \pragma{mapMulti} pragmas,
+    fusion of these pragmas,
     and then lowering them back to opcodes.
   \item We present a new set of benchmarks for the
     Java~25 Stream API.

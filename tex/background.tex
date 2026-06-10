@@ -38,26 +38,39 @@ Its three non-terminal operations can, for example,
 While stream unrolling has its own advantages,
   this research is concerned only with stream fusion.
 
-Following the JDK, we further classify non-terminal operations
-  as either short-circuiting or non-short-circuiting.
-A non-short-circuiting operation, like \ff{filter()} or \ff{map()},
-  receives items from the stream one by one
-  and may only transform an item or drop it;
-  it has no influence on the traversal of the stream.
-A short-circuiting operation may additionally ask the stream
-  to stop sending items,
-  by returning \ff{true} from the \ff{cancellationRequested()}
-  method of the \ff{Sink} interface.
-JDK 25 has only four short-circuiting non-terminal operations:
-  \ff{takeWhile()}, \ff{limit()}, \ff{sorted()}, and \ff{gather()}.
-In our study, we fuse only non-short-circuiting operations.
+Internally, the JDK connects adjacent pipeline stages
+  through the \ff{Sink} interface,
+  whose lifecycle consists of four methods:
+  \ff{begin()} announces the start of the traversal,
+  \ff{accept()} delivers the next item,
+  \ff{end()} announces its completion,
+  and \ff{cancellationRequested()} lets a stage
+  ask the upstream to stop sending items.
+We call a stream operation \emph{sink-free}
+  if it interacts with the pipeline only through \ff{accept()}:
+  it receives items one by one
+  and may transform, drop, or emit them downstream,
+  needing nothing else from the lifecycle.
+\ff{map()}, \ff{filter()}, \ff{peek()}, \ff{distinct()}, \ff{skip()},
+  \ff{flatMap()}, \ff{mapMulti()},
+  and the primitive conversions, like \ff{mapToInt()} and \ff{boxed()},
+  are sink-free.
+The remaining non-terminal operations are \emph{sink-bound}:
+  \ff{limit()} and \ff{takeWhile()} cancel the traversal
+  through \ff{cancellationRequested()};
+  \ff{sorted()} buffers all items and emits them only at \ff{end()};
+  \ff{gather()} may use the entire lifecycle;
+  and \ff{dropWhile()} must find where the dropped prefix ends,
+  which, on a parallel stream, no per-item state can determine.
+Since a terminal operation emits nothing downstream,
+  every sink-free operation is non-terminal by construction.
+In our study, we fuse only sink-free operations.
 
 This restriction is forced by the fusion target itself:
   the \ff{mapMulti()} operation, into which we collapse a chain,
-  is non-short-circuiting---its
+  is itself sink-free---its
   body may transform, drop, or emit items,
-  but has no access to the \ff{cancellationRequested()}
-  channel of the \ff{Sink} interface.
+  but has no access to the rest of the \ff{Sink} lifecycle.
 A stateful guard inside the fused body,
   such as a countdown counter for \ff{limit()}
   or a sticky latch for \ff{takeWhile()},
@@ -67,8 +80,7 @@ A stateful guard inside the fused body,
 On an unbounded source, e.g.\ \ff{Stream.iterate(...).limit(n)},
   the rewritten pipeline would never terminate,
   while on a bounded source it would traverse all items,
-  defeating the very purpose of the short-circuiting operation.
-We therefore leave \ff{takeWhile()}, \ff{limit()}, \ff{sorted()},
-  and \ff{gather()} intact,
+  defeating the very purpose of the cancellation.
+We therefore leave sink-bound operations intact,
   treating them as boundaries between
   independently fused segments of a pipeline.

@@ -8,7 +8,7 @@ We extended an existing stream fusion method and its implementation,
   which joined adjacent \ff{map()} and \ff{filter()} operations into
   a single \ff{mapMulti()}.
 The extension we present fuses all
-  non-terminal non-short-circuiting stream operations available in
+  sink-free stream operations available in
   JDK~25.
 First, we conclude that the extended method
   yields a performance gain of up to two times on some benchmarks.
