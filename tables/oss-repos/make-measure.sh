@@ -71,16 +71,16 @@ count_streams() {
         | wc -l | tr -d ' '
 }
 
-count_edits() {
-    local -a stats=()
-    while IFS= read -r -d '' f; do
-        stats+=("${f}")
-    done < <(${FIND} "${work}" -type f -name 'hone-statistics.csv' -print0)
-    if [ "${#stats[@]}" -eq 0 ]; then
-        echo 0
-    else
-        awk -F',' 'FNR==1{next} $(NF-1)+0>0{m+=1} END{print m+0}' "${stats[@]}"
-    fi
+count_optimized() {
+    local total=0 after before a b
+    while IFS= read -r -d '' after; do
+        before=${after/\/target\/classes\//\/target\/classes-before-hone\/}
+        test -f "${before}" || continue
+        a=$(javap -c -p "${after}" 2>/dev/null | "${GREP}" -cE 'java/util/stream/(Int|Long|Double)?Stream' || true)
+        b=$(javap -c -p "${before}" 2>/dev/null | "${GREP}" -cE 'java/util/stream/(Int|Long|Double)?Stream' || true)
+        test "${a}" -lt "${b}" && total=$(( total + 1 ))
+    done < <(${FIND} "${work}" -type f -path '*/target/classes/*.class' -print0)
+    echo "${total}"
 }
 
 rc=0
@@ -123,9 +123,9 @@ while IFS= read -r -d '' cdir; do
         "-Dhone.small-steps=true" || echo "Hone failed in ${module} for ${repo}"
 done < <(${FIND} "${work}" -type d -path '*/target/classes' -print0)
 hone=$(perl -E "say $(now) - ${hstart}")
-edits=$(count_edits || true)
+edits=$(count_optimized || true)
 edits=${edits:-0}
-echo "Hone modified ${edits} classes of ${repo} in ${hone}s"
+echo "Hone reduced stream calls in ${edits} classes of ${repo} in ${hone}s"
 
 mvnt -f "${work}" initialize surefire:test || true
 start=$(now)
