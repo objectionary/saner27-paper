@@ -70,10 +70,12 @@ However, we didn't see any visible performance gain in any of them.
 In summary, the contributions of this paper are:
 \begin{itemize}
   \item We extend the existing rewriting system \hone{}
-    to enable lifting of all non-terminal methods to \pragma{distill} pragmas,
+    to enable lifting of all JDK~25 non-terminal non-short-circuiting
+    methods to \pragma{distill} pragmas,
     fusion of \pragma{distill} pragmas,
     and then lowering them back to opcodes.
-  \item We present a new set of benchmarks for the Java Stream API.
+  \item We present a new set of benchmarks for the
+    Java~25 Stream API.
   \item We show the performance effect of the extended method
     on the presented benchmarks.
   \item We demonstrate by experiment that the extended version
