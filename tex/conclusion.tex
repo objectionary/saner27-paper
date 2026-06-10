@@ -1,4 +1,21 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-\tbd{write it up}
+Java streams are known for their expressiveness
+  and, at the same time, for low performance
+  compared to their procedural counterparts: loops.
+We extended an existing stream fusion method and its implementation,
+  which joined adjacent \ff{map()} and \ff{filter()} operations into
+  a single \ff{mapMulti()}.
+The extension we present fuses all
+  non-terminal non-short-circuiting stream operations available in
+  JDK~25.
+First, we conclude that the extended method
+  yields a performance gain of up to two times on some benchmarks.
+Second, the method is safe to apply to existing Java bytecode.
+Third, mature Java projects are unlikely to show a visible
+  performance gain, since they most likely don't use streams
+  on hot paths.
+We expect this situation to change with the appearance of total
+  stream fusion tools like \hone{}: programmers will use streams
+  more often and more freely.
