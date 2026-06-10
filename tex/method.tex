@@ -279,7 +279,7 @@ The \ff{invokeinterface} instruction calls the method
   where the lambda expression is used.
 
 In \cref{fig:jeo}, the \ff{invokedynamic} instruction
-  asks \ff{LambdaMetafactory}, which is part of the JDK,
+  asks a JDK factory, \ff{LambdaMetafactory},
   to create a class implementing the \ff{IntUnaryOperator} interface.
 The only method of this interface, \ff{applyAsInt()},
   calls the compiler-generated static method \ff{total\textdollar{}0};
