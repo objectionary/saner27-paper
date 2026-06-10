@@ -39,6 +39,13 @@ Unlike operations using lambda expressions,
 Instead, it is compiled into \ff{new}, \ff{dup},
   and \ff{invokespecial} instructions.
 
+Furthermore, our rewriting of \ff{flatMap()} assumes that the mapping
+  function returns a stream that is not \ff{null}
+  and doesn't need to be closed.
+The original \ff{flatMap()} skips \ff{null} streams
+  and closes every returned stream;
+  the fused pipeline does neither.
+
 A further limitation is the lack of micro-level profiling.
 We did not collect runtime metrics such as allocation counts
   or JIT inlining traces that could clarify the source of performance gains.

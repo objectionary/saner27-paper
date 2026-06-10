@@ -21,22 +21,24 @@ kilo() {
 
 slugs=()
 names=()
-while read -r repo _; do
+shas=()
+while read -r repo sha; do
     [ -z "${repo}" ] && continue
     slugs+=("$(echo "${repo}" | ${SED} 's:/:_:g')")
     names+=("${repo}")
+    shas+=("${sha}")
 done < <(head -"${REPOS:-1}" projects.txt)
 
 (
-    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|rrrr|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|l|rrrr|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     ${PRINTF} '\\toprule\n'
-    ${PRINTF} 'Repository & LoC & Classes & Streams & Edits & {\\scshape Ratio} & \\(\\pm\\)RSD\\\\\n'
+    ${PRINTF} 'Repository & Hash & LoC & Classes & Streams & Edits & {\\scshape Ratio} & \\(\\pm\\)RSD\\\\\n'
     ${PRINTF} '\\midrule\n'
     for ((i = 0; i < ${#slugs[@]}; i++)); do
         csv="csvs/${slugs[i]}.csv"
         [ -f "${csv}" ] || continue
         IFS=, read -r repo loc classes streams edits before before_rsd after after_rsd < "${csv}"
-        ${PRINTF} '  \\texttt{%s}' "${names[i]}"
+        ${PRINTF} '  \\texttt{%s} & \\texttt{%s}' "${names[i]}" "${shas[i]:0:7}"
         if [ -n "${before}" ] && awk "BEGIN {exit !(${before} > 0)}"; then
             ${PRINTF} ' & %s & %s & %s & %s & %s & %s' \
                 "$(kilo "${loc}")" "${classes}" "${streams}" "${edits}" \

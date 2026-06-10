@@ -9,8 +9,9 @@ The Stream API, however, offers many more fusible operations,
   promising larger gains.
 In this study, we extended \hone{},
   the bytecode-rewriting Maven plugin introduced by earlier studies,
-  to fuse all non-terminal non-short-circuiting
-  Stream operations into \ff{mapMulti()}.
+  to fuse all sink-free Stream operations into \ff{mapMulti()}---%
+  those that only receive and emit items,
+  never controlling the traversal of the stream.
 Since no existing benchmark suite exercises the full breadth of the Stream API,
   we also introduced a new one, covering its entire set of operations.
 On these benchmarks, our method achieved speedups exceeding $2\times$

@@ -274,29 +274,21 @@ The \ff{invokedynamic} instruction requires the JVM to create
 The \ff{invokeinterface} instruction calls the method
   where the lambda expression is used.
 
-The \ff{invokedynamic} instruction attached to the \ff{i1} attribute
-  instructs the JVM to create a class implementing
-  the \ff{IntUnaryOperator} interface.
-The only method in the class overrides \ff{applyAsInt()}.
-The JVM delegates class creation to the \ff{metafactory()}
-  method of \ff{LambdaMetafactory}, which is part of the JDK.
-The created \ff{applyAsInt()} method simply calls the static
-  method \ff{total\textdollar{}0} (compiler-generated name)
-  of the \ff{Numbers} class.
-Both \ff{applyAsInt()} and \ff{total\textdollar{}0}
-  have the same signature: \ff{"(I)I"}.
-Once the class is created, the JVM instantiates it
-  and pushes a reference onto the stack.
+In \cref{fig:jeo}, the \ff{invokedynamic} instruction
+  asks \ff{LambdaMetafactory}, part of the JDK,
+  to create a class implementing the \ff{IntUnaryOperator} interface,
+  whose only method, \ff{applyAsInt()},
+  calls the compiler-generated static method \ff{total\textdollar{}0};
+  an instance of this class is pushed onto the stack.
+The subsequent \ff{invokeinterface} instruction pops this instance
+  together with a reference to the \ff{IntStream},
+  calls \ff{map()},
+  and pushes the resulting \ff{IntStream} back onto the stack.
 
-The \ff{invokeinterface} instruction pops two references from the stack.
-The first is a reference to \ff{IntStream}.
-The second is a reference to the object just pushed onto the stack
-  by the \ff{invokedynamic} instruction.
-The instruction calls the \ff{map()} method with a single argument.
-The \ff{map()} function puts an instance of \ff{IntStream}
-  on the stack when finished.
-
-We rewrite the pair of instructions into a single \pragma{filter}
+Method references and lambda expressions that capture local variables
+  or \ff{this} compile to slightly different shapes;
+  we first normalize them to the shape just described.
+Then, we rewrite the pair of instructions into a single \pragma{filter}
   or \pragma{map} pragma.
 ``Pragma'' is our term for \phic{} formations that look like instructions
   but do not exist in the bytecode.
@@ -322,7 +314,7 @@ For example, the \ff{LambdaMetafactory} class name and call-site details
 By replacing original bytecode instructions with pragmas,
   we reduce the complexity of \(\varphi\)-expressions.
 
-\subsection{\pragma{map} and \pragma{filter} Pragmas to \pragma{distill}}
+\subsection{Lifting Pragmas to \pragma{distill}}
 \label{sec:to-distill}
 
 Then, we rewrite both \pragma{filter} and \pragma{map}
@@ -376,11 +368,22 @@ static void (*@\highlight{distill\textdollar{}1}@*)(int x) {
   {Lambda static methods that we introduce for new distill instructions.}
 \end{figure*}
 
-Thus, every \pragma{map} and \pragma{filter} pragma is replaced
-  by a \pragma{distill} pragma.
-The difference between mapping and filtering disappears.
-Now, they are both ``distilling'' operations.
-A pipeline consisting only of \pragma{map} and \pragma{filter}
+Other per-item operations are lifted similarly.
+The \pragma{peek} pragma becomes a \pragma{distill}
+  that calls the existing static method and keeps the item unchanged.
+Stateful operations whose state is updated per item,
+  namely \ff{distinct()} and \ff{skip()},
+  become \pragma{distill} pragmas that carry a state object:
+  a set of already seen items for \ff{distinct()}
+  and a counter for \ff{skip()}.
+When such pragmas are later merged,
+  the state objects of all fused operations are collected
+  into a single list, which the final lambda captures.
+
+Thus, every lifted pragma is replaced by a \pragma{distill} pragma.
+The difference between mapping, filtering, and other operations disappears.
+Now, they are all ``distilling'' operations.
+A pipeline of such operations
   is rewritten into a pipeline of only \pragma{distill} pragmas.
 
 \subsection{Two \pragma{distill} Pragmas to a Single \pragma{distill}}
@@ -597,28 +600,30 @@ IntStream.of(NN)
 Not every pragma is lifted to \pragma{distill}.
 A \pragma{distill} pragma accepts an item and either transforms or drops it,
   thus emitting at most one item per input.
-Some operations emit more than one item per input
-  and therefore cannot be expressed as \pragma{distill}.
-For example, the lambda of \ff{flatMap()} turns one item into a stream of items.
-We lift such pragmas directly to \pragma{mapMulti},
-  whose lambda may call \ff{accept()} any number of times.
-Consequently, after the lowering described in \cref{sec:to-mapMulti},
-  a pipeline may contain adjacent \pragma{mapMulti} pragmas:
-  some lowered from chains of \pragma{distill} pragmas,
-  others lifted directly from operations like \ff{flatMap()}.
+Two operations emit more than one item per input
+  and therefore cannot be expressed as \pragma{distill}:
+  \ff{mapMulti()} written by the programmer and \ff{flatMap()}.
+We rewrite the latter into a \pragma{mapMulti} pragma
+  whose lambda applies the original mapping function
+  and drains the returned stream into the downstream consumer:
+\begin{ffcode}
+(x, c) -> mapper(x).forEach(c);
+\end{ffcode}
+Consequently, a pipeline may contain adjacent \pragma{mapMulti} pragmas.
 
-We merge each consecutive pair of \pragma{mapMulti} pragmas into one.
-When merging, we create a new private static method.
-Its body copies the static method of the first pragma,
-  replacing every call to \ff{accept()} with a call
-  to the static method of the second pragma,
-  passing the emitted item together with the downstream \ff{Consumer}.
-Thus, every item emitted by the first pragma flows through
-  the body of the second one,
+We merge each such pair by composition.
+We synthesize a new private static method that drives the first lambda,
+  giving it a consumer that wraps the second lambda
+  together with the downstream consumer:
+\begin{ffcode}
+(x, c) -> a(x, y -> b(y, c));
+\end{ffcode}
+Here, \ff{a} and \ff{b} are the static methods of the two pragmas;
+  their bodies stay untouched.
+Every item emitted by the first pragma flows through the second one,
   and only the items that survive both reach the downstream consumer.
-We repeat this rewriting until each segment of the pipeline
-  between short-circuiting boundaries
-  contains a single \pragma{mapMulti} pragma.
+The merged pragma is itself a \pragma{mapMulti},
+  so a chain of three or more pragmas collapses pairwise into one.
 
 \subsection{Lowering Pragmas to Bytecode}
 \label{sec:phi-to-bytecode}
