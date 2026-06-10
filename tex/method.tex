@@ -17,7 +17,7 @@ Our bytecode-to-bytecode optimization pipeline consists of seven steps:
 \item Lower \pragma{distill} pragmas by rewriting them
   into \pragma{mapMulti} pragmas (\cref{sec:to-mapMulti});
 \item Merge adjacent \pragma{mapMulti} pragmas by rewriting them
-  into a single \pragma{mapMulti} pragma;
+  into a single \pragma{mapMulti} pragma (\cref{sec:merge-mapMulti});
 \item Transform \(\varphi\)-expressions back into
   bytecode \ff{.class} files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
@@ -590,6 +590,35 @@ IntStream.of(NN)
     we create a new static method with a trailing call
     to \ff{Consumer\#accept()}.}
 \end{figure*}
+
+\subsection{Two \pragma{mapMulti} Pragmas to a Single \pragma{mapMulti}}
+\label{sec:merge-mapMulti}
+
+Not every pragma is lifted to \pragma{distill}.
+A \pragma{distill} pragma accepts an item and either transforms or drops it,
+  thus emitting at most one item per input.
+Some operations emit more than one item per input
+  and therefore cannot be expressed as \pragma{distill}.
+For example, the lambda of \ff{flatMap()} turns one item into a stream of items.
+We lift such pragmas directly to \pragma{mapMulti},
+  whose lambda may call \ff{accept()} any number of times.
+Consequently, after the lowering described in \cref{sec:to-mapMulti},
+  a pipeline may contain adjacent \pragma{mapMulti} pragmas:
+  some lowered from chains of \pragma{distill} pragmas,
+  others lifted directly from operations like \ff{flatMap()}.
+
+We merge each consecutive pair of \pragma{mapMulti} pragmas into one.
+When merging, we create a new private static method.
+Its body copies the static method of the first pragma,
+  replacing every call to \ff{accept()} with a call
+  to the static method of the second pragma,
+  passing the emitted item together with the downstream \ff{Consumer}.
+Thus, every item emitted by the first pragma flows through
+  the body of the second one,
+  and only the items that survive both reach the downstream consumer.
+We repeat this rewriting until each segment of the pipeline
+  between short-circuiting boundaries
+  contains a single \pragma{mapMulti} pragma.
 
 \subsection{Lowering Pragmas to Bytecode}
 \label{sec:phi-to-bytecode}
