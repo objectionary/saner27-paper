@@ -86,6 +86,9 @@ Each \(\varphi\)-expression consists of four primitive constructs:
   attributes, data, dispatches, and formations.
 
 \begin{figure*}
+% Inside figure*, acmart measures math displays against \columnwidth;
+% the minipage restores the full text width.
+\noindent\begin{minipage}{\textwidth}
 \begin{phiquation}
 \label{eq:nums}
 [[ |j\textdollar{}nums| -> [[
@@ -95,6 +98,7 @@ Each \(\varphi\)-expression consists of four primitive constructs:
     body -> [[ i2 -> \frg{formation}{ [[ @ -> Q.|iconst\_m1| ]] }, i3 -> [[ @ -> Q.iload, v0 -> 1 ]],
       i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
 \end{phiquation}
+\end{minipage}
 \figcap{The code of \Cref{fig:nums} as a \phic{} expression.}
 \label{fig:nums-phi}
 \end{figure*}
@@ -275,9 +279,9 @@ The \ff{invokeinterface} instruction calls the method
   where the lambda expression is used.
 
 In \cref{fig:jeo}, the \ff{invokedynamic} instruction
-  asks \ff{LambdaMetafactory}, part of the JDK,
-  to create a class implementing the \ff{IntUnaryOperator} interface,
-  whose only method, \ff{applyAsInt()},
+  asks \ff{LambdaMetafactory}, which is part of the JDK,
+  to create a class implementing the \ff{IntUnaryOperator} interface.
+The only method of this interface, \ff{applyAsInt()},
   calls the compiler-generated static method \ff{total\textdollar{}0};
   an instance of this class is pushed onto the stack.
 The subsequent \ff{invokeinterface} instruction pops this instance

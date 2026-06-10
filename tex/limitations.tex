@@ -37,7 +37,7 @@ IntStream.of(NN).map(x -> x + 1)
 \end{ffcode}
 \\
 Here, we assume that \ff{Square} implements
-  the \ff{IntUnaryOperator} functional interface.
+  the functional interface \ff{IntUnaryOperator}.
 Unlike operations using lambda expressions,
   the second mapping operation is not compiled into \ff{invokedynamic}.
 Instead, it is compiled into \ff{new}, \ff{dup},

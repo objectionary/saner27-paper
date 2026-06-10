@@ -32,7 +32,15 @@ We explain this in \cref{sec:discussion} as a side effect
   on Mature Open Source Java Repositories}
 
 \begin{table*}
-\figcap{Effect of fusion on the test suites of open source repositories.}
+\figcap{Effect of fusion on the test suites of open source repositories:
+  ``Hash'' is the Git commit checked out;
+  ``LoC,'' the Java lines of code;
+  ``Classes,'' the compiled \ff{.class} files;
+  ``Streams,'' the classes referencing the \ff{java.util.stream} API;
+  ``Edits,'' the classes modified by \hone{};
+  ``Ratio,'' the test time after fusion over the time before it
+  (below \(1.0\) means a speedup);
+  ``RSD,'' the relative standard deviation over repeated runs.}
 \intabular{oss-repos}
 \end{table*}
 
@@ -43,15 +51,7 @@ We cloned \input{_env/repos.tex} such repositories,
   and measured the time taken by their unit test suites.
 Then, we applied \hone{} to the compiled \ff{.class} files
   and measured the test execution time again.
-\Cref{tab:oss-repos} reports, for each repository,
-  the number of Java lines of code,
-  the total number of compiled classes,
-  the number of classes referencing \ff{java.util.stream},
-  and the number of classes actually modified by \hone{}.
-The ``Ratio'' column is the test time after fusion
-  divided by the time before;
-  numbers below \(1.0\) indicate a speedup,
-  while numbers above \(1.0\) indicate a slowdown.
+\Cref{tab:oss-repos} reports the measurements.
 
 In summary, the \hone{} optimization introduced no functional regressions,
   but didn't produce any visible performance effect.

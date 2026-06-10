@@ -147,6 +147,15 @@
 \AtBeginEnvironment{ffcode}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
 \makeatother
 
+% The "samepage" option of ffcode wraps each listing in a \minipage,
+% whose baseline sits at its vertical center; inside a subfigure[t]
+% this ruins top alignment. Floats never break across pages, so the
+% wrapping is useless there: disable it inside figures.
+\makeatletter
+\AtBeginEnvironment{figure}{\let\ff@samepage\@undefined}
+\AtBeginEnvironment{figure*}{\let\ff@samepage\@undefined}
+\makeatother
+
 \exhyphenpenalty=10000% to avoid line breaks before and after mdash
 \widowpenalty=5000% to have less widows
 \clubpenalty=5000% to have less orphans
