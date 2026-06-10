@@ -69,7 +69,7 @@
 \hfuzz=3pt %
 \tolerance=1000 %
 \emergencystretch=1em %
-\hbadness=2000 %
+\hbadness=10000 %
 
 \ifdefined\arXiv
   \author{Yegor Bugayenko}
@@ -112,7 +112,7 @@
   \newcommand\anon[2]{\ifx\authoranonymous\relax{\textcolor{red}{#1}}\else{#2}\fi}
 \fi
 \newcommand\figcap[1]{%
-  % \Description{#1}%
+  \Description{#1}%
   \caption{#1}%
 }
 \newcommand\pragma[1]{\texttt{\texorpdfstring{\(\Phi\)}{Q}.#1}}
