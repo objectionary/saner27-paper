@@ -42,23 +42,16 @@ A few open-source projects on GitHub benchmark streams as well,
   \ff{flatMap()}\footnote{\url{https://github.com/Nikolas-Charalambidis/java-16-mapmulti-benchmark}}.
 The SoftwareMill blog benchmarks a single log-processing pipeline
   of \ff{map()}, \ff{filter()}, and
-  \ff{collect(groupingBy())}\footnote{\url{https://softwaremill.com/benchmarking-java-streams/}},
+  \ff{collect()} with \ff{groupingBy()}\footnote{\url{https://softwaremill.com/benchmarking-java-streams/}},
   again touching only a handful of methods.
 None of them exercise the full set of terminal and intermediate methods,
   let alone their combinations.
 
 We created our own benchmarks and published them to the open GitHub repository:
   \anon{anonymized}{objectionary/sabj25}.
-It consists of five pipelines over an array of one million numbers,
-  shown in \cref{fig:sabj25}.
-Each one stresses a different facet of the API:
-  \ff{scalar} chains only one-to-one scalar conversions,
-  \ff{longlar} mirrors \ff{scalar} but stays entirely
-  with primitive \ff{long} values to avoid all boxing,
-  \ff{stateless} exercises every stateless operation,
-  \ff{stateful} combines the operations that must remember state,
-  and \ff{megamorphic} repeats \ff{map()} and \ff{filter()}
-  until the call sites turn megamorphic.
+It consists of a few dozen stream pipelines,
+  each one stressing a different facet of the API.
+\Cref{fig:sabj25} shows two of them, most notable for our experiment.
 
 \begin{figure*}
 \newcommand\sabj[1]{\input{tables/sabj25-jvms/main/#1.tex}}
@@ -68,7 +61,6 @@ Each one stresses a different facet of the API:
 \columnbreak
 \sabj{stateless}
 \end{multicols}
-\figcap{Java code of the benchmarks we used in our experiments,
-  extracted verbatim from \ff{Main.java} in the \ff{objectionary/sabj25} repository.}
+\figcap{Java code of a few benchmarks participated in our experiment.}
 \label{fig:sabj25}
 \end{figure*}

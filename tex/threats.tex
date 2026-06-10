@@ -3,16 +3,12 @@
 
 A few factors may threaten the validity of our results.
 
-We used arrays of \input{_env/numbers.tex} million elements
+First, we used arrays of \input{_env/numbers.tex} million elements
   while testing \hone{} against our benchmarks.
 The results may differ with arrays of different sizes.
 
-Second, our arrays contained \ff{int} values, a primitive data type.
-The results may differ with other primitive types
-  such as \ff{double} or \ff{long}, or with arrays of objects.
-
-Third, we applied our optimization method
-  to the bytecode of twenty open source Java repositories.
+Second, we applied our optimization method
+  to the bytecode of \input{_env/repos.tex} open source Java repositories.
 Although these codebases contain hundreds of thousands lines of code,
   we cannot guarantee that they cover all possible Stream API usage patterns.
 Applying our method to other Java codebases may yield different results,

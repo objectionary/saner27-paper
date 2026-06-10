@@ -24,7 +24,7 @@ names=()
 while read -r repo _; do
     [ -z "${repo}" ] && continue
     slugs+=("$(echo "${repo}" | ${SED} 's:/:_:g')")
-    names+=("$(basename "${repo}")")
+    names+=("${repo}")
 done < <(head -"${REPOS:-1}" projects.txt)
 
 (

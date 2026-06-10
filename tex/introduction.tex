@@ -21,22 +21,20 @@ They introduced an optimization method that
   and then lowers back to opcodes.
 The expressiveness of the rewriting system makes the method extendable.
 
-Their experiments proved that this pipeline, when the \ff{s} stream
+Their experiments proved that this pipeline, when a stream
   has a hundred million elements:
 \begin{ffcode}
-s.map(x -> x*2).filter(x -> x>10).sum();
+s.map(x -> x * 2).filter(x -> x > 10).sum();
 \end{ffcode}
-Takes twice as long as this alternative:
+Takes twice as long as this functionaly equivalent procedural alternative:
 \begin{ffcode}
-s.mapMulti(
-  (x, c) -> {
-    x = x*2;
-    if (x>10) c.accept(x);
-  }
-).sum();
+s.mapMulti((x, c) -> {
+  x = x * 2;
+  if (x > 10) c.accept(x); } ).sum();
 \end{ffcode}
 However, in Java~25, the Stream API has more than two methods, and
-  whether other methods can be fused was left unanswered.
+  whether other methods can be fused safely and effectively
+  was left unanswered.
 
 In our study, we asked the following research questions:
 \begin{description}
@@ -48,7 +46,7 @@ In our study, we asked the following research questions:
 
 The problem of streams being slow was studied earlier
   with a few benchmarks.
-The first set of benchmarks was introduced by \tbd{who?}.
+The first set of benchmarks was introduced by \citet{biboudis2014clash}.
 Later, \citet{moller2020eliminating} refined it.
 However, even though it is the most current, it covers only
   two non-terminal methods of the entire Stream arsenal:

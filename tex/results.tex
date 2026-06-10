@@ -7,14 +7,13 @@ In this section, we answer the research questions
 \subsection{RQ1: \texttt{mapMulti()} Can Be Applied
   to All Non-Terminal Operations}
 
-To answer \requ{1}, we used our new benchmarks,
-  introduced in \cref{sec:benchmarks}.
-
 \begin{table*}
 \figcap{Optimization effect}
 \intabular{sabj25-jvms}
 \end{table*}
 
+To answer \requ{1}, we used our new benchmarks,
+  introduced in \cref{sec:benchmarks}.
 We ran the benchmark on a few JVMs.
 \Cref{tab:sabj25-jvms} demonstrates performance
   measurements collected using JMH.
@@ -33,15 +32,14 @@ The exceptions are the \ff{longlar} and \ff{stateless} pipelines on GraalVM,
 \subsection{RQ2: Fusion Doesn't Have a Visible effect
   on Mature Open Source Java Repositories}
 
-To answer \requ{2}, we applied our optimization to the bytecode
-  of a few mature open source Java repositories.
-
 \begin{table*}
 \figcap{Effect of fusion on the test suites of open source repositories}
 \intabular{oss-repos}
 \end{table*}
 
-We cloned a few mature open source Java repositories,
+To answer \requ{2}, we applied our optimization to the bytecode
+  of a few mature open source Java repositories.
+We cloned \input{_env/repos.tex} mature open source Java repositories,
   built each of them with Maven,
   and measured the time taken by their unit test suites.
 Then, we applied \hone{} to the compiled \ff{.class} files
