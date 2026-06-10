@@ -241,7 +241,7 @@ private static int
 
 \Cref{fig:jeo} demonstrates how a simple Java class with
   a stream pipeline inside one of its methods is disassembled
-  into an expression after compilation to bytecode.
+  into a \(\varphi\)-expression after compilation to bytecode.
 Every bytecode instruction maps to a formation
   with the \(\varphi\) attribute attached to a relevant dispatch.
 \Cref{fig:jeo-right} shows how we represent
@@ -271,7 +271,7 @@ The Java compiler translates lambda expressions into a pair of instructions:
 The \ff{invokedynamic} instruction requires the JVM to create
   a new single-method class implementing a ``functional'' interface,
   instantiate it, and push a reference to the instance onto the stack.
-The \ff{invokeinterface} instruction makes a call to the method
+The \ff{invokeinterface} instruction calls the method
   where the lambda expression is used.
 \begin{figure*}
 \newcommand\nxtln{\textcolor{gray}{\hookleftarrow}}
@@ -327,11 +327,11 @@ The \ff{invokeinterface} instruction pops two references from the stack.
 The first is a reference to \ff{IntStream}.
 The second is a reference to the object just pushed onto the stack
   by the \ff{invokedynamic} instruction.
-The call is made to the \ff{map()} method with a single argument.
+The instruction calls the \ff{map()} method with a single argument.
 The \ff{map()} function puts an instance of \ff{IntStream}
   on the stack when finished.
 
-We rewrite the pair of instructions with a single \pragma{filter}
+We rewrite the pair of instructions into a single \pragma{filter}
   or \pragma{map} pragma.
 ``Pragma'' is our term for \phic{} formations that look like instructions
   but do not exist in the bytecode.
@@ -421,7 +421,7 @@ A pipeline consisting only of \pragma{map} and \pragma{filter}
 \subsection{Two \pragma{distill} Pragmas to a Single \pragma{distill}}
 \label{sec:merge-distill}
 
-We then convert consecutive \pragma{distill} pragma pairs
+We then convert each consecutive pair of \pragma{distill} pragmas
   into a single \pragma{distill}.
 We concatenate their lambda expression bodies.
 \Cref{fig:merge} demonstrates a three-operation pipeline before
@@ -480,7 +480,7 @@ For the Java compiler, this looks like a type mismatch error.
 However, for the JVM it doesn't.
 
 In Java, object types, known as interfaces and classes,
-  only matter at compile time.
+  matter only at compile time.
 At runtime, the JVM does not check types.
 \Cref{fig:file} illustrates this by example.
 We assign a \ff{File} instance to the \ff{f} variable,
@@ -521,20 +521,20 @@ int foo();
 \end{subfigure}
 \twofigcaps
   {file}
-  {Java compiler refuses to compile this code, failing with an error
+  {The Java compiler refuses to compile this code, failing with an error
     \enquote{incompatible types: String cannot be converted to File.}}
-  {The bytecode does the same, assigning \ff{String}
+  {The bytecode performs the same assignment of \ff{String}
     to the \ff{f} variable earlier declared as \ff{File}.}
-  {Java compiler respects types and doesn't allow assigning objects
+  {The Java compiler respects types and doesn't allow assigning objects
     of different classes to the same variable.
   However, the bytecode can do this and the JVM executes
     the bytecode without errors.}
 \end{figure*}
 
 However, concatenation doesn't work for two \pragma{distill} pragmas
-  if one returns a primitive data type while another
+  if one returns a primitive data type while the other
   accepts a primitive wrapper class.
-In this stream pipeline the first \ff{map()} returns \ff{int},
+In this stream pipeline, the first \ff{map()} returns \ff{int},
   while the second \ff{map()} accepts an instance of class \ff{Integer}:
 \begin{ffcode}
 Stream.of("a", "b").map(s -> s.length()).map(
@@ -552,7 +552,7 @@ private static void distill$0(String x) {
 }
 \end{ffcode}
 The JVM chokes on this code.
-The value of \ff{x} that is picked up from the stack at the line
+The value of \ff{x} picked up from the stack at line
   \cref{ln:pop} is expected to be a reference to an object.
 However, it's a 4-byte integer pushed to the stack by the previous line.
 
@@ -569,7 +569,7 @@ Stream.of("a", "b")
   (*@\highlight{.map(i -> Integer.valueOf(i))}@*)
   .map((Integer x) -> x + 1);
 \end{ffcode}
-We insert similar transfer-operations for backward casting,
+We insert similar transfer operations for backward casting,
   from primitive wrapper classes to primitive data types.
 
 \subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
@@ -622,7 +622,7 @@ IntStream.of(NN)
   {The generation of a new static method using the body of the static
     method related to the lambda expression of \cref{fig:merge-right}.
   When we rewrite \pragma{distill} into \pragma{mapMulti},
-    we create a new static method with a tailing call
+    we create a new static method with a trailing call
     to \ff{Consumer\#accept()}.}
 \end{figure*}
 
@@ -651,7 +651,7 @@ Finally, with the help of the ASM library, we transform
 First, \tool{javac}, a standard Java compiler, transforms \ff{.java}
   source code files into \ff{.class} binary files with bytecode.
 Then, \jeo{}, a Maven plugin, converts bytecode \ff{.class} files
-  to \ff{.xml} files that are called XMIR (for XML Intermediate Representation).
+  to \ff{.xml} files called XMIR (for XML Intermediate Representation).
 Then, \phino{}, a command line tool, transforms XMIR to \ff{.phi}
   files with \(\varphi\)-expressions.
 Thus, one compiled Java class maps to one \(\varphi\)-expression.
@@ -669,7 +669,7 @@ When a \(\varphi\)-expression, depicted in \cref{fig:hone} as
   an original \(\varphi\)-expression, is ready, \tool{phino}
   passes it through the rewriting system.
 The current version of \hone{} has 44 rewriting rules,
-  while only nine of them are present on \cref{fig:hone}.
+  while only nine of them are shown in \cref{fig:hone}.
 The most important rule is the one that merges two \pragma{distill}
   pragmas into one, as explained in \cref{sec:merge-distill}.
 \phino{} applies the rules in no particular order until they stop

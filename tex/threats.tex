@@ -9,19 +9,19 @@ The results may differ with arrays of different sizes.
 
 Second, we applied our optimization method
   to the bytecode of \input{_env/repos.tex} open source Java repositories.
-Although these codebases contain hundreds of thousands lines of code,
+Although these codebases contain hundreds of thousands of lines of code,
   we cannot guarantee that they cover all possible Stream API usage patterns.
 Applying our method to other Java codebases may yield different results,
-  including potential disruption of functionality.
+  including disruption of functionality.
 
-Furthermore, the limited diversity of benchmarks and codebases
+Third, the limited diversity of benchmarks and codebases
   restricts the generalizability of our findings
   to all Java projects or stream configurations.
 
-All experiments relied on JMH measurements and were executed
+Fourth, all experiments relied on JMH measurements and ran
   on a single hardware configuration.
 Minor variations in timing precision or JIT behavior
   could affect micro-benchmark outcomes.
 Finally, while we observed consistent performance improvements
-  or neutral effects, we cannot claim universal benefit across
+  or neutral effects, we cannot claim a benefit across
   all JVM implementations or stream workloads.

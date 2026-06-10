@@ -8,20 +8,20 @@ In this section, we answer the research questions
   to All Non-Terminal Operations}
 
 \begin{table*}
-\figcap{Optimization effect}
+\figcap{Optimization effect.}
 \intabular{sabj25-jvms}
 \end{table*}
 
 To answer \requ{1}, we used our new benchmarks,
   introduced in \cref{sec:benchmarks}.
-We ran the benchmark on a few JVMs.
-\Cref{tab:sabj25-jvms} demonstrates performance
+We ran the benchmarks on a few JVMs.
+\Cref{tab:sabj25-jvms} shows performance
   measurements collected using JMH.
 The ``Benchmark'' column contains the benchmark method name.
 Numbers below \(1.0\) indicate a positive performance effect,
   while numbers above \(1.0\) indicate a negative effect.
 
-In summary, on most pipelines and JVMs our optimization either
+In summary, on most pipelines and JVMs, our optimization either
   preserved execution speed or substantially improved it,
   most dramatically on \ff{megamorphic}.
 The exceptions are the \ff{longlar} and \ff{stateless} pipelines on GraalVM,
@@ -29,17 +29,17 @@ The exceptions are the \ff{longlar} and \ff{stateless} pipelines on GraalVM,
   we explain this in \cref{sec:discussion} as a side effect
   of GraalVM already fusing these pipelines on its own.
 
-\subsection{RQ2: Fusion Doesn't Have a Visible effect
+\subsection{RQ2: Fusion Doesn't Have a Visible Effect
   on Mature Open Source Java Repositories}
 
 \begin{table*}
-\figcap{Effect of fusion on the test suites of open source repositories}
+\figcap{Effect of fusion on the test suites of open source repositories.}
 \intabular{oss-repos}
 \end{table*}
 
 To answer \requ{2}, we applied our optimization to the bytecode
   of a few mature open source Java repositories.
-We cloned \input{_env/repos.tex} mature open source Java repositories,
+We cloned \input{_env/repos.tex} such repositories,
   built each of them with Maven,
   and measured the time taken by their unit test suites.
 Then, we applied \hone{} to the compiled \ff{.class} files
@@ -54,5 +54,5 @@ The ``Ratio'' column is the test time after fusion
   numbers below \(1.0\) indicate a speedup,
   while numbers above \(1.0\) indicate a slowdown.
 
-In summary, \hone{} optimization introduced no functional regressions,
-  but didn't produce any visible optimization effect.
+In summary, the \hone{} optimization introduced no functional regressions,
+  but didn't produce any visible performance effect.

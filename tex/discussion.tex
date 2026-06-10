@@ -1,7 +1,7 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-In this section we subjectively speculate about the results obtained.
+In this section, we speculate about the results obtained.
 
 \subsection{Fusion Versus a Mature JIT}
 
@@ -25,12 +25,12 @@ This gap suggests that GraalVM's optimizing compiler
 Our rewrite collapses the whole chain into a single \ff{mapMulti()} call.
 On C2, which leaves each \ff{filter()} and \ff{map()} stage
   as a separate \ff{Sink} object, this is a clear win.
-On GraalVM the fusion has already happened,
-  so there is no headroom left to exploit.
+On GraalVM, the fusion has already happened,
+  leaving no headroom to exploit.
 Worse, the single \ff{mapMulti()} routes every element
   through a generic \ff{BiConsumer} sink and an indirect \ff{accept()} call
-  that the original straight-line stream avoided,
-  and we conjecture that this indirection defeats the escape analysis
+  that the original straight-line stream avoided.
+We conjecture that this indirection defeats the escape analysis
   that previously eliminated the boxing,
   pushing GraalVM back into real allocation.
 The slowdown visible in \cref{tab:sabj25-jvms} follows.
@@ -48,17 +48,17 @@ We therefore read these two cells as a sign that the benefit of fusion
 \subsection{Performance Gain}
 
 We were unable to obtain any conclusive evidence regarding the effect
-  of our optimization of test suits in existing open source projects.
+  of our optimization on test suites in existing open source projects.
 The total test duration before and after optimization remained nearly identical.
 Differences were less than 1\% across five experimental runs.
 We conclude that any optimization effect was orders of magnitude
   smaller than measurement noise.
 
-The projects that we used are widely used open-source systems.
+The projects we chose are widely used open source systems.
 It is unlikely that their developers would rely on the Stream API
   for performance-critical data processing.
 Professional Java programmers are well aware that stream pipelines
-  generally perform slower than imperative loops.
+  generally run slower than imperative loops.
 Consequently, the absence of streams in performance-sensitive
   parts of the code explains why our optimizations
   yielded no measurable improvement.
@@ -82,7 +82,7 @@ For example, the developers of Apache Cassandra reported:
 Programmers have to compromise the quality of their code for performance.
 
 Compile-time optimizations such as those implemented in \hone{}
-  may help reconcile this trade-off.
+  may help resolve this trade-off.
 If programmers can rely on automatic optimizations---such as pipeline
   fusion---they may adopt streams more widely.
 This would allow them to write more expressive and maintainable code

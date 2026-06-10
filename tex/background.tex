@@ -48,8 +48,8 @@ A short-circuiting operation may additionally ask the stream
   to stop sending items,
   by returning \ff{true} from the \ff{cancellationRequested()}
   method of the \ff{Sink} interface.
-JDK 25 has only two short-circuiting non-terminal operations:
-  \ff{takeWhile()} and \ff{limit()}.
+JDK 25 has only three short-circuiting non-terminal operations:
+  \ff{takeWhile()}, \ff{limit()}, and \ff{gather()}.
 In our study, we fuse only non-short-circuiting operations.
 
 This restriction is forced by the fusion target itself:
@@ -68,6 +68,6 @@ On an unbounded source, e.g.\ \ff{Stream.iterate(...).limit(n)},
   the rewritten pipeline would never terminate,
   while on a bounded source it would traverse all items,
   defeating the very purpose of the short-circuiting operation.
-We therefore leave \ff{takeWhile()} and \ff{limit()} intact,
+We therefore leave \ff{takeWhile()}, \ff{limit()}, and \ff{gather()} intact,
   treating them as boundaries between
   independently fused segments of a pipeline.
