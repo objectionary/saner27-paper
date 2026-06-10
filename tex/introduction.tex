@@ -23,15 +23,19 @@ The expressiveness of the rewriting system makes the method extendable.
 
 Their experiments showed that this pipeline, when a stream
   has a hundred million elements:
+\\
 \begin{ffcode}
 s.map(x -> x * 2).filter(x -> x > 10).sum();
 \end{ffcode}
+\\
 takes twice as long as this functionally equivalent procedural alternative:
+\\
 \begin{ffcode}
 s.mapMulti((x, c) -> {
   x = x * 2;
   if (x > 10) c.accept(x); } ).sum();
 \end{ffcode}
+\\
 However, in Java~25, the Stream API has 22 non-terminal methods.
 Whether other methods can be fused safely and effectively
   was left unanswered.

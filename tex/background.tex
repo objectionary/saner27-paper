@@ -22,6 +22,7 @@ However, the advantage of stream fusion over stream unrolling
   state---when they are not yet expected to be terminated.
 For example, a stream may be created in a method and then returned
   for further processing:
+\\
 \begin{ffcode}
 Stream<String> titles() {
   return db.query("SELECT * FROM book")
@@ -29,6 +30,7 @@ Stream<String> titles() {
     .filter(b -> b.cost() < 19.99)
     .map(b -> b.title()); }
 \end{ffcode}
+\\
 Stream unrolling cannot be applied here,
   since the stream lacks a terminal operation.
 We can't convert it to a loop yet.

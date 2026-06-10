@@ -8,6 +8,7 @@ Code relying on specific bytecode structure
   may stop working after optimization.
 For example, the following code asserts that the total number
   of methods in the class equals two:
+\\
 \begin{ffcode}
 public class Foo {
   void run() {
@@ -17,6 +18,7 @@ public class Foo {
       .(*@\highlight{getDeclaredMethods()}@*).length;
     assert found == expected; } }
 \end{ffcode}
+\\
 It uses the stream pipeline just to calculate the number \ff{2}.
 Its real purpose is to make the compiler generate
   a supplementary static method for the lambda expression.
@@ -28,10 +30,12 @@ Fortunately, such a runtime bytecode analysis
 
 Also, we don't fuse operations that use functional objects instead
   of lambda expressions, for example:
+\\
 \begin{ffcode}
 IntStream.of(NN).map(x -> x + 1)
   .map((*@\highlight{new Square()}@*)).sum();
 \end{ffcode}
+\\
 Here, we assume that \ff{Square} implements
   the \ff{IntUnaryOperator} functional interface.
 Unlike operations using lambda expressions,

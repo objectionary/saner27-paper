@@ -23,8 +23,7 @@
 \ifdefined\arXiv
   \usepackage[numbers]{natbib}
 \fi
-\usepackage[noframes,nobars,nonumbers]{ffcode}
-  % \lstset{xleftmargin=0.5em}
+\usepackage[noframes,nobars,nonumbers,samepage]{ffcode}
 \usepackage{anyfontsize}
 \usepackage{booktabs}
 \usepackage{caption}
@@ -127,7 +126,7 @@
   \begin{center}%
   \input{tables/#1/table.tex}%
   \par%
-  \vspace*{.3em}%
+  \vskip .3em%
   {\scriptsize\textcolor{gray}{It took \input{tables/#1/seconds.tex} seconds to collect the data.}\par}%
   \label{tab:#1}%
   \end{center}}
@@ -139,6 +138,13 @@
 \makeatother
 
 \lstset{backgroundcolor=\color{white}}
+
+% The acmart class warns about every \vspace it didn't issue itself,
+% but whitelists lstlisting by restoring the original \@vspace there;
+% the ffcode environment is listings-based too, so extend the whitelist.
+\makeatletter
+\AtBeginEnvironment{ffcode}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
+\makeatother
 
 \exhyphenpenalty=10000% to avoid line breaks before and after mdash
 \widowpenalty=5000% to have less widows
