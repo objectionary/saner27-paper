@@ -38,14 +38,16 @@ Three non-terminal operations can, for example,
 While stream unrolling has its own advantages too,
   this research is concerned only about stream fusion.
 
-We classify all non-terminal operations that may participate in stream fusion
-  as either passive or active.
-A passive one, like \ff{filter()} or \ff{map()}, may communicate with the
-  stream that is sending them items one by one, only through the
-  values they return back to the stream.
-An active one may communicate through
-  the \ff{end()} method of the \ff{Sink} interface.
-Java SDK 25 has only two active operations: \ff{takeWhile()} and \ff{limit()}.
-An active operation may ask the stream to stop sending items,
-  while passive ones have no control over stream behavior.
-In our study we only fuse passive operations.
+Following the JDK, we further classify non-terminal operations
+  as either short-circuiting or non-short-circuiting.
+A non-short-circuiting operation, like \ff{filter()} or \ff{map()},
+  receives items from the stream one by one
+  and may only transform an item or drop it;
+  it has no influence on the traversal of the stream.
+A short-circuiting operation may additionally ask the stream
+  to stop sending items,
+  by returning \ff{true} from the \ff{cancellationRequested()}
+  method of the \ff{Sink} interface.
+Java SDK 25 has only two short-circuiting non-terminal operations:
+  \ff{takeWhile()} and \ff{limit()}.
+In our study we only fuse non-short-circuiting operations.

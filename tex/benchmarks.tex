@@ -54,7 +54,9 @@ It consists of a few dozen stream pipelines,
 \Cref{fig:sabj25} shows two of them, most notable for our experiment.
 
 \begin{figure*}
-\newcommand\sabj[1]{\input{tables/sabj25-jvms/main/#1.tex}}
+\newcommand\sabj[1]{%
+  \highlight{\ff{#1:}}\\
+  \input{tables/sabj25-jvms/main/#1.tex}}
 \begin{multicols}{2}
 \sabj{scalar}
 \sabj{longlar}
