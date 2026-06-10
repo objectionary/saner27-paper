@@ -16,7 +16,7 @@ Consequently, streams may work slower than procedural
 They introduced an optimization method that
   converts bytecode to \phic{}
   expressions~\citep{bugayenko2021eolang,kudasov2022formalizing},
-  lifts opcodes to so-called pragmas by rewriting rules,
+  lifts opcodes to so-called pragmas using rewriting rules,
   fuses them,
   and then lowers back to opcodes.
 The expressiveness of the rewriting system makes the method extendable.
@@ -26,34 +26,34 @@ Their experiments proved that this pipeline, when a stream
 \begin{ffcode}
 s.map(x -> x * 2).filter(x -> x > 10).sum();
 \end{ffcode}
-Takes twice as long as this functionaly equivalent procedural alternative:
+takes twice as long as this functionally equivalent procedural alternative:
 \begin{ffcode}
 s.mapMulti((x, c) -> {
   x = x * 2;
   if (x > 10) c.accept(x); } ).sum();
 \end{ffcode}
-However, in Java~25, the Stream API has more than two methods, and
-  whether other methods can be fused safely and effectively
+However, in Java~25, the Stream API has more than two methods.
+Whether other methods can be fused safely and effectively
   was left unanswered.
 
 In our study, we asked the following research questions:
 \begin{description}
-  \item[\requ{2}] Can stream fusion via \ff{mapMulti()}
+  \item[\requ{1}] Can stream fusion via \ff{mapMulti()}
     be applied to all non-terminal stream operations?
-  \item[\requ{1}] Can fusion of all non-terminal operations
+  \item[\requ{2}] Can fusion of all non-terminal operations
     have a visible effect on mature open source Java repositories?
 \end{description}
 
 The problem of streams being slow was studied earlier
   with a few benchmarks.
-The first set of benchmarks was introduced by \citet{biboudis2014clash}.
+\citet{biboudis2014clash} introduced the first set of benchmarks.
 Later, \citet{moller2020eliminating} refined it.
-However, even though it is the most current, it covers only
+However, even though it is the most recent, it covers only
   two non-terminal methods of the entire Stream arsenal:
   \ff{map()} and \ff{filter()}.
 To fill this gap, we introduced a new set of benchmarks
   that extends the existing one
-  by involving all Stream non-terminal operations.
+  by covering all non-terminal Stream operations.
 Then, we found that our method has a positive effect
   on all introduced benchmarks.
 
@@ -72,8 +72,8 @@ In summary, the contributions of this paper are:
   \item We extend the existing rewriting system \hone{}
     to enable lifting of all non-terminal methods to \pragma{distill} pragmas,
     fusion of \pragma{distill} pragmas,
-    and then lowering of them back to opcodes;
-  \item We present a new set of benchmarks for Java Stream API.
+    and then lowering them back to opcodes.
+  \item We present a new set of benchmarks for the Java Stream API.
   \item We show the performance effect of the extended method
     on the presented benchmarks.
   \item We demonstrate by experiment that the extended version
@@ -82,13 +82,13 @@ In summary, the contributions of this paper are:
 \end{itemize}
 
 The rest of the paper is structured as follows.
-\Cref{sec:background} explains the details of Java Stream API;
+\Cref{sec:background} explains the details of the Java Stream API;
 \Cref{sec:benchmarks} presents new benchmarks;
 \Cref{sec:method} outlines the steps of our optimization pipeline;
-\Cref{sec:results} describes the obtained results;
+\Cref{sec:results} describes the results;
 \Cref{sec:threats} highlights some threats to the validity of the results;
-\Cref{sec:related} presents a review of related work;
+\Cref{sec:related} reviews related work;
 \Cref{sec:limitations} explores some limitations of our study;
-\Cref{sec:discussion} provides interpretations of our findings;
+\Cref{sec:discussion} interprets our findings;
 and
-\Cref{sec:conclusion} offers a summary of the paper.
+\Cref{sec:conclusion} summarizes the paper.
