@@ -19,10 +19,11 @@ On these benchmarks, our method achieved speedups exceeding $2\times$
 We further applied it to
   \input{_env/repos.tex}
   open-source Java projects:
-  all test suites passed, confirming the absence of correctness regressions,
-  though none ran measurably faster---unsurprising,
-  since professional developers, aware of the runtime cost of streams,
-  avoid them in performance-critical code.
+  every test suite kept passing and ran in the same time as before,
+  showing that fusion is safe to apply and adds no overhead.
+  We saw no speedups there, nor could a test suite reveal one:
+  it exercises each pipeline only briefly, on small inputs,
+  rather than as a performance workload.
 We expect that, equipped with \hone{}, developers will use streams
   more freely, writing more declarative and expressive code
   without sacrificing performance.

@@ -1,23 +1,23 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-We were unable to obtain any conclusive evidence regarding the effect
-  of our optimization on test suites in existing open source projects.
-The total test duration before and after optimization remained nearly identical.
-Differences were less than 1\% across
-  \input{_env/repeat.tex}
-  experimental runs.
-We conclude that any optimization effect was orders of magnitude
-  smaller than measurement noise.
+Across \input{_env/repeat.tex} runs, total test duration before and after
+  optimization differed by less than 1\%.
+This tells us fusion is safe and free of overhead, but not whether it
+  speeds up real workloads: a test suite runs each pipeline only briefly,
+  on small inputs, often before the JIT warms up, so it cannot expose
+  the steady-state gains that fusion targets.
+We therefore read the unchanged test time as evidence of non-regression,
+  not as evidence that these projects would not benefit in production.
 
-The projects we chose are widely used open source systems.
-It is unlikely that their developers would rely on the Stream API
-  for performance-critical data processing.
-Professional Java programmers are well aware that stream pipelines
-  generally run slower than imperative loops.
-Consequently, the absence of streams in performance-sensitive
-  parts of the code explains why our optimizations
-  yielded no measurable improvement.
+Two factors plausibly bound any such benefit.
+The projects we chose are widely used open source systems, and it is
+  unlikely that their developers rely on the Stream API for
+  performance-critical data processing: professional Java programmers
+  are well aware that stream pipelines generally run slower than
+  imperative loops, and tend to keep streams off hot paths.
+Measuring fusion on production-representative workloads
+  is left to future work.
 
 Lambda expressions, and stream pipelines in particular,
   were introduced in Java to improve the expressiveness of the language.

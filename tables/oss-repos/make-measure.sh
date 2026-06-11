@@ -38,8 +38,11 @@ git -C "${work}" checkout -q FETCH_HEAD
 echo "checked out ${repo} at ${sha}"
 
 timeout=$(command -v gtimeout || command -v timeout || echo '')
-budget=1200
-flags=(--batch-mode --errors -ntp -q -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip)
+budget=2400
+# A non-empty argLine neutralizes JaCoCo's late @{argLine} placeholder, which the
+# timing runs (initialize surefire:test) would otherwise leave literal, because
+# JaCoCo prepare-agent binds to process-test-classes and is never reached there.
+flags=(--batch-mode --errors -ntp -q -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip -DargLine=-Xshare:off)
 if [ -n "${extra}" ]; then
     read -r -a words <<< "${extra}"
     flags+=("${words[@]}")
@@ -147,15 +150,21 @@ mvnt --update-snapshots -f "${work}" \
     "org.eolang:hone-maven-plugin:${HONE_VERSION}:pull" \
     "-Dhone.phino-version=${PHINO_VERSION}" \
     "-Dhone.jeo-version=${JEO_VERSION}" || echo "failed to pull the Hone image for ${repo}"
+# Hone's default grep-in already restricts the slow PHINO round-trip to classes
+# that call a fusible java.util.stream method; the per-file timeout skips any
+# single class PHINO cannot finish in time, leaving the rest of the repo intact.
+# Force Docker: Hone 0.27.4 otherwise runs the rewrite script against a local
+# phino, and that script needs GNU coreutils that macOS lacks (e.g. timeout).
 while IFS= read -r -d '' cdir; do
     module=$(dirname "$(dirname "${cdir}")")
     echo "applying Hone in ${module}"
     mvnt --update-snapshots -f "${module}" \
         "org.eolang:hone-maven-plugin:${HONE_VERSION}:optimize" \
         "-Dhone.rules=streams/*" \
+        "-Dhone.timeout=120" \
+        "-Dhone.always-with-docker=true" \
         "-Dhone.phino-version=${PHINO_VERSION}" \
-        "-Dhone.jeo-version=${JEO_VERSION}" \
-        "-Dhone.small-steps=true" || echo "Hone failed in ${module} for ${repo}"
+        "-Dhone.jeo-version=${JEO_VERSION}" || echo "Hone failed in ${module} for ${repo}"
 done < <(${FIND} "${work}" -type d -path '*/target/classes' -print0)
 hone=$(perl -E "say $(now) - ${hstart}")
 edits=$(count_optimized || true)

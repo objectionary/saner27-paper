@@ -17,12 +17,12 @@ FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
 SED := $(shell which gsed 2>/dev/null || echo sed)
 
-HONE_VERSION=0.27.3
+HONE_VERSION=0.27.4
 JEO_VERSION=0.15.2
-PHINO_VERSION=0.0.78
+PHINO_VERSION=0.0.80
 
 # The JVM, in SDKMAN notation, used to build every repository:
-JVM=17.0.16-zulu
+JVM=25.0.3-zulu
 
 SLUGS := $(shell head -$(REPOS) projects.txt | awk '{print $$1}' | $(SED) 's:/:_:g')
 

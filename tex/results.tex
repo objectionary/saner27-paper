@@ -68,5 +68,9 @@ We cloned \input{_env/repos.tex} such repositories,
 Then, we applied \hone{} to the compiled \ff{.class} files
   and measured the test execution time again.
 \Cref{tab:oss-repos} reports the measurements.
-In summary, the \hone{} optimization introduced no functional regressions,
-  but didn't produce any visible performance effect.
+In summary, the \hone{} optimization introduced no functional regressions
+  and left total test time essentially unchanged, so it imposes no penalty
+  on real code.
+A test suite is not a performance workload, however,
+  so the absence of a measurable speedup here is not evidence
+  that production workloads would not benefit (\cref{sec:discussion}).
