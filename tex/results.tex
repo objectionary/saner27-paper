@@ -4,9 +4,6 @@
 In this section, we answer the research questions
   using the data collected during the experiments.
 
-\subsection{RQ1: \texttt{mapMulti()} Can Be Applied
-  to All Sink-Free Operations}
-
 \begin{table*}
 \figcap{Optimization effect.}
 \intabular{sabj25-jvms}
@@ -24,9 +21,6 @@ Numbers below \(1.0\) indicate a positive performance effect,
 In summary, on most pipelines and JVMs, our optimization either
   preserved execution speed or substantially improved it,
   most dramatically on \ff{fanout} and \ff{stateless}.
-
-\subsection{RQ2: Fusion Doesn't Have a Visible Effect
-  on Mature Open Source Java Repositories}
 
 \begin{table*}
 \figcap{Effect of fusion on the test suites of open source repositories:
