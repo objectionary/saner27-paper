@@ -24,9 +24,6 @@ Numbers below \(1.0\) indicate a positive performance effect,
 In summary, on most pipelines and JVMs, our optimization either
   preserved execution speed or substantially improved it,
   most dramatically on \ff{fanout} and \ff{stateless}.
-Some benchmarks demonstrated performance degradation on GraalVM.
-We explain this in \cref{sec:discussion} as a side effect
-  of GraalVM already fusing these pipelines on its own.
 
 \subsection{RQ2: Fusion Doesn't Have a Visible Effect
   on Mature Open Source Java Repositories}
