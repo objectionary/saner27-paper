@@ -50,4 +50,30 @@ None of them exercise the full set of terminal and intermediate methods,
 We created 12 benchmarks and published them in an open GitHub repository%
   \footnote{\url{https://github.com/objectionary/sabj25}}.
 Each benchmark consists of a few stream pipelines,
-  each one stressing a different facet of the API.
+  all exercising one facet of the API:
+  stateless and stateful intermediate operations, gatherers,
+  composed collectors, reductions, fan-outs, materializing terminals,
+  concurrent execution, per-pipeline overhead, stream sources,
+  text streams, and short-circuiting terminals.
+
+Four principles guided the design.
+First, coverage:
+  together, the pipelines invoke all non-terminal methods of the Java~25 Stream API
+  and most terminal ones,
+  on object and primitive streams, sequentially and in parallel.
+Second, determinism:
+  every pipeline consumes a fixed input
+  and every pseudorandom source is seeded,
+  so it produces the same result on every run, on every JVM.
+Third, verifiability:
+  each benchmark folds the results of its pipelines into a single \ff{long}
+  and compares it with a precomputed constant,
+  so a rewrite that changes the behavior of a pipeline
+  aborts the measurement instead of silently scoring wrong code.
+Fourth, resistance to dead-code elimination:
+  every computed value either contributes to the verified sum
+  or is fed to a JMH \ff{Blackhole},
+  so the JIT compiler cannot discard the work being measured.
+Besides, some pipelines chain enough distinct lambdas
+  to turn the call sites inside the stream library megamorphic,
+  reproducing the profile pollution that gives fusion its opportunity.

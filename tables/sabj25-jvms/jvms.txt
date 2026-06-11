@@ -1,6 +1,5 @@
 Zulu zulu 17.0.16 26.0.1
 GraalVM graal 17.0.12 25.0.3
 Java.net open 21.0.2 26.0.1
-Microsoft ms 17.0.16 25.0.3
-Oracle oracle 17.0.12 26.0.1
 Temurin tem 17.0.16 26.0.1
+Oracle oracle 17.0.12 26.0.1
