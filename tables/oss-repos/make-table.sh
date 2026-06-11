@@ -25,7 +25,7 @@ delta() {
     if [ -z "${b}" ] || ! awk "BEGIN {exit !(${b} > 0)}"; then
         ${PRINTF} '\\texttt{--}'
     else
-        per "$(perl -E "say (${a} - ${b}) / ${b} * 100")"
+        per "$(perl -E "say((${a} - ${b}) / ${b} * 100)")"
     fi
 }
 
@@ -55,7 +55,7 @@ done < <(head -"${REPOS:-1}" projects.txt)
                 "$(delta "${opsbefore}" "${opsafter}")" \
                 "$(${PRINTF} '%.0fs' "${hone:-0}")" \
                 "$(ratio "$(perl -E "say ${after} / ${before}")")" \
-                "$(per "$(perl -E "say (${before_rsd} + ${after_rsd}) / 2")")"
+                "$(per "$(perl -E "say((${before_rsd} + ${after_rsd}) / 2)")")"
         else
             ${PRINTF} ' & \\multicolumn{8}{c}{\\texttt{n/a}}'
         fi

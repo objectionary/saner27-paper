@@ -65,7 +65,7 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
             if [ -n "${ms}" ] && awk "BEGIN {exit !(${ms} > 0)}"; then
                 ${PRINTF} ' & %s & %s' \
                     "$(ratio "$(perl -E "say ${hopt} / ${ms}")")" \
-                    "$(per "$(perl -E "say (${hopt_rsd} + ${ms_rsd})/2")")"
+                    "$(per "$(perl -E "say((${hopt_rsd} + ${ms_rsd})/2)")")"
             else
                 ${PRINTF} ' & \\multicolumn{2}{c%s}{\\texttt{n/a}}' "${bar}"
             fi
