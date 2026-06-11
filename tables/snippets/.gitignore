@@ -1,0 +1,8 @@
+*.csv
+*.iml
+*.tex
+bases/
+csvs/
+dependency-reduced-pom.xml
+hones/
+target/
