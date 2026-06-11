@@ -49,6 +49,11 @@ Furthermore, our rewriting of \ff{flatMap()} assumes that the mapping
 The original \ff{flatMap()} skips \ff{null} streams
   and closes every returned stream;
   the fused pipeline does neither.
+Similarly, on an ordered parallel stream,
+  the original \ff{distinct()} keeps the first
+  of several equal items in encounter order,
+  while our fused variant keeps the first one that arrives;
+  the two may differ in identity, although never in equality.
 
 A further limitation is the lack of micro-level profiling.
 We did not collect runtime metrics such as allocation counts

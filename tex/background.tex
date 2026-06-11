@@ -54,16 +54,14 @@ We call a stream operation \emph{sink-free}
   and may transform, drop, or emit them downstream,
   needing nothing else from the lifecycle.
 \ff{map()}, \ff{filter()}, \ff{peek()}, \ff{distinct()}, \ff{skip()},
-  \ff{flatMap()}, \ff{mapMulti()},
+  \ff{dropWhile()}, \ff{flatMap()}, \ff{mapMulti()},
   and the primitive conversions, like \ff{mapToInt()} and \ff{boxed()},
   are sink-free.
 The remaining non-terminal operations are \emph{sink-bound}:
   \ff{limit()} and \ff{takeWhile()} cancel the traversal
   through \ff{cancellationRequested()};
   \ff{sorted()} buffers all items and emits them only at \ff{end()};
-  \ff{gather()} may use the entire lifecycle;
-  and \ff{dropWhile()} must find where the dropped prefix ends,
-  which, on a parallel stream, no per-item state can determine.
+  and \ff{gather()} may use the entire lifecycle.
 Since a terminal operation emits nothing downstream,
   every sink-free operation is non-terminal by construction.
 In our study, we fuse only sink-free operations.
@@ -86,3 +84,26 @@ On an unbounded source, e.g.\ \ff{Stream.iterate(...).limit(n)},
 We therefore leave sink-bound operations intact,
   treating them as boundaries between
   independently fused segments of a pipeline.
+
+Sink-free operations further split into stateless and stateful.
+\ff{map()}, \ff{filter()}, \ff{peek()}, \ff{flatMap()}, \ff{mapMulti()},
+  and the primitive conversions treat every item independently
+  and may be fused on any stream.
+\ff{distinct()}, \ff{skip()}, and \ff{dropWhile()} keep per-item state:
+  a set of already seen items, a countdown counter,
+  and a sticky latch, respectively.
+Such state observes items in arrival order,
+  while on a parallel stream the contracts of \ff{skip()}
+  and \ff{dropWhile()} refer to encounter order:
+  both drop a prefix of the stream,
+  and state updated on arrival cannot tell
+  whether an item belongs to that prefix.
+We therefore fuse \ff{skip()} and \ff{dropWhile()}
+  only when the stream provably stays sequential:
+  it is created, never handed to \ff{parallel()},
+  and terminated within the same method.
+\ff{distinct()} is indifferent to the order of arrivals,
+  since it drops an item whenever an equal one was already seen;
+  a thread-safe set implements it on parallel streams as well,
+  up to the identity of the item kept
+  among equal ones (\cref{sec:limitations}).

@@ -375,14 +375,18 @@ static void (*@\highlight{distill\textdollar{}1}@*)(int x) {
 Other per-item operations are lifted similarly.
 The \pragma{peek} pragma becomes a \pragma{distill}
   that calls the existing static method and keeps the item unchanged.
-Stateful operations whose state is updated per item,
-  namely \ff{distinct()} and \ff{skip()},
+Stateful operations,
+  namely \ff{distinct()}, \ff{skip()}, and \ff{dropWhile()},
   become \pragma{distill} pragmas that carry a state object:
-  a set of already seen items for \ff{distinct()}
-  and a counter for \ff{skip()}.
+  a thread-safe set of already seen items for \ff{distinct()},
+  a countdown counter for \ff{skip()},
+  and a sticky latch for \ff{dropWhile()}.
 When such pragmas are later merged,
   the state objects of all fused operations are collected
   into a single list, which the final lambda captures.
+As explained in \cref{sec:background},
+  the rules lift \ff{skip()} and \ff{dropWhile()}
+  only when the pipeline provably stays sequential.
 
 Thus, every lifted pragma is replaced by a \pragma{distill} pragma.
 The difference between mapping, filtering, and other operations disappears.
@@ -454,19 +458,27 @@ private static void distill$0(String x) {
 For the Java compiler, this looks like a type mismatch error.
 However, for the JVM it doesn't.
 
-In Java, object types, known as interfaces and classes,
-  matter only at compile time.
-At runtime, the JVM does not check types.
+In Java source code, a local variable has a single declared type
+  that it keeps throughout its scope.
+A local-variable slot in bytecode carries no such declared type.
+The JVM does verify bytecode, but its verifier tracks the type
+  of a slot as values flow through the method,
+  updating it at every store,
+  so one slot may hold references of unrelated types
+  at different points of the same method.
 \Cref{fig:file} illustrates this by example.
 We assign a \ff{File} instance to the \ff{f} variable,
   then attempt to assign a \ff{String} instance to the same variable.
-The compiler refuses to compile.
+The compiler refuses to compile,
+  since the source language binds \ff{f} to the single type \ff{File}.
 However, as \cref{fig:file-right} demonstrates, Java bytecode permits
-  storing such references using the \ff{ASTORE} instruction.
-The JVM doesn't refuse to execute this bytecode.
-For the JVM, the \ff{f} variable is just a reference to an object,
-  regardless of its type.
-Thanks to this behavior of the JVM, we can merge two \pragma{distill} pragmas,
+  storing both references in the same slot with the \ff{ASTORE} instruction,
+  which accepts any reference regardless of its type.
+The verifier does not reject this bytecode;
+  it simply updates the type it tracks for the slot at the second store.
+For the verifier, the \ff{f} slot is a reference cell
+  whose type follows the value last stored into it.
+Thanks to this, we can merge two \pragma{distill} pragmas,
   even if they return objects of different types.
 
 \begin{figure*}
