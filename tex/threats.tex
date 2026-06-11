@@ -21,12 +21,6 @@ Fourth, all experiments relied on JMH measurements and ran
 Minor variations in timing precision or JIT behavior
   could affect micro-benchmark outcomes.
 
-Fifth, each benchmark folds its results into a single number,
-  which is insensitive to the encounter order of items
-  and to the identity of equal items;
-  a rewrite that breaks only these properties
-  would pass our verification unnoticed.
-
 Finally, while we observed consistent performance improvements
   or neutral effects, we cannot claim a benefit across
   all JVM implementations or stream workloads.

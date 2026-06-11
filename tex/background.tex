@@ -102,8 +102,13 @@ We therefore fuse \ff{skip()} and \ff{dropWhile()}
   only when the stream provably stays sequential:
   it is created, never handed to \ff{parallel()},
   and terminated within the same method.
-\ff{distinct()} is indifferent to the order of arrivals,
-  since it drops an item whenever an equal one was already seen;
-  a thread-safe set implements it on parallel streams as well,
-  up to the identity of the item kept
-  among equal ones (\cref{sec:limitations}).
+\ff{distinct()} drops an item whenever an equal one was already seen,
+  so on an unordered stream it is indifferent to arrival order
+  and a thread-safe set fuses it even in parallel.
+On an ordered stream, however, \ff{distinct()} is stable---%
+  among equal items it keeps the one first in encounter order---%
+  which a set filled in arrival order cannot guarantee
+  once several workers race to populate it.
+We therefore fuse \ff{distinct()} only when the stream provably
+  stays sequential or is explicitly unordered,
+  leaving an ordered parallel \ff{distinct()} intact.

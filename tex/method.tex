@@ -122,7 +122,7 @@ For example, the following rule replaces the multiplication
   operator with addition.
 It transforms the \ff{IMUL} instruction to \ff{IADD} in \cref{fig:nums-right}:
 \begin{phiquation}
-R_1:\quad \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
+\frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation}
 Here, the left subterm is the pattern and the right one is the replacement.
 The variables \(B_1\) and \(B_2\) match any sequence of key–value pairs,
@@ -134,7 +134,7 @@ This can then be reassembled into executable Java bytecode.
 A rule may use functions predefined in \phino{},
   our rewriting engine, for example:
 \begin{phiquation}
-R_2:\quad [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
+[[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
   \qquad\qquad\text{when}\quad \highlight{|matches|}(|"\char94Nums\textdollar{}"|, e_1)
   \qquad\qquad\text{where}\quad e_2 := \highlight{|concat|}(|"Op"|, name).
 \end{phiquation}
@@ -386,7 +386,9 @@ When such pragmas are later merged,
   into a single list, which the final lambda captures.
 As explained in \cref{sec:background},
   the rules lift \ff{skip()} and \ff{dropWhile()}
-  only when the pipeline provably stays sequential.
+  only when the pipeline provably stays sequential,
+  and \ff{distinct()} only when the pipeline provably
+  stays sequential or is explicitly unordered.
 
 Thus, every lifted pragma is replaced by a \pragma{distill} pragma.
 The difference between mapping, filtering, and other operations disappears.
@@ -635,6 +637,16 @@ We rewrite the latter into a \pragma{mapMulti} pragma
 (x, c) -> mapper(x).forEach(c);
 \end{ffcode}
 \\
+The \ff{forEach()} drain consumes the returned stream in full
+  and cannot relay a downstream short-circuit back to its source,
+  unlike the native \ff{flatMap()}, which stops mid-stream
+  once a downstream operation cancels the traversal.
+We therefore rewrite \ff{flatMap()} only when no short-circuiting
+  operation---\ff{limit()}, \ff{takeWhile()}, \ff{findFirst()},
+  \ff{findAny()}, \ff{anyMatch()}, \ff{allMatch()}, or \ff{noneMatch()}---%
+  appears downstream in the same pipeline;
+  otherwise we leave it intact,
+  so an unbounded inner stream still terminates.
 Consequently, a pipeline may contain adjacent \pragma{mapMulti} pragmas.
 
 We merge each such pair by composition.
