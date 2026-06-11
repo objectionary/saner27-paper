@@ -1,23 +1,29 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-In this section, we answer the research questions
-  using the data collected during the experiments.
-
 \begin{table*}
-\figcap{Optimization effect.}
+\figcap{Effect of fusion on the JMH benchmarks, per JVM:
+  ``Benchmark'' is the name of the benchmark method;
+  ``Ratio,'' the average execution time after fusion over the time before it
+  (below \(1.0\) means a speedup;
+  green marks ratios below \(0.75\), red marks ratios above \(1.25\));
+  ``RSD,'' the relative standard deviation over repeated runs.}
 \intabular{sabj25-jvms}
 \end{table*}
 
 To answer \requ{1}, we used our new benchmarks,
   introduced in \cref{sec:benchmarks}.
-We ran the benchmarks on a few JVMs.
-\Cref{tab:sabj25-jvms} shows performance
-  measurements collected using JMH.
+We ran the benchmarks on a few JVMs,
+  using a machine with an \input{_env/arch.tex}
+  CPU of \input{_env/cores.tex} cores at \input{_env/ghz.tex}\,GHz,
+  with \input{_env/ram.tex}\,GB of RAM,
+  under \input{_env/os.tex}.
+Each JMH measurement consisted of \input{_env/warmups.tex} warmup
+  and \input{_env/iterations.tex} measurement iterations.
+\Cref{tab:sabj25-jvms} shows the collected measurements.
 The ``Benchmark'' column contains the benchmark method name.
 Numbers below \(1.0\) indicate a positive performance effect,
   while numbers above \(1.0\) indicate a negative effect.
-
 In summary, on most pipelines and JVMs, our optimization either
   preserved execution speed or substantially improved it,
   most dramatically on \ff{fanout} and \ff{stateless}.
@@ -43,6 +49,5 @@ We cloned \input{_env/repos.tex} such repositories,
 Then, we applied \hone{} to the compiled \ff{.class} files
   and measured the test execution time again.
 \Cref{tab:oss-repos} reports the measurements.
-
 In summary, the \hone{} optimization introduced no functional regressions,
   but didn't produce any visible performance effect.
