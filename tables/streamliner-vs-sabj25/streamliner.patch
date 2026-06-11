@@ -9,5 +9,5 @@ index f132458..f57a74a 100644
 +			else if(type == char.class) constant = new FlatElement<>((int)(char) value);
 +			else if(type == short.class) constant = new FlatElement<>((int)(short) value);
  			else throw new RuntimeException("Unexpected primitive type: " + type);
- 
+
  			return new InterValue(new TypeElement(true, Type.getType(type)), PointerElement.TOP, constant);
