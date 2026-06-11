@@ -12,11 +12,13 @@ slug=$(echo "${n}" | cut -f2 -d'+')
 
 repo=""
 sha=""
-while read -r r s; do
+extra=""
+while read -r r s x; do
     [ -z "${r}" ] && continue
     if [ "$(echo "${r}" | ${SED} 's:/:_:g')" = "${slug}" ]; then
         repo="${r}"
         sha="${s}"
+        extra="${x}"
         break
     fi
 done < projects.txt
@@ -38,6 +40,11 @@ echo "checked out ${repo} at ${sha}"
 timeout=$(command -v gtimeout || command -v timeout || echo '')
 budget=1200
 flags=(--batch-mode --errors -ntp -q -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip)
+if [ -n "${extra}" ]; then
+    read -r -a words <<< "${extra}"
+    flags+=("${words[@]}")
+    echo "extra Maven flags for ${repo}: ${extra}"
+fi
 
 now() {
     perl -MTime::HiRes=time -E 'printf("%.3f\n", time)'

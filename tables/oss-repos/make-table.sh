@@ -22,7 +22,7 @@ kilo() {
 slugs=()
 names=()
 shas=()
-while read -r repo sha; do
+while read -r repo sha _; do
     [ -z "${repo}" ] && continue
     slugs+=("$(echo "${repo}" | ${SED} 's:/:_:g')")
     names+=("${repo}")
