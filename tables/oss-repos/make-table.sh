@@ -30,22 +30,23 @@ while read -r repo sha _; do
 done < <(head -"${REPOS:-1}" projects.txt)
 
 (
-    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|l|rrrr|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|l|rrrrr|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     ${PRINTF} '\\toprule\n'
-    ${PRINTF} 'Repository & Hash & LoC & Classes & Streams & Edits & {\\scshape Ratio} & \\(\\pm\\)RSD\\\\\n'
+    ${PRINTF} 'Repository & Hash & LoC & Classes & Streams & Edits & Hone & {\\scshape Ratio} & \\(\\pm\\)RSD\\\\\n'
     ${PRINTF} '\\midrule\n'
     for ((i = 0; i < ${#slugs[@]}; i++)); do
         csv="csvs/${slugs[i]}.csv"
         [ -f "${csv}" ] || continue
-        IFS=, read -r repo loc classes streams edits before before_rsd after after_rsd < "${csv}"
+        IFS=, read -r repo loc classes streams edits before before_rsd after after_rsd hone < "${csv}"
         ${PRINTF} '  \\texttt{%s} & \\texttt{%s}' "${names[i]}" "${shas[i]:0:7}"
         if [ -n "${before}" ] && awk "BEGIN {exit !(${before} > 0)}"; then
-            ${PRINTF} ' & %s & %s & %s & %s & %s & %s' \
+            ${PRINTF} ' & %s & %s & %s & %s & %s & %s & %s' \
                 "$(kilo "${loc}")" "${classes}" "${streams}" "${edits}" \
+                "$(${PRINTF} '%.0fs' "${hone:-0}")" \
                 "$(ratio "$(perl -E "say ${after} / ${before}")")" \
                 "$(per "$(perl -E "say (${before_rsd} + ${after_rsd}) / 2")")"
         else
-            ${PRINTF} ' & \\multicolumn{6}{c}{\\texttt{n/a}}'
+            ${PRINTF} ' & \\multicolumn{7}{c}{\\texttt{n/a}}'
         fi
         ${PRINTF} '\\\\\n'
     done

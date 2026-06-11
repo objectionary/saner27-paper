@@ -23,20 +23,23 @@ IFS=, read -r repo _ loc classes streams edits _ _ _ _ _ < "${first}"
 
 befores=()
 afters=()
+hones=()
 for f in "${runs[@]}"; do
-    IFS=, read -r _ _ _ _ _ _ b _ a _ ao < "${f}"
+    IFS=, read -r _ _ _ _ _ _ b h a _ ao < "${f}"
     if [ "${ao}" = "pass" ]; then
         befores+=("${b}")
         afters+=("${a}")
+        hones+=("${h}")
     fi
 done
 
 if [ "${#befores[@]}" -eq 0 ]; then
-    ${PRINTF} '%s,%s,%s,%s,%s,0,0,0,0\n' \
+    ${PRINTF} '%s,%s,%s,%s,%s,0,0,0,0,0\n' \
         "${repo}" "${loc}" "${classes}" "${streams}" "${edits}" > "${csv}"
 else
-    ${PRINTF} '%s,%s,%s,%s,%s,%f,%f,%f,%f\n' \
+    ${PRINTF} '%s,%s,%s,%s,%s,%f,%f,%f,%f,%f\n' \
         "${repo}" "${loc}" "${classes}" "${streams}" "${edits}" \
         "$(average "${befores[@]}")" "$(rsd "${befores[@]}")" \
-        "$(average "${afters[@]}")" "$(rsd "${afters[@]}")" > "${csv}"
+        "$(average "${afters[@]}")" "$(rsd "${afters[@]}")" \
+        "$(average "${hones[@]}")" > "${csv}"
 fi
