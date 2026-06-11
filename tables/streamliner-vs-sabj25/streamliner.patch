@@ -1,0 +1,13 @@
+diff --git a/streamliner/src/main/java/dk/casa/streamliner/asm/analysis/inter/InterproceduralTypePointerAnalysis.java b/streamliner/src/main/java/dk/casa/streamliner/asm/analysis/inter/InterproceduralTypePointerAnalysis.java
+index f132458..f57a74a 100644
+--- a/streamliner/src/main/java/dk/casa/streamliner/asm/analysis/inter/InterproceduralTypePointerAnalysis.java
++++ b/streamliner/src/main/java/dk/casa/streamliner/asm/analysis/inter/InterproceduralTypePointerAnalysis.java
+@@ -320,6 +320,8 @@ public class InterproceduralTypePointerAnalysis {
+ 			else if(type == boolean.class) constant = new FlatElement<>((boolean) value ? 1 : 0);
+ 			else if(type == float.class) constant = new FlatElement<>((float) value);
+ 			else if(type == double.class) constant = new FlatElement<>((double) value);
++			else if(type == char.class) constant = new FlatElement<>((int)(char) value);
++			else if(type == short.class) constant = new FlatElement<>((int)(short) value);
+ 			else throw new RuntimeException("Unexpected primitive type: " + type);
+ 
+ 			return new InterValue(new TypeElement(true, Type.getType(type)), PointerElement.TOP, constant);

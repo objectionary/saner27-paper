@@ -30,6 +30,11 @@ The Java library of \citet{ribeiro2018java} transforms streams into loops,
   stream pipelines into imperative loops;
   unlike our method, it is not limited to a specific Stream API,
   relying instead on static analysis of the stream library implementation.
+\citet{bugayenko2026soap} already compared fusion via \ff{mapMulti()}
+  against Streamliner on the benchmarks of \citet{biboudis2014clash}
+  and showed that fusion outperforms unrolling there;
+  our own attempt to apply Streamliner to the new benchmarks
+  is reported in \cref{sec:results}.
 Steno for LINQ queries in C\#~\citep{murray2011steno}
   and LinqOptimizer for F\# also unroll pipelines into imperative loops.
 Orthogonally, \citet{khatchadourian2020safe}

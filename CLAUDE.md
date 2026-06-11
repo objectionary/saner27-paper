@@ -2,6 +2,13 @@
 
 This repo is a LaTeX paper on Java stream fusion via phi-calculus.
 The benchmarking machinery lives in `tables/sabj25-jvms/`.
+A second harness, `tables/streamliner-vs-sabj25/`, compares Streamliner
+  (cloned from the `objectionary/soap26-paper` repo, WALA pinned to 1.5.5,
+  patched via `streamliner.patch`) against Hone on the same benchmarks:
+  `make-strm.sh` injects `TransformSabj25.java` into the fork to transform
+  `sabj25.Main` one benchmark method at a time, writing per-method
+  outcomes to `strms/NN+jvm.methods`; untransformed benchmarks render
+  as `n/a` in `table.tex`.
 
 ## What is measured
 

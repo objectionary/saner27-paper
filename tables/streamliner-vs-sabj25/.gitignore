@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+
+*.csv
+*.iml
+*.tex
+bases/
+csvs/
+dependency-reduced-pom.xml
+hones/
+sabj25/
+soap26-paper/
+src/
+strms/
+target/
