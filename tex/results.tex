@@ -28,31 +28,23 @@ In summary, on most pipelines and JVMs, our optimization either
   preserved execution speed or substantially improved it,
   most dramatically on \ff{fanout} and \ff{stateless}.
 
-\begin{table}
-\figcap{Effect of Streamliner and \hone{} on the same benchmarks,
-  on Zulu 26.0.1:
-  ``Ratio'' is the average execution time after optimization
-  over the time before it
-  (below \(1.0\) means a speedup);
-  ``RSD,'' the relative standard deviation over repeated runs;
-  ``n/a'' marks benchmarks that Streamliner failed to transform.}
-\intabular{streamliner-vs-sabj25}
-\end{table}
-
 We also attempted to apply Streamliner~\citep{moller2020eliminating},
-  the closest prior tool, to the same benchmarks
-  (\cref{tab:streamliner-vs-sabj25}).
+  the closest prior tool, to the same benchmarks.
 Since Streamliner predates recent JVMs,
   we first extended its abstract interpreter,
   which understood only some primitive types,
   to also handle \ff{char} and \ff{short} values
   found in the static fields of modern JDK classes.
-After this fix, Streamliner still rejected every benchmark method,
-  most often reporting a critical loss of analysis precision,
-  while it successfully transformed the benchmarks
-  of \citet{biboudis2014clash} on the same JVM.
+After this fix, Streamliner still rejected all twelve benchmarks:
+  on most of them, its interprocedural analysis reported
+  a critical loss of precision,
+  and on the others it failed with internal errors.
+As a control, the same patched Streamliner, on the same JVM,
+  successfully transformed all nine benchmarks
+  of \citet{biboudis2014clash}.
 We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
-  for whole-pipeline static unrolling as implemented by Streamliner.
+  for whole-pipeline static unrolling as implemented by Streamliner,
+  and a numeric comparison with \hone{} is therefore impossible.
 
 \begin{table*}
 \figcap{Effect of fusion on the test suites of open source repositories:
@@ -61,6 +53,7 @@ We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
   ``Classes,'' the compiled \ff{.class} files;
   ``Streams,'' the classes referencing the \ff{java.util.stream} API;
   ``Edits,'' the classes in which \hone{} reduced the number of stream calls;
+  ``Hone,'' the time in seconds \hone{} spent optimizing the \ff{.class} files;
   ``Ratio,'' the test time after fusion over the time before it
   (below \(1.0\) means a speedup);
   ``RSD,'' the relative standard deviation over repeated runs.}
