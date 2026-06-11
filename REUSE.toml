@@ -36,6 +36,7 @@ path = [
     "**/CNAME",
     "**/DEPENDS.txt",
     "streamliner/**",
+    "tables/streamliner-vs-sabj25/**",
     "aspell.en.pws",
     "DEPENDS.txt",
     "rc",

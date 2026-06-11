@@ -79,14 +79,18 @@ count_streams() {
 }
 
 count_optimized() {
-    local total=0 after before a b
-    while IFS= read -r -d '' after; do
-        before=${after/\/target\/classes\//\/target\/classes-before-hone\/}
-        test -f "${before}" || continue
-        a=$(javap -c -p "${after}" 2>/dev/null | "${GREP}" -cE 'java/util/stream/(Int|Long|Double)?Stream' || true)
-        b=$(javap -c -p "${before}" 2>/dev/null | "${GREP}" -cE 'java/util/stream/(Int|Long|Double)?Stream' || true)
-        test "${a}" -lt "${b}" && total=$(( total + 1 ))
-    done < <(${FIND} "${work}" -type f -path '*/target/classes/*.class' -print0)
+    local total=0 cls
+    while IFS= read -r cls; do
+        "${GREP}" -qE 'java/util/stream/(Int|Long|Double)?Stream' "${cls}" 2>/dev/null || continue
+        total=$(( total + 1 ))
+    done < <(
+        ${FIND} "${work}" -type f -path '*/target/hone/phi-optimized/*' -name '*.phi*' \
+            | ${SED} \
+                -e 's/\.[0-9][0-9]*$//' \
+                -e 's:/target/hone/phi-optimized/:/target/classes-before-hone/:' \
+                -e 's/\.phi$/.class/' \
+            | sort -u
+    )
     echo "${total}"
 }
 
@@ -132,7 +136,7 @@ done < <(${FIND} "${work}" -type d -path '*/target/classes' -print0)
 hone=$(perl -E "say $(now) - ${hstart}")
 edits=$(count_optimized || true)
 edits=${edits:-0}
-echo "Hone reduced stream calls in ${edits} classes of ${repo} in ${hone}s"
+echo "Hone rewrote ${edits} stream-using classes of ${repo} in ${hone}s"
 
 mvnt -f "${work}" initialize surefire:test || true
 start=$(now)
