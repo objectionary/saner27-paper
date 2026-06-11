@@ -44,7 +44,7 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
     done
     ${PRINTF} '\\\\\n'
     for ((i = 0; i < jvms; i++)); do
-        ${PRINTF} ' & {\\scshape Ratio} & \\(\\pm\\)RSD'
+        ${PRINTF} ' & {\\normalfont\\scshape Ratio} & \\(\\pm\\)RSD'
     done
     ${PRINTF} '\\\\\n'
     ${PRINTF} '\\midrule\n'
