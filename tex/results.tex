@@ -53,6 +53,8 @@ We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
   ``Classes,'' the compiled \ff{.class} files;
   ``Streams,'' the classes referencing the \ff{java.util.stream} API;
   ``Edits,'' the classes in which \hone{} reduced the number of stream calls;
+  ``\(\Delta\)Ops,'' the percentage change in the number of bytecode operations
+  of the edited classes, counted with \ff{javap}, after fusion versus before;
   ``Hone,'' the time in seconds \hone{} spent optimizing the \ff{.class} files;
   ``Ratio,'' the test time after fusion over the time before it.}
 \intabular{oss-repos}

@@ -94,13 +94,37 @@ count_optimized() {
     echo "${total}"
 }
 
+ops() {
+    local n
+    n=$(javap -p -c "$1" 2>/dev/null | "${GREP}" -cE '^[[:space:]]+[0-9]+:[[:space:]]') || n=0
+    echo "${n:-0}"
+}
+
+count_ops() {
+    local before=0 after=0 src dst
+    while IFS= read -r src; do
+        "${GREP}" -qE 'java/util/stream/(Int|Long|Double)?Stream' "${src}" 2>/dev/null || continue
+        dst=$(echo "${src}" | ${SED} 's:/target/classes-before-hone/:/target/classes/:')
+        before=$(( before + $(ops "${src}") ))
+        [ -f "${dst}" ] && after=$(( after + $(ops "${dst}") ))
+    done < <(
+        ${FIND} "${work}" -type f -path '*/target/hone/phi-optimized/*' -name '*.phi*' \
+            | ${SED} \
+                -e 's/\.[0-9][0-9]*$//' \
+                -e 's:/target/hone/phi-optimized/:/target/classes-before-hone/:' \
+                -e 's/\.phi$/.class/' \
+            | sort -u
+    )
+    echo "${before} ${after}"
+}
+
 rc=0
 mvnt -f "${work}" test || rc=$?
 streams=$(count_streams || true)
 streams=${streams:-0}
 echo "classes referencing java.util.stream in ${repo}: ${streams}"
 if [ "${rc}" -ne 0 ]; then
-    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
+    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
     rm -rf "${work}"
     exit 0
 fi
@@ -110,7 +134,7 @@ rc=0
 mvnt -f "${work}" initialize surefire:test || rc=$?
 before=$(perl -E "say $(now) - ${start}")
 if [ "${rc}" -ne 0 ]; then
-    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped\n' "${repo}" "${sha}" "${loc}" "${streams}" "${before}" > "${csv}"
+    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" "${before}" > "${csv}"
     rm -rf "${work}"
     exit 0
 fi
@@ -137,6 +161,10 @@ hone=$(perl -E "say $(now) - ${hstart}")
 edits=$(count_optimized || true)
 edits=${edits:-0}
 echo "Hone rewrote ${edits} stream-using classes of ${repo} in ${hone}s"
+read -r opsbefore opsafter < <(count_ops || echo '0 0')
+opsbefore=${opsbefore:-0}
+opsafter=${opsafter:-0}
+echo "bytecode ops of ${repo}: ${opsbefore} before fusion, ${opsafter} after"
 
 mvnt -f "${work}" initialize surefire:test || true
 start=$(now)
@@ -145,8 +173,8 @@ mvnt -f "${work}" initialize surefire:test || rc=$?
 after=$(perl -E "say $(now) - ${start}")
 out=pass
 [ "${rc}" -eq 0 ] || out=fail
-${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s\n' \
+${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s,%s,%s\n' \
     "${repo}" "${sha}" "${loc}" "${classes}" "${streams}" "${edits}" \
-    "${before}" "${hone}" "${after}" "${out}" > "${csv}"
+    "${before}" "${hone}" "${after}" "${out}" "${opsbefore}" "${opsafter}" > "${csv}"
 rm -rf "${work}"
 echo "tests of ${repo} ended ${out} after fusion in ${after}s"
