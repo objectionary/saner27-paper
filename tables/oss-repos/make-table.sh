@@ -42,7 +42,7 @@ done < <(head -"${REPOS:-1}" projects.txt)
 (
     ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|l|rrrrrr|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     ${PRINTF} '\\toprule\n'
-    ${PRINTF} 'Repository & Hash & LoC & Classes & Streams & Edits & \\(\\Delta\\)Ops & Hone & {\\normalfont\\scshape Ratio} & \\(\\pm\\)RSD\\\\\n'
+    ${PRINTF} 'Repository & Hash & LoC & Classes & Streams & Edits & \\(\\Delta\\)Ops & Hone & {\\normalfont Ratio} & \\(\\pm\\)RSD\\\\\n'
     ${PRINTF} '\\midrule\n'
     for ((i = 0; i < ${#slugs[@]}; i++)); do
         csv="csvs/${slugs[i]}.csv"

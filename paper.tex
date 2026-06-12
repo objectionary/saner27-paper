@@ -35,10 +35,7 @@
 \usepackage{mathtools}
 \usepackage{mdframed}
 \usepackage{multicol}
-\usepackage{naive-ebnf}
-\usepackage{nameref}
 \usepackage{paralist}
-\usepackage{semantic}
 \usepackage{subcaption}
 \usepackage{tabularx}
 \usepackage{tcolorbox}
@@ -58,7 +55,8 @@
 \renewcommand{\floatpagefraction}{0.9}
 \setcounter{topnumber}{3}
 
-\title{Fusing All Sink-Free Java Stream Operations into \texorpdfstring{\texttt{mapMulti()}}{mapMulti()}}
+\title{Fusing All Sink-Free Java Stream Operations
+  into \texorpdfstring{\texttt{mapMulti}}{mapMulti}}
 \date{\today}
 
 \exhyphenpenalty=10000% to avoid line breaks before and after an em dash
@@ -156,11 +154,6 @@
 \AtBeginEnvironment{figure}{\let\ff@samepage\@undefined}
 \AtBeginEnvironment{figure*}{\let\ff@samepage\@undefined}
 \makeatother
-
-\exhyphenpenalty=10000% to avoid line breaks before and after mdash
-\widowpenalty=5000% to have less widows
-\clubpenalty=5000% to have less orphans
-\interfootnotelinepenalty=10000% to format footnotes better
 
 \newlength{\firstsf}
 \newlength{\secondsf}

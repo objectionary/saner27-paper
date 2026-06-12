@@ -1,4 +1,3 @@
-apache/commons-lang f51d0615d034ae997611ac01fd4c79823122372b
 apache/commons-io cf5f9a20c3dd83251d930386fed226368e61c0e7
 apache/commons-configuration 6ef60965b273110bd83068312420c32421fef11d
 vavr-io/vavr 3af14df99c6a99ecd984e516d5f5294335cfbe84
@@ -8,3 +7,4 @@ networknt/json-schema-validator 2276a17e117c8977eacac2dcef04908939463bed
 apache/commons-collections b533ad6c0527027ba08d9a9891b09d7eaf1af98e
 jhy/jsoup a7ec14364e2f9f84ecb795814b4fd05d028f709d
 xerial/sqlite-jdbc 3a5b1b576e47108165bb425424154ff9a179b52c
+apache/commons-lang f51d0615d034ae997611ac01fd4c79823122372b
