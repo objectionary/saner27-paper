@@ -1,14 +1,14 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-\citet{bugayenko2026soap} demonstrated that the \ff{map()} and \ff{filter()}
+Earlier studies demonstrated that the \ff{map()} and \ff{filter()}
   operations of Java Stream pipelines may be fused
   at the bytecode level into a single \ff{mapMulti()} operation of JDK~16,
-  yielding speedups on some benchmarks of \citet{biboudis2014clash}.
+  yielding speedups on some of the \emph{Clash of the Lambdas} benchmarks.
 The Stream API, however, offers many more fusible operations,
   promising larger gains.
 In this study, we extended \hone{},
-  the bytecode-rewriting Maven plugin introduced by earlier studies,
+  the bytecode-rewriting Maven plugin introduced there,
   to fuse all sink-free Stream operations into \ff{mapMulti()}---%
   those that only receive and emit items,
   never controlling the traversal of the stream.

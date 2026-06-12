@@ -22,9 +22,8 @@ Our bytecode-to-bytecode optimization pipeline consists of seven steps:
   bytecode \ff{.class} files (\cref{sec:phi-to-bytecode}).
 \end{enumerate}
 
-In this section, we explain each step in detail.
-For brevity, the following description intentionally
-  skips some implementation details.
+We explain each step below,
+  skipping some implementation details for brevity.
 
 \subsection{\phic{}}
 
@@ -32,9 +31,8 @@ To reason about and transform bytecode structurally,
   we encode it as \(\varphi\)-expressions,
   a minimal, uniform representation that exposes both instructions
   and metadata in a single composable form.
-The full version of the calculus was introduced by \citet{bugayenko2021eolang}.
-In our optimization method, we use a subset of it,
-  which is sufficient to represent instructions and metadata of Java bytecode.
+The full calculus was introduced by \citet{bugayenko2021eolang};
+  we use the subset sufficient to represent Java bytecode.
 
 \begin{figure*}
 \settwocapwidths{0.34}
@@ -74,10 +72,9 @@ int neg(int);
 \end{figure*}
 
 \Cref{fig:nums} shows a simple Java class and the bytecode to which it compiles.
-We disassembled the bytecode using the \tool{javap} command line
-  tool (part of OpenJDK) with the \ff{-v} argument to see all metadata.
-For brevity, we skipped some parts of the bytecode presentation,
-  such as the definition of the constructor and the line-number metadata.
+We disassembled it with \tool{javap} (part of OpenJDK)
+  using the \ff{-v} argument to see all metadata,
+  skipping some parts such as the constructor and line-number metadata.
 The bytecode at \Cref{fig:nums-right} may be transformed
   to the \(\varphi\)-expression at \Cref{fig:nums-phi}.
 The subset of \phic{} that we use resembles S-expressions,
@@ -118,9 +115,8 @@ A \emph{formation}
 
 Because \phic{} is defined through composable symbolic structures,
   its expressions are amenable to rule-based rewriting.
-For example, the following rule replaces the multiplication
-  operator with addition.
-It transforms the \ff{IMUL} instruction to \ff{IADD} in \cref{fig:nums-right}:
+For example, the following rule replaces multiplication with addition,
+  transforming the \ff{IMUL} instruction to \ff{IADD} in \cref{fig:nums-right}:
 \begin{phiquation}
 \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation}
@@ -128,8 +124,7 @@ Here, the left subterm is the pattern and the right one is the replacement.
 The variables \(B_1\) and \(B_2\) match any sequence of key–value pairs,
   possibly empty.
 Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression
-  representing modified bytecode.
-This can then be reassembled into executable Java bytecode.
+  representing modified bytecode, which can be reassembled into executable Java.
 
 A rule may use functions predefined in \phino{},
   our rewriting engine, for example:
@@ -138,21 +133,18 @@ A rule may use functions predefined in \phino{},
   \qquad\qquad\text{when}\quad \highlight{|matches|}(|"\char94Nums\textdollar{}"|, e_1)
   \qquad\qquad\text{where}\quad e_2 := \highlight{|concat|}(|"Op"|, name).
 \end{phiquation}
-The ``when'' part specifies that the \ff{matches()} function
-  must return true for this rule to be applicable.
-The function returns true only if the \(e_1\) variable contains data
-  that matches the \ff{\textasciicircum{}Nums\textdollar{}} regular expression.
-Then, when the rule is applied, the ``where'' part is executed
-  and the \(e_2\) variable is set to the data calculated
-  by the \ff{concat()} function.
+The ``when'' part makes the rule applicable only if \ff{matches()} returns true,
+  that is, the \(e_1\) variable contains data matching
+  the \ff{\textasciicircum{}Nums\textdollar{}} regular expression.
+When the rule is applied, the ``where'' part runs
+  and sets \(e_2\) to the data computed by the \ff{concat()} function.
 Applying this rule to the \(\varphi\)-expression of \cref{eq:nums}
   renames the class \ff{Nums} to \ff{OpNums}.
 
 A collection of rewriting rules constitutes a rewriting system.
-We apply the rules in no particular order.
-Every rule is applied repeatedly until it stops matching the input.
-If a pattern doesn't match, we ignore the rule.
-The entire rewriting stops when all rules stop matching.
+We apply the rules in no particular order,
+  each repeatedly until it stops matching its input;
+  rewriting stops when no rule matches.
 
 \subsection{Bytecode to \(\varphi\)-Expressions}
 \label{sec:bytecode-to-phi}
@@ -244,23 +236,21 @@ private static int
 \end{figure*}
 
 \Cref{fig:jeo} demonstrates how a simple Java class with
-  a stream pipeline inside one of its methods is disassembled
+  a stream pipeline in one of its methods is disassembled
   into a \(\varphi\)-expression after compilation to bytecode.
 Every bytecode instruction maps to a formation
   with the \(\varphi\) attribute attached to a relevant dispatch.
-\Cref{fig:jeo-right} shows how we represent
-  four bytecode instructions with four formations.
-These formations are attached to the \ff{body} attribute
+\Cref{fig:jeo-right} shows four bytecode instructions
+  represented by four formations,
+  attached to the \ff{body} attribute
   within the \ff{j\textdollar{}total\textdollar{}0} formation.
 Parameterized instructions, like \ff{ILOAD},
-  have their parameters as attributes with data or formations attached to them.
+  carry their parameters as attached attributes.
 
-The dispatches attached to the \(\varphi\) attributes help us identify
-  the semantics of each formation.
-They may be treated as formation qualifiers.
-For example, if $Q.class$ is attached to the \(\varphi\) attribute,
-  we know that the formation represents a Java class.
-Similarly, if $Q.method$ is attached, the formation represents a Java method.
+The dispatches attached to the \(\varphi\) attributes identify
+  the semantics of each formation; they act as qualifiers.
+For example, $Q.class$ marks a Java class,
+  and $Q.method$ marks a Java method.
 
 We prepend Java class, method, and variable names, like \ff{Numbers}
   and \ff{total}, with the \ff{j\textdollar{}} prefix to distinguish them
@@ -289,17 +279,16 @@ The subsequent \ff{invokeinterface} instruction pops this instance
   calls \ff{map()},
   and pushes the resulting \ff{IntStream} back onto the stack.
 
-Method references and lambda expressions that capture local variables
+Method references and lambdas that capture local variables
   or \ff{this} compile to slightly different shapes;
   we first normalize them to the shape just described.
-Then, we rewrite the pair of instructions into a single \pragma{filter}
+Then we rewrite the instruction pair into a single \pragma{filter}
   or \pragma{map} pragma.
 ``Pragma'' is our term for \phic{} formations that look like instructions
   but do not exist in the bytecode.
-\Cref{fig:rewriting} demonstrates how pragmas, while staying
-  in the flow of instructions, only temporarily carry the data
-  needed for rewriting.
-They disappear from the flow of instructions at the final rewriting stage.
+As \cref{fig:rewriting} shows, pragmas stay in the flow of instructions
+  and carry the data needed for rewriting only temporarily,
+  disappearing at the final stage.
 
 \begin{figure*}
 \input{tikz/rules.tex}
@@ -310,36 +299,33 @@ They disappear from the flow of instructions at the final rewriting stage.
 
 When rewriting instruction pairs into pragmas,
   we preserve all context-dependent parameters.
-Some parameters are constant and thus need not be present in pragmas.
-For example, the \ff{LambdaMetafactory} class name and call-site details
+Constant parameters need not appear in pragmas;
+  for example, the \ff{LambdaMetafactory} class name and call-site details
   are constant across all \ff{invokedynamic} instructions
   related to \ff{java.util.stream} classes.
-
-By replacing original bytecode instructions with pragmas,
-  we reduce the complexity of \(\varphi\)-expressions.
+Replacing original instructions with pragmas
+  reduces the complexity of \(\varphi\)-expressions.
 
 \subsection{Lifting Pragmas to \pragma{distill}}
 \label{sec:to-distill}
 
-Then, we rewrite both \pragma{filter} and \pragma{map}
-  pragmas into \pragma{distill}, a new pragma.
-In this rewriting, we convert both mapping and filtering
-  into a single uniform representation.
-The \pragma{distill} pragma is an abstraction of an imaginary stream
+Then we rewrite both \pragma{filter} and \pragma{map}
+  pragmas into \pragma{distill}, a new pragma,
+  giving mapping and filtering a single uniform representation.
+The \pragma{distill} pragma abstracts an imaginary stream
   operation that accepts an item and returns \ff{void}.
-
-When we rewrite the \pragma{map} pragma into a \pragma{distill} pragma,
-  we add a new private static method to the class.
-The new method accepts one argument and returns \ff{void}.
-Its implementation calls the existing mapping method, then assigns
+Rewriting a \pragma{map} pragma into \pragma{distill}
+  adds a new private static method accepting one argument
+  and returning \ff{void};
+  it calls the existing mapping method, then assigns
   the returned value to the local variable (the method's only parameter).
 \Cref{fig:distill-left} shows both methods: \ff{map\textdollar{}0}
   (generated by the compiler) and \ff{distill\textdollar{}0}
   (generated by our rewriting rule).
 
-When we rewrite the \pragma{filter} pragma into a \pragma{distill} pragma,
-  we add a new private static method with the same signature.
-The method calls the existing static method and returns
+Rewriting a \pragma{filter} pragma into \pragma{distill}
+  adds a new private static method with the same signature;
+  it calls the existing static method and returns
   or continues based on the boolean result.
 \Cref{fig:distill-right} shows both methods: \ff{filter\textdollar{}1}
   (generated by the compiler) and \ff{distill\textdollar{}1}
@@ -375,37 +361,31 @@ static void (*@\highlight{distill\textdollar{}1}@*)(int x) {
 Other per-item operations are lifted similarly.
 The \pragma{peek} pragma becomes a \pragma{distill}
   that calls the existing static method and keeps the item unchanged.
-Stateful operations,
-  namely \ff{distinct()}, \ff{skip()}, and \ff{dropWhile()},
-  become \pragma{distill} pragmas that carry a state object:
-  a thread-safe set of already seen items for \ff{distinct()},
+Stateful operations---\ff{distinct()}, \ff{skip()}, and \ff{dropWhile()}---%
+  become \pragma{distill} pragmas carrying a state object:
+  a thread-safe set of seen items for \ff{distinct()},
   a countdown counter for \ff{skip()},
   and a sticky latch for \ff{dropWhile()}.
 When such pragmas are later merged,
   the state objects of all fused operations are collected
-  into a single list, which the final lambda captures.
+  into a single list that the final lambda captures.
 As explained in \cref{sec:background},
   the rules lift \ff{skip()} and \ff{dropWhile()}
   only when the pipeline provably stays sequential,
   and \ff{distinct()} only when the pipeline provably
   stays sequential or is explicitly unordered.
 
-Thus, every lifted pragma is replaced by a \pragma{distill} pragma.
-The difference between mapping, filtering, and other operations disappears.
-Now, they are all ``distilling'' operations.
-A pipeline of such operations
-  is rewritten into a pipeline of only \pragma{distill} pragmas.
+Thus every lifted pragma becomes a \pragma{distill} pragma:
+  the difference between mapping, filtering, and other operations disappears,
+  and a pipeline is rewritten into one of only \pragma{distill} pragmas.
 
 \subsection{Two \pragma{distill} Pragmas to a Single \pragma{distill}}
 \label{sec:merge-distill}
 
 We then convert each consecutive pair of \pragma{distill} pragmas
-  into a single \pragma{distill}.
-We concatenate their lambda expression bodies.
-\Cref{fig:merge} demonstrates a three-operation pipeline before
-  and after the merge.
-The functionality of the merged pragma is equivalent
-  to that of the three consecutive pragmas.
+  into a single \pragma{distill} by concatenating their lambda bodies.
+\Cref{fig:merge} demonstrates a three-operation pipeline before and after;
+  the merged pragma is equivalent to the three consecutive ones.
 
 \begin{figure*}
 \settwocapwidths{0.47}
@@ -449,7 +429,7 @@ In this stream pipeline, the first \ff{map()} accepts a \ff{String}
 Stream.of("a", "b").map(s -> (*@\highlight{new File(s)}@*)).map(f -> (*@\highlight{f.toPath()}@*));
 \end{ffcode}
 \\
-The body of the concatenated static method in the merged \pragma{distill} pragma would look like this:
+The concatenated method body would look like this:
 \\
 \begin{ffcode}
 private static void distill$0(String x) {
@@ -461,27 +441,25 @@ For the Java compiler, this looks like a type mismatch error.
 However, for the JVM it doesn't.
 
 In Java source code, a local variable has a single declared type
-  that it keeps throughout its scope.
-A local-variable slot in bytecode carries no such declared type.
-The JVM does verify bytecode, but its verifier tracks the type
-  of a slot as values flow through the method,
+  throughout its scope; a bytecode slot carries no such declared type.
+The JVM verifier tracks a slot's type as values flow through the method,
   updating it at every store,
   so one slot may hold references of unrelated types
   at different points of the same method.
-\Cref{fig:file} illustrates this by example.
-We assign a \ff{File} instance to the \ff{f} variable,
+\Cref{fig:file} illustrates this.
+We assign a \ff{File} instance to \ff{f},
   then attempt to assign a \ff{String} instance to the same variable.
-The compiler refuses to compile,
-  since the source language binds \ff{f} to the single type \ff{File}.
-However, as \cref{fig:file-right} demonstrates, Java bytecode permits
+The compiler refuses, since the source language binds \ff{f}
+  to the single type \ff{File}.
+However, as \cref{fig:file-right} demonstrates, bytecode permits
   storing both references in the same slot with the \ff{ASTORE} instruction,
-  which accepts any reference regardless of its type.
-The verifier does not reject this bytecode;
-  it simply updates the type it tracks for the slot at the second store.
+  which accepts any reference regardless of type.
+The verifier does not reject this;
+  it simply updates the slot's tracked type at the second store.
 For the verifier, the \ff{f} slot is a reference cell
   whose type follows the value last stored into it.
-Thanks to this, we can merge two \pragma{distill} pragmas,
-  even if they return objects of different types.
+Thanks to this, we can merge two \pragma{distill} pragmas
+  even when they return objects of different types.
 
 \begin{figure*}
 \settwocapwidths{0.36}
@@ -520,19 +498,18 @@ void foo();
     the bytecode without errors.}
 \end{figure*}
 
-However, concatenation doesn't work for two \pragma{distill} pragmas
-  if one returns a primitive data type while the other
+However, concatenation fails for two \pragma{distill} pragmas
+  if one returns a primitive type while the other
   accepts a primitive wrapper class.
-In this stream pipeline, the first \ff{map()} returns \ff{int},
-  while the second \ff{map()} accepts an instance of class \ff{Integer}:
+Here the first \ff{map()} returns \ff{int},
+  while the second accepts an instance of \ff{Integer}:
 \\
 \begin{ffcode}
 Stream.of("a", "b").map(s -> s.length()).map(
   (*@\highlight{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
 \end{ffcode}
 \\
-The body of the concatenated static method in the merged
-  \pragma{distill} pragma would look like this:
+The concatenated method body would look like this:
 \\
 \begin{ffcode}
 private static void distill$0(String x) {
@@ -544,16 +521,14 @@ private static void distill$0(String x) {
 \end{ffcode}
 \\
 The JVM chokes on this code.
-The value of \ff{x} picked up from the stack at line
-  \cref{ln:pop} is expected to be a reference to an object.
-However, it's a 4-byte integer pushed to the stack by the previous line.
+At line \cref{ln:pop}, the value of \ff{x} taken from the stack
+  is expected to be a reference to an object,
+  but it is a 4-byte integer pushed by the previous line.
 
-To make \pragma{distill} pragmas mergeable, we insert an intermediate
-  \pragma{distill} pragma between them.
-It performs explicit boxing by converting primitives
-  to objects using the \ff{valueOf()} static method
-  available in all primitive wrapper classes, such as \ff{Integer}
-  and \ff{Double} from the \ff{java.lang} package.
+To make such pragmas mergeable, we insert an intermediate
+  \pragma{distill} pragma that performs explicit boxing,
+  converting primitives to objects with the \ff{valueOf()} static method
+  available in all wrapper classes, such as \ff{Integer} and \ff{Double}.
 We automatically convert the code at line \cref{ln:map-Integer} to this:
 \\
 \begin{ffcode}
@@ -563,26 +538,22 @@ Stream.of("a", "b")
   .map((Integer x) -> x + 1);
 \end{ffcode}
 \\
-We insert similar transfer operations for backward casting,
-  from primitive wrapper classes to primitive data types.
+We insert similar operations for backward casting,
+  from wrapper classes to primitive types.
 
 \subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
 \label{sec:to-mapMulti}
 
-Then, we convert all \pragma{distill} pragmas into \pragma{mapMulti} pragmas.
-The data in \pragma{distill} pragmas is sufficient
-  to generate \pragma{mapMulti} pragmas, which become instructions
-  at the next rewriting stage.
-
-The difference between \pragma{distill} and \pragma{mapMulti} is that
-  the former accepts an item while the latter accepts a \ff{BiConsumer}.
-They both return void.
-When we rewrite \pragma{distill} into \pragma{mapMulti},
-  we create a new private static method.
-Its body copies the static method related to the \pragma{distill},
-  with additional bytecode instructions at the end.
-These instructions take the item and send it to the \ff{accept()}
-  method of the \ff{Consumer} (the second \ff{BiConsumer} argument).
+Then we convert all \pragma{distill} pragmas into \pragma{mapMulti} pragmas,
+  which become instructions at the next stage;
+  the data in \pragma{distill} suffices to generate them.
+The two differ only in that \pragma{distill} accepts an item
+  while \pragma{mapMulti} accepts a \ff{BiConsumer}; both return void.
+Rewriting \pragma{distill} into \pragma{mapMulti}
+  creates a new private static method whose body copies
+  the \pragma{distill} method, with extra instructions at the end
+  that send the item to the \ff{accept()} method of the \ff{Consumer}
+  (the second \ff{BiConsumer} argument).
 \Cref{fig:multi} illustrates the transformation.
 
 \begin{figure*}
@@ -624,11 +595,11 @@ IntStream.of(NN)
 \label{sec:merge-mapMulti}
 
 Not every pragma is lifted to \pragma{distill}.
-A \pragma{distill} pragma accepts an item and either transforms or drops it,
-  thus emitting at most one item per input.
+A \pragma{distill} pragma transforms or drops its item,
+  emitting at most one item per input.
 Two operations emit more than one item per input
-  and therefore cannot be expressed as \pragma{distill}:
-  \ff{mapMulti()} written by the programmer and \ff{flatMap()}.
+  and so cannot be expressed as \pragma{distill}:
+  programmer-written \ff{mapMulti()} and \ff{flatMap()}.
 We rewrite the latter into a \pragma{mapMulti} pragma
   whose lambda applies the original mapping function
   and drains the returned stream into the downstream consumer:
@@ -668,11 +639,10 @@ The merged pragma is itself a \pragma{mapMulti},
 \subsection{Lowering Pragmas to Bytecode}
 \label{sec:phi-to-bytecode}
 
-Then, we transform pragmas into instructions.
-We may have as many pragma types as there are sink-free
+Then we transform pragmas into instructions.
+There may be as many pragma types as there are sink-free
   methods in the \ff{Stream} interface.
-Their transformation into instructions is trivial since they
-  contain all the information originally present in the instructions.
-
-Finally, with the help of the ASM library, we transform
+This transformation is trivial, since pragmas
+  retain all the information originally present in the instructions.
+Finally, with the ASM library, we transform
   \(\varphi\)-expressions back into bytecode \ff{.class} files.
