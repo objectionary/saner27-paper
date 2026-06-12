@@ -50,13 +50,15 @@ csvs/%.csv: $(BASES) $(HONES) Makefile ../functions.sh ./make-csv.sh
 
 .SILENT:
 $(BASES): %: Makefile ./make-out.sh pom.xml | sabj25
+	start=$$SECONDS
 	./make-out.sh "$@" >>../../log.txt 2>&1
-	echo "Generated $@ with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
+	echo "Generated $@ in $$((SECONDS-start))s with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
 $(HONES): %: Makefile ./make-hone.sh pom.xml | sabj25
+	start=$$SECONDS
 	./make-hone.sh "$@" >>../../log.txt 2>&1
-	echo "Generated $@ with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
+	echo "Generated $@ in $$((SECONDS-start))s with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
 sabj25:

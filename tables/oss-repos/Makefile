@@ -48,8 +48,9 @@ csvs/%.csv: $(RUNCSVS) Makefile ../functions.sh ./make-csv.sh
 
 .SILENT:
 $(RUNCSVS): %: Makefile ./make-measure.sh ../sdk-use.sh projects.txt
+	start=$$SECONDS
 	./make-measure.sh "$@" >>../../log.txt 2>&1
-	echo "Measured $@ on $(JVM)"
+	echo "Measured $@ on $(JVM) in $$((SECONDS-start))s"
 
 clean:
 	rm -f ./*.tex
