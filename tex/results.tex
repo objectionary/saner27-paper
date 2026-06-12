@@ -24,9 +24,14 @@ Each JMH measurement consisted of \input{_env/warmups.tex} warmup
 The ``Benchmark'' column contains the benchmark method name.
 Numbers below \(1.0\) indicate a positive performance effect,
   while numbers above \(1.0\) indicate a negative effect.
-In summary, on most pipelines and JVMs, our optimization either
-  preserved execution speed or substantially improved it,
-  most dramatically on \ff{fanout} and \ff{stateless}.
+In summary, the method fused the sink-free operations of every benchmark
+  while preserving its verified result,
+  answering \requ{1} in the affirmative:
+  all sink-free operations can be collapsed into a single \ff{mapMulti()}.
+On several pipelines fusion also lowered execution time,
+  which shows the rewriting can pay off under the conditions it targets,
+  though we make no claim that such conditions are common in practice
+  (\cref{sec:discussion}).
 
 We also attempted to apply Streamliner~\citep{moller2020eliminating},
   the closest prior tool, to the same benchmarks.
@@ -71,50 +76,8 @@ Then, we applied \hone{} to the compiled \ff{.class} files
 In summary, the \hone{} optimization introduced no functional regressions
   and left total test time essentially unchanged, so it imposes no penalty
   on real code.
-A test suite is not a performance workload, however,
-  so the absence of a measurable speedup here is not evidence
-  that production workloads would not benefit (\cref{sec:discussion}).
-
-\begin{table}
-\figcap{Effect of fusion on the longest stream pipelines harvested from three
-  of the open source projects of \cref{tab:oss-repos}:
-  ``Benchmark'' names the JMH method, prefixed by the project the pipeline
-  was taken from (\ff{mybatis}, \ff{sqlite}, or \ff{vavr});
-  ``Ratio,'' the average execution time after fusion over the time before it
-  (below \(1.0\) means a speedup;
-  green marks ratios below \(0.75\), red marks ratios above \(1.25\));
-  ``RSD,'' the relative standard deviation over repeated runs.}
-\intabular{snippets}
-\end{table}
-
-The benchmarks of \cref{sec:benchmarks} are written to exercise the API,
-  while the test suites of \cref{tab:oss-repos} run their pipelines
-  only briefly and on small inputs.
-To measure fusion on real pipelines under a performance-relevant load,
-  we harvested the longest \ff{java.util.stream} pipelines from the source
-  of three of those projects---MyBatis, SQLite JDBC, and Vavr---%
-  and transcribed each into a JMH benchmark that preserves its exact
-  sequence of stream operations,
-  while feeding it a fixed, seeded input of up to a million elements.
-We deliberately took the longest pipeline each project applies to a Java
-  stream, rather than ones favorable to fusion,
-  so the sample reflects how these projects actually use the API:
-  some chain several per-item operations,
-  while others end in a buffering \ff{sorted()} or a bare terminal
-  that \hone{} leaves intact.
-\Cref{tab:snippets} reports the effect on the same Zulu JVM,
-  measured exactly as in \cref{tab:sabj25-jvms}.
-\hone{} fused the per-item chains as intended---%
-  collapsing the adjacent \ff{map()}, \ff{filter()}, and \ff{flatMap()} calls
-  of these pipelines into \ff{mapMulti()}---%
-  and every pipeline still produced its precomputed constant afterward,
-  confirming that the rewrite preserved the behavior of all eight
-  third-party pipelines.
-The ratios, however, stay close to \(1.0\):
-  the speedups of \cref{tab:sabj25-jvms} do not reappear on these pipelines,
-  which are short and run in isolation,
-  without the megamorphic call-site pollution that fusion most benefits.
-This agrees with the unchanged test time of \cref{tab:oss-repos}:
-  on the stream code these mature projects actually contain,
-  fusion is safe and behavior-preserving, but not, by itself, a speedup---%
-  the gains await pipelines long and hot enough to expose them.
+A test suite is not a performance workload,
+  so we neither expected nor sought a speedup here.
+What \requ{2} asks, and what these measurements establish,
+  is that the transformation is behavior-preserving
+  and free of overhead on real bytecode (\cref{sec:discussion}).

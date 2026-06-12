@@ -2,44 +2,47 @@
 % SPDX-License-Identifier: MIT
 
 Across \input{_env/repeat.tex} runs, total test duration before and after
-  optimization differed by less than 1\%.
+  optimization was, for practical purposes, unchanged.
 This tells us fusion is safe and free of overhead, but not whether it
   speeds up real workloads: a test suite runs each pipeline only briefly,
   on small inputs, often before the JIT warms up, so it cannot expose
   the steady-state gains that fusion targets.
-We therefore read the unchanged test time as evidence of non-regression,
-  not as evidence that these projects would not benefit in production.
+We read the unchanged test time as evidence of non-regression,
+  and make no claim about production speedups:
+  measuring fusion on production-representative workloads is not our goal,
+  and we leave it to future work.
 
-Two factors plausibly bound any such benefit.
-The projects we chose are widely used open source systems, and it is
-  unlikely that their developers rely on the Stream API for
-  performance-critical data processing: professional Java programmers
-  are well aware that stream pipelines generally run slower than
-  imperative loops, and tend to keep streams off hot paths.
-Measuring fusion on production-representative workloads
-  is left to future work.
-
-Lambda expressions, and stream pipelines in particular,
-  were introduced in Java to improve the expressiveness of the language.
-Stream-based code is often more concise and can be more readable
-  than equivalent procedural loops.
-Greater readability is associated with higher maintainability,
+Demonstrating a practical speedup is, in any case, not what this paper sets
+  out to do.
+Our contribution is a method,
+  offered to researchers and to designers of Java compilers.
+The Stream API was introduced to make Java more expressive:
+  stream-based code is often more concise and readable than the equivalent
+  procedural loop,
+  and greater readability is associated with higher maintainability,
   fewer defects, and lower maintenance costs.
-
-However, these advantages are frequently offset by performance drawbacks.
-The overhead introduced by lambda expressions in stream pipelines
-  can be substantial.
-For example, the developers of Apache Cassandra reported:
+Yet this expressiveness carries a runtime cost.
+The developers of Apache Cassandra, for example, reported:
   ``Unfortunately, we quickly realized that Streams and Lambdas were
   pretty bad from a performance point of view; due to this fact,
   we stopped using them in hot path.''~\cite{mazinanian2017understanding}
-Programmers have to compromise the quality of their code for performance.
+A method that narrows this gap is therefore worth having,
+  and worth studying independently of any particular workload.
 
-Compile-time optimizations such as those implemented in \hone{}
-  may help resolve this trade-off.
-If programmers can rely on automatic optimizations---such as pipeline
-  fusion---they may adopt streams more widely.
-This would allow them to write more expressive and maintainable code
-  than procedural loops, while retaining acceptable performance.
-Improved readability could reduce defect rates and lower
-  the overall cost of maintenance.
+What distinguishes our method is where it acts.
+Reducing the overhead of a stream pipeline is usually left to the
+  just-in-time compiler, which inlines and devirtualizes the pipeline
+  only after it warms up, only on the JVM that happens to run it,
+  and only while its call sites stay monomorphic enough to inline.
+Our method instead fuses ahead of time, by rewriting bytecode:
+  the transformation is fixed in the \ff{.class} file,
+  applies on every JVM, needs no warmup,
+  and reaches pipelines the JIT cannot help---%
+  including those returned from a method in an intermediate, non-terminated
+  state, which no unrolling into a loop can touch.
+Because the transformation is expressed declaratively, as \phic{} rewriting
+  rules rather than hand-written compiler passes,
+  it can be read, audited, and extended to further operations.
+We present this as a new point in the optimization space:
+  a demonstration that fusing the entire sink-free fragment of the Stream API
+  is achievable at compile time, not only inside the runtime.

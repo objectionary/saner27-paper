@@ -62,8 +62,9 @@ However, even though it is the most recent, it covers only
 To fill this gap, we introduced a new set of benchmarks
   that extends the existing one
   by covering all non-terminal Stream operations.
-Then, we found that our method has a positive effect
-  on 3 out of 12 introduced benchmarks.
+We then used these benchmarks to confirm that the method
+  fuses every sink-free operation while preserving results,
+  and that fusion lowers execution time on some of them.
 
 We extended the rewriting system of \hone{}%
   \footnote{\anon{URL anonymized}

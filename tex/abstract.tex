@@ -14,8 +14,9 @@ In this study, we extended \hone{},
   never controlling the traversal of the stream.
 Since no existing benchmark suite exercises the full breadth of the Stream API,
   we also introduced a new one, covering its entire set of operations.
-On these benchmarks, our method achieved speedups exceeding $2\times$
-  in some cases.
+On these benchmarks the method fuses every sink-free operation
+  while preserving each result,
+  and on several pipelines it also lowers execution time.
 We further applied it to
   \input{_env/repos.tex}
   open-source Java projects:
@@ -24,6 +25,8 @@ We further applied it to
   We saw no speedups there, nor could a test suite reveal one:
   it exercises each pipeline only briefly, on small inputs,
   rather than as a performance workload.
-We expect that, equipped with \hone{}, developers will use streams
-  more freely, writing more declarative and expressive code
-  without sacrificing performance.
+Our contribution is the method itself:
+  a declarative, bytecode-to-bytecode technique that fuses streams
+  ahead of time, rather than relying on the just-in-time compiler at runtime,
+  which we offer to researchers and designers of Java compilers
+  as a new point in the optimization space.
