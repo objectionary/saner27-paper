@@ -167,7 +167,7 @@ while IFS= read -r -d '' cdir; do
         "org.eolang:hone-maven-plugin:${HONE_VERSION}:optimize" \
         "-Dhone.rules=streams/*" \
         "-Dhone.timeout=120" \
-        "-Dhone.always-with-docker=true" \
+        "-Dhone.always-with-docker=false" \
         "-Dhone.phino-version=${PHINO_VERSION}" \
         "-Dhone.jeo-version=${JEO_VERSION}" || echo "Hone failed in ${module} for ${repo}"
 done < <(${FIND} "${work}" -type d -path '*/target/classes' -print0)

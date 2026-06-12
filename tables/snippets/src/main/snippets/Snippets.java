@@ -5,7 +5,6 @@ package snippets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +15,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
-import java.util.stream.StreamSupport;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -28,16 +26,17 @@ import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
 
 /**
- * Stream pipelines harvested verbatim from the source of three mature open
- * source projects (MyBatis, SQLite JDBC, and Vavr), each transcribed into a
- * standalone JMH benchmark that preserves the exact sequence of stream
- * operations while feeding it a fixed, seeded, synthetic input scaled to a
- * performance-relevant size. The pipelines were chosen to be representative of
- * real usage rather than favorable to fusion: some chain several operations,
- * some apply a single one, and some end in operations that Hone leaves intact.
- * Each benchmark folds its result into a single long checked against a
- * precomputed constant, so a rewrite that changes behavior aborts the
- * measurement, and returns that long so the JIT cannot discard the work.
+ * The longest stream pipelines harvested verbatim from the source of three
+ * mature open source projects (MyBatis, SQLite JDBC, and Vavr), each
+ * transcribed into a standalone JMH benchmark that preserves the exact sequence
+ * of stream operations while feeding it a fixed, seeded, synthetic input scaled
+ * to a performance-relevant size. The pipelines were chosen to be the longest
+ * representative ones each project applies to a java.util.stream, rather than
+ * pipelines favorable to fusion: some chain several operations, and some end in
+ * an operation that Hone leaves intact. Each benchmark folds its result into a
+ * single long checked against a precomputed constant, so a rewrite that changes
+ * behavior aborts the measurement, and returns that long so the JIT cannot
+ * discard the work.
  *
  * @since 0.0.1
  */
@@ -49,25 +48,11 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(2)
 public class Snippets {
 
-    private final long[] batch = LongStream.rangeClosed(1L, 1_000_000L).toArray();
-
-    private final List<Long> longs = Arrays.stream(this.batch).boxed().toList();
+    private final List<Long> longs =
+        LongStream.rangeClosed(1L, 1_000_000L).boxed().toList();
 
     private final List<String> strings =
         IntStream.range(0, 1_000_000).mapToObj(index -> "Type" + (index % 997)).toList();
-
-    private final Map<String, String> properties = IntStream.range(0, 500_000)
-        .boxed()
-        .collect(
-            Collectors.toMap(
-                index -> String.format("db%07d", index),
-                index -> "ver" + index,
-                (existing, duplicate) -> existing,
-                LinkedHashMap::new
-            )
-        );
-
-    private final String productName = "running db0499999 engine";
 
     private final String[][] groups = IntStream.range(0, 250_000)
         .mapToObj(
@@ -77,25 +62,24 @@ public class Snippets {
         )
         .toArray(String[][]::new);
 
+    private final List<List<Object>> rows = IntStream.range(0, 200_000)
+        .mapToObj(
+            index -> Arrays.<Object>asList(
+                "Type" + index, index, null, "v" + (index % 7), (long) index
+            )
+        )
+        .collect(Collectors.toList());
+
     private final List<Integer> shuffled = Snippets.shuffle();
 
     @Benchmark
-    public long mybatisVendorId() {
-        final String found = this.properties.entrySet().stream()
-            .filter(entry -> this.productName.contains(entry.getKey()))
-            .map(Map.Entry::getValue)
-            .findFirst()
-            .orElse("ver0");
-        return Snippets.verified(Long.parseLong(found.substring(3)), 0L);
-    }
-
-    @Benchmark
-    public long mybatisConstructorArgs() {
-        final Set<String> names = this.strings.stream()
-            .map(property -> property.startsWith("Type1") ? null : property)
-            .filter(Objects::nonNull)
-            .collect(Collectors.toCollection(LinkedHashSet::new));
-        return Snippets.verified((long) names.size(), 0L);
+    public long mybatisSetMethods() {
+        final Set<String> setters = this.strings.stream()
+            .filter(name -> name.startsWith("Type1"))
+            .filter(name -> name.length() > 6)
+            .map(String::toUpperCase)
+            .collect(Collectors.toSet());
+        return Snippets.verified((long) setters.size(), 100L);
     }
 
     @Benchmark
@@ -106,7 +90,47 @@ public class Snippets {
             .collect(
                 Collectors.toMap(name -> name, name -> name, (existing, duplicate) -> existing)
             );
-        return Snippets.verified((long) annotations.size(), 0L);
+        return Snippets.verified((long) annotations.size(), 72L);
+    }
+
+    @Benchmark
+    public long mybatisConstructorArgs() {
+        final Set<String> names = this.strings.stream()
+            .map(property -> property.startsWith("Type1") ? null : property)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toCollection(LinkedHashSet::new));
+        return Snippets.verified((long) names.size(), 886L);
+    }
+
+    @Benchmark
+    public long mybatisConstructorCandidates() {
+        final List<Integer> candidates = this.strings.stream()
+            .filter(name -> name.length() == 6)
+            .map(String::length)
+            .collect(Collectors.toList());
+        return Snippets.verified((long) candidates.size(), 90_270L);
+    }
+
+    @Benchmark
+    public long sqliteValuesQuery() {
+        final String sql = this.rows.stream()
+            .map(
+                values -> "(" + values.stream()
+                    .map(
+                        value -> {
+                            if (value instanceof String) {
+                                return "'" + value + "'";
+                            }
+                            if (value == null) {
+                                return "null";
+                            }
+                            return value.toString();
+                        }
+                    )
+                    .collect(Collectors.joining(",")) + ")"
+            )
+            .collect(Collectors.joining(","));
+        return Snippets.verified((long) sql.length(), 7_466_669L);
     }
 
     @Benchmark
@@ -114,27 +138,7 @@ public class Snippets {
         final String joined = this.strings.stream()
             .map(type -> "'" + type.toUpperCase() + "'")
             .collect(Collectors.joining(","));
-        return Snippets.verified((long) joined.length(), 0L);
-    }
-
-    @Benchmark
-    public long sqliteBatchResults() {
-        final int[] results = Arrays.stream(this.batch)
-            .mapToInt(value -> (int) value)
-            .toArray();
-        long sum = 0L;
-        for (final int value : results) {
-            sum += value;
-        }
-        return Snippets.verified(sum, 0L);
-    }
-
-    @Benchmark
-    public long vavrSortBy() {
-        final List<Integer> sorted = this.shuffled.stream()
-            .sorted((left, right) -> Integer.compare(left % 100, right % 100))
-            .collect(Collectors.toList());
-        return Snippets.verified(sorted.get(0).longValue(), 0L);
+        return Snippets.verified((long) joined.length(), 9_889_651L);
     }
 
     @Benchmark
@@ -142,26 +146,27 @@ public class Snippets {
         final double result = this.longs.stream()
             .mapToDouble(Number::doubleValue)
             .reduce(0.0, (left, right) -> left + right % 7.0);
-        return Snippets.verified((long) result, 0L);
+        return Snippets.verified((long) result, 2_999_998L);
     }
 
     @Benchmark
-    public long vavrCollect() {
-        final List<Long> collected = StreamSupport.stream(this.longs.spliterator(), false)
+    public long vavrSortBy() {
+        final List<Integer> sorted = this.shuffled.stream()
+            .sorted((left, right) -> Integer.compare(left % 100, right % 100))
             .collect(Collectors.toList());
-        return Snippets.verified((long) collected.size(), 0L);
+        return Snippets.verified(sorted.get(0).longValue(), 6_900L);
     }
 
     public static void main(final String[] args) {
         final Snippets snippets = new Snippets();
-        System.out.println("mybatisVendorId=" + snippets.mybatisVendorId());
-        System.out.println("mybatisConstructorArgs=" + snippets.mybatisConstructorArgs());
+        System.out.println("mybatisSetMethods=" + snippets.mybatisSetMethods());
         System.out.println("mybatisStatementAnnotations=" + snippets.mybatisStatementAnnotations());
+        System.out.println("mybatisConstructorArgs=" + snippets.mybatisConstructorArgs());
+        System.out.println("mybatisConstructorCandidates=" + snippets.mybatisConstructorCandidates());
+        System.out.println("sqliteValuesQuery=" + snippets.sqliteValuesQuery());
         System.out.println("sqliteTableTypes=" + snippets.sqliteTableTypes());
-        System.out.println("sqliteBatchResults=" + snippets.sqliteBatchResults());
-        System.out.println("vavrSortBy=" + snippets.vavrSortBy());
         System.out.println("vavrProduct=" + snippets.vavrProduct());
-        System.out.println("vavrCollect=" + snippets.vavrCollect());
+        System.out.println("vavrSortBy=" + snippets.vavrSortBy());
     }
 
     private static List<Integer> shuffle() {

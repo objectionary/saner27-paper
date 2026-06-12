@@ -18,6 +18,7 @@ mvn --update-snapshots --batch-mode --errors --fail-fast -Phone clean package \
     "-Dhone.version=${HONE_VERSION}" \
     "-Djeo.version=${JEO_VERSION}" \
     "-Dphino.version=${PHINO_VERSION}" \
+    "-Dhone.always-with-docker=false" \
     "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}"
 
 mkdir -p "$(dirname "${csv}")"
