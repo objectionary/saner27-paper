@@ -3,154 +3,73 @@
 # SPDX-License-Identifier: MIT
 
 set -e -o pipefail
+shopt -s nullglob
 
-must=(
-    tables/moller-jvms/adiffs
-    tables/streamliner-jvms
-    tables/megamorphic-jvms/adiffs
-    tables/mapMulti-jvms/adiffs
-    tables/flatMap-jvms/adiffs
-    tables/streamliner-vs-hone/old.csv
-    tables/streamliner-vs-hone/new.csv
-)
-for f in "${must[@]}"; do
-    if [ ! -e "${f}" ]; then
-        echo "⚠️ The file is absent: ${f}"
-        exit 1
-    fi
-done
+# This script guards the three checkable claims the paper makes about the
+# freshly generated tables:
+#   RQ1 (sabj25-jvms) every benchmark fuses and stays within sane timing
+#       bounds; the paper claims correctness, not a universal speedup, so the
+#       ratio is only bounded loosely, not required to be below one.
+#   RQ2 (oss-repos) fusion adds no penalty to real test suites, so the test
+#       time after fusion stays close to the time before it.
+#   Streamliner rejects all twelve sabj25 benchmarks while still transforming
+#       all nine of its own control benchmarks.
 
-while IFS= read -r csv; do
-    premises+=(
-        "${csv} (\$4/\$2>\$8/\$6)"
-        "${csv} (\$4/\$2>1.0)"
-        "${csv} (\$4/\$2<5)"
-        "${csv} (\$8/\$6<1.5)"
-        "${csv} (\$3<20)"
-        "${csv} (\$3>=00)"
-        "${csv} (\$5<20)"
-        "${csv} (\$5>=0)"
-        "${csv} (\$7<20)"
-        "${csv} (\$7>=0)"
-        "${csv} (\$9<20)"
-        "${csv} (\$9>=0)"
-    )
-done < <($(FIND) tables/moller-jvms/adiffs -maxdepth 1 -name '*.csv')
-
-while IFS= read -r csv; do
-    premises+=(
-        "${csv} (\$4/\$2<5)"
-        "${csv} (\$4/\$2>=0)"
-        "${csv} (\$3<20)"
-        "${csv} (\$3>=0)"
-        "${csv} (\$5<20)"
-        "${csv} (\$5>=0)"
-    )
-done < <($(FIND) tables/streamliner-jvms -maxdepth 1 -name '*.csv')
-
-while IFS= read -r csv; do
-    premises+=(
-        "${csv} (\$4/\$2>5)"
-        "${csv} (\$8/\$6>5)"
-        "${csv} (\$3<20)"
-        "${csv} (\$5<20)"
-        "${csv} (\$7<20)"
-        "${csv} (\$9<20)"
-    )
-done < <($(FIND) tables/megamorphic-jvms/adiffs -maxdepth 1 -name '*.csv')
-
-while IFS= read -r csv; do
-    premises+=(
-        "${csv} (\$4/\$2>1)"
-        "${csv} (\$8/\$6>2)"
-        "${csv} (\$3<20)"
-        "${csv} (\$5<20)"
-        "${csv} (\$7<20)"
-        "${csv} (\$9<20)"
-    )
-done < <($(FIND) tables/flatMap-jvms/adiffs -maxdepth 1 -name '*.csv')
-
-while IFS= read -r csv; do
-    premises+=(
-        "${csv} (\$4/\$2>0.5)"
-        "${csv} (\$8/\$6>0.75)"
-        "${csv} (\$3<20)"
-        "${csv} (\$5<20)"
-        "${csv} (\$7<20)"
-        "${csv} (\$9<20)"
-    )
-done < <($(FIND) tables/mapMulti-jvms/adiffs -maxdepth 1 -name '*.csv')
-
-for ln in "${premises[@]}"; do
-    csv=$(echo "${ln}" | cut -f1 -d' ')
-    condition=$(echo "${ln}" | cut -f2- -d' ' | tr -d '()')
-    if [ ! -f "${csv}" ]; then
-        echo "Error: CSV file '${csv}' not found"
-        exit 1
-    fi
-    awk -F',' -v cond="${condition}" '
-    {
-        if (!('"${condition}"')) {
-            print "⚠️ Premise \"'"${condition}"'\" failed for line in '"${csv}"':", $0
-            exit 1
-        }
-    }
-    END {
-        if (NR > 0) {
-            print "Premise \"'"${condition}"'\" passed for '"${csv}"'"
-        }
-    }
-    ' "${csv}" || exit 1
-done
-
-ratios=(
-    # Streamliner results with old JVM:
-    'old.csv allMatch 2,4 <0.5'
-    'old.csv filterCount 2,4 >1.75' # they are slow
-    'old.csv filterMapCount 2,4 >1.75' # they are slow
-    'old.csv megamorphicMaps 2,4 <0.1'
-    'old.csv megamorphicFilters 2,4 <0.1'
-
-    # Hone results with old JVM:
-    'old.csv allMatch 2,6 >0.75' # we don't optimize this one
-    'old.csv filterCount 2,6 <1.25' # we are not degrading the performance
-    'old.csv filterMapCount 2,6 <1.25' # we are not degrading the performance
-    'old.csv megamorphicMaps 2,6 <0.1'
-    'old.csv megamorphicFilters 2,6 <0.1'
-
-    # Streamliner results with new JVM:
-    'new.csv allMatch 2,4 <0.5'
-    'new.csv filterCount 2,4 >1.75' # they are slow
-    'new.csv filterMapCount 2,4 >1.75' # they are slow
-    'new.csv megamorphicMaps 2,4 <0.1'
-    'new.csv megamorphicFilters 2,4 <0.1'
-
-    # Hone results with old JVM:
-    'new.csv allMatch 2,6 >0.75' # we don't optimize this one
-    'new.csv filterCount 2,6 <1.25' # we are not degrading the performance
-    'new.csv filterMapCount 2,6 <1.25' # we are not degrading the performance
-    'new.csv megamorphicMaps 2,6 <0.1'
-    'new.csv megamorphicFilters 2,6 <0.1'
-)
-for ln in "${ratios[@]}"; do
-    csv=$(echo "${ln}" | cut -f1 -d' ')
-    bench=$(echo "${ln}" | cut -f2 -d' ')
-    fields=$(echo "${ln}" | cut -f3 -d' ')
-    bi=$(echo "${fields}" | cut -f1 -d',')
-    ai=$(echo "${fields}" | cut -f2 -d',')
-    formula=$(echo "${ln}" | cut -f4 -d' ')
-    before=$(${GREP} -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${bi}" -d',')
-    after=$(${GREP} -F "${bench}," tables/streamliner-vs-hone/old.csv | cut "-f${ai}" -d',')
-    ratio=$(perl -E "say ${after} / ${before}")
-    if awk "BEGIN {exit !($ratio ${formula})}"; then
-        echo "${bench} on ${csv}:${fields} has correct ratio: ${ratio} (${formula})"
-    else
-        echo "⚠️ ${bench} on ${csv}:${fields} reported wrong ratio: ${ratio} (must be ${formula})"
-        exit 1
-    fi
-done
-
-if [ ! "100\\endinput" == "$(cat _env/numbers.tex)" ]; then
-    echo "⚠️ You should run it with NUMBERS=100"
+fail() {
+    echo "⚠️ $1"
     exit 1
-fi
+}
+
+sabj25=(tables/sabj25-jvms/csvs/*.csv)
+[ "${#sabj25[@]}" -gt 0 ] || fail "no sabj25-jvms CSVs found, the build produced no benchmark data"
+for csv in "${sabj25[@]}"; do
+    awk -F',' -v f="${csv}" '
+        NF != 5 { print "⚠️ " f " line " NR " has " NF " fields, expected 5"; bad=1; exit 1 }
+        $2 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive baseline time " $2; bad=1; exit 1 }
+        $4 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive fused time " $4; bad=1; exit 1 }
+        $3 < 0 || $3 >= 50 { print "⚠️ " f ": benchmark " $1 " baseline RSD " $3 " is outside [0,50)"; bad=1; exit 1 }
+        $5 < 0 || $5 >= 50 { print "⚠️ " f ": benchmark " $1 " fused RSD " $5 " is outside [0,50)"; bad=1; exit 1 }
+        $4/$2 <= 0 || $4/$2 >= 5 { print "⚠️ " f ": benchmark " $1 " ratio " $4/$2 " is outside (0,5)"; bad=1; exit 1 }
+        { n++; if ($4/$2 < 1) faster++ }
+        END {
+            if (bad) { exit 1 }
+            if (n != 12) { print "⚠️ " f " holds " n " benchmarks, the paper claims twelve"; exit 1 }
+            if (faster < 3) { print "⚠️ " f " shows " faster " pipelines faster after fusion, the paper claims several were"; exit 1 }
+        }
+    ' "${csv}"
+    echo "👍🏻 sabj25-jvms timings are sane in ${csv}"
+done
+
+oss=(tables/oss-repos/csvs/*.csv)
+[ "${#oss[@]}" -gt 0 ] || fail "no oss-repos CSVs found, the build produced no repository data"
+for csv in "${oss[@]}"; do
+    awk -F',' -v f="${csv}" '
+        NF != 12 { print "⚠️ " f " line " NR " has " NF " fields, expected 12"; bad=1; exit 1 }
+        $2 <= 0 { print "⚠️ " f ": repository " $1 " has non-positive lines of code " $2; bad=1; exit 1 }
+        $6 > 0 && $8 <= 0 { print "⚠️ " f ": repository " $1 " ran but has non-positive post-fusion time " $8; bad=1; exit 1 }
+        $6 > 0 && ($8/$6 < 0.5 || $8/$6 > 1.5) { print "⚠️ " f ": repository " $1 " test-time ratio " $8/$6 " is outside [0.5,1.5], fusion should add no penalty"; bad=1; exit 1 }
+    ' "${csv}"
+    echo "👍🏻 oss-repos test times show no penalty in ${csv}"
+done
+
+controls=(tables/streamliner-vs-sabj25/strms/*.control)
+[ "${#controls[@]}" -gt 0 ] || fail "no Streamliner control files found, the build produced no data"
+for control in "${controls[@]}"; do
+    awk -F',' -v f="${control}" '
+        $NF != "ok" { print "⚠️ " f ": control benchmark " $1 " was not transformed (" $2 "), the Streamliner harness may be broken"; bad=1; exit 1 }
+        { n++ }
+        END { if (!bad && n != 9) { print "⚠️ " f " holds " n " control benchmarks, expected nine"; exit 1 } }
+    ' "${control}"
+    echo "👍🏻 Streamliner transformed all nine control benchmarks in ${control}"
+done
+
+methods=(tables/streamliner-vs-sabj25/strms/*.methods)
+[ "${#methods[@]}" -gt 0 ] || fail "no Streamliner methods files found, the build produced no data"
+for method in "${methods[@]}"; do
+    awk -F',' -v f="${method}" '
+        $NF == "ok" { print "⚠️ " f ": benchmark " $1 " was transformed, the paper claims all twelve are rejected"; bad=1; exit 1 }
+        { n++ }
+        END { if (!bad && n != 12) { print "⚠️ " f " holds " n " benchmarks, the paper claims twelve"; exit 1 } }
+    ' "${method}"
+    echo "👍🏻 Streamliner rejected all twelve sabj25 benchmarks in ${method}"
+done

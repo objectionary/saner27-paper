@@ -361,7 +361,7 @@ static void (*@\highlight{distill\textdollar{}1}@*)(int x) {
 Other per-item operations are lifted similarly.
 The \pragma{peek} pragma becomes a \pragma{distill}
   that calls the existing static method and keeps the item unchanged.
-Stateful operations---\ff{distinct()}, \ff{skip()}, and \ff{dropWhile()}---%
+Stateful operations---\ff{distinct()}, \ff{skip()}, and \ff{dropWhile()}---\allowbreak
   become \pragma{distill} pragmas carrying a state object:
   a thread-safe set of seen items for \ff{distinct()},
   a countdown counter for \ff{skip()},
