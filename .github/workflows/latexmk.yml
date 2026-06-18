@@ -22,7 +22,7 @@ jobs:
         with:
           submodules: 'true'
       - run: make create-fake-tables
-      - uses: yegor256/latexmk-action@0.18.0
+      - uses: yegor256/latexmk-action@0.20.0
         with:
           cmd: latexmk paper
           opts: -pdf
