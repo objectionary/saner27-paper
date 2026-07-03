@@ -18,7 +18,7 @@ jobs:
       - run: |
           sudo apt-get --yes update
           sudo apt-get --yes install xpdf
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           submodules: 'true'
       - run: make create-fake-tables
