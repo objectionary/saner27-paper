@@ -59,6 +59,7 @@ hard naive-ebnf
 hard ncctools
 hard needspace
 hard paralist
+hard pbalance
 hard pdfcol
 hard pgf
 hard ppt-slides
