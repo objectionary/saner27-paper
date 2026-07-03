@@ -19,7 +19,7 @@ jobs:
       - uses: yegor256/copyrights-action@0.0.12
         with:
           ignore: >-
-            streamliner/**
+            **/streamliner/**/*
             eloquence/**
             bibliography/**
           globs: >-

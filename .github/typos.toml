@@ -4,7 +4,10 @@
 [files]
 extend-exclude = [
     "lipics-v2021.cls",
-    "streamliner/**",
+    "**/streamliner/**/*",
     "eloquence/**",
     "bibliography/**"
 ]
+
+[default.extend-identifiers]
+befores = "befores"
