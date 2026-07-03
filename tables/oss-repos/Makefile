@@ -17,9 +17,9 @@ FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
 SED := $(shell which gsed 2>/dev/null || echo sed)
 
-HONE_VERSION=0.27.6
-JEO_VERSION=0.15.2
-PHINO_VERSION=0.0.80
+HONE_VERSION=0.28.0
+JEO_VERSION=0.15.3
+PHINO_VERSION=0.0.100
 
 # The JVM, in SDKMAN notation, used to build every repository:
 JVM=25.0.3-zulu
