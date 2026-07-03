@@ -32,6 +32,8 @@ hard eolang
 hard everyshi
 hard fdsymbol
 hard ffcode
+hard figureversions
+hard filehook
 hard float
 hard fmtcount
 hard fontsize
@@ -44,6 +46,7 @@ hard hyphen-russian
 hard iexec
 hard ifmtarg
 hard ifoddpage
+hard inconsolata
 hard lastpage
 hard lh
 hard libertine
@@ -58,6 +61,7 @@ hard multirow
 hard naive-ebnf
 hard ncctools
 hard needspace
+hard newtx
 hard paralist
 hard pbalance
 hard pdfcol
