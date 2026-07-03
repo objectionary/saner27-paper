@@ -61,9 +61,18 @@ jobs:
         with:
           candidate: java
           version: 23.0.2-zulu
-      # Smoke build with minimal knobs so it fits the runner timeout; the
-      # high-fidelity numbers come from "make ultimate" on bigger hardware
-      - run: make paper.pdf REPEAT=1 VENDORS=1 NUMBERS=10 WARMUPS=1 ITERATIONS=1 || ( tail -500 log.txt; exit 1 )
+      # oss-repos clones and Hone-rewrites a real project (a ~40-minute
+      # per-repo budget) and never fits the runner timeout, so build only the
+      # sabj25 table for real, stub the rest, and assemble a preview PDF; the
+      # full numbers come from "make ultimate" on bigger hardware
+      - run: |
+          knobs="REPEAT=1 VENDORS=1 NUMBERS=10 WARMUPS=1 ITERATIONS=1"
+          # shellcheck disable=SC2086
+          make tables/sabj25-jvms/table.tex $knobs || ( tail -500 log.txt; exit 1 )
+          printf '\\tbd{table skipped}' > tables/oss-repos/table.tex
+          printf '\\tbd{table skipped}' > tables/streamliner-vs-sabj25/table.tex
+          # shellcheck disable=SC2086
+          make paper.pdf BYPASS=true $knobs || ( tail -500 log.txt; exit 1 )
       - run: |
           mkdir gh-pages
           cp paper.pdf gh-pages
