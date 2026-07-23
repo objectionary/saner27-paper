@@ -132,6 +132,23 @@
   \end{center}}
 
 \makeatletter
+% Pull measurement parameters from _env/ into plain macros, since a bare
+% \input{_env/..} inside a \caption argument derails the caption parser.
+\newread\enviro@read
+\long\def\enviro@strip#1\endinput#2\enviro@nil#3{\gdef#3{#1}}
+\newcommand\loadenviro[2]{%
+  \begingroup
+    \endlinechar=-1\relax
+    \openin\enviro@read=#2\relax
+    \read\enviro@read to \enviro@line
+    \closein\enviro@read
+    \expandafter\enviro@strip\enviro@line\endinput\enviro@nil{#1}%
+  \endgroup}
+\loadenviro\envwarmups{_env/warmups.tex}
+\loadenviro\enviterations{_env/iterations.tex}
+\loadenviro\envarch{_env/arch.tex}
+\loadenviro\envcores{_env/cores.tex}
+\loadenviro\envos{_env/os.tex}
 \newcommand\frg[2]{%
   \def\param{#1}%
   {\color{gray}\overbracket[0.4pt][1pt]{\color{orange}#2}^{{\ifx\param\empty\else\color{gray}\text{\sffamily#1}\fi}}}}
