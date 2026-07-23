@@ -21,7 +21,7 @@ SED := $(shell which gsed 2>/dev/null || echo sed)
 
 HONE_VERSION=0.29.0
 JEO_VERSION=0.15.3
-PHINO_VERSION=0.0.105
+PHINO_VERSION=0.0.106
 
 SABJ25_REPO=https://github.com/objectionary/sabj25.git
 
