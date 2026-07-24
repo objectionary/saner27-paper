@@ -61,6 +61,13 @@ jobs:
         with:
           candidate: java
           version: 23.0.2-zulu
+      # Install phino natively so the hone-maven-plugin uses it directly
+      # instead of falling back to the Docker image, whose bundled phino
+      # may lag behind the PHINO_VERSION pinned in the Makefile
+      - run: |
+          version=$(grep -m1 '^PHINO_VERSION=' Makefile | cut -d '=' -f2)
+          sudo wget -q -O /usr/bin/phino "http://phino.objectionary.com/releases/ubuntu-24.04/phino-${version}"
+          sudo chmod a+x /usr/bin/phino
       # oss-repos clones and Hone-rewrites a real project (a ~40-minute
       # per-repo budget) and never fits the runner timeout, so build only the
       # sabj25 table for real, stub the rest, and assemble a preview PDF; the
