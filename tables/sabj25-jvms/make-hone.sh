@@ -24,5 +24,11 @@ mvn --update-snapshots --batch-mode --errors --fail-fast -Phone clean package \
     "-Dphino.version=${PHINO_VERSION}" \
     "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}"
 
+java -jar target/benchmark.jar -bm ss -wi 0 -f "${FORKS}" -i 1 \
+    -rf csv -rff target/results-cold.csv
+
 mkdir -p "$(dirname "${csv}")"
 cp target/results.csv "${csv}"
+cold="${csv/hones/hones-cold}"
+mkdir -p "$(dirname "${cold}")"
+cp target/results-cold.csv "${cold}"

@@ -21,14 +21,24 @@ benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED
     while IFS= read -r bench; do
         ms=()
         hopt=()
+        cms=()
+        chopt=()
         while IFS= read -r f; do
             ms+=("$(${GREP} -F "sabj25.Main.${bench}\"" "${f}" | cut -f5 -d,)")
         done < <(${FIND} bases -name "*+${v}.csv" | sort)
         while IFS= read -r f; do
             hopt+=("$(${GREP} -F "sabj25.Main.${bench}\"" "${f}" | cut -f5 -d,)")
         done < <(${FIND} hones -name "*+${v}.csv" | sort)
-        ${PRINTF} '%s,%f,%f,%f,%f\n' "${bench}" \
+        while IFS= read -r f; do
+            cms+=("$(${GREP} -F "sabj25.Main.${bench}\"" "${f}" | cut -f5 -d,)")
+        done < <(${FIND} bases-cold -name "*+${v}.csv" | sort)
+        while IFS= read -r f; do
+            chopt+=("$(${GREP} -F "sabj25.Main.${bench}\"" "${f}" | cut -f5 -d,)")
+        done < <(${FIND} hones-cold -name "*+${v}.csv" | sort)
+        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
             "$(average "${ms[@]}")" "$(rsd "${ms[@]}")" \
-            "$(average "${hopt[@]}")" "$(rsd "${hopt[@]}")"
+            "$(average "${hopt[@]}")" "$(rsd "${hopt[@]}")" \
+            "$(average "${cms[@]}")" "$(rsd "${cms[@]}")" \
+            "$(average "${chopt[@]}")" "$(rsd "${chopt[@]}")"
     done <<< "${benches}"
 ) > "${csv}"

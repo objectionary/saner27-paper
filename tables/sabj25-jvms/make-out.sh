@@ -21,5 +21,11 @@ mvn --batch-mode --errors --fail-fast clean package \
     "-Djvm.version=$(echo "${v}" | cut -f1 -d'.')" \
     "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}"
 
+java -jar target/benchmark.jar -bm ss -wi 0 -f "${FORKS}" -i 1 \
+    -rf csv -rff target/results-cold.csv
+
 mkdir -p "$(dirname "${csv}")"
 cp target/results.csv "${csv}"
+cold="${csv/bases/bases-cold}"
+mkdir -p "$(dirname "${cold}")"
+cp target/results-cold.csv "${cold}"

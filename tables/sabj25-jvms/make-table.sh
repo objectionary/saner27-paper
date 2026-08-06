@@ -27,9 +27,9 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
     spec='X'
     for ((i = 0; i < jvms; i++)); do
         if [ "$((i + 1))" -lt "${jvms}" ]; then
-            spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r"
+            spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r"
         else
-            spec="${spec}|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r"
+            spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r"
         fi
     done
     ${PRINTF} '\\begin{tabularx}{\\linewidth}{%s}\n' "${spec}"
@@ -37,14 +37,14 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
     ${PRINTF} 'Benchmark'
     for ((i = 0; i < jvms; i++)); do
         if [ "$((i + 1))" -lt "${jvms}" ]; then
-            ${PRINTF} ' & \\multicolumn{2}{c|}{%s}' "${labels[i]}"
+            ${PRINTF} ' & \\multicolumn{3}{c|}{%s}' "${labels[i]}"
         else
-            ${PRINTF} ' & \\multicolumn{2}{c}{%s}' "${labels[i]}"
+            ${PRINTF} ' & \\multicolumn{3}{c}{%s}' "${labels[i]}"
         fi
     done
     ${PRINTF} '\\\\\n'
     for ((i = 0; i < jvms; i++)); do
-        ${PRINTF} ' & {\\normalfont Ratio} & \\(\\pm\\)RSD'
+        ${PRINTF} ' & {\\normalfont Cold} & {\\normalfont Warm} & \\(\\pm\\)RSD'
     done
     ${PRINTF} '\\\\\n'
     ${PRINTF} '\\midrule\n'
@@ -57,17 +57,23 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
             ms_rsd=$(echo "${ln}" | cut -f3 -d,)
             hopt=$(echo "${ln}" | cut -f4 -d,)
             hopt_rsd=$(echo "${ln}" | cut -f5 -d,)
+            cms=$(echo "${ln}" | cut -f6 -d,)
+            cms_rsd=$(echo "${ln}" | cut -f7 -d,)
+            chopt=$(echo "${ln}" | cut -f8 -d,)
+            chopt_rsd=$(echo "${ln}" | cut -f9 -d,)
             if [ "$((i + 1))" -lt "${jvms}" ]; then
                 bar='|'
             else
                 bar=''
             fi
-            if [ -n "${ms}" ] && awk "BEGIN {exit !(${ms} > 0)}"; then
-                ${PRINTF} ' & %s & %s' \
+            if [ -n "${ms}" ] && awk "BEGIN {exit !(${ms} > 0)}" \
+                && [ -n "${cms}" ] && awk "BEGIN {exit !(${cms} > 0)}"; then
+                ${PRINTF} ' & %s & %s & %s' \
+                    "$(ratio "$(perl -E "say ${chopt} / ${cms}")")" \
                     "$(ratio "$(perl -E "say ${hopt} / ${ms}")")" \
-                    "$(per "$(perl -E "say((${hopt_rsd} + ${ms_rsd})/2)")")"
+                    "$(per "$(perl -E "say((${ms_rsd} + ${hopt_rsd} + ${cms_rsd} + ${chopt_rsd})/4)")")"
             else
-                ${PRINTF} ' & \\multicolumn{2}{c%s}{\\texttt{n/a}}' "${bar}"
+                ${PRINTF} ' & \\multicolumn{3}{c%s}{\\texttt{n/a}}' "${bar}"
             fi
         done
         ${PRINTF} '\\\\\n'

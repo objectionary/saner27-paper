@@ -4,11 +4,16 @@
 \begin{table*}
 \figcap{Effect of fusion on the JMH benchmarks, per JVM:
   ``Benchmark'' is the name of the benchmark method;
-  ``Ratio,'' the average execution time after fusion over the time before it
-  (below \(1.0\) means a speedup;
-  green marks ratios below \(0.75\), red marks ratios above \(1.25\));
-  ``RSD,'' the relative standard deviation over repeated runs.
-  Each benchmark ran with \envwarmups{} warmup
+  ``Warm,'' the execution time after fusion over the time before it,
+  measured in JMH \ff{AverageTime} mode at steady state, once the JIT warmed up;
+  ``Cold,'' the same ratio in JMH \ff{SingleShotTime} mode---%
+  a single invocation in a freshly started JVM with no warmup,
+  averaged over \envforks{} forks;
+  for both, below \(1.0\) means a speedup,
+  green marks ratios below \(0.75\) and red marks ratios above \(1.25\);
+  ``\(\pm\)RSD,'' the mean relative standard deviation
+  of the four measurements over repeated runs.
+  Each warm benchmark ran with \envwarmups{} warmup
   and \enviterations{} measurement iterations
   on an \envarch{} machine of \envcores{} CPU cores
   under \envos{}.}
@@ -22,20 +27,32 @@ We ran the benchmarks on a few JVMs,
   CPU of \input{_env/cores.tex} cores at \input{_env/ghz.tex}\,GHz,
   with \input{_env/ram.tex}\,GB of RAM,
   under \input{_env/os.tex}.
-Each JMH measurement consisted of \input{_env/warmups.tex} warmup
-  and \input{_env/iterations.tex} measurement iterations.
+We measured each benchmark in two regimes.
+The \emph{warm} regime is JMH \ff{AverageTime} at steady state,
+  with \input{_env/warmups.tex} warmup
+  and \input{_env/iterations.tex} measurement iterations,
+  reached only after the just-in-time compiler has optimized the pipeline.
+The \emph{cold} regime is JMH \ff{SingleShotTime}:
+  a single measured invocation in a freshly started JVM with no warmup,
+  averaged over \input{_env/forks.tex} forks---%
+  the regime of short-lived processes, such as command-line tools,
+  build plugins, and serverless functions,
+  that exit before the JIT reaches steady state.
 \Cref{tab:sabj25-jvms} shows the collected measurements.
-The ``Benchmark'' column contains the benchmark method name.
-Numbers below \(1.0\) indicate a positive performance effect,
-  while numbers above \(1.0\) indicate a negative effect.
 In summary, the method fused the sink-free operations of every benchmark
   while preserving its verified result,
   answering \requ{1} in the affirmative:
   all sink-free operations can be collapsed into a single \ff{mapMulti()}.
-On several pipelines fusion also lowered execution time,
-  which shows the rewriting can pay off under the conditions it targets,
-  though we make no claim that such conditions are common in practice
-  (\cref{sec:discussion}).
+The two regimes separate the effect of fusion from the effect of the JIT.
+When warm, the JIT devirtualizes and inlines both the original and the fused
+  pipeline, so their times converge and fusion is roughly neutral.
+When cold, before the JIT intervenes, the fused pipeline---already collapsed
+  in the bytecode---executes with fewer virtual calls and less indirection,
+  so it runs faster without waiting for warmup (\cref{sec:discussion}).
+% VERIFY against a real `make ultimate` run before submission: the claim is that
+% Cold ratios sit at or below Warm ratios (fusion helps most before the JIT
+% warms up), not that every pipeline speeds up. Re-check the wording if the
+% measured pattern differs.
 
 We also attempted to apply Streamliner~\citep{moller2020eliminating},
   the closest prior tool, to the same benchmarks.

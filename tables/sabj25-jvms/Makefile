@@ -12,6 +12,7 @@ SHELL := $(shell env bash -c 'command -v bash')
 RUNS=01
 ITERATIONS=1
 WARMUPS=1
+FORKS=1
 VENDORS=1
 
 PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
@@ -31,7 +32,7 @@ BASES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),bases/$(run)+$(jvm).csv))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).csv))
 CSVS=$(foreach jvm,$(JVMS),csvs/$(jvm).csv)
 
-export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS VENDORS PRINTF FIND GREP SED
+export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS FORKS VENDORS PRINTF FIND GREP SED
 
 all: table.tex
 
@@ -67,4 +68,4 @@ sabj25:
 
 clean:
 	rm -f ./*.tex
-	rm -rf target/ src/ bases/ hones/ csvs/ main/ sabj25/
+	rm -rf target/ src/ bases/ hones/ bases-cold/ hones-cold/ csvs/ main/ sabj25/
