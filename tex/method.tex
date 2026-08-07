@@ -25,7 +25,8 @@ Our bytecode-to-bytecode optimization pipeline consists of seven steps:
 We explain each step below,
   skipping some implementation details for brevity.
 
-\subsection{\phic{}}
+\subsection{Bytecode to \(\varphi\)-Expressions}
+\label{sec:bytecode-to-phi}
 
 To reason about and transform bytecode structurally,
   we encode it as \(\varphi\)-expressions,
@@ -33,125 +34,6 @@ To reason about and transform bytecode structurally,
   and metadata in a single composable form.
 The full calculus was introduced by \citet{bugayenko2021eolang};
   we use the subset sufficient to represent Java bytecode.
-
-\begin{figure*}
-\settwocapwidths{0.34}
-\begin{subfigure}[t]{\firstsf}
-\begin{ffcode}
-class Nums {
-  int neg(int a) {
-    (*@\highlight{return -1 * a}@*);
-  }
-}
-\end{ffcode}
-\end{subfigure}
-\hfill
-\begin{subfigure}[t]{\secondsf}
-\begin{ffcode}
-flags: (0x0020) ACC_SUPER
-this_class: #7 // Nums
-super_class: #2 // java/lang/Object
-interfaces: 0, fields: 0, methods: 2, attrs: 1
-int neg(int);
-  descriptor: (I)I
-  flags: (0x0000)
-  Code:
-    stack=2, locals=2, args_size=2
-      (*@\highlight{0: iconst\_m1}@*)
-      (*@\highlight{1: iload\_1}@*)
-      (*@\highlight{2: imul}@*)
-      (*@\highlight{3: ireturn}@*)
-\end{ffcode}
-\end{subfigure}
-\twofigcaps
-  {nums}
-  {Java class.}
-  {Fragment of bytecode after disassembling.}
-  {Java class and its bytecode after compilation and disassembling.
-    Bytecode instructions are highlighted, while everything else is metadata.}
-\end{figure*}
-
-\Cref{fig:nums} shows a simple Java class and the bytecode to which it compiles.
-We disassembled it with \tool{javap} (part of OpenJDK)
-  using the \ff{-v} argument to see all metadata,
-  skipping some parts such as the constructor and line-number metadata.
-The bytecode at \Cref{fig:nums-right} may be transformed
-  to the \(\varphi\)-expression at \Cref{fig:nums-phi}.
-The subset of \phic{} that we use resembles S-expressions,
-  a notation for nested list (tree-structured) data.
-Each \(\varphi\)-expression consists of four primitive constructs:
-  attributes, data, dispatches, and formations.
-
-\begin{figure*}
-% Inside figure*, math displays measure against \columnwidth;
-% the minipage restores the full text width.
-\noindent\begin{minipage}{\textwidth}
-\begin{phiquation}
-\label{eq:nums}
-[[ |j\textdollar{}Nums| -> [[
-  @ -> Q.class, access -> \frg{data}{ 32 }, \frg{attribute}{ supername } -> "java/lang/Object", name -> "Nums",
-  |j\textdollar{}neg| -> [[ @ -> \frg{dispatch}{ Q.method }, access -> 0, descriptor -> \frg{data}{ "(I)I" },
-    maxs -> [[ m1 -> 2, m2 -> 2 ]], params -> [[]], name -> "neg",
-    body -> [[ i2 -> \frg{formation}{ [[ @ -> Q.|iconst\_m1| ]] }, i3 -> [[ @ -> Q.iload, v0 -> 1 ]],
-      i4 -> [[ @ -> Q.imul ]], i5 -> [[ @ -> Q.ireturn ]] ]] ]] ]]
-\end{phiquation}
-\end{minipage}
-\figcap{The code of \Cref{fig:nums} as a \phic{} expression.}
-\label{fig:nums-phi}
-\end{figure*}
-
-An \emph{attribute} is an identifier that either starts
-  with a lowercase English letter
-  or equals \(\varphi\),
-  for example \ff{j\textdollar{}Nums} or \ff{maxs}
-  (the latter holding a method's maximum operand-stack depth \ff{m1}
-  and local-variable count \ff{m2}).
-A \emph{data} is either an integer or a string in double quotes,
-  for example \ff{32} or \ff{"neg"}.
-A \emph{dispatch} consists of \(\Phi\) followed by a sequence of attribute names
-  separated by dots, for example \(\Phi.\ff{iconst\_m1}\) or \(\Phi.|class|\).
-This structural notion of dispatch names where a value is resolved
-  and is unrelated to the JVM's run-time virtual method dispatch.
-A \emph{formation}
-  is an ordered set of key-value pairs,
-  where keys are attributes and values are either
-  formations, dispatches, or data; for example \phiq{ [[ @ -> Q.ireturn ]] }.
-
-Because \phic{} is defined through composable symbolic structures,
-  its expressions are amenable to rule-based rewriting.
-For example, the following rule replaces multiplication with addition,
-  transforming the \ff{IMUL} instruction to \ff{IADD} in \cref{fig:nums-right}:
-\begin{phiquation}
-\frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
-\end{phiquation}
-Here, the left subterm is the pattern and the right one is the replacement.
-The variables \(B_1\) and \(B_2\) match any sequence of key–value pairs,
-  possibly empty.
-Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression
-  representing the modified program, which can be reassembled into executable bytecode.
-
-A rule may use functions predefined in \phino{},
-  our rewriting engine, for example:
-\begin{phiquation}
-[[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
-  \qquad\qquad\text{when}\quad \highlight{|matches|}(|"\char94Nums\textdollar{}"|, e_1)
-  \qquad\qquad\text{where}\quad e_2 := \highlight{|concat|}(|"Op"|, name).
-\end{phiquation}
-The ``when'' part makes the rule applicable only if \ff{matches()} returns true,
-  that is, the \(e_1\) variable contains data matching
-  the \ff{\textasciicircum{}Nums\textdollar{}} regular expression.
-When the rule is applied, the ``where'' part runs
-  and sets \(e_2\) to the data computed by the \ff{concat()} function.
-Applying this rule to the \(\varphi\)-expression of \cref{eq:nums}
-  renames the class \ff{Nums} to \ff{OpNums}.
-
-A collection of rewriting rules constitutes a rewriting system.
-We apply the rules in no particular order,
-  each repeatedly until it stops matching its input;
-  rewriting stops when no rule matches.
-
-\subsection{Bytecode to \(\varphi\)-Expressions}
-\label{sec:bytecode-to-phi}
 
 The Java compiler transforms every class into a bytecode file that includes
   a constant pool,
@@ -242,6 +124,25 @@ private static int
 \Cref{fig:jeo} demonstrates how a simple Java class with
   a stream pipeline in one of its methods is disassembled
   into a \(\varphi\)-expression after compilation to bytecode.
+The subset of \phic{} that we use resembles S-expressions,
+  a notation for nested list (tree-structured) data.
+Each \(\varphi\)-expression consists of four primitive constructs:
+  attributes, data, dispatches, and formations.
+An \emph{attribute} is an identifier that either starts
+  with a lowercase English letter
+  or equals \(\varphi\),
+  for example \ff{j\textdollar{}Numbers} or \ff{descriptor}.
+A \emph{data} is either an integer or a string in double quotes,
+  for example \ff{61} or \ff{"(I)I"}.
+A \emph{dispatch} consists of \(\Phi\) followed by a sequence of attribute names
+  separated by dots, for example \(\Phi.\ff{imul}\) or \(\Phi.|class|\).
+This structural notion of dispatch names where a value is resolved
+  and is unrelated to the JVM's run-time virtual method dispatch.
+A \emph{formation}
+  is an ordered set of key-value pairs,
+  where keys are attributes and values are either
+  formations, dispatches, or data; for example \phiq{ [[ @ -> Q.ireturn ]] }.
+
 Every bytecode instruction maps to a formation
   with the \(\varphi\) attribute attached to a relevant dispatch.
 \Cref{fig:jeo-right} shows four bytecode instructions
@@ -252,16 +153,48 @@ The \ff{\textdollar{}0} suffix is the Java compiler's own name
   for the synthetic method that holds the lambda body defined inside \ff{total()}.
 Parameterized instructions, like \ff{ILOAD},
   carry their parameters as attached attributes.
-
 The dispatches attached to the \(\varphi\) attributes identify
   the semantics of each formation; they act as qualifiers.
 For example, $Q.class$ marks a Java class,
   and $Q.method$ marks a Java method.
-
 We prepend Java class, method, and variable names, like \ff{Numbers}
   and \ff{total}, with the \ff{j\textdollar{}} prefix to distinguish them
   from bytecode-specific meta-attributes like \ff{body}, \ff{access},
   and \ff{descriptor}.
+
+Because \phic{} is defined through composable symbolic structures,
+  its expressions are amenable to rule-based rewriting.
+For example, the following rule replaces multiplication with addition,
+  transforming the \ff{IMUL} instruction of \cref{fig:jeo-middle} to \ff{IADD}:
+\begin{phiquation}
+\frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
+\end{phiquation}
+Here, the left subterm is the pattern and the right one is the replacement.
+The variables \(B_1\) and \(B_2\) match any sequence of key–value pairs,
+  possibly empty.
+Applying the rule to the expression of \cref{fig:jeo-right}
+  produces a new \(\varphi\)-expression
+  representing the modified program, which can be reassembled into executable bytecode.
+
+A rule may use functions predefined in \phino{},
+  our rewriting engine, for example:
+\begin{phiquation}
+[[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
+  \qquad\qquad\text{when}\quad \highlight{|matches|}(|"\char94Numbers\textdollar{}"|, e_1)
+  \qquad\qquad\text{where}\quad e_2 := \highlight{|concat|}(|"Op"|, name).
+\end{phiquation}
+The ``when'' part makes the rule applicable only if \ff{matches()} returns true,
+  that is, the \(e_1\) variable contains data matching
+  the \ff{\textasciicircum{}Numbers\textdollar{}} regular expression.
+When the rule is applied, the ``where'' part runs
+  and sets \(e_2\) to the data computed by the \ff{concat()} function.
+Applying this rule to the \(\varphi\)-expression of \cref{fig:jeo-right}
+  renames the class \ff{Numbers} to \ff{OpNumbers}.
+
+A collection of rewriting rules constitutes a rewriting system.
+We apply the rules in no particular order,
+  each repeatedly until it stops matching its input;
+  rewriting stops when no rule matches.
 
 \subsection{Instructions to Pragmas}
 \label{sec:to-pragmas}
@@ -448,61 +381,17 @@ However, for the JVM it doesn't.
 
 In Java source code, a local variable has a single declared type
   throughout its scope; a bytecode slot carries no such declared type.
-The JVM verifier tracks a slot's type as values flow through the method,
+Assigning a \ff{String} to a variable declared as \ff{File}
+  is a compile-time error,
+  yet the \ff{ASTORE} instruction accepts any reference regardless of type:
+  the JVM verifier tracks a slot's type as values flow through the method,
   updating it at every store,
   so one slot may hold references of unrelated types
   at different points of the same method.
-\Cref{fig:file} illustrates this.
-We assign a \ff{File} instance to \ff{f},
-  then attempt to assign a \ff{String} instance to the same variable.
-The compiler refuses, since the source language binds \ff{f}
-  to the single type \ff{File}.
-However, as \cref{fig:file-right} demonstrates, bytecode permits
-  storing both references in the same slot with the \ff{ASTORE} instruction,
-  which accepts any reference regardless of type.
-The verifier does not reject this;
-  it simply updates the slot's tracked type at the second store.
-For the verifier, the \ff{f} slot is a reference cell
+For the verifier, a slot is a reference cell
   whose type follows the value last stored into it.
 Thanks to this, we can merge two \pragma{distill} pragmas
   even when they return objects of different types.
-
-\begin{figure*}
-\settwocapwidths{0.36}
-\begin{subfigure}[t]{\firstsf}
-\begin{ffcode}
-import java.io.File;
-void foo() {
-  File f =
-    new File("a.txt");
-  (*@\highlight{f = "hello"}@*);  // error
-}
-\end{ffcode}
-\end{subfigure}
-\hfill
-\begin{subfigure}[t]{\secondsf}
-\begin{ffcode}
-void foo();
-  1: new           # make instance of File
-  2: dup
-  3: ldc           # load "a.txt" from pool
-  4: invokespecial # call File constructor
-  5: (*@\highlight{astore\_1}@*)      # save reference to "f"
-  6: ldc           # load "hello" from pool
-  7: (*@\highlight{astore\_1}@*)      # override "f" (no error!)
-\end{ffcode}
-\end{subfigure}
-\twofigcaps
-  {file}
-  {The Java compiler refuses to compile this code, failing with an error
-    \enquote{incompatible types: String cannot be converted to File.}}
-  {The bytecode performs the same assignment of \ff{String}
-    to the \ff{f} variable earlier declared as \ff{File}.}
-  {The Java compiler respects types and doesn't allow assigning objects
-    of different classes to the same variable.
-  However, the bytecode can do this and the JVM executes
-    the bytecode without errors.}
-\end{figure*}
 
 However, concatenation fails for two \pragma{distill} pragmas
   if one returns a primitive type while the other
@@ -560,42 +449,9 @@ Rewriting \pragma{distill} into \pragma{mapMulti}
   the \pragma{distill} method, with extra instructions at the end
   that send the item to the \ff{accept()} method of the \ff{Consumer}
   (the second \ff{BiConsumer} argument).
-\Cref{fig:multi} illustrates the transformation.
-
-\begin{figure*}
-\settwocapwidths{0.47}
-\begin{subfigure}[t]{\firstsf}
-\begin{ffcode}
-IntStream.of(NN)
-  .distill((*@\highlight{(x)}@*) -> {
-    x = map$1(x);
-    if (!filter$1(x)) return;
-    x = map$2(x);
-  });
-\end{ffcode}
-\end{subfigure}
-\hfill
-\begin{subfigure}[t]{\secondsf}
-\begin{ffcode}
-IntStream.of(NN)
-  .mapMulti((*@\highlight{(x, c)}@*) -> {
-    x = map$1(x);
-    if (!filter$1(x)) return;
-    x = map$2(x);
-    (*@\highlight{c.accept(x);}@*)
-  });
-\end{ffcode}
-\end{subfigure}
-\twofigcaps
-  {multi}
-  {Before rewriting.}
-  {After rewriting.}
-  {The generation of a new static method using the body of the static
-    method related to the lambda expression of \cref{fig:merge-right}.
-  When we rewrite \pragma{distill} into \pragma{mapMulti},
-    we create a new static method with a trailing call
-    to \ff{Consumer\#accept()}.}
-\end{figure*}
+The one-argument lambda \ff{(x)} of \cref{fig:merge-right} thus becomes
+  \ff{(x, c)}, its body kept intact,
+  with a trailing \ff{c.accept(x)} appended.
 
 \subsection{Two \pragma{mapMulti} Pragmas to a Single \pragma{mapMulti}}
 \label{sec:merge-mapMulti}

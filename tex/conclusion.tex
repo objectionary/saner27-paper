@@ -5,17 +5,16 @@ Java streams are known for their expressiveness
   and, at the same time, for low performance
   compared to their procedural counterparts: loops.
 We extended an existing stream fusion method,
-  which joined adjacent \ff{map()} and \ff{filter()} operations into
-  a single \ff{mapMulti()}.
-Our extension fuses all sink-free stream operations available in JDK~25,
+  which joined adjacent \ff{map()} and \ff{filter()} operations
+  into a single \ff{mapMulti()},
+  to fuse all sink-free stream operations available in JDK~25,
   entirely at compile time, by rewriting bytecode.
-First, we conclude that fusing the full sink-free fragment of the Stream API
-  into a single \ff{mapMulti()} is feasible,
-  and that on some benchmarks it lowers execution time.
-Second, the method applies to existing Java bytecode,
-  introducing no correctness or performance regressions
-  in the projects we tested.
-Third, our claim is narrow but, we believe, durable:
+Fusing the full sink-free fragment of the Stream API
+  proved feasible;
+  on some benchmarks it lowers execution time,
+  and on the projects we tested it introduced
+  no correctness or performance regressions.
+Our claim is narrow but, we believe, durable:
   this class of optimization, long the province of the just-in-time compiler,
   can be performed ahead of time and declaratively.
 We offer the method to researchers and to designers of Java compilers

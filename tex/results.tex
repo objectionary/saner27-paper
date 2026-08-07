@@ -55,6 +55,17 @@ When cold, before the JIT intervenes, the fused pipeline---already collapsed
 % warms up), not that every pipeline speeds up. Re-check the wording if the
 % measured pattern differs.
 
+Where fusion slows a benchmark down, the mechanism we expect
+  is the loss of stream characteristics described in \cref{sec:background}:
+  the fused \ff{mapMulti()} reports \ff{NOT\_SIZED}
+  and clears \ff{SORTED} and \ff{DISTINCT},
+  so a downstream stage that exploited one of those flags
+  falls back to a full traversal.
+\tbd{Once the full measurements are collected, attribute each surviving
+  slowdown in the table to a concrete flag loss---%
+  or to another mechanism the profile reveals---benchmark by benchmark,
+  and report which fusions a flag-aware guard should decline.}
+
 We also attempted to apply Streamliner~\citep{moller2020eliminating},
   the closest prior tool, to the same benchmarks.
 Since Streamliner predates recent JVMs,

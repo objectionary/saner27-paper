@@ -1,61 +1,48 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Our method has limitations, some of which may be reduced in future versions.
+Our method and its evaluation have limitations,
+  some of which may be reduced in future versions.
 
-At runtime, bytecode can be inspected using the Reflection API.
-Code relying on specific bytecode structure
-  may stop working after optimization.
-For example, the following code asserts that the total number
-  of methods in the class equals two:
-\\
-\begin{ffcode}
-public class Foo {
-  void run() {
-    int expected = IntStream.of(1)
-      .map(x -> x + 1).sum();
-    int found = this.getClass()
-      .(*@\highlight{getDeclaredMethods()}@*).length;
-    assert found == expected; } }
-\end{ffcode}
-\\
-It uses the stream pipeline just to calculate the number \ff{2}.
-Its real purpose is to make the compiler generate
-  a supplementary static method for the lambda expression.
-Our optimization then changes the bytecode structure
-  by introducing another static method.
-The code breaks after \hone{} optimizes it.
-Fortunately, such a runtime bytecode analysis
+First, the benchmarks of \cref{sec:benchmarks} process arrays
+  of \input{_env/numbers.tex} million elements;
+  the results may differ with arrays of different sizes.
+All measurements relied on JMH and ran on a single hardware configuration,
+  so minor variations in timing precision or JIT behavior
+  could affect micro-benchmark outcomes.
+Where we observed a speedup, it was confined to our own benchmarks,
+  and we cannot claim a benefit across
+  all JVM implementations or stream workloads.
+
+Second, we applied the method to the bytecode
+  of \input{_env/repos.tex} mature open source Java repositories.
+Although these codebases contain hundreds of thousands of lines of code,
+  we cannot guarantee that they cover all possible Stream API usage patterns;
+  applying the method to other Java codebases may yield different results,
+  including disruption of functionality.
+
+Third, code that inspects bytecode structure at runtime
+  through the Reflection API may break after optimization:
+  fusion changes the set of synthetic methods in a class,
+  so an assertion on, for example, \ff{getDeclaredMethods().length}
+  stops holding.
+Fortunately, such runtime bytecode analysis
   is neither good practice nor popular.
 
-Also, we don't fuse operations that use functional objects instead
-  of lambda expressions, for example:
-\\
-\begin{ffcode}
-IntStream.of(NN).map(x -> x + 1)
-  .map((*@\highlight{new Square()}@*)).sum();
-\end{ffcode}
-\\
-Here, we assume that \ff{Square} implements
-  the functional interface \ff{IntUnaryOperator}.
-Unlike operations using lambda expressions,
-  the second mapping operation is not compiled into \ff{invokedynamic}.
-Instead, it is compiled into \ff{new}, \ff{dup},
-  and \ff{invokespecial} instructions.
+Fourth, we fuse only operations whose argument is a lambda expression
+  or a method reference.
+An operation receiving an instance of a functional class,
+  such as \ff{.map(new Square())},
+  compiles to \ff{new}, \ff{dup}, and \ff{invokespecial}
+  instead of \ff{invokedynamic}, and stays intact.
 
-A further limitation is the lack of micro-level profiling.
-We did not collect runtime metrics such as allocation counts
-  or JIT inlining traces that could clarify the source of performance gains.
-While our benchmarks show consistent behavior,
-  they do not reveal whether improvements come from fewer virtual calls,
-  reduced allocations, or better inlining.
-Future work may use profiling tools to analyze optimization effects
-  in modern JVMs and correlate them with \(\varphi\)-level transformations.
-
-Another limitation is the absence of comparison with JIT-level
-  optimizations such as Graal or HotSpot's stream intrinsics.
-Our results cannot separate bytecode rewriting
-  effects from existing JIT optimizations.
-Future studies may benchmark our method alongside JIT-assisted fusion
-  to measure AOT optimization's added value and identify
-  when both complement each other.
+Fifth, we did not collect runtime metrics such as allocation counts
+  or JIT inlining traces,
+  so our measurements do not reveal whether improvements come from
+  fewer virtual calls, reduced allocations, or better inlining.
+Future work may profile the optimized pipelines,
+  benchmark the method alongside JIT-level optimizations
+  such as those of Graal,
+  and add a guard that declines fusion when a downstream stage
+  consumes a stream characteristic that the rewrite would clear
+  (\cref{sec:background}).

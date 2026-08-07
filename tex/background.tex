@@ -114,3 +114,24 @@ On an ordered stream, however, \ff{distinct()} is stable---%
 We therefore fuse \ff{distinct()} only when the stream provably
   stays sequential or is explicitly unordered,
   leaving an ordered parallel \ff{distinct()} intact.
+
+Fusion preserves the values a pipeline produces,
+  but not all of its metadata.
+Internally, every stage of a pipeline advertises
+  \emph{characteristics}---flags such as \ff{SIZED}, \ff{SORTED},
+  \ff{DISTINCT}, and \ff{ORDERED}---which downstream stages consult
+  to pick faster execution paths:
+  \ff{count()} on a pipeline whose stages preserve \ff{SIZED}
+  returns the known size without traversing the stream,
+  and \ff{toArray()} preallocates the resulting array.
+Since \ff{mapMulti()} may emit any number of items per input,
+  it reports \ff{NOT\_SIZED} and clears \ff{SORTED} and \ff{DISTINCT},
+  just as \ff{flatMap()} does.
+Replacing a chain of size-preserving operations,
+  such as \ff{map()} and \ff{peek()}, with a single \ff{mapMulti()}
+  therefore strips flags that a downstream stage might have exploited,
+  turning a constant-time short-circuit into a full traversal.
+This cost is inherent to the fusion target rather than to our method:
+  any rewrite into \ff{mapMulti()} pays it.
+We return to this effect when interpreting
+  the measurements (\cref{sec:results}).

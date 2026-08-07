@@ -3,11 +3,7 @@
 
 Across \input{_env/repeat.tex} runs, total test duration before and after
   optimization was, for practical purposes, unchanged.
-This shows no regressions and no overhead on the tested suites, but not whether it
-  speeds up real workloads: a test suite runs each pipeline only briefly,
-  on small inputs, often before the JIT warms up, so it cannot expose
-  the steady-state gains that fusion targets.
-We read the unchanged test time as evidence of non-regression,
+As \cref{sec:results} explains, we read this as evidence of non-regression,
   and make no claim about production speedups:
   measuring fusion on production-representative workloads is not our goal,
   and we leave it to future work.

@@ -22,9 +22,6 @@ We further applied it to
   open-source Java projects:
   every test suite kept passing and ran in the same time as before,
   with no regressions and no measurable overhead on the tested suites.
-  We saw no speedups there, nor could a test suite reveal one:
-  it exercises each pipeline only briefly, on small inputs,
-  rather than as a performance workload.
 Our contribution is the method itself:
   a declarative, bytecode-to-bytecode technique that fuses streams
   ahead of time, rather than relying on the just-in-time compiler at runtime,

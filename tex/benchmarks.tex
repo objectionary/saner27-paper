@@ -1,46 +1,28 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-We considered a few classic Java benchmarks for our research.
-The SPECjbb 2015\(^\text{\textregistered}\)
-  doesn't use the Stream API\footnote{\url{https://www.spec.org/jbb2015/}}.
-The DaCapo benchmark%
-  \footnote{\url{https://github.com/dacapobench/dacapobench}}
+No existing Java benchmark suite exercises the breadth of the Stream API.
+SPECjbb 2015\(^\text{\textregistered}\)\footnote{\url{https://www.spec.org/jbb2015/}}
+  and DaCapo\footnote{\url{https://github.com/dacapobench/dacapobench}}
   (version 23.11 at the time of writing)
-  didn't use the Stream API~\citep{blackburn2006dacapo}.
-The Renaissance Benchmark Suite%
+  don't use the Stream API~\citep{blackburn2006dacapo},
+  while the pipelines of the Renaissance Benchmark Suite%
   \footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
-  has a benchmark covering the Stream API,
-  but its pipelines contain at most two filtering or mapping operations.
-
-The one by \citet{biboudis2014clash}, which was the first reaction to the
-  introduction of the Stream API in Java~8 in 2014,
-  only measures the performance of \ff{map()} and \ff{filter()} methods.
-This set of benchmarks was used by \citet{moller2020eliminating}
-  and \citet{bugayenko2026soap}.
-
-We considered a few other Java benchmarks,
-  but they were not suitable for our experiments either.
-\citet{rosales2023profiling} go further with \ff{StreamProf},
+  contain at most two filtering or mapping operations.
+The suite of \citet{biboudis2014clash},
+  the first reaction to the introduction of the Stream API in Java~8
+  and the one reused by \citet{moller2020eliminating}
+  and \citet{bugayenko2026soap},
+  measures only \ff{map()} and \ff{filter()}.
+\ff{StreamProf}~\citep{rosales2023profiling},
   the first dedicated stream profiler for the JVM,
-  yet they target the runtime overhead of \ff{map()}, \ff{filter()},
-  and \ff{reduce()} rather than the breadth of the API.
-A few open-source projects on GitHub benchmark streams as well,
-  yet each stays narrow:
-  one measures only \ff{sort()} and \ff{toString()}
-  to tell when a parallel stream pays
-  off\footnote{\url{https://github.com/keaz/java-stream-benchmark}};
-  another studies the internals of parallel streams
-  across a range of thread
-  counts\footnote{\url{https://github.com/Pask423/stream-benchmarks}};
-  a third compares streams against ordinary \ff{for}
-  loops\footnote{\url{https://github.com/phonty29/stream-benchmarks}};
-  and a fourth contrasts \ff{mapMulti()} with
-  \ff{flatMap()}\footnote{\url{https://github.com/Nikolas-Charalambidis/java-16-mapmulti-benchmark}}.
-The SoftwareMill blog benchmarks a single log-processing pipeline
-  of \ff{map()}, \ff{filter()}, and
-  \ff{collect()} with \ff{groupingBy()}\footnote{\url{https://softwaremill.com/benchmarking-java-streams/}},
-  again touching only a handful of methods.
+  targets the runtime overhead of \ff{map()}, \ff{filter()},
+  and \ff{reduce()} rather than the breadth of the API,
+  and the stream benchmarks scattered across
+  GitHub\footnote{E.g.,
+    \url{https://github.com/keaz/java-stream-benchmark} and
+    \url{https://github.com/Nikolas-Charalambidis/java-16-mapmulti-benchmark}.}
+  each stay narrow, touching a handful of methods.
 None of them exercise the full set of terminal and intermediate methods,
   let alone their combinations.
 
