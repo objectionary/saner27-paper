@@ -47,6 +47,8 @@ ITERATIONS=1
 WARMUPS=1
 # How many forks for the cold (SingleShotTime, no-warmup) measurement:
 FORKS=1
+# How many library JARs to scan for the stream-operation frequency study:
+CORPUS=1
 # Set it to "true" in order to see duplicate vendors in tables
 DUP_VENDORS=false
 
@@ -56,10 +58,10 @@ BYPASS=false
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
-export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
+export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
 .PHONY: all env clean test create-fake-tables texqc ultimate docker push
 
@@ -67,13 +69,13 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=5 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=5 FORKS=20
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=5 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=5 FORKS=20 CORPUS=40
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
 
 docker: env .image.txt
 	img=$$(cat $<)
-	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS)
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS)
 
 Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template
 	./docker/generate-dockerfile.sh $@
@@ -164,7 +166,7 @@ env:
 	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
-%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex
+%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/corpus.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex
 	n=$$(basename "$@")
 	n=$${n%.*}
 	latexmk -pdf "$${n}" >>log.txt 2>&1
@@ -194,7 +196,7 @@ texqc: paper.pdf Makefile
 		$(PRINTF) '%'\''d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
 	fi
 
-create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/repos.tex
+create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/corpus.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/repos.tex
 	for t in $(TABLES); do
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
@@ -270,6 +272,13 @@ _env/forks.tex: Makefile $(STAMP)
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(FORKS)")" > $@
 	echo "Forks: $$(cat $@)"
+
+.SILENT:
+_env/corpus.tex: Makefile $(STAMP)
+	source tables/functions.sh
+	mkdir -p "$$(dirname "$@")"
+	$(PRINTF) '%s\\endinput' "$$(numeral "$(CORPUS)")" > $@
+	echo "Corpus: $$(cat $@)"
 
 .SILENT:
 _env/os.tex: Makefile

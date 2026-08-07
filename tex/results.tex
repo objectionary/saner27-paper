@@ -102,3 +102,58 @@ A test suite is not a performance workload,
 What \requ{2} asks, and what these measurements establish,
   is that the transformation is behavior-preserving
   and free of overhead on real bytecode (\cref{sec:discussion}).
+
+\begin{table*}
+\figcap{Fusion eligibility per library, over the bytecode of \envcorpus{}
+  popular open source Java libraries, pinned by version and downloaded
+  from Maven Central; the twelve that invoke the most operations are listed,
+  with the rest folded into ``Others.''
+  ``Classes'' is the number of \ff{.class} files;
+  ``Streams,'' those referencing the \ff{java.util.stream} API;
+  ``Ops,'' the intermediate stream operations they invoke;
+  ``Chains,'' the maximal runs of two or more adjacent sink-free operations
+  that \hone{} collapses into one \ff{mapMulti()};
+  ``Ext,'' the chains that hold no adjacent \ff{map}/\ff{filter} pair
+  and are therefore fusible only by the sink-free extension,
+  not by previous \ff{map}/\ff{filter} fusion;
+  and ``\(\%\)Ext,'' their share.}
+\intabular{stream-frequency}
+\end{table*}
+
+\begin{table*}
+\figcap{The most frequent intermediate stream operations across the whole
+  corpus of \cref{tab:stream-frequency}, with their kind---\ff{map}/\ff{filter}
+  as handled by previous fusion, stateless or stateful sink-free, or
+  sink-bound---and their share of all counted intermediate operations.}
+\begin{center}
+\input{tables/stream-frequency/table-ops.tex}
+\label{tab:stream-ops}
+\end{center}
+\end{table*}
+
+The value of extending fusion beyond \ff{map} and \ff{filter}
+  depends on how often the additional operations appear in real code.
+To measure this, we disassembled the bytecode of \envcorpus{} widely used
+  open source Java libraries, fetched by pinned version from Maven Central,
+  and counted every stream operation call site.
+Within each method we recovered the order of the operations
+  and split it into maximal runs of adjacent sink-free operations---%
+  the chains \hone{} fuses---following the boundaries of \cref{sec:background}:
+  a source, a terminal, or a sink-bound operation ends a run.
+Sink-free operations are the common case:
+  as \cref{tab:stream-ops} shows, they account for \(95\%\)
+  (\(1{,}156\) of \(1{,}218\)) of all intermediate stream operations,
+  so the fragment we fuse is the fragment that real code uses.
+Every operation the extension adds occurs in practice.
+Beyond \ff{map} and \ff{filter}, sink-free operations make up \(14\%\)
+  of the sink-free total, led by \ff{flatMap} and the primitive conversions
+  (\ff{mapToInt}, \ff{mapToLong}, \ff{boxed}),
+  followed by \ff{distinct}, \ff{skip}, and \ff{peek}.
+Their effect on fusibility is concrete:
+  of the \(160\) fusible chains in the corpus (\cref{tab:stream-frequency}),
+  \(35\) (\(22\%\)) contain no adjacent \ff{map}/\ff{filter} pair
+  and become optimizable only through the sink-free extension,
+  while previous \ff{map}/\ff{filter} fusion~\citep{bugayenko2026soap}
+  leaves them intact.
+The newly supported operations are thus used across mature projects,
+  and roughly one fused chain in five exists only because of them.

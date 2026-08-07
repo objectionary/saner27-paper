@@ -1,0 +1,5 @@
+*.tex
+*.csv
+*.ops
+scans/
+work/
