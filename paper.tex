@@ -2,27 +2,17 @@
 % SPDX-License-Identifier: MIT
 
 % The arXiv.sh script adds this line to this file when packaging arXiv.zip.
-% You don't need to add it here, unless you want to see how the document
-% may look in the arXiv. Uncomment it and then compile the document with
-% the "make paper.pdf".
+% The document no longer branches on \arXiv: the same IEEEtran layout
+% is used both on arXiv and at the venue.
 %
 % \def\arXiv{}
 
 \PassOptionsToPackage{english}{babel}
 \PassOptionsToPackage{svgnames}{xcolor}
-\ifdefined\arXiv
-  \documentclass[acmsmall,nonacm,11pt,natbib=false]{acmart}
-  \settopmatter{printfolios=false,printccs=false,printacmref=false}
-  \makeatletter\let\@authorsaddresses\@empty\makeatother
-\else
-  \documentclass[sigplan,screen,review,anonymous,pbalance]{acmart}
-\fi
-\makeatletter\let\@authorsaddresses\@empty\makeatother
+\documentclass[10pt,conference]{IEEEtran}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\ifdefined\arXiv
-  \usepackage[numbers]{natbib}
-\fi
+\usepackage[numbers]{natbib}
 \usepackage[noframes,nobars,nonumbers,samepage]{ffcode}
 \usepackage{anyfontsize}
 \usepackage{booktabs}
@@ -70,39 +60,23 @@
 \hbadness=10000 %
 \vbadness=10000 %
 
-\ifdefined\arXiv
-  \author{Yegor Bugayenko}
-  \orcid{0000-0001-6370-0678}
-  \email{yegor256@gmail.com}
-  \affiliation{Huawei\city{Shenzhen}\country{China}}
-  \affiliation{Innopolis University\city{Moscow}\country{Russia}}
-  %
-  \author{Maxim Trunnikov}
-  \orcid{0000-0001-8545-4797}
-  \email{mtrunnikov@gmail.com}
-  \affiliation{Huawei\city{Shenzhen}\country{China}}
-  %
-  \author{Vladimir Zakharov}
-  \orcid{0009-0007-2420-5675}
-  \email{volodya.lombrozo@gmail.com}
-  \affiliation{Huawei\city{Shenzhen}\country{China}}
-\else
-  \author{Yegor Bugayenko}
-  \orcid{0000-0001-6370-0678}
-  \email{yegor256@gmail.com}
-  \affiliation{Huawei\city{Shenzhen}\country{China}}
-  \affiliation{Innopolis University\city{Moscow}\country{Russia}}
-  %
-  \author{Maxim Trunnikov}
-  \orcid{0000-0001-8545-4797}
-  \email{mtrunnikov@gmail.com}
-  \affiliation{Huawei\city{Shenzhen}\country{China}}
-  %
-  \author{Vladimir Zakharov}
-  \orcid{0009-0007-2420-5675}
-  \email{volodya.lombrozo@gmail.com}
-  \affiliation{Huawei\city{Shenzhen}\country{China}}
-\fi
+\author{
+  \IEEEauthorblockN{Yegor Bugayenko}
+  \IEEEauthorblockA{Huawei, Shenzhen, China\\
+    Innopolis University, Moscow, Russia\\
+    yegor256@gmail.com\\
+    ORCID 0000-0001-6370-0678}
+  \and
+  \IEEEauthorblockN{Maxim Trunnikov}
+  \IEEEauthorblockA{Huawei, Shenzhen, China\\
+    mtrunnikov@gmail.com\\
+    ORCID 0000-0001-8545-4797}
+  \and
+  \IEEEauthorblockN{Vladimir Zakharov}
+  \IEEEauthorblockA{Huawei, Shenzhen, China\\
+    volodya.lombrozo@gmail.com\\
+    ORCID 0009-0007-2420-5675}
+}
 
 \def\trans{\mathrel{\leadsto}}
 \ifdefined\anon
@@ -110,10 +84,7 @@
 \else
   \newcommand\anon[2]{\ifx\authoranonymous\relax{\textcolor{red}{#1}}\else{#2}\fi}
 \fi
-\newcommand\figcap[1]{%
-  \Description{#1}%
-  \caption{#1}%
-}
+\newcommand\figcap[1]{\caption{#1}}
 \newcommand\pragma[1]{\texttt{\texorpdfstring{\(\Phi\)}{Q}.#1}}
 \newcommand\novale[2]{#2}
 \newcommand\highlight[1]{{\color{orange}\ifmmode\text{#1}\else#1\fi}}
@@ -157,13 +128,6 @@
 \makeatother
 
 \lstset{backgroundcolor=\color{white}}
-
-% The acmart class warns about every \vspace it didn't issue itself,
-% but whitelists lstlisting by restoring the original \@vspace there;
-% the ffcode environment is listings-based too, so extend the whitelist.
-\makeatletter
-\AtBeginEnvironment{ffcode}{\let\@vspace\@vspace@orig\let\@vspacer\@vspacer@orig}
-\makeatother
 
 % The "samepage" option of ffcode wraps each listing in a \minipage,
 % whose baseline sits at its vertical center; inside a subfigure[t]
@@ -216,38 +180,15 @@
 
 \begin{document}
 
+\maketitle
+
 \begin{abstract}
 \input{tex/abstract}
 \end{abstract}
 
-\begin{CCSXML}
-<ccs2012>
-<concept>
-<concept_id>10011007.10011006.10011041.10011049</concept_id>
-<concept_desc>Software and its engineering~Preprocessors</concept_desc>
-<concept_significance>500</concept_significance>
-</concept>
-<concept>
-<concept_id>10010147.10010148.10010149.10010150</concept_id>
-<concept_desc>Computing methodologies~Algebraic algorithms</concept_desc>
-<concept_significance>300</concept_significance>
-</concept>
-<concept>
-<concept_id>10010147.10010148.10010149.10010152</concept_id>
-<concept_desc>Computing methodologies~Symbolic calculus algorithms</concept_desc>
-<concept_significance>300</concept_significance>
-</concept>
-</ccs2012>
-\end{CCSXML}
-\ccsdesc[500]{Software and its engineering~Preprocessors}
-\ccsdesc[300]{Computing methodologies~Algebraic algorithms}
-\ccsdesc[300]{Computing methodologies~Symbolic calculus algorithms}
-
-\ifdefined\arXiv\else
-\keywords{Java \and Object-Oriented Programming \and Stream Fusion}
-\fi
-
-\maketitle
+\begin{IEEEkeywords}
+Java, Object-Oriented Programming, Stream Fusion
+\end{IEEEkeywords}
 
 \newcommand\sctn[2]{
   \section{#1}
