@@ -153,17 +153,18 @@ Within each method we recovered the order of the operations
   the chains \hone{} fuses---following the boundaries of \cref{sec:background}:
   a source, a terminal, or a sink-bound operation ends a run.
 Sink-free operations are the common case:
-  as \cref{tab:stream-ops} shows, they account for \(95\%\)
-  (\(1{,}156\) of \(1{,}218\)) of all intermediate stream operations,
+  as \cref{tab:stream-ops} shows, they account for
+  \input{tables/stream-frequency/sink-free.tex}
+  of all intermediate stream operations,
   so the fragment we fuse is the fragment that real code uses.
 Every operation the extension adds occurs in practice.
-Beyond \ff{map} and \ff{filter}, sink-free operations make up \(14\%\)
-  of the sink-free total, led by \ff{flatMap} and the primitive conversions
-  (\ff{mapToInt}, \ff{mapToLong}, \ff{boxed}),
-  followed by \ff{distinct}, \ff{skip}, and \ff{peek}.
+Beyond \ff{map} and \ff{filter}, sink-free operations make up
+  \input{tables/stream-frequency/beyond.tex}
+  of the sink-free total.
 Their effect on fusibility is concrete:
-  of the \(160\) fusible chains in the corpus (\cref{tab:stream-frequency}),
-  \(35\) (\(22\%\)) contain no adjacent \ff{map}/\ff{filter} pair
+  \input{tables/stream-frequency/fusibility.tex} of all fusible chains
+  in the corpus (\cref{tab:stream-frequency}),
+  contain no adjacent \ff{map}/\ff{filter} pair
   and become optimizable only through the sink-free extension,
   while previous \ff{map}/\ff{filter} fusion~\citep{bugayenko2026soap}
   leaves them intact.

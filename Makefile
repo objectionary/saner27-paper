@@ -201,6 +201,9 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
 	done
+	for s in sink-free beyond fusibility; do
+		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/stream-frequency/$${s}.tex"
+	done
 	mkdir -p _env
 	$(PRINTF) '0.0.0' > _env/jeo-version.tex
 	$(PRINTF) '0.0.0' > _env/hone-version.tex

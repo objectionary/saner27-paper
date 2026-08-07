@@ -13,7 +13,7 @@ rm -rf "${zip}"
 files=(paper.tex bibliography/main.bib plainnat-ext.bst)
 while IFS= read -r f; do
     files+=( "${f}" )
-done < <(find tables/ \( -name 'table.tex' -o -name 'seconds.tex' \) -type f)
+done < <(find tables/ -name '*.tex' -type f)
 for d in tex tikz _env; do
     while IFS= read -r f; do
         files+=( "${f}" )
