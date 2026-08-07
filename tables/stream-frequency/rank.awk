@@ -19,7 +19,7 @@ END {
     top = (m < 12 ? m : 12);
     for (i = 0; i < top; i++) {
         o = name[i];
-        printf "  \\texttt{%s} & %s & %d & %.*f\\%%\\\\\n", \
+        printf "  \\texttt{%s()} & %s & %d & %.*f\\%%\\\\\n", \
             o, label[kind[o]], c[o], d, (total ? c[o] / total * 100 : 0);
     }
 }

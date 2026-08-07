@@ -74,26 +74,26 @@ for slug in "${slugs[@]}"; do
 done
 
 {
-    ${PRINTF} '\\begin{tabularx}{\\linewidth}{Xl|rrr|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{Xl|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     ${PRINTF} '\\toprule\n'
-    ${PRINTF} 'Library & Version & Classes & Streams & Ops & Chains & Ext & \\%%Ext\\\\\n'
+    ${PRINTF} '{\\normalfont{}Library} & {\\normalfont{}Version} & {\\normalfont{}Classes} & {\\normalfont{}Streams} & {\\normalfont{}Ops} & {\\normalfont{}Chains} & {\\normalfont{}Ext} & {\\normalfont{}\\%%Ext}\\\\\n'
     ${PRINTF} '\\midrule\n'
     ${PRINTF} '%s' "${rows}"
     ${PRINTF} '  \\emph{Others} & & %d & %d & %d & %d & %d & %s\\\\\n' \
         "${oclasses}" "${ostreams}" "${ointops}" "${ochains}" "${oext}" "$(pct "${oext}" "${ochains}")"
     ${PRINTF} '\\midrule\n'
-    ${PRINTF} '  \\textbf{Total} & & \\textbf{%d} & \\textbf{%d} & \\textbf{%d} & \\textbf{%d} & \\textbf{%d} & \\textbf{%s}\\\\\n' \
+    ${PRINTF} '  \\textbf{Total} & & %d & %d & %d & %d & %d & %s\\\\\n' \
         "${tclasses}" "${tstreams}" "${tintops}" "${tchains}" "${text}" "$(pct "${text}" "${tchains}")"
     ${PRINTF} '\\bottomrule\n'
     ${PRINTF} '\\end{tabularx}\n'
 } > "${tex}"
 
 {
-    ${PRINTF} '\\begin{tabular}{ll>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{Xl>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     ${PRINTF} '\\toprule\n'
-    ${PRINTF} 'Operation & Kind & Count & Share\\\\\n'
+    ${PRINTF} '{\\normalfont{}Operation} & {\\normalfont{}Kind} & {\\normalfont{}Count} & {\\normalfont{}Share}\\\\\n'
     ${PRINTF} '\\midrule\n'
     [ "${#opsfiles[@]}" -gt 0 ] && "${AWK}" -f rank.awk "${opsfiles[@]}"
     ${PRINTF} '\\bottomrule\n'
-    ${PRINTF} '\\end{tabular}\n'
+    ${PRINTF} '\\end{tabularx}\n'
 } > "${opstex}"
