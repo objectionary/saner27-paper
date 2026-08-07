@@ -121,7 +121,7 @@ What \requ{2} asks, and what these measurements establish,
 \intabular{stream-frequency}
 \end{table*}
 
-\begin{table*}
+\begin{table}
 \figcap{The most frequent intermediate stream operations across the whole
   corpus of \cref{tab:stream-frequency}, with their kind---\ff{map}/\ff{filter}
   as handled by previous fusion, stateless or stateful sink-free, or
@@ -130,7 +130,7 @@ What \requ{2} asks, and what these measurements establish,
 \input{tables/stream-frequency/table-ops.tex}
 \label{tab:stream-ops}
 \end{center}
-\end{table*}
+\end{table}
 
 The value of extending fusion beyond \ff{map} and \ff{filter}
   depends on how often the additional operations appear in real code.
