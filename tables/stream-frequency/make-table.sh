@@ -79,10 +79,10 @@ done
     ${PRINTF} '{\\normalfont{}Library} & {\\normalfont{}Version} & {\\normalfont{}Classes} & {\\normalfont{}Streams} & {\\normalfont{}Ops} & {\\normalfont{}Chains} & {\\normalfont{}Ext} & {\\normalfont{}\\%%Ext}\\\\\n'
     ${PRINTF} '\\midrule\n'
     ${PRINTF} '%s' "${rows}"
-    ${PRINTF} '  \\emph{Others} & & %d & %d & %d & %d & %d & %s\\\\\n' \
+    ${PRINTF} '  \multicolumn{2}{r|}{Others:} & %d & %d & %d & %d & %d & %s\\\\\n' \
         "${oclasses}" "${ostreams}" "${ointops}" "${ochains}" "${oext}" "$(pct "${oext}" "${ochains}")"
     ${PRINTF} '\\midrule\n'
-    ${PRINTF} '  \\textbf{Total} & & %d & %d & %d & %d & %d & %s\\\\\n' \
+    ${PRINTF} '  \multicolumn{2}{r|}{Total:} & %d & %d & %d & %d & %d & %s\\\\\n' \
         "${tclasses}" "${tstreams}" "${tintops}" "${tchains}" "${text}" "$(pct "${text}" "${tchains}")"
     ${PRINTF} '\\bottomrule\n'
     ${PRINTF} '\\end{tabularx}\n'

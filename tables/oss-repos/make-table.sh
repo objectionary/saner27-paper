@@ -40,9 +40,9 @@ while read -r repo sha _; do
 done < <(head -"${REPOS:-1}" projects.txt)
 
 (
-    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|l|rrrrrr|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
+    ${PRINTF} '\\begin{tabularx}{\\linewidth}{X|l|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     ${PRINTF} '\\toprule\n'
-    ${PRINTF} 'Repository & Hash & LoC & Classes & Streams & Edits & \\(\\Delta\\)Ops & Hone & {\\normalfont{}Ratio} & \\(\\pm\\){\\normalfont{}RSD}\\\\\n'
+    ${PRINTF} 'Repository & Hash & {\\normalfont{}LoC} & {\\normalfont{}Classes} & {\\normalfont{}Streams} & {\\normalfont{}Edits} & {\\normalfont{}\\(\\Delta\\)Ops} & {\\normalfont{}Hone} & {\\normalfont{}Ratio} & \\(\\pm\\){\\normalfont{}RSD}\\\\\n'
     ${PRINTF} '\\midrule\n'
     for ((i = 0; i < ${#slugs[@]}; i++)); do
         csv="csvs/${slugs[i]}.csv"
