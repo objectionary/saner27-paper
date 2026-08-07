@@ -70,7 +70,7 @@ Third, verifiability:
   aborts the measurement instead of silently scoring wrong code.
 Fourth, resistance to dead-code elimination:
   every computed value either contributes to the verified sum
-  or is fed to a JMH \ff{Blackhole},
+  or is fed to a \ff{Blackhole} from JMH (the Java Microbenchmark Harness),
   so the JIT compiler cannot discard the work being measured.
 Besides, some pipelines chain enough distinct lambdas
   to turn the call sites inside the stream library megamorphic,

@@ -12,7 +12,7 @@ Our extension fuses all sink-free stream operations available in JDK~25,
 First, we conclude that fusing the full sink-free fragment of the Stream API
   into a single \ff{mapMulti()} is feasible,
   and that on some benchmarks it lowers execution time.
-Second, the method is safe to apply to existing Java bytecode,
+Second, the method applies to existing Java bytecode,
   introducing no correctness or performance regressions
   in the projects we tested.
 Third, our claim is narrow but, we believe, durable:

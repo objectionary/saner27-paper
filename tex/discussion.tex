@@ -3,7 +3,7 @@
 
 Across \input{_env/repeat.tex} runs, total test duration before and after
   optimization was, for practical purposes, unchanged.
-This tells us fusion is safe and free of overhead, but not whether it
+This shows no regressions and no overhead on the tested suites, but not whether it
   speeds up real workloads: a test suite runs each pipeline only briefly,
   on small inputs, often before the JIT warms up, so it cannot expose
   the steady-state gains that fusion targets.

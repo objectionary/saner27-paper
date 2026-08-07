@@ -10,9 +10,14 @@ Consequently, streams may work slower than procedural
 
 \citet{bugayenko2026soap} discovered
   that any combination of adjacent \ff{map()} and \ff{filter()} operations
-  may be safely replaced
+  may be replaced, without altering behavior,
   by a single \ff{mapMulti()}, thus decreasing the number of objects
   and increasing performance.
+The \ff{mapMulti()} operation, added in JDK~16,
+  takes a callback that receives each element together with a \ff{Consumer}
+  to which it may emit zero or more elements downstream;
+  it thus generalizes both \ff{map()}, which emits exactly one element,
+  and \ff{filter()}, which emits zero or one.
 They introduced an optimization method that
   converts bytecode to \phic{}
   expressions~\citep{bugayenko2021eolang,kudasov2022formalizing},

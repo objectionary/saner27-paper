@@ -88,7 +88,7 @@ Each \(\varphi\)-expression consists of four primitive constructs:
 \noindent\begin{minipage}{\textwidth}
 \begin{phiquation}
 \label{eq:nums}
-[[ |j\textdollar{}nums| -> [[
+[[ |j\textdollar{}Nums| -> [[
   @ -> Q.class, access -> \frg{data}{ 32 }, \frg{attribute}{ supername } -> "java/lang/Object", name -> "Nums",
   |j\textdollar{}neg| -> [[ @ -> \frg{dispatch}{ Q.method }, access -> 0, descriptor -> \frg{data}{ "(I)I" },
     maxs -> [[ m1 -> 2, m2 -> 2 ]], params -> [[]], name -> "neg",
@@ -103,11 +103,15 @@ Each \(\varphi\)-expression consists of four primitive constructs:
 An \emph{attribute} is an identifier that either starts
   with a lowercase English letter
   or equals \(\varphi\),
-  for example \ff{j\textdollar{}nums} or \ff{maxs}.
+  for example \ff{j\textdollar{}Nums} or \ff{maxs}
+  (the latter holding a method's maximum operand-stack depth \ff{m1}
+  and local-variable count \ff{m2}).
 A \emph{data} is either an integer or a string in double quotes,
   for example \ff{32} or \ff{"neg"}.
 A \emph{dispatch} consists of \(\Phi\) followed by a sequence of attribute names
   separated by dots, for example \(\Phi.\ff{iconst\_m1}\) or \(\Phi.|class|\).
+This structural notion of dispatch names where a value is resolved
+  and is unrelated to the JVM's run-time virtual method dispatch.
 A \emph{formation}
   is an ordered set of key-value pairs,
   where keys are attributes and values are either
@@ -124,7 +128,7 @@ Here, the left subterm is the pattern and the right one is the replacement.
 The variables \(B_1\) and \(B_2\) match any sequence of key–value pairs,
   possibly empty.
 Applying the rule to \cref{eq:nums} produces a new \(\varphi\)-expression
-  representing modified bytecode, which can be reassembled into executable Java.
+  representing the modified program, which can be reassembled into executable bytecode.
 
 A rule may use functions predefined in \phino{},
   our rewriting engine, for example:
@@ -244,6 +248,8 @@ Every bytecode instruction maps to a formation
   represented by four formations,
   attached to the \ff{body} attribute
   within the \ff{j\textdollar{}total\textdollar{}0} formation.
+The \ff{\textdollar{}0} suffix is the Java compiler's own name
+  for the synthetic method that holds the lambda body defined inside \ff{total()}.
 Parameterized instructions, like \ff{ILOAD},
   carry their parameters as attached attributes.
 
@@ -348,7 +354,7 @@ static void (*@\highlight{distill\textdollar{}0}@*)(int x) {
 static boolean filter$1(int x) {
   return x > 42; } // for example
 static void (*@\highlight{distill\textdollar{}1}@*)(int x) {
-  if (!filter$0(x)) return; }
+  if (!filter$1(x)) return; }
 \end{ffcode}
 \end{subfigure}
 \twofigcaps

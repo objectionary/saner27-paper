@@ -49,9 +49,11 @@ Internally, the JDK connects adjacent pipeline stages
   and \ff{cancellationRequested()} lets a stage
   ask the upstream to stop sending items.
 We call a stream operation \emph{sink-free}
-  if it interacts with the pipeline only through \ff{accept()}:
-  it receives items one by one
+  if it only receives items one by one
   and may transform, drop, or emit them downstream,
+  without controlling how the stream is traversed.
+In terms of the \ff{Sink} interface, such an operation
+  interacts with the pipeline through \ff{accept()} alone,
   needing nothing else from the lifecycle.
 \ff{map()}, \ff{filter()}, \ff{peek()}, \ff{distinct()}, \ff{skip()},
   \ff{dropWhile()}, \ff{flatMap()}, \ff{mapMulti()},
