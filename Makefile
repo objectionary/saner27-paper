@@ -24,6 +24,8 @@ FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
 # Local override for GNU sed on macOS
 SED := $(shell which gsed 2>/dev/null || echo sed)
+# Local override for GNU timeout on macOS
+TIMEOUT := $(shell which gtimeout 2>/dev/null || echo timeout)
 
 TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
@@ -114,8 +116,8 @@ env:
 	    echo "$${SHELL} version must be 5 or higher; current $${SHELL} version: $${bash}"
 	    exit 1
 	fi
-	if ! docker ps -a >/dev/null 2>&1; then
-		echo 'You must install Docker to let Hone plugin do its optimizations'
+	if ! $(TIMEOUT) 10 docker ps -a >/dev/null 2>&1; then
+		echo 'Docker is either not installed or its daemon did not answer in 10 seconds, while Hone plugin needs it to do its optimizations'
 		exit 1
 	fi
 	if ! echo 'foo' | $(GREP) -F 'foo' >/dev/null; then
