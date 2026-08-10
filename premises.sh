@@ -58,6 +58,21 @@ for csv in "${sabj25[@]}"; do
     echo "👍🏻 sabj25-jvms timings are sane in ${csv}"
 done
 
+counts=(tables/sabj25-jvms/bases-ops/*.txt tables/sabj25-jvms/hones-ops/*.txt)
+[ "${#counts[@]}" -gt 0 ] || fail "no sabj25-jvms operation counts found, the build never counted the stream operations of the benchmarks"
+for txt in "${counts[@]}"; do
+    awk -v f="${txt}" '
+        NF != 2 { print "⚠️ " f " line " NR " has " NF " fields, expected a method and a count"; bad=1; exit 1 }
+        $2 <= 0 { print "⚠️ " f ": method " $1 " constructs " $2 " stream operations"; bad=1; exit 1 }
+        $1 == "stateless" { seen = 1 }
+        END {
+            if (bad) { exit 1 }
+            if (!seen) { print "⚠️ " f " holds no count for stateless, which the results narrative quotes"; exit 1 }
+        }
+    ' "${txt}"
+done
+echo "👍🏻 sabj25-jvms counted the stream operations of every build"
+
 oss=(tables/oss-repos/csvs/*.csv)
 [ "${#oss[@]}" -gt 0 ] || fail "no oss-repos CSVs found, the build produced no repository data"
 for csv in "${oss[@]}"; do

@@ -98,7 +98,40 @@ greedy=$(echo "${rows}" | awk -v f="$(fusible)" '
 
 awk -v b="$(failures bases-inlining)" -v h="$(failures hones-inlining)" \
     'BEGIN { exit !(b > h) }' \
-    || fail "the fused pipeline goes through no fewer uninlined sink dispatches than the original one, while the text claims fusion removes sink hops"
+    || fail "the compiler refuses the sink dispatch no less often after fusion than before it, while the text claims the refusals at that site fall"
+
+while read -r bench; do
+    base=$(stages bases-ops "${bench}")
+    fused=$(stages hones-ops "${bench}")
+    if [ -z "${base}" ] || [ -z "${fused}" ]; then
+        fail "no operation count for ${bench}, so the text cannot say how many operations fusion removed"
+    fi
+    [ "${fused}" -lt "${base}" ] \
+        || fail "${bench} constructs ${fused} stream operations after fusion against ${base} before it, while the text claims fusion removes operations from it"
+done < <(fusible | tr ' ' '\n')
+
+fell=$(echo "${rows}" | awk '{ print $1 }' | sort -u | while read -r bench; do
+    base=$(stages bases-ops "${bench}")
+    fused=$(stages hones-ops "${bench}")
+    if [ -n "${base}" ] && [ -n "${fused}" ] && [ "${fused}" -lt "${base}" ]; then
+        echo "${bench} 1"
+    else
+        echo "${bench} 0"
+    fi
+done)
+read -r shrunk intact <<< "$(echo "${rows}" | awk -v f="${fell}" '
+    BEGIN {
+        n = split(f, ls, "\n")
+        for (i = 1; i <= n; i++) { split(ls[i], p, " "); d[p[1]] = p[2] }
+    }
+    d[$1] == 1 { a += $3; na++ }
+    d[$1] != 1 { b += $3; nb++ }
+    END { if (na && nb) { printf "%.3f %.3f", a / na, b / nb } }')"
+if [ -z "${shrunk}" ] || [ -z "${intact}" ]; then
+    fail "either every benchmark lost operations to fusion or none did, so the text cannot correlate the two"
+fi
+awk -v c="${shrunk}" -v k="${intact}" 'BEGIN { exit !(c < k) }' \
+    || fail "the benchmarks that lost operations average ${shrunk} warm against ${intact} for those that kept theirs, while the text claims time falls where operations do"
 
 awk -v b="$(splits bases-inlining)" -v h="$(splits hones-inlining)" \
     'BEGIN { exit !(b > h) }' \

@@ -110,5 +110,24 @@ quote band-widest "$(echo "${rows}" | awk '
 
 quote inline-base "$(failures bases-inlining)"
 quote inline-hone "$(failures hones-inlining)"
+quote inline-relay "$(relays hones-inlining)"
+quote inline-all-base "$(declines bases-inlining)"
+quote inline-all-hone "$(declines hones-inlining)"
 quote splits-base "$(splits bases-inlining)"
 quote splits-hone "$(splits hones-inlining)"
+
+quote ops-base "$(stages bases-ops stateless)"
+quote ops-hone "$(stages hones-ops stateless)"
+quote cold-least "$(echo "${rows}" | awk '
+    $1 == "stateless" && (!n || $4 > m) { m = $4; n = 1 }
+    END { printf "%.0f\\%%", (1 - m) * 100 }')"
+quote cold-share-least "$(echo "${rows}" | awk '
+    $1 == "stateless" && $3 < 1 && $4 < 1 && (!n || (1 - $4) / (1 - $3) < m) {
+        m = (1 - $4) / (1 - $3); n = 1
+    }
+    END { printf "%.0f\\%%", m * 100 }')"
+quote cold-share-most "$(echo "${rows}" | awk '
+    $1 == "stateless" && $3 < 1 && $4 < 1 && (!n || (1 - $4) / (1 - $3) > m) {
+        m = (1 - $4) / (1 - $3); n = 1
+    }
+    END { printf "%.0f\\%%", m * 100 }')"

@@ -107,7 +107,7 @@ band() {
         my ($ratio, $low, $high) = @ARGV;
         say(($high - $ratio) > ($ratio - $low) ? $high - $ratio : $ratio - $low);
     ' "$1" "$2" "$3")
-    ${PRINTF} "%0.${digits}f" "${wide}"
+    ${PRINTF} "%0.${digits}f" "${wide}" | ${SED} 's/^0\././'
 }
 
 # Takes array and returns its RSD (Relative Standard Deviation), in percentages.

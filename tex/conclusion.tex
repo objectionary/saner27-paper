@@ -9,6 +9,15 @@ We extended an existing stream fusion method,
   into a single \ff{mapMulti()},
   to fuse all sink-free stream operations available in JDK~25,
   entirely at compile time, by rewriting bytecode.
+Three ideas carried the extension, and outlive our implementation:
+  a normal form that reduces every fusible operation to one shape,
+  so that fusion is a single merge rule
+  instead of one rule per pair of operation kinds;
+  two liberties that bytecode grants and Java source does not,
+  the retyping of a local slot at every store
+  and the synthesis of boxing where a primitive meets a wrapper;
+  and the static conditions under which a stateful
+  or short-circuit-sensitive operation may be fused at all.
 Fusing the full sink-free fragment of the Stream API
   proved feasible;
   on benchmarks dominated by fusible operations

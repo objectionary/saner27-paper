@@ -1,10 +1,10 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Earlier studies demonstrated that the \ff{map()} and \ff{filter()}
-  operations of Java Stream pipelines may be fused
-  at the bytecode level into a single \ff{mapMulti()} operation of JDK~16,
-  yielding speedups on some of the \emph{Clash of the Lambdas} benchmarks.
+Earlier studies fused the \ff{map()} and \ff{filter()}
+  operations of Java Stream pipelines, at the bytecode level,
+  into a single \ff{mapMulti()} of JDK~16,
+  with speedups on some \emph{Clash of the Lambdas} benchmarks.
 The Stream API, however, offers many more fusible operations,
   promising larger gains.
 In this study, we extended \hone{},
@@ -12,8 +12,14 @@ In this study, we extended \hone{},
   to fuse all sink-free Stream operations into \ff{mapMulti()}---%
   those that only receive and emit items,
   never controlling the traversal of the stream.
-Since no existing benchmark suite exercises the full breadth of the Stream API,
-  we also introduced a new one, covering its entire set of operations.
+The extension rests on three ideas:
+  a normal form that reduces every fusible operation to one shape;
+  two liberties that bytecode grants and Java source does not,
+  slot retyping and synthesized boxing;
+  and the static conditions under which a stateful operation
+  may be fused at all.
+No existing benchmark suite exercises the full breadth of the Stream API,
+  so we introduced one that covers every operation.
 On these benchmarks the method fuses every sink-free operation
   while preserving each result;
   on the pipelines dominated by fusible operations,
@@ -25,10 +31,8 @@ On these benchmarks the method fuses every sink-free operation
 We further applied it to
   \input{_env/repos.tex}
   open-source Java projects:
-  every test suite kept passing and ran in the same time as before,
-  with no regressions and no measurable overhead on the tested suites.
+  every test suite kept passing and ran in the same time as before.
 Our contribution is the method itself:
   a declarative, bytecode-to-bytecode technique that fuses streams
-  ahead of time, rather than relying on the just-in-time compiler at runtime,
-  which we offer to researchers and designers of Java compilers
-  as a new point in the optimization space.
+  ahead of time rather than at runtime,
+  offered as a new point in the optimization space.

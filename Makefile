@@ -210,7 +210,7 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	for s in sink-free beyond fusibility; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/stream-frequency/$${s}.tex"
 	done
-	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain ordered-least ordered-most peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst band band-widest inline-base inline-hone splits-base splits-hone; do
+	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain cold-least cold-share-least cold-share-most ordered-least ordered-most peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst band band-widest ops-base ops-hone inline-base inline-hone inline-relay inline-all-base inline-all-hone splits-base splits-hone; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/sabj25-jvms/$${q}.tex"
 	done
 	for q in hone-least hone-most share-least share-most; do

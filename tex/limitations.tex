@@ -39,10 +39,12 @@ An operation receiving an instance of a functional class,
 Fifth, the runtime metrics we collected are coarse.
 Allocation per operation and the inlining decisions of \cref{sec:results}
   come from one benchmark on one JVM,
-  and they show which explanation is wrong---%
-  the gain is not fewer allocations---%
-  rather than measuring the surviving one directly.
-Future work may count the dispatches each fused pipeline performs per item,
+  and the operation counts of the same section are static:
+  they say how many operations left each pipeline,
+  and the cold regime says that removing them removes time,
+  but neither counts the dispatches an item actually performs.
+Future work may count them with hardware counters,
+  reporting instructions and taken branches per item,
   benchmark the method alongside JIT-level optimizations
   such as those of Graal,
   and add a guard that declines fusion when a downstream stage

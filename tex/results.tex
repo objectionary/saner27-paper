@@ -4,6 +4,10 @@
 \begin{table*}
 \figcap{Effect of fusion on the JMH benchmarks, per JVM:
   ``Benchmark'' is the name of the benchmark method;
+  ``Ops,'' how many intermediate stream operations the method constructs
+  before and after fusion, counted in the bytecode built for the first JVM
+  of the table, where an operation is an interface call on a
+  \ff{java.util.stream} interface that returns another stream;
   ``Warm,'' the execution time after fusion over the time before it,
   measured in JMH \ff{AverageTime} mode at steady state, once the JIT warmed up,
   with both builds running under \envtuned{},
@@ -25,7 +29,7 @@
   and \enviterations{} measurement iterations
   on an \envarch{} machine of \envcores{} CPU cores
   under \envos{}.}
-{\setlength{\tabcolsep}{2pt}\intabular{sabj25-jvms}}
+{\setlength{\tabcolsep}{1.8pt}\intabular{sabj25-jvms}}
 \end{table*}
 
 To answer \requ{1}, we used our new benchmarks,
@@ -82,37 +86,74 @@ The tuned flags on their own move the unfused baseline
   which on \ff{stateless} is a smaller cut, on every JVM,
   than fusion makes on top of them.
 
+The mechanism is the number of operations each item passes through.
+The ``Ops'' column of \cref{tab:sabj25-jvms} counts them in the bytecode:
+  \ff{stateless} constructs \input{tables/sabj25-jvms/ops-base.tex}
+  intermediate stream operations before fusion
+  and \input{tables/sabj25-jvms/ops-hone.tex} after it.
+Every operation the rewrite removes takes two interface dispatches
+  out of the path of every item---%
+  the hop into that stage's own \ff{Sink}
+  and the call from there into its lambda---%
+  and leaves in their place a static call into a concatenated
+  method body, which the compiler inlines for free.
+The benchmarks whose count the rewrite leaves untouched
+  show no consistent gain in either regime,
+  since nothing left their per-item path.
+
 The mechanism is not allocation.
 With the JMH \ff{gc} profiler on, \ff{stateless} allocates
   \input{tables/sabj25-jvms/alloc-base.tex}\,MB per operation before fusion
   and \input{tables/sabj25-jvms/alloc-hone.tex}\,MB after it,
-  a change of \input{tables/sabj25-jvms/alloc-cut.tex},
-  and no pipeline dominated by fusible operations
-  allocates measurably more than before;
-  the largest increase anywhere in the suite
+  a change of \input{tables/sabj25-jvms/alloc-cut.tex}.
+The objects the rewrite deletes, one stage and one sink per removed
+  operation, are allocated once per pipeline construction,
+  while the profiler reports the bytes of a whole benchmark operation,
+  in which a million items are traversed,
+  so their absence cannot show against the per-item traffic
+  and fusion cannot be read as an allocation cut.
+The largest increase anywhere in the suite
   is \input{tables/sabj25-jvms/alloc-worst.tex}.
-What fusion changes is the shape of the call sites the compiler sees.
-\Cref{fig:inlining} shows the decisions the compiler reported
+
+The cold regime rules the compiler out as the explanation.
+A single-shot fork leaves the just-in-time compiler no profile to work from
+  and no second chance to recompile,
+  so no inlining decision can be credited with anything measured there,
+  and yet fusion still removes between
+  \input{tables/sabj25-jvms/cold-least.tex}
+  and \input{tables/sabj25-jvms/cold-gain.tex}
+  of the cold time of \ff{stateless},
+  which is \input{tables/sabj25-jvms/cold-share-least.tex}
+  to \input{tables/sabj25-jvms/cold-share-most.tex}
+  of what it removes from the same benchmark when warm.
+Most of the gain is thus work that the item's path no longer performs,
+  rather than a decision the compiler took because of fusion.
+
+What the compiler adds on top is a narrower profile, not fewer refusals.
+\Cref{fig:inlining} shows the decisions it reported
   for the \ff{java.util.stream} call sites of \ff{stateless}.
-Before fusion, the compiler refuses to inline
-  the generic per-item sink dispatch
-  that every stage of the pipeline goes through:
-  \input{tables/sabj25-jvms/inline-base.tex} refusals at that one site,
-  against \input{tables/sabj25-jvms/inline-hone.tex} after fusion,
-  since a fused chain hops through one consumer instead of twelve.
-The profile narrows too:
-  the number of call sites whose receiver profile is split
+Refusals to inline the generic per-item sink dispatch,
+  which every stage of an unfused pipeline goes through,
+  fall from \input{tables/sabj25-jvms/inline-base.tex}
+  to \input{tables/sabj25-jvms/inline-hone.tex},
+  and the number of call sites whose receiver profile is split
   between several types falls from
   \input{tables/sabj25-jvms/splits-base.tex}
   to \input{tables/sabj25-jvms/splits-hone.tex}.
-Fusion does not make the dispatch disappear---%
+The dispatch itself does not disappear:
   the fused body reaches its consumer
   through \ff{LongStream.LongMapMultiConsumer},
-  which the compiler declines to inline just as it declined the sinks.
-Fusion is thus not a substitute for the JIT but a preparation for it:
+  which the compiler declines
+  \input{tables/sabj25-jvms/inline-relay.tex} times,
+  just as it declined the sinks,
+  so the refusals in the log as a whole rise from
+  \input{tables/sabj25-jvms/inline-all-base.tex}
+  to \input{tables/sabj25-jvms/inline-all-hone.tex}.
+What falls is not their number in the log but the number of them
+  one item meets: a single consumer hop instead of a hop per operation.
+Fusion is thus a preparation for the JIT rather than a substitute:
   it hands the compiler fewer and narrower call sites,
-  and the compiler, however it is configured,
-  cannot manufacture that reduction on its own.
+  which the compiler cannot manufacture on its own.
 
 \begin{figure*}
 \settwocapwidths{0.5}

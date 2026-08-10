@@ -4,12 +4,14 @@
 bases/
 bases-cold/
 bases-inlining/
+bases-ops/
 bases-tuned/
 csvs/
 dependency-reduced-pom.xml
 hones/
 hones-cold/
 hones-inlining/
+hones-ops/
 hones-tuned/
 main/
 sabj25/
