@@ -14,8 +14,21 @@ v=${v%.*}
 
 mkdir -p "$(dirname "${csv}")"
 
+# The score of one JMH row in one results file. A missing row means the
+# file was collected by an older harness, so we stop instead of averaging
+# a hole away.
+score() {
+    local s
+    s=$(${GREP} -F "$2" "$1" | cut -f5 -d,)
+    if [ -z "${s}" ]; then
+        echo "no '$2' row in $1, this data predates the current harness and must be re-measured" >&2
+        exit 1
+    fi
+    ${PRINTF} '%s' "${s}"
+}
+
 first=$(${FIND} bases -name "*+${v}.csv" | sort | head -1)
-benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED} 's/^sabj25.Main.//' | sort -u)
+benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED} 's/^sabj25.Main.//' | ${GREP} -v ':' | sort -u)
 
 (
     while IFS= read -r bench; do
@@ -23,22 +36,37 @@ benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED
         hopt=()
         cms=()
         chopt=()
+        tms=()
+        thopt=()
+        alloc=()
+        halloc=()
         while IFS= read -r f; do
-            ms+=("$(${GREP} -F "sabj25.Main.${bench}\"" "${f}" | cut -f5 -d,)")
+            ms+=("$(score "${f}" "sabj25.Main.${bench}\"")")
+            alloc+=("$(score "${f}" "sabj25.Main.${bench}:gc.alloc.rate.norm\"")")
         done < <(${FIND} bases -name "*+${v}.csv" | sort)
         while IFS= read -r f; do
-            hopt+=("$(${GREP} -F "sabj25.Main.${bench}\"" "${f}" | cut -f5 -d,)")
+            hopt+=("$(score "${f}" "sabj25.Main.${bench}\"")")
+            halloc+=("$(score "${f}" "sabj25.Main.${bench}:gc.alloc.rate.norm\"")")
         done < <(${FIND} hones -name "*+${v}.csv" | sort)
         while IFS= read -r f; do
-            cms+=("$(${GREP} -F "sabj25.Main.${bench}\"" "${f}" | cut -f5 -d,)")
+            cms+=("$(score "${f}" "sabj25.Main.${bench}\"")")
         done < <(${FIND} bases-cold -name "*+${v}.csv" | sort)
         while IFS= read -r f; do
-            chopt+=("$(${GREP} -F "sabj25.Main.${bench}\"" "${f}" | cut -f5 -d,)")
+            chopt+=("$(score "${f}" "sabj25.Main.${bench}\"")")
         done < <(${FIND} hones-cold -name "*+${v}.csv" | sort)
-        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
+        while IFS= read -r f; do
+            tms+=("$(score "${f}" "sabj25.Main.${bench}\"")")
+        done < <(${FIND} bases-tuned -name "*+${v}.csv" | sort)
+        while IFS= read -r f; do
+            thopt+=("$(score "${f}" "sabj25.Main.${bench}\"")")
+        done < <(${FIND} hones-tuned -name "*+${v}.csv" | sort)
+        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
             "$(average "${ms[@]}")" "$(rsd "${ms[@]}")" \
             "$(average "${hopt[@]}")" "$(rsd "${hopt[@]}")" \
             "$(average "${cms[@]}")" "$(rsd "${cms[@]}")" \
-            "$(average "${chopt[@]}")" "$(rsd "${chopt[@]}")"
+            "$(average "${chopt[@]}")" "$(rsd "${chopt[@]}")" \
+            "$(average "${tms[@]}")" "$(rsd "${tms[@]}")" \
+            "$(average "${thopt[@]}")" "$(rsd "${thopt[@]}")" \
+            "$(average "${alloc[@]}")" "$(average "${halloc[@]}")"
     done <<< "${benches}"
 ) > "${csv}"

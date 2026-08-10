@@ -36,11 +36,13 @@ An operation receiving an instance of a functional class,
   compiles to \ff{new}, \ff{dup}, and \ff{invokespecial}
   instead of \ff{invokedynamic}, and stays intact.
 
-Fifth, we did not collect runtime metrics such as allocation counts
-  or JIT inlining traces,
-  so our measurements do not reveal whether improvements come from
-  fewer virtual calls, reduced allocations, or better inlining.
-Future work may profile the optimized pipelines,
+Fifth, the runtime metrics we collected are coarse.
+Allocation per operation and the inlining decisions of \cref{sec:results}
+  come from one benchmark on one JVM,
+  and they show which explanation is wrong---%
+  the gain is not fewer allocations---%
+  rather than measuring the surviving one directly.
+Future work may count the dispatches each fused pipeline performs per item,
   benchmark the method alongside JIT-level optimizations
   such as those of Graal,
   and add a guard that declines fusion when a downstream stage

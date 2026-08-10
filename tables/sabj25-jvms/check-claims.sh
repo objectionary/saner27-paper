@@ -83,4 +83,25 @@ awk -v v="${calm}" 'BEGIN { exit !(v <= 1.05) }' \
 awk -v p="${peak}" -v w="${least}" 'BEGIN { exit !((p - 1) <= (1 - w) / 2) }' \
     || fail "the worst slowdown ${peak} is comparable to the best gain ${least}, while the abstract claims otherwise"
 
+lazy=$(echo "${rows}" | awk '
+    $1 == "stateless" && $5 <= $3 { n++ }
+    END { print n + 0 }')
+[ "${lazy}" -eq 0 ] \
+    || fail "on ${lazy} JVMs tuning the JIT cuts more of the stateless time than fusion does, while the text claims fusion cuts more"
+
+greedy=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && $6 > 0 && $7 > $6 * 1.01 { n++ }
+    END { print n + 0 }')
+[ "${greedy}" -eq 0 ] \
+    || fail "${greedy} fusible cells allocate more per operation after fusion, while the text claims fusion leaves allocation as it was"
+
+awk -v b="$(failures bases-inlining)" -v h="$(failures hones-inlining)" \
+    'BEGIN { exit !(b > h) }' \
+    || fail "the fused pipeline goes through no fewer uninlined sink dispatches than the original one, while the text claims fusion removes sink hops"
+
+awk -v b="$(splits bases-inlining)" -v h="$(splits hones-inlining)" \
+    'BEGIN { exit !(b > h) }' \
+    || fail "fusion leaves no fewer split receiver profiles than the original pipeline, while the text claims it narrows the type profile"
+
 echo "👍🏻 the benchmark table supports every claim of the results narrative"

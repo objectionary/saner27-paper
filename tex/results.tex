@@ -5,10 +5,14 @@
 \figcap{Effect of fusion on the JMH benchmarks, per JVM:
   ``Benchmark'' is the name of the benchmark method;
   ``Warm,'' the execution time after fusion over the time before it,
-  measured in JMH \ff{AverageTime} mode at steady state, once the JIT warmed up;
+  measured in JMH \ff{AverageTime} mode at steady state, once the JIT warmed up,
+  with both builds running under \envtuned{},
+  so that the compiler competes at its widest receiver profile
+  and its deepest inlining;
   ``Cold,'' the same ratio in JMH \ff{SingleShotTime} mode---%
   a single invocation in a freshly started JVM with no warmup,
-  averaged over \envforks{} forks;
+  averaged over \envforks{} forks, under stock flags,
+  since profile-driven compilation never runs there;
   for both, below \(1.0\) means a speedup,
   green marks ratios below \(0.75\) and red marks ratios above \(1.25\)
   (display cues only, not decision thresholds);
@@ -33,6 +37,14 @@ The \emph{warm} regime is JMH \ff{AverageTime} at steady state,
   with \input{_env/warmups.tex} warmup
   and \input{_env/iterations.tex} measurement iterations,
   reached only after the just-in-time compiler has optimized the pipeline.
+\begin{sloppypar}
+Both builds run this regime under
+  \input{tables/sabj25-jvms/tuned.tex},
+  which record eight receiver types per profile point instead of two,
+  the most HotSpot allows,
+  and raise the inlining depth, the size of a hot callee,
+  and the compiled size still worth inlining above their defaults.
+We compare against a compiler configured to win, not a default one.
 The \emph{cold} regime is JMH \ff{SingleShotTime}:
   a single measured invocation in a freshly started JVM with no warmup,
   averaged over \input{_env/forks.tex} forks---%
@@ -44,6 +56,7 @@ In summary, the method fused the sink-free operations of every benchmark
   while preserving its verified result,
   answering \requ{1} in the affirmative:
   all sink-free operations can be collapsed into a single \ff{mapMulti()}.
+\end{sloppypar}
 
 Four benchmarks are dominated by chains of fusible per-item operations:
   \ff{stateless}, \ff{fold}, \ff{sources}, and \ff{overhead}.
@@ -54,12 +67,66 @@ When warm, fusion lowers their execution time on every JVM tested,
   the megamorphic chains of \ff{stateless} gain the most,
   shedding up to \input{tables/sabj25-jvms/gain.tex}
   of their execution time.
-The JIT compiler, given \envwarmups{} warmup iterations,
-  does not close this gap:
-  a fused pipeline presents one hot call site that inlines cleanly,
-  while the original chain of distinct lambdas pollutes the type profile
-  and resists inlining even at steady state.
-Fusion is thus not a substitute for the JIT but a preparation for it.
+Every one of these gains is measured against a compiler configured to win.
+The tuned flags on their own move the unfused baseline
+  to between \input{tables/sabj25-jvms/jit-least.tex}
+  and \input{tables/sabj25-jvms/jit-most.tex} of its stock time,
+  which on \ff{stateless} is a smaller cut, on every JVM,
+  than fusion makes on top of them.
+
+The mechanism is not allocation.
+With the JMH \ff{gc} profiler on, \ff{stateless} allocates
+  \input{tables/sabj25-jvms/alloc-base.tex}\,MB per operation before fusion
+  and \input{tables/sabj25-jvms/alloc-hone.tex}\,MB after it,
+  a change of \input{tables/sabj25-jvms/alloc-cut.tex},
+  and no pipeline dominated by fusible operations
+  allocates measurably more than before;
+  the largest increase anywhere in the suite
+  is \input{tables/sabj25-jvms/alloc-worst.tex}.
+What fusion changes is the shape of the call sites the compiler sees.
+\Cref{fig:inlining} shows the decisions the compiler reported
+  for the \ff{java.util.stream} call sites of \ff{stateless}.
+Before fusion, the compiler refuses to inline
+  the generic per-item sink dispatch
+  that every stage of the pipeline goes through:
+  \input{tables/sabj25-jvms/inline-base.tex} refusals at that one site,
+  against \input{tables/sabj25-jvms/inline-hone.tex} after fusion,
+  since a fused chain hops through one consumer instead of twelve.
+The profile narrows too:
+  the number of call sites whose receiver profile is split
+  between several types falls from
+  \input{tables/sabj25-jvms/splits-base.tex}
+  to \input{tables/sabj25-jvms/splits-hone.tex}.
+Fusion does not make the dispatch disappear---%
+  the fused body reaches its consumer
+  through \ff{LongStream.LongMapMultiConsumer},
+  which the compiler declines to inline just as it declined the sinks.
+Fusion is thus not a substitute for the JIT but a preparation for it:
+  it hands the compiler fewer and narrower call sites,
+  and the compiler, however it is configured,
+  cannot manufacture that reduction on its own.
+
+\begin{figure*}
+\settwocapwidths{0.5}
+\begin{subfigure}[t]{\firstsf}
+\footnotesize
+\input{tables/sabj25-jvms/inlining-base.tex}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{\secondsf}
+\footnotesize
+\input{tables/sabj25-jvms/inlining-hone.tex}
+\end{subfigure}
+\twofigcaps
+  {inlining}
+  {Before fusion.}
+  {After fusion.}
+  {The three most frequent inlining decisions that the just-in-time
+   compiler reported for the \ff{java.util.stream} call sites
+   of the \ff{stateless} benchmark, collected with \ff{-XX:+PrintInlining}
+   on the first JVM of \cref{tab:sabj25-jvms}, with the number of
+   occurrences in brackets and the package name dropped.}
+\end{figure*}
 On the remaining benchmarks, dominated by sink-bound operations,
   collectors, and terminals that fusion leaves intact,
   warm ratios stay between \input{tables/sabj25-jvms/rest-least.tex}

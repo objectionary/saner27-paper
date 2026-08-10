@@ -3,10 +3,14 @@
 *.tex
 bases/
 bases-cold/
+bases-inlining/
+bases-tuned/
 csvs/
 dependency-reduced-pom.xml
 hones/
 hones-cold/
+hones-inlining/
+hones-tuned/
 main/
 sabj25/
 src/

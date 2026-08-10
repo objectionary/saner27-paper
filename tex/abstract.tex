@@ -19,6 +19,8 @@ On these benchmarks the method fuses every sink-free operation
   on the pipelines dominated by fusible operations,
   it cuts steady-state execution time
   by up to \input{tables/sabj25-jvms/gain.tex},
+  even against a just-in-time compiler configured with the widest receiver
+  profile and the deepest inlining it allows,
   with no comparable slowdown on any other pipeline.
 We further applied it to
   \input{_env/repos.tex}

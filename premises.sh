@@ -26,18 +26,25 @@ sabj25=(tables/sabj25-jvms/csvs/*.csv)
 [ "${#sabj25[@]}" -gt 0 ] || fail "no sabj25-jvms CSVs found, the build produced no benchmark data"
 for csv in "${sabj25[@]}"; do
     awk -F',' -v f="${csv}" '
-        NF != 9 { print "⚠️ " f " line " NR " has " NF " fields, expected 9"; bad=1; exit 1 }
+        NF != 15 { print "⚠️ " f " line " NR " has " NF " fields, expected 15"; bad=1; exit 1 }
         $2 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive warm baseline time " $2; bad=1; exit 1 }
         $4 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive warm fused time " $4; bad=1; exit 1 }
         $6 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive cold baseline time " $6; bad=1; exit 1 }
         $8 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive cold fused time " $8; bad=1; exit 1 }
+        $10 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive tuned baseline time " $10; bad=1; exit 1 }
+        $12 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive tuned fused time " $12; bad=1; exit 1 }
+        $14 <= 0 { print "⚠️ " f ": benchmark " $1 " allocates nothing before fusion, the gc profiler was off"; bad=1; exit 1 }
+        $15 <= 0 { print "⚠️ " f ": benchmark " $1 " allocates nothing after fusion, the gc profiler was off"; bad=1; exit 1 }
         $3 < 0 || $3 >= 50 { print "⚠️ " f ": benchmark " $1 " warm baseline RSD " $3 " is outside [0,50)"; bad=1; exit 1 }
         $5 < 0 || $5 >= 50 { print "⚠️ " f ": benchmark " $1 " warm fused RSD " $5 " is outside [0,50)"; bad=1; exit 1 }
         $7 < 0 || $7 >= 50 { print "⚠️ " f ": benchmark " $1 " cold baseline RSD " $7 " is outside [0,50)"; bad=1; exit 1 }
         $9 < 0 || $9 >= 50 { print "⚠️ " f ": benchmark " $1 " cold fused RSD " $9 " is outside [0,50)"; bad=1; exit 1 }
+        $11 < 0 || $11 >= 50 { print "⚠️ " f ": benchmark " $1 " tuned baseline RSD " $11 " is outside [0,50)"; bad=1; exit 1 }
+        $13 < 0 || $13 >= 50 { print "⚠️ " f ": benchmark " $1 " tuned fused RSD " $13 " is outside [0,50)"; bad=1; exit 1 }
         $4/$2 <= 0 || $4/$2 >= 5 { print "⚠️ " f ": benchmark " $1 " warm ratio " $4/$2 " is outside (0,5)"; bad=1; exit 1 }
         $8/$6 <= 0 || $8/$6 >= 5 { print "⚠️ " f ": benchmark " $1 " cold ratio " $8/$6 " is outside (0,5)"; bad=1; exit 1 }
-        { n++; if ($4/$2 < 1) faster++ }
+        $12/$10 <= 0 || $12/$10 >= 5 { print "⚠️ " f ": benchmark " $1 " tuned ratio " $12/$10 " is outside (0,5)"; bad=1; exit 1 }
+        { n++; if ($12/$10 < 1) faster++ }
         END {
             if (bad) { exit 1 }
             if (n != 12) { print "⚠️ " f " holds " n " benchmarks, the paper claims twelve"; exit 1 }

@@ -37,12 +37,13 @@ export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS FORKS VENDORS P
 all: table.tex
 
 .SILENT:
-table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh ./make-quotes.sh ./ratios.sh jvms.txt
+table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh ./make-quotes.sh ./make-inlining.sh ./ratios.sh jvms.txt
 	./make-table.sh "$@" >>../../log.txt 2>&1
 	n=$$(basename "$@")
 	n=$${n%.*}
 	COMPACT=1 ./make-table.sh "$${n}-compact.tex" >>../../log.txt 2>&1
 	./make-quotes.sh >>../../log.txt 2>&1
+	./make-inlining.sh >>../../log.txt 2>&1
 	cat "$@"
 
 .SILENT:
@@ -51,13 +52,13 @@ csvs/%.csv: $(BASES) $(HONES) Makefile ../functions.sh ./make-csv.sh
 	echo "Created $@"
 
 .SILENT:
-$(BASES): %: Makefile ./make-out.sh pom.xml | sabj25
+$(BASES): %: Makefile ./make-out.sh ./ratios.sh pom.xml | sabj25
 	start=$$SECONDS
 	./make-out.sh "$@" >>../../log.txt 2>&1
 	echo "Generated $@ in $$((SECONDS-start))s with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
-$(HONES): %: Makefile ./make-hone.sh pom.xml | sabj25
+$(HONES): %: Makefile ./make-hone.sh ./ratios.sh pom.xml | sabj25
 	start=$$SECONDS
 	./make-hone.sh "$@" >>../../log.txt 2>&1
 	echo "Generated $@ in $$((SECONDS-start))s with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
@@ -69,4 +70,4 @@ sabj25:
 
 clean:
 	rm -f ./*.tex
-	rm -rf target/ src/ bases/ hones/ bases-cold/ hones-cold/ csvs/ main/ sabj25/
+	rm -rf target/ src/ bases/ hones/ bases-cold/ hones-cold/ bases-tuned/ hones-tuned/ bases-inlining/ hones-inlining/ csvs/ main/ sabj25/

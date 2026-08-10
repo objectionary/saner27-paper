@@ -53,25 +53,25 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
         ${PRINTF} '  \\texttt{%s}' "${bench}"
         for ((i = 0; i < jvms; i++)); do
             ln=$(${GREP} "^${bench}," "csvs/${keys[i]}.csv" || true)
-            ms=$(echo "${ln}" | cut -f2 -d,)
-            ms_rsd=$(echo "${ln}" | cut -f3 -d,)
-            hopt=$(echo "${ln}" | cut -f4 -d,)
-            hopt_rsd=$(echo "${ln}" | cut -f5 -d,)
             cms=$(echo "${ln}" | cut -f6 -d,)
             cms_rsd=$(echo "${ln}" | cut -f7 -d,)
             chopt=$(echo "${ln}" | cut -f8 -d,)
             chopt_rsd=$(echo "${ln}" | cut -f9 -d,)
+            tms=$(echo "${ln}" | cut -f10 -d,)
+            tms_rsd=$(echo "${ln}" | cut -f11 -d,)
+            thopt=$(echo "${ln}" | cut -f12 -d,)
+            thopt_rsd=$(echo "${ln}" | cut -f13 -d,)
             if [ "$((i + 1))" -lt "${jvms}" ]; then
                 bar='|'
             else
                 bar=''
             fi
-            if [ -n "${ms}" ] && awk "BEGIN {exit !(${ms} > 0)}" \
+            if [ -n "${tms}" ] && awk "BEGIN {exit !(${tms} > 0)}" \
                 && [ -n "${cms}" ] && awk "BEGIN {exit !(${cms} > 0)}"; then
                 ${PRINTF} ' & %s & %s & %s' \
                     "$(ratio "$(perl -E "say ${chopt} / ${cms}")")" \
-                    "$(ratio "$(perl -E "say ${hopt} / ${ms}")")" \
-                    "$(per "$(perl -E "say((${ms_rsd} + ${hopt_rsd} + ${cms_rsd} + ${chopt_rsd})/4)")")"
+                    "$(ratio "$(perl -E "say ${thopt} / ${tms}")")" \
+                    "$(per "$(perl -E "say((${tms_rsd} + ${thopt_rsd} + ${cms_rsd} + ${chopt_rsd})/4)")")"
             else
                 ${PRINTF} ' & \\multicolumn{3}{c%s}{\\texttt{n/a}}' "${bar}"
             fi

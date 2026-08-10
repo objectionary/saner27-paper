@@ -66,3 +66,38 @@ quote ordered-most "$(echo "${rows}" | awk '
 quote peak "$(echo "${rows}" | awk '
     { if ($3 > m) m = $3; if ($4 > m) m = $4 }
     END { printf "%.2f", m }')"
+quote tuned "$(tuned | tr ' ' '\n' | awk '
+    { f[n++] = "\\ff{" $0 "}" }
+    END {
+        for (i = 0; i < n; i++) {
+            if (i > 0) { printf (i == n - 1 ? ", and " : ", ") }
+            printf "%s", f[i]
+        }
+    }')"
+quote jit-least "$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && (!n || $5 < m) { m = $5; n = 1 }
+    END { printf "%.2f", m }')"
+quote jit-most "$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && (!n || $5 > m) { m = $5; n = 1 }
+    END { printf "%.2f", m }')"
+quote alloc-base "$(echo "${rows}" | awk -v j="$(labels | head -1)" '
+    $1 == "stateless" && $2 == j { printf "%.1f", $6 / 1048576 }')"
+quote alloc-hone "$(echo "${rows}" | awk -v j="$(labels | head -1)" '
+    $1 == "stateless" && $2 == j { printf "%.1f", $7 / 1048576 }')"
+quote alloc-cut "$(echo "${rows}" | awk -v j="$(labels | head -1)" '
+    $1 == "stateless" && $2 == j {
+        d = ($7 / $6 - 1) * 100
+        if (d > -0.05 && d < 0.05) { d = 0 }
+        printf "%+.1f\\%%", d
+    }')"
+quote alloc-worst "$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    !fu[$1] && $6 > 0 && (!n || $7 / $6 > m) { m = $7 / $6; b = $1; j = $2; n = 1 }
+    END { printf "\\ff{%s} on %s (%+.0f\\%%)", b, j, (m - 1) * 100 }')"
+
+quote inline-base "$(failures bases-inlining)"
+quote inline-hone "$(failures hones-inlining)"
+quote splits-base "$(splits bases-inlining)"
+quote splits-hone "$(splits hones-inlining)"
