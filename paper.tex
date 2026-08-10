@@ -10,6 +10,11 @@
 \PassOptionsToPackage{english}{babel}
 \PassOptionsToPackage{svgnames}{xcolor}
 \documentclass[10pt,conference]{IEEEtran}
+% The caption package (pulled in by subcaption) does not know IEEEtran
+% and warns that standard defaults will be used, which is exactly what
+% we want here, so the warning is muted.
+\usepackage{silence}
+\WarningFilter{caption}{Unknown document class}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[numbers]{natbib}

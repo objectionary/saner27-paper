@@ -24,7 +24,7 @@ Although these codebases contain hundreds of thousands of lines of code,
 Third, code that inspects bytecode structure at runtime
   through the Reflection API may break after optimization:
   fusion changes the set of synthetic methods in a class,
-  so an assertion on, for example, \ff{getDeclaredMethods().length}
+  so, for example, an assertion on \ff{getDeclaredMethods().length}
   stops holding.
 Fortunately, such runtime bytecode analysis
   is neither good practice nor popular.

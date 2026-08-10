@@ -199,8 +199,9 @@ We apply the rules in no particular order,
 \subsection{Instructions to Pragmas}
 \label{sec:to-pragmas}
 
-The Java compiler translates lambda expressions into a pair of instructions:
-  \ff{invokedynamic} and \ff{invokeinterface}~\citep{rose2009bytecodes}.
+The Java compiler translates lambda expressions into pairs
+  of \ff{invokedynamic} and \ff{invokeinterface}
+  instructions~\citep{rose2009bytecodes}.
 The \ff{invokedynamic} instruction requires the JVM to create
   a new single-method class implementing a ``functional'' interface,
   instantiate it, and push a reference to the instance onto the stack.
@@ -443,7 +444,7 @@ We insert similar operations for backward casting,
 \subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
 \label{sec:to-mapMulti}
 
-Then we convert all \pragma{distill} pragmas into \pragma{mapMulti} pragmas,
+We then turn all \pragma{distill} pragmas into \pragma{mapMulti} pragmas,
   which become instructions at the next stage;
   the data in \pragma{distill} suffices to generate them.
 The two differ only in that \pragma{distill} accepts an item
@@ -479,9 +480,9 @@ The \ff{forEach()} drain consumes the returned stream in full
   unlike the native \ff{flatMap()}, which stops mid-stream
   once a downstream operation cancels the traversal.
 We therefore rewrite \ff{flatMap()} only when no short-circuiting
-  operation---\ff{limit()}, \ff{takeWhile()}, \ff{findFirst()},
-  \ff{findAny()}, \ff{anyMatch()}, \ff{allMatch()}, or \ff{noneMatch()}---%
-  appears downstream in the same pipeline;
+  operation appears downstream in the same pipeline,
+  meaning \ff{limit()}, \ff{takeWhile()}, \ff{findFirst()},
+  \ff{findAny()}, \ff{anyMatch()}, \ff{allMatch()}, and \ff{noneMatch()};
   otherwise we leave it intact,
   so an unbounded inner stream still terminates.
 Consequently, a pipeline may contain adjacent \pragma{mapMulti} pragmas.
