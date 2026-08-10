@@ -34,11 +34,12 @@ export HONE_VERSION JEO_VERSION PHINO_VERSION JVM REPOS PRINTF FIND GREP SED
 all: table.tex
 
 .SILENT:
-table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh projects.txt
+table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh ./make-quotes.sh projects.txt
 	./make-table.sh "$@" >>../../log.txt 2>&1
 	n=$$(basename "$@")
 	n=$${n%.*}
 	COMPACT=1 ./make-table.sh "$${n}-compact.tex" >>../../log.txt 2>&1
+	./make-quotes.sh >>../../log.txt 2>&1
 	cat "$@"
 
 .SILENT:

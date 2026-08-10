@@ -213,6 +213,9 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain ordered-least ordered-most peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst band band-widest inline-base inline-hone splits-base splits-hone; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/sabj25-jvms/$${q}.tex"
 	done
+	for q in hone-least hone-most share-least share-most; do
+		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/oss-repos/$${q}.tex"
+	done
 	for e in inlining-base inlining-hone; do
 		$(PRINTF) '\\tbd{excerpt skipped}' > "tables/sabj25-jvms/$${e}.tex"
 	done

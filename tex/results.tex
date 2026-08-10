@@ -221,9 +221,21 @@ In summary, the \hone{} optimization introduced no functional regressions
   on real code.
 A test suite is not a performance workload,
   so we neither expected nor sought a speedup here.
+
+The rewrite is not free at build time, and the table prices it.
+\hone{} spent between \input{tables/oss-repos/hone-least.tex}
+  and \input{tables/oss-repos/hone-most.tex} seconds per repository,
+  which is \input{tables/oss-repos/share-least.tex}
+  to \input{tables/oss-repos/share-most.tex}
+  of a build that carries it,
+  measured against a full recompilation of the same project.
+The cost is paid once per build, on the machine that packages the
+  artifact and never on the machines that run it,
+  but it is large enough that a project rebuilding on every commit
+  would fuse its release builds rather than all of them.
 What \requ{2} asks, and what these measurements establish,
   is that the transformation is behavior-preserving
-  and free of overhead on real bytecode (\cref{sec:discussion}).
+  and free of runtime overhead on real bytecode (\cref{sec:discussion}).
 
 \begin{table*}
 \figcap{Fusion eligibility per library, over the bytecode of \envcorpus{}
