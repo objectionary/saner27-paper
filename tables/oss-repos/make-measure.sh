@@ -132,17 +132,26 @@ streams=$(count_streams || true)
 streams=${streams:-0}
 echo "classes referencing java.util.stream in ${repo}: ${streams}"
 if [ "${rc}" -ne 0 ]; then
-    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
+    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped,0,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
     rm -rf "${work}"
     exit 0
 fi
+
+# The build above populated the local Maven repository, so this one recompiles
+# every class of the project without downloading anything, which is the compile
+# time that the Hone goals below are then measured against.
+cstart=$(now)
+mvnt -f "${work}" clean test-compile || echo "failed to recompile ${repo}"
+compile=$(perl -E "say $(now) - ${cstart}")
+echo "recompiled ${repo} from scratch in ${compile}s"
 
 start=$(now)
 rc=0
 mvnt -f "${work}" initialize surefire:test || rc=$?
 before=$(perl -E "say $(now) - ${start}")
 if [ "${rc}" -ne 0 ]; then
-    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" "${before}" > "${csv}"
+    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped,0,0,%s\n' \
+        "${repo}" "${sha}" "${loc}" "${streams}" "${before}" "${compile}" > "${csv}"
     rm -rf "${work}"
     exit 0
 fi
@@ -187,8 +196,9 @@ mvnt -f "${work}" initialize surefire:test || rc=$?
 after=$(perl -E "say $(now) - ${start}")
 out=pass
 [ "${rc}" -eq 0 ] || out=fail
-${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s,%s,%s\n' \
+${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s,%s,%s,%s\n' \
     "${repo}" "${sha}" "${loc}" "${classes}" "${streams}" "${edits}" \
-    "${before}" "${hone}" "${after}" "${out}" "${opsbefore}" "${opsafter}" > "${csv}"
+    "${before}" "${hone}" "${after}" "${out}" "${opsbefore}" "${opsafter}" \
+    "${compile}" > "${csv}"
 rm -rf "${work}"
 echo "tests of ${repo} ended ${out} after fusion in ${after}s"

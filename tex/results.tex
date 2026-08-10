@@ -25,7 +25,7 @@
   and \enviterations{} measurement iterations
   on an \envarch{} machine of \envcores{} CPU cores
   under \envos{}.}
-{\footnotesize\setlength{\tabcolsep}{2pt}\intabular{sabj25-jvms}}
+{\setlength{\tabcolsep}{2pt}\intabular{sabj25-jvms}}
 \end{table*}
 
 To answer \requ{1}, we used our new benchmarks,
@@ -201,8 +201,11 @@ We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
   ``\(\Delta\)Ops,'' the percentage change in the number of bytecode operations
   of the edited classes, counted with \ff{javap}, after fusion versus before;
   ``Hone,'' the time in seconds \hone{} spent optimizing the \ff{.class} files;
+  ``\(\%\)Hone,'' that time as a share of a build that includes it,
+  against a full recompilation of the project
+  from a warm local Maven repository;
   ``Ratio,'' the test time after fusion over the time before it.}
-\intabular{oss-repos}
+{\setlength{\tabcolsep}{2pt}\intabular{oss-repos}}
 \end{table*}
 
 To answer \requ{2}, we applied our optimization to the bytecode
