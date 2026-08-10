@@ -365,15 +365,18 @@ In this stream pipeline, the first \ff{map()} accepts a \ff{String}
   instance while the second accepts a \ff{File} instance:
 \\
 \begin{ffcode}
-Stream.of("a", "b").map(s -> (*@\highlight{new File(s)}@*)).map(f -> (*@\highlight{f.toPath()}@*));
+Stream.of("a", "b").map(
+  s -> (*@\highlight{new File(s)}@*)).map(f -> (*@\highlight{f.toPath()}@*));
 \end{ffcode}
 \\
 The concatenated method body would look like this:
 \\
 \begin{ffcode}
 private static void distill$0(String x) {
-  (*@\highlight{x =}@*) map$1(x); // "java.io.File" into "x"
-  (*@\highlight{x =}@*) map$2(x); } // "java.nio.Path" into "x"
+  // "java.io.File" into "x"
+  (*@\highlight{x =}@*) map$1(x);
+  // "java.nio.Path" into "x"
+  (*@\highlight{x =}@*) map$2(x); }
 \end{ffcode}
 \\
 For the Java compiler, this looks like a type mismatch error.
@@ -400,8 +403,9 @@ Here the first \ff{map()} returns \ff{int},
   while the second accepts an instance of \ff{Integer}:
 \\
 \begin{ffcode}
-Stream.of("a", "b").map(s -> s.length()).map(
-  (*@\highlight{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
+Stream.of("a", "b")
+  .map(s -> s.length())
+  .map((*@\highlight{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
 \end{ffcode}
 \\
 The concatenated method body would look like this:
