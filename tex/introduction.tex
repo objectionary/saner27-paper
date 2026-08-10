@@ -30,7 +30,7 @@ Their experiments showed that this pipeline, when a stream
   has a hundred million elements:
 \\
 \begin{ffcode}
-s.map(x -> x * 2).filter(x -> x > 10).sum();
+s.map(x -> x*2).filter(x -> x>10).sum();
 \end{ffcode}
 \\
 takes twice as long as this functionally equivalent procedural alternative:
