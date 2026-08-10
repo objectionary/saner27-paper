@@ -38,10 +38,12 @@ pct() {
 }
 
 tclasses=0; tstreams=0; tintops=0; tchains=0; text=0
+scanned=0
 sorted=$(mktemp)
 for slug in "${slugs[@]}"; do
     csv="scans/01+${slug}.csv"
     [ -f "${csv}" ] || continue
+    scanned=$((scanned + 1))
     IFS=, read -r artifact version classes streams intops _ _ chains _ ext < "${csv}"
     tclasses=$((tclasses + classes)); tstreams=$((tstreams + streams))
     tintops=$((tintops + intops)); tchains=$((tchains + chains)); text=$((text + ext))
@@ -53,9 +55,11 @@ done
 pclasses=0; pstreams=0; pintops=0; pchains=0; pext=0
 rows=""
 i=0
+listed=0
 while IFS=$'\t' read -r _ artifact version classes streams intops chains ext; do
     i=$((i + 1))
     [ "${i}" -le "${TOP}" ] || continue
+    listed=$((listed + 1))
     pclasses=$((pclasses + classes)); pstreams=$((pstreams + streams))
     pintops=$((pintops + intops)); pchains=$((pchains + chains)); pext=$((pext + ext))
     rows+=$(${PRINTF} '  \\texttt{%s} & \\texttt{%s} & %d & %d & %d & %d & %d & %s\\\\\n' \
@@ -79,7 +83,8 @@ done
     ${PRINTF} '{\\normalfont{}Library} & {\\normalfont{}Version} & {\\normalfont{}Classes} & {\\normalfont{}Streams} & {\\normalfont{}Ops} & {\\normalfont{}Chains} & {\\normalfont{}Ext} & {\\normalfont{}\\%%Ext}\\\\\n'
     ${PRINTF} '\\midrule\n'
     ${PRINTF} '%s' "${rows}"
-    ${PRINTF} '  \multicolumn{2}{r|}{Others:} & %d & %d & %d & %d & %d & %s\\\\\n' \
+    ${PRINTF} '  \multicolumn{2}{r|}{Other %d libraries:} & %d & %d & %d & %d & %d & %s\\\\\n' \
+        "$((scanned - listed))" \
         "${oclasses}" "${ostreams}" "${ointops}" "${ochains}" "${oext}" "$(pct "${oext}" "${ochains}")"
     ${PRINTF} '\\midrule\n'
     ${PRINTF} '  \multicolumn{2}{r|}{Total:} & %d & %d & %d & %d & %d & %s\\\\\n' \
