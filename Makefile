@@ -71,7 +71,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=4 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=5 FORKS=20 CORPUS=40
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=4 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=10 FORKS=20 CORPUS=40
 	$(MAKE) claims VENDORS=4
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
@@ -210,7 +210,7 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	for s in sink-free beyond fusibility; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/stream-frequency/$${s}.tex"
 	done
-	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain ordered-least ordered-most peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst inline-base inline-hone splits-base splits-hone; do
+	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain ordered-least ordered-most peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst band band-widest inline-base inline-hone splits-base splits-hone; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/sabj25-jvms/$${q}.tex"
 	done
 	for e in inlining-base inlining-hone; do

@@ -104,4 +104,23 @@ awk -v b="$(splits bases-inlining)" -v h="$(splits hones-inlining)" \
     'BEGIN { exit !(b > h) }' \
     || fail "fusion leaves no fewer split receiver profiles than the original pipeline, while the text claims it narrows the type profile"
 
+sure=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && (!n || $3 < m) { m = $3; h = $11; n = 1 }
+    END { printf "%.3f", h }')
+awk -v h="${sure}" 'BEGIN { exit !(h < 1) }' \
+    || fail "the best warm ratio reaches ${sure} at the top of its interval, so the table cannot tell the headline gain from no change"
+
+frigid=$(echo "${rows}" | awk '
+    $1 == "stateless" && (!n || $4 < m) { m = $4; h = $9; n = 1 }
+    END { printf "%.3f", h }')
+awk -v h="${frigid}" 'BEGIN { exit !(h < 1) }' \
+    || fail "the best cold stateless ratio reaches ${frigid} at the top of its interval, while the text claims a cold speedup"
+
+stiff=$(echo "${rows}" | awk '
+    $1 == "ordered" && (!n || $8 < m) { m = $8; n = 1 }
+    END { printf "%.3f", m }')
+awk -v v="${stiff}" 'BEGIN { exit !(v > 1) }' \
+    || fail "the cold interval of ordered reaches down to ${stiff}, so the text cannot call it a consistent slowdown"
+
 echo "👍🏻 the benchmark table supports every claim of the results narrative"

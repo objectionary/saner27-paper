@@ -60,13 +60,16 @@ benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED
         while IFS= read -r f; do
             thopt+=("$(score "${f}" "sabj25.Main.${bench}\"")")
         done < <(${FIND} hones-tuned -name "*+${v}.csv" | sort)
-        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
+        read -r clo chi <<< "$(interval "${cms[*]}" "${chopt[*]}")"
+        read -r wlo whi <<< "$(interval "${tms[*]}" "${thopt[*]}")"
+        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
             "$(average "${ms[@]}")" "$(rsd "${ms[@]}")" \
             "$(average "${hopt[@]}")" "$(rsd "${hopt[@]}")" \
             "$(average "${cms[@]}")" "$(rsd "${cms[@]}")" \
             "$(average "${chopt[@]}")" "$(rsd "${chopt[@]}")" \
             "$(average "${tms[@]}")" "$(rsd "${tms[@]}")" \
             "$(average "${thopt[@]}")" "$(rsd "${thopt[@]}")" \
-            "$(average "${alloc[@]}")" "$(average "${halloc[@]}")"
+            "$(average "${alloc[@]}")" "$(average "${halloc[@]}")" \
+            "${clo}" "${chi}" "${wlo}" "${whi}"
     done <<< "${benches}"
 ) > "${csv}"

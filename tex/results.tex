@@ -16,13 +16,16 @@
   for both, below \(1.0\) means a speedup,
   green marks ratios below \(0.75\) and red marks ratios above \(1.25\)
   (display cues only, not decision thresholds);
-  ``\(\pm\)RSD,'' the mean relative standard deviation
-  of the four measurements over repeated runs.
+  ``\(\pm\)95\%,'' the half-width of a \(95\%\) percentile bootstrap
+  confidence interval for the ratio to its left,
+  resampled from the \envrepeat{} runs of that benchmark,
+  so a ratio closer to \(1.0\) than its own interval
+  is not distinguishable from no change.
   Each warm benchmark ran with \envwarmups{} warmup
   and \enviterations{} measurement iterations
   on an \envarch{} machine of \envcores{} CPU cores
   under \envos{}.}
-\intabular{sabj25-jvms}
+{\footnotesize\setlength{\tabcolsep}{2pt}\intabular{sabj25-jvms}}
 \end{table*}
 
 To answer \requ{1}, we used our new benchmarks,
@@ -66,7 +69,12 @@ When warm, fusion lowers their execution time on every JVM tested,
   \input{tables/sabj25-jvms/warm-exceptions.tex};
   the megamorphic chains of \ff{stateless} gain the most,
   shedding up to \input{tables/sabj25-jvms/gain.tex}
-  of their execution time.
+  of their execution time,
+  with a bootstrap interval of \input{tables/sabj25-jvms/band.tex}
+  that leaves no room for reading the gain as noise.
+No interval in the table is wider
+  than \(\pm\)\input{tables/sabj25-jvms/band-widest.tex},
+  which is the precision below which its ratios say nothing.
 Every one of these gains is measured against a compiler configured to win.
 The tuned flags on their own move the unfused baseline
   to between \input{tables/sabj25-jvms/jit-least.tex}

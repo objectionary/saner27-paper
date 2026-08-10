@@ -65,6 +65,51 @@ average() {
     perl -E "say ${s} / ${#a[@]}"
 }
 
+# Takes two space-separated lists of per-run scores, before and after the
+# optimization, and prints the 95% percentile bootstrap interval of the
+# ratio of their means, as "low high". Both lists are resampled with
+# replacement ten thousand times from a fixed seed, so the same data always
+# yields the same interval.
+interval() {
+    if [ -z "$1" ] || [ -z "$2" ]; then
+        echo "The lists provided to interval() are empty"
+        exit 1
+    fi
+    perl -E '
+        srand(7);
+        my @base = split " ", $ARGV[0];
+        my @hone = split " ", $ARGV[1];
+        my @ratios;
+        for (1 .. 10000) {
+            my ($low, $high) = (0, 0);
+            $low += $base[int rand @base] for @base;
+            $high += $hone[int rand @hone] for @hone;
+            die "interval() got a non-positive baseline mean\n" if $low <= 0;
+            push @ratios, ($high / @hone) / ($low / @base);
+        }
+        @ratios = sort { $a <=> $b } @ratios;
+        say sprintf "%f %f", $ratios[250], $ratios[9750];
+    ' "$1" "$2"
+}
+
+# Print the half-width of a confidence interval around a ratio, taking the
+# wider of the two sides, since a bootstrap interval is not symmetric, and
+# carrying as many digits as the ratio it stands beside.
+band() {
+    local digits
+    if [ -n "${COMPACT}" ]; then
+        digits=2
+    else
+        digits=3
+    fi
+    local wide
+    wide=$(perl -E '
+        my ($ratio, $low, $high) = @ARGV;
+        say(($high - $ratio) > ($ratio - $low) ? $high - $ratio : $ratio - $low);
+    ' "$1" "$2" "$3")
+    ${PRINTF} "%0.${digits}f" "${wide}"
+}
+
 # Takes array and returns its RSD (Relative Standard Deviation), in percentages.
 rsd() {
     local a=("$@")

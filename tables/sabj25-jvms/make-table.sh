@@ -27,9 +27,9 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
     spec='X'
     for ((i = 0; i < jvms; i++)); do
         if [ "$((i + 1))" -lt "${jvms}" ]; then
-            spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r"
+            spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r"
         else
-            spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r"
+            spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r"
         fi
     done
     ${PRINTF} '\\begin{tabularx}{\\linewidth}{%s}\n' "${spec}"
@@ -37,14 +37,15 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
     ${PRINTF} 'Benchmark'
     for ((i = 0; i < jvms; i++)); do
         if [ "$((i + 1))" -lt "${jvms}" ]; then
-            ${PRINTF} ' & \\multicolumn{3}{c|}{%s}' "${labels[i]}"
+            ${PRINTF} ' & \\multicolumn{4}{c|}{%s}' "${labels[i]}"
         else
-            ${PRINTF} ' & \\multicolumn{3}{c}{%s}' "${labels[i]}"
+            ${PRINTF} ' & \\multicolumn{4}{c}{%s}' "${labels[i]}"
         fi
     done
     ${PRINTF} '\\\\\n'
     for ((i = 0; i < jvms; i++)); do
-        ${PRINTF} ' & {\\normalfont{}Cold} & {\\normalfont{}Warm} & \\(\\pm\\){\\normalfont{}RSD}'
+        ${PRINTF} ' & {\\normalfont{}Cold} & \\(\\pm\\){\\normalfont{}95\\%%}'
+        ${PRINTF} ' & {\\normalfont{}Warm} & \\(\\pm\\){\\normalfont{}95\\%%}'
     done
     ${PRINTF} '\\\\\n'
     ${PRINTF} '\\midrule\n'
@@ -54,13 +55,13 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
         for ((i = 0; i < jvms; i++)); do
             ln=$(${GREP} "^${bench}," "csvs/${keys[i]}.csv" || true)
             cms=$(echo "${ln}" | cut -f6 -d,)
-            cms_rsd=$(echo "${ln}" | cut -f7 -d,)
             chopt=$(echo "${ln}" | cut -f8 -d,)
-            chopt_rsd=$(echo "${ln}" | cut -f9 -d,)
             tms=$(echo "${ln}" | cut -f10 -d,)
-            tms_rsd=$(echo "${ln}" | cut -f11 -d,)
             thopt=$(echo "${ln}" | cut -f12 -d,)
-            thopt_rsd=$(echo "${ln}" | cut -f13 -d,)
+            clo=$(echo "${ln}" | cut -f16 -d,)
+            chi=$(echo "${ln}" | cut -f17 -d,)
+            wlo=$(echo "${ln}" | cut -f18 -d,)
+            whi=$(echo "${ln}" | cut -f19 -d,)
             if [ "$((i + 1))" -lt "${jvms}" ]; then
                 bar='|'
             else
@@ -68,12 +69,13 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
             fi
             if [ -n "${tms}" ] && awk "BEGIN {exit !(${tms} > 0)}" \
                 && [ -n "${cms}" ] && awk "BEGIN {exit !(${cms} > 0)}"; then
-                ${PRINTF} ' & %s & %s & %s' \
-                    "$(ratio "$(perl -E "say ${chopt} / ${cms}")")" \
-                    "$(ratio "$(perl -E "say ${thopt} / ${tms}")")" \
-                    "$(per "$(perl -E "say((${tms_rsd} + ${thopt_rsd} + ${cms_rsd} + ${chopt_rsd})/4)")")"
+                cold=$(perl -E "say ${chopt} / ${cms}")
+                warm=$(perl -E "say ${thopt} / ${tms}")
+                ${PRINTF} ' & %s & %s & %s & %s' \
+                    "$(ratio "${cold}")" "$(band "${cold}" "${clo}" "${chi}")" \
+                    "$(ratio "${warm}")" "$(band "${warm}" "${wlo}" "${whi}")"
             else
-                ${PRINTF} ' & \\multicolumn{3}{c%s}{\\texttt{n/a}}' "${bar}"
+                ${PRINTF} ' & \\multicolumn{4}{c%s}{\\texttt{n/a}}' "${bar}"
             fi
         done
         ${PRINTF} '\\\\\n'

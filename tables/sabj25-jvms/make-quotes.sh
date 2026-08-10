@@ -97,6 +97,17 @@ quote alloc-worst "$(echo "${rows}" | awk -v f="$(fusible)" '
     !fu[$1] && $6 > 0 && (!n || $7 / $6 > m) { m = $7 / $6; b = $1; j = $2; n = 1 }
     END { printf "\\ff{%s} on %s (%+.0f\\%%)", b, j, (m - 1) * 100 }')"
 
+quote band "$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && (!n || $3 < m) { m = $3; lo = $10; hi = $11; n = 1 }
+    END { printf "%.3f--%.3f", lo, hi }')"
+quote band-widest "$(echo "${rows}" | awk '
+    function wider(r, lo, hi) { return (hi - r) > (r - lo) ? hi - r : r - lo }
+    { c = wider($4, $8, $9); w = wider($3, $10, $11)
+      if (c > m) m = c
+      if (w > m) m = w }
+    END { printf "%.3f", m }')"
+
 quote inline-base "$(failures bases-inlining)"
 quote inline-hone "$(failures hones-inlining)"
 quote splits-base "$(splits bases-inlining)"
