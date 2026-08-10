@@ -87,16 +87,27 @@ Then, we integrated the plugin into \input{_env/repos.tex}
 
 In summary, the contributions of this paper are:
 \begin{itemize}
-  \item We extend the existing rewriting system \hone{}
-    to enable lifting of all JDK~25 sink-free
-    methods to \pragma{distill} and \pragma{mapMulti} pragmas,
-    fusion of these pragmas,
-    and then lowering them back to opcodes.
-  \item We present a new set of benchmarks for the
-    Java~25 Stream API.
-  \item We show the performance effect of the extended method
-    on the presented benchmarks.
-  \item We demonstrate by experiment that the extended version
-    of the method doesn't break the functionality
-    of \input{_env/repos.tex} open source Java projects.
+  \item \pragma{distill}, a normal form for sink-free per-item operations:
+    mapping, filtering, peeking, and the stateful operations
+    all become pragmas of one shape,
+    whose per-item state the fused lambda captures as a single list,
+    so that fusion is one binary merge rule
+    instead of one rule per pair of operation kinds
+    (\cref{sec:to-distill}).
+  \item Two licenses that bytecode grants and Java source does not:
+    mapping operations with unrelated element types merge into one body,
+    because the verifier retypes a local slot at every store;
+    and where a primitive meets a wrapper, a boxing operation
+    is synthesized instead of the merge being abandoned
+    (\cref{sec:merge-distill}).
+  \item The static conditions under which a fusible operation
+    stays behavior-preserving: sequentiality for \ff{skip()}
+    and \ff{dropWhile()}, sequentiality or explicit unorderedness
+    for \ff{distinct()}, and the absence of a downstream short-circuit
+    for \ff{flatMap()} (\cref{sec:to-distill,sec:merge-mapMulti}).
+  \item An extension of the rewriting system \hone{}
+    that fuses every sink-free method of JDK~25,
+    from \ff{map()} and \ff{filter()} to all the rest.
+  \item A new set of benchmarks for the Java~25 Stream API,
+    the first to cover all of its non-terminal operations.
 \end{itemize}
