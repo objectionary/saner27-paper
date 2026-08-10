@@ -23,7 +23,7 @@
 
 To answer \requ{1}, we used our new benchmarks,
   introduced in \cref{sec:benchmarks}.
-We ran the benchmarks on a few JVMs,
+We ran the benchmarks on \input{_env/vendors.tex} JVMs,
   using a machine with an \input{_env/arch.tex}
   CPU of \input{_env/cores.tex} cores at \input{_env/ghz.tex}\,GHz,
   with \input{_env/ram.tex}\,GB of RAM,
@@ -69,7 +69,7 @@ When cold, the gains shrink but the risks stay small:
   most other ratios sit at or slightly below \(1.0\),
   and none crosses \(1.25\) anywhere in the table.
 The one consistent cold slowdown is \ff{ordered}
-  (\(1.04\)--\(1.15\) across the five JVMs):
+  (\(1.04\)--\(1.15\) across the \input{_env/vendors.tex} JVMs):
   its pipelines consist of sink-bound slicing
   and short-circuiting terminals,
   so fusion collapses only short \ff{filter()}--\ff{map()} segments,

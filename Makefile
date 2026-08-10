@@ -71,7 +71,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=5 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=5 FORKS=20 CORPUS=40
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=4 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=5 FORKS=20 CORPUS=40
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
 
@@ -168,7 +168,7 @@ env:
 	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
-%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/corpus.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex
+%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/corpus.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex _env/vendors.tex
 	n=$$(basename "$@")
 	n=$${n%.*}
 	latexmk -pdf "$${n}" >>log.txt 2>&1
@@ -198,7 +198,7 @@ texqc: paper.pdf Makefile
 		$(PRINTF) '%'\''d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
 	fi
 
-create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/corpus.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/repos.tex
+create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/corpus.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/repos.tex _env/vendors.tex
 	for t in $(TABLES); do
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
@@ -277,6 +277,13 @@ _env/forks.tex: Makefile $(STAMP)
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(FORKS)")" > $@
 	echo "Forks: $$(cat $@)"
+
+.SILENT:
+_env/vendors.tex: Makefile $(STAMP)
+	source tables/functions.sh
+	mkdir -p "$$(dirname "$@")"
+	$(PRINTF) '%s\\endinput' "$$(numeral "$(VENDORS)")" > $@
+	echo "Vendors: $$(cat $@)"
 
 .SILENT:
 _env/corpus.tex: Makefile $(STAMP)
