@@ -206,6 +206,9 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	for s in sink-free beyond fusibility; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/stream-frequency/$${s}.tex"
 	done
+	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain ordered-least ordered-most peak; do
+		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/sabj25-jvms/$${q}.tex"
+	done
 	mkdir -p _env
 	$(PRINTF) '0.0.0' > _env/jeo-version.tex
 	$(PRINTF) '0.0.0' > _env/hone-version.tex

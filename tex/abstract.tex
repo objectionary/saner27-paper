@@ -17,7 +17,8 @@ Since no existing benchmark suite exercises the full breadth of the Stream API,
 On these benchmarks the method fuses every sink-free operation
   while preserving each result;
   on the pipelines dominated by fusible operations,
-  it cuts steady-state execution time by up to half,
+  it cuts steady-state execution time
+  by up to \input{tables/sabj25-jvms/gain.tex},
   with no comparable slowdown on any other pipeline.
 We further applied it to
   \input{_env/repos.tex}

@@ -37,11 +37,12 @@ export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS FORKS VENDORS P
 all: table.tex
 
 .SILENT:
-table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh jvms.txt
+table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh ./make-quotes.sh jvms.txt
 	./make-table.sh "$@" >>../../log.txt 2>&1
 	n=$$(basename "$@")
 	n=$${n%.*}
 	COMPACT=1 ./make-table.sh "$${n}-compact.tex" >>../../log.txt 2>&1
+	./make-quotes.sh >>../../log.txt 2>&1
 	cat "$@"
 
 .SILENT:
