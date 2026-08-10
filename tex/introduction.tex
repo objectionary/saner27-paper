@@ -69,7 +69,9 @@ To fill this gap, we introduced a new set of benchmarks
   by covering all non-terminal Stream operations.
 We then used these benchmarks to confirm that the method
   fuses every sink-free operation while preserving results,
-  and that fusion lowers execution time on some of them.
+  and that fusion cuts the steady-state execution time
+  of pipelines dominated by fusible operations by up to half,
+  with no comparable slowdown on the others.
 
 We extended the rewriting system of \hone{}%
   \footnote{\anon{URL anonymized}

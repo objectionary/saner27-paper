@@ -44,27 +44,52 @@ In summary, the method fused the sink-free operations of every benchmark
   while preserving its verified result,
   answering \requ{1} in the affirmative:
   all sink-free operations can be collapsed into a single \ff{mapMulti()}.
-The two regimes separate the effect of fusion from the effect of the JIT.
-When warm, the JIT devirtualizes and inlines both the original and the fused
-  pipeline, so their times converge and fusion is roughly neutral.
-When cold, before the JIT intervenes, the fused pipeline---already collapsed
-  in the bytecode---executes with fewer virtual calls and less indirection,
-  so it runs faster without waiting for warmup (\cref{sec:discussion}).
-% VERIFY against a real `make ultimate` run before submission: the claim is that
-% Cold ratios sit at or below Warm ratios (fusion helps most before the JIT
-% warms up), not that every pipeline speeds up. Re-check the wording if the
-% measured pattern differs.
 
-Where fusion slows a benchmark down, the mechanism we expect
-  is the loss of stream characteristics described in \cref{sec:background}:
-  the fused \ff{mapMulti()} reports \ff{NOT\_SIZED}
-  and clears \ff{SORTED} and \ff{DISTINCT},
-  so a downstream stage that exploited one of those flags
-  falls back to a full traversal.
-\tbd{Once the full measurements are collected, attribute each surviving
-  slowdown in the table to a concrete flag loss---%
-  or to another mechanism the profile reveals---benchmark by benchmark,
-  and report which fusions a flag-aware guard should decline.}
+Four benchmarks are dominated by chains of fusible per-item operations:
+  \ff{stateless}, \ff{fold}, \ff{sources}, and \ff{overhead}.
+When warm, fusion lowers their execution time on every JVM tested,
+  with ratios between \(0.49\) and \(0.80\),
+  the single exception being \ff{overhead} on GraalVM (\(1.11\));
+  the megamorphic chains of \ff{stateless} gain the most,
+  running twice as fast after fusion.
+The JIT compiler, given \envwarmups{} warmup iterations,
+  does not close this gap:
+  a fused pipeline presents one hot call site that inlines cleanly,
+  while the original chain of distinct lambdas pollutes the type profile
+  and resists inlining even at steady state.
+Fusion is thus not a substitute for the JIT but a preparation for it.
+On the remaining benchmarks, dominated by sink-bound operations,
+  collectors, and terminals that fusion leaves intact,
+  warm ratios stay between \(0.86\) and \(1.12\),
+  and the only value above \(1.1\)---\ff{concurrent} on Oracle---is
+  isolated to one JVM.
+
+When cold, the gains shrink but the risks stay small:
+  \ff{stateless} still runs up to \(41\%\) faster,
+  most other ratios sit at or slightly below \(1.0\),
+  and none crosses \(1.25\) anywhere in the table.
+The one consistent cold slowdown is \ff{ordered}
+  (\(1.04\)--\(1.15\) across the five JVMs):
+  its pipelines consist of sink-bound slicing
+  and short-circuiting terminals,
+  so fusion collapses only short \ff{filter()}--\ff{map()} segments,
+  and we attribute the cost to the extra indirection of the fused body,
+  which the interpreter pays per item;
+  once the JIT compiles the pipeline,
+  the same benchmark breaks even or speeds up.
+
+The stream-characteristics hazard of \cref{sec:background}
+  did not show up in these measurements,
+  and the pipelines explain why:
+  the terminals that exploit \ff{SIZED},
+  such as \ff{count()} and \ff{toArray()},
+  stand behind \ff{filter()} in our benchmarks,
+  and \ff{filter()} already clears that flag
+  before fusion touches the pipeline.
+A pipeline of only size-preserving stages ending in such a terminal
+  would lose its constant-time short-circuit after fusion;
+  a guard that recognizes this shape and declines fusion
+  remains future work (\cref{sec:limitations}).
 
 We also attempted to apply Streamliner~\citep{moller2020eliminating},
   the closest prior tool, to the same benchmarks.

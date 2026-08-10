@@ -11,7 +11,8 @@ We extended an existing stream fusion method,
   entirely at compile time, by rewriting bytecode.
 Fusing the full sink-free fragment of the Stream API
   proved feasible;
-  on some benchmarks it lowers execution time,
+  on benchmarks dominated by fusible operations
+  it cuts steady-state execution time by up to half,
   and on the projects we tested it introduced
   no correctness or performance regressions.
 Our claim is narrow but, we believe, durable:

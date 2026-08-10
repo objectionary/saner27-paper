@@ -36,6 +36,10 @@ Our method instead fuses ahead of time, by rewriting bytecode:
   and reaches pipelines the JIT cannot help---%
   including those returned from a method in an intermediate, non-terminated
   state, which no unrolling into a loop can touch.
+Our measurements suggest the two mechanisms compose rather than compete:
+  the largest gains of \cref{tab:sabj25-jvms} appear at steady state,
+  where the fused call site lets the JIT inline
+  what the original megamorphic chain would not.
 Because the transformation is expressed declaratively, as \phic{} rewriting
   rules rather than hand-written compiler passes,
   it can be read, audited, and extended to further operations.
