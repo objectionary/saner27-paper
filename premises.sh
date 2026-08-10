@@ -5,11 +5,13 @@
 set -e -o pipefail
 shopt -s nullglob
 
-# This script guards the three checkable claims the paper makes about the
+# This script guards the checkable claims the paper makes about the
 # freshly generated tables:
 #   RQ1 (sabj25-jvms) every benchmark fuses and stays within sane timing
-#       bounds; the paper claims correctness, not a universal speedup, so the
-#       ratio is only bounded loosely, not required to be below one.
+#       bounds in both regimes; the paper claims correctness, not a
+#       universal speedup, so the ratios are only bounded loosely; the
+#       sentence-level claims of the results narrative are verified
+#       separately, by check-claims.sh under the "ultimate" Make goal.
 #   RQ2 (oss-repos) fusion adds no penalty to real test suites, so the test
 #       time after fusion stays close to the time before it.
 #   Streamliner rejects all twelve sabj25 benchmarks while still transforming
@@ -24,12 +26,17 @@ sabj25=(tables/sabj25-jvms/csvs/*.csv)
 [ "${#sabj25[@]}" -gt 0 ] || fail "no sabj25-jvms CSVs found, the build produced no benchmark data"
 for csv in "${sabj25[@]}"; do
     awk -F',' -v f="${csv}" '
-        NF != 5 { print "⚠️ " f " line " NR " has " NF " fields, expected 5"; bad=1; exit 1 }
-        $2 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive baseline time " $2; bad=1; exit 1 }
-        $4 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive fused time " $4; bad=1; exit 1 }
-        $3 < 0 || $3 >= 50 { print "⚠️ " f ": benchmark " $1 " baseline RSD " $3 " is outside [0,50)"; bad=1; exit 1 }
-        $5 < 0 || $5 >= 50 { print "⚠️ " f ": benchmark " $1 " fused RSD " $5 " is outside [0,50)"; bad=1; exit 1 }
-        $4/$2 <= 0 || $4/$2 >= 5 { print "⚠️ " f ": benchmark " $1 " ratio " $4/$2 " is outside (0,5)"; bad=1; exit 1 }
+        NF != 9 { print "⚠️ " f " line " NR " has " NF " fields, expected 9"; bad=1; exit 1 }
+        $2 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive warm baseline time " $2; bad=1; exit 1 }
+        $4 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive warm fused time " $4; bad=1; exit 1 }
+        $6 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive cold baseline time " $6; bad=1; exit 1 }
+        $8 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive cold fused time " $8; bad=1; exit 1 }
+        $3 < 0 || $3 >= 50 { print "⚠️ " f ": benchmark " $1 " warm baseline RSD " $3 " is outside [0,50)"; bad=1; exit 1 }
+        $5 < 0 || $5 >= 50 { print "⚠️ " f ": benchmark " $1 " warm fused RSD " $5 " is outside [0,50)"; bad=1; exit 1 }
+        $7 < 0 || $7 >= 50 { print "⚠️ " f ": benchmark " $1 " cold baseline RSD " $7 " is outside [0,50)"; bad=1; exit 1 }
+        $9 < 0 || $9 >= 50 { print "⚠️ " f ": benchmark " $1 " cold fused RSD " $9 " is outside [0,50)"; bad=1; exit 1 }
+        $4/$2 <= 0 || $4/$2 >= 5 { print "⚠️ " f ": benchmark " $1 " warm ratio " $4/$2 " is outside (0,5)"; bad=1; exit 1 }
+        $8/$6 <= 0 || $8/$6 >= 5 { print "⚠️ " f ": benchmark " $1 " cold ratio " $8/$6 " is outside (0,5)"; bad=1; exit 1 }
         { n++; if ($4/$2 < 1) faster++ }
         END {
             if (bad) { exit 1 }

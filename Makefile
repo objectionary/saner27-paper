@@ -65,15 +65,19 @@ RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
 export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
-.PHONY: all env clean test create-fake-tables texqc ultimate docker push
+.PHONY: all env clean test create-fake-tables texqc ultimate claims docker push
 
 all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
 	$(MAKE) paper.pdf NUMBERS=100 VENDORS=4 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=5 FORKS=20 CORPUS=40
+	$(MAKE) claims VENDORS=4
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
+
+claims: tables/sabj25-jvms/check-claims.sh tables/sabj25-jvms/ratios.sh
+	cd tables/sabj25-jvms && ./check-claims.sh
 
 docker: env .image.txt
 	img=$$(cat $<)

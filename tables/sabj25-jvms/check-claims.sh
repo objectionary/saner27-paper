@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+
+set -e -o pipefail
+
+# This script verifies that the claims the paper makes about the benchmark
+# table hold for the freshly collected data; every check mirrors one
+# sentence of tex/results.tex (or the abstract), and a failing check means
+# the data contradicts the prose, so the prose must be revised.
+
+# shellcheck disable=SC1091
+source ./ratios.sh
+
+fail() {
+    echo "⚠️ $1"
+    exit 1
+}
+
+rows=$(ratios)
+[ -n "${rows}" ] || fail "no benchmark ratios found in csvs/, there is nothing to check the claims against"
+
+peak=$(echo "${rows}" | awk '{ if ($3 > m) m = $3; if ($4 > m) m = $4 } END { printf "%.3f", m }')
+awk -v p="${peak}" 'BEGIN { exit !(p < 1.25) }' \
+    || fail "the largest ratio ${peak} reaches the 1.25 red mark, while the text claims none does"
+
+slow=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && $3 >= 1 { n++ }
+    END { print n + 0 }')
+[ "${slow}" -le 1 ] \
+    || fail "${slow} fusible cells fail to speed up when warm, while the text allows a single exception"
+
+best=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && (!n || $3 < m) { m = $3; b = $1; n = 1 }
+    END { print b }')
+[ "${best}" == 'stateless' ] \
+    || fail "the largest warm gain belongs to ${best}, while the text credits stateless"
+
+loud=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    !fu[$1] && $3 > 1.1 { n++ }
+    END { print n + 0 }')
+[ "${loud}" -le 1 ] \
+    || fail "${loud} non-fusible warm cells exceed 1.1, while the text isolates the largest to one JVM"
+
+chill=$(echo "${rows}" | awk '
+    $1 == "stateless" && (!n || $4 < m) { m = $4; n = 1 }
+    END { printf "%.3f", m }')
+awk -v c="${chill}" 'BEGIN { exit !(c < 1) }' \
+    || fail "stateless never speeds up when cold (best ratio ${chill}), while the text claims it still does"
+
+least=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && (!n || $3 < m) { m = $3; n = 1 }
+    END { printf "%.3f", m }')
+frost=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && (!n || $4 < m) { m = $4; n = 1 }
+    END { printf "%.3f", m }')
+awk -v c="${frost}" -v w="${least}" 'BEGIN { exit !(c >= w) }' \
+    || fail "the best cold ratio ${frost} beats the best warm ratio ${least}, while the text claims cold gains shrink"
+
+while read -r bench floor; do
+    if [ "${bench}" == 'ordered' ]; then
+        awk -v v="${floor}" 'BEGIN { exit !(v > 1) }' \
+            || fail "ordered speeds up on some JVM when cold (${floor}), while the text calls it a consistent slowdown"
+    else
+        awk -v v="${floor}" 'BEGIN { exit !(v <= 1) }' \
+            || fail "${bench} slows down on every JVM when cold (at least ${floor}), while the text calls ordered the one consistent cold slowdown"
+    fi
+done < <(echo "${rows}" | awk '
+    { if (!($1 in m) || $4 < m[$1]) m[$1] = $4 }
+    END { for (b in m) printf "%s %.6f\n", b, m[b] }')
+
+calm=$(echo "${rows}" | awk '
+    $1 == "ordered" && (!n || $3 > m) { m = $3; n = 1 }
+    END { printf "%.3f", m }')
+awk -v v="${calm}" 'BEGIN { exit !(v <= 1.05) }' \
+    || fail "ordered stays at ${calm} when warm, while the text claims it breaks even once the JIT compiles it"
+
+awk -v p="${peak}" -v w="${least}" 'BEGIN { exit !((p - 1) <= (1 - w) / 2) }' \
+    || fail "the worst slowdown ${peak} is comparable to the best gain ${least}, while the abstract claims otherwise"
+
+echo "👍🏻 the benchmark table supports every claim of the results narrative"
