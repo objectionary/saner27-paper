@@ -31,7 +31,8 @@ version=$(echo "${coord}" | cut -f3 -d:)
 path=$(echo "${group}" | ${SED} 's:\.:/:g')
 url="https://repo1.maven.org/maven2/${path}/${artifact}/${version}/${artifact}-${version}.jar"
 
-if [ -e "${HOME}/.sdkman/bin/sdkman-init.sh" ]; then
+if [ -e "${HOME}/.sdkman/bin/sdkman-init.sh" ] \
+    && [ "$(basename "$(readlink "${HOME}/.sdkman/candidates/java/current" || true)")" != "${JVM}" ]; then
     # shellcheck disable=SC1091
     source ../sdk-use.sh "${JVM}" >&2 || echo "failed to switch JVM, using ${JVM} on PATH" >&2
 fi

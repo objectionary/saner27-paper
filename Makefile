@@ -71,7 +71,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=4 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=10 FORKS=20 CORPUS=40
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=10 FORKS=20 CORPUS=500
 	$(MAKE) claims VENDORS=4
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
@@ -207,7 +207,7 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
 	done
-	for s in sink-free beyond fusibility; do
+	for s in sink-free beyond fusibility spread extended chained seeded; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/stream-frequency/$${s}.tex"
 	done
 	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain cold-least cold-share-least cold-share-most ordered-least ordered-most peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst band band-widest ops-base ops-hone inline-base inline-hone inline-relay inline-all-base inline-all-hone splits-base splits-hone; do

@@ -32,6 +32,8 @@ You can provide the following variables:
 (recommended: 10)
 * `WARMUPS=2` requests JMH to do two warming-up iterations
 (recommended: 10)
+* `CORPUS=40` scans forty library JARs for stream operations
+(recommended: 500)
 
 By default, all these parameters are set to their minimums.
 

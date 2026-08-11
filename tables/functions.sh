@@ -92,6 +92,39 @@ interval() {
     ' "$1" "$2"
 }
 
+# Takes two space-separated lists of equal length, the numerators and the
+# denominators of one sampled cluster each, and prints the 95% percentile
+# bootstrap interval of the ratio of their sums, as "low high". The clusters
+# are resampled, not the events inside them, because a cluster is what the
+# study sampled and the events it holds are not independent of one another.
+# Ten thousand resamples from a fixed seed, so the same data always yields
+# the same interval.
+clustered() {
+    if [ -z "$1" ] || [ -z "$2" ]; then
+        echo "The lists provided to clustered() are empty"
+        exit 1
+    fi
+    perl -E '
+        srand(7);
+        my @num = split " ", $ARGV[0];
+        my @den = split " ", $ARGV[1];
+        die "clustered() got lists of unequal length\n" if @num != @den;
+        my @shares;
+        for (1 .. 10000) {
+            my ($a, $b) = (0, 0);
+            for (1 .. @num) {
+                my $i = int rand @num;
+                $a += $num[$i];
+                $b += $den[$i];
+            }
+            push @shares, $a / $b if $b > 0;
+        }
+        die "clustered() found no cluster with a positive denominator\n" unless @shares;
+        @shares = sort { $a <=> $b } @shares;
+        say sprintf "%f %f", $shares[int(0.025 * @shares)], $shares[int(0.975 * @shares)];
+    ' "$1" "$2"
+}
+
 # Print the half-width of a confidence interval around a ratio, taking the
 # wider of the two sides, since a bootstrap interval is not symmetric, and
 # carrying as many digits as the ratio it stands beside.

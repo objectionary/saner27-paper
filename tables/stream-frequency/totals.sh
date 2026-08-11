@@ -25,6 +25,24 @@ totals() {
         "${intops}" "${sinkfree}" "${beyond}" "${chains}" "${prior}" "${ext}"
 }
 
+# Print one "chains ext" line per library of the corpus, since the corpus
+# samples libraries and not chains: the chains of one library share its coding
+# style, its authors, and its pipelines, so they cannot be treated as
+# independent observations of how often the extension is what makes a chain
+# fusible. Libraries whose scan failed to download are skipped, the way
+# totals() skips them.
+clusters() {
+    local coord csv
+    local -a f
+    while read -r coord _; do
+        [ -z "${coord}" ] && continue
+        csv="scans/01+$(echo "${coord}" | ${SED} 's/[.:]/_/g').csv"
+        [ -f "${csv}" ] || continue
+        IFS=, read -r -a f < "${csv}"
+        ${PRINTF} '%d %d\n' "${f[7]}" "${f[9]}"
+    done < <(head -"${CORPUS:-1}" corpus.txt)
+}
+
 # Print one count over another as a whole percentage, the way prose reads it.
 share() {
     if [ "$2" -gt 0 ]; then

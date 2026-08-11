@@ -308,28 +308,54 @@ What \requ{2} asks, and what these measurements establish,
 
 The value of extending fusion beyond \ff{map} and \ff{filter}
   depends on how often the additional operations appear in real code.
-To measure this, we disassembled the bytecode of \envcorpus{} widely used
-  open source Java libraries, fetched by pinned version from Maven Central,
+To measure this, we disassembled the bytecode of \envcorpus{} open source
+  Java libraries, fetched by pinned version from Maven Central,
   and counted every stream operation call site.
+The corpus is drawn in two strata.
+The first \input{tables/stream-frequency/seeded.tex} libraries we picked
+  by hand, since collections, reactive, and functional libraries are where
+  stream pipelines are expected to live.
+The rest come from the artifacts that the Spring Boot and Quarkus
+  dependency lists pin, ranked by how many packages depend on them
+  according to \ff{deps.dev}\footnote{\url{https://deps.dev/}}
+  and kept while they publish a jar of classes.
+The first stratum leans towards code that streams and the second towards
+  code that others build on, so neither is a uniform sample of Maven Central;
+  what the corpus speaks for is the library code
+  that a popular Java project pulls in.
 Within each method we recovered the order of the operations
   and split it into maximal runs of adjacent sink-free operations---%
   the chains \hone{} fuses---following the boundaries of \cref{sec:background}:
   a source, a terminal, or a sink-bound operation ends a run.
-Sink-free operations are the common case:
-  as \cref{tab:stream-ops} shows, they account for
+Fusible chains are scarce in library code:
+  only \input{tables/stream-frequency/chained.tex}
+  of the \envcorpus{} libraries hold even one,
+  and \cref{tab:stream-frequency} shows how few each of those holds.
+Most pipelines in library code are too short to fuse,
+  so the case for fusion rests on the pipelines that run hot
+  rather than on the ubiquity of the pattern.
+
+Where chains do occur, the operations we add are the common case.
+Sink-free operations account for
   \input{tables/stream-frequency/sink-free.tex}
-  of all intermediate stream operations,
-  so the fragment we fuse is the fragment that real code uses.
-Every operation the extension adds occurs in practice.
-Beyond \ff{map} and \ff{filter}, sink-free operations make up
+  of all intermediate stream operations (\cref{tab:stream-ops}),
+  so the fragment we fuse is the fragment that real code uses,
+  and beyond \ff{map} and \ff{filter} they still make up
   \input{tables/stream-frequency/beyond.tex}
   of the sink-free total.
 Their effect on fusibility is concrete:
-  \input{tables/stream-frequency/fusibility.tex} of all fusible chains
-  in the corpus (\cref{tab:stream-frequency}),
-  contain no adjacent \ff{map}/\ff{filter} pair
-  and become optimizable only through the sink-free extension,
+  \input{tables/stream-frequency/fusibility.tex} of the fusible chains
+  in the corpus hold no adjacent \ff{map}/\ff{filter} pair
+  and are therefore optimizable only through the sink-free extension,
   while previous \ff{map}/\ff{filter} fusion~\citep{bugayenko2026soap}
-  leaves them intact.
-The newly supported operations are thus used across mature projects,
-  and roughly one fused chain in five exists only because of them.
+  leaves them intact (\cref{tab:stream-frequency}).
+That share is pooled over chains, while the corpus samples libraries,
+  whose chains share an authorship and a coding style:
+  resampling the libraries themselves puts it at
+  \input{tables/stream-frequency/spread.tex}.
+It is also spread unevenly, since only
+  \input{tables/stream-frequency/extended.tex} of the
+  \input{tables/stream-frequency/chained.tex} libraries that hold a chain
+  hold an extension-only one,
+  so the extension pays where chains cluster
+  and not evenly across the corpus.

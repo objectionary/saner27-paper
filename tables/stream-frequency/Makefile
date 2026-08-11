@@ -23,7 +23,7 @@ SLUGS := $(shell head -$(CORPUS) corpus.txt | $(SED) 's/[.:]/_/g')
 SCANS := $(foreach slug,$(SLUGS),scans/01+$(slug).csv)
 
 # Single numbers the paper quotes in prose, each rendered by its own script:
-SHARES := sink-free.tex beyond.tex fusibility.tex
+SHARES := sink-free.tex beyond.tex fusibility.tex spread.tex extended.tex chained.tex seeded.tex
 
 export CORPUS JVM PRINTF FIND GREP SED
 
@@ -38,7 +38,7 @@ table.tex: $(SCANS) $(SHARES) Makefile ../functions.sh ./make-table.sh rank.awk 
 	cat "$@"
 
 .SILENT:
-$(SHARES): %.tex: $(SCANS) Makefile ../functions.sh ./totals.sh ./make-%.sh corpus.txt
+$(SHARES): %.tex: $(SCANS) Makefile ../functions.sh ./totals.sh ./make-%.sh corpus.txt seeds.txt
 	./make-$*.sh "$@" >>../../log.txt 2>&1
 	echo "Share of $*: $$(cat $@)"
 
