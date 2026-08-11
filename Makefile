@@ -61,6 +61,13 @@ SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
 STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)
+# A knob change renames the stamp, and the tables and the _env files must then
+# look older than it. Waiting for the $(STAMP) rule to touch it is not enough,
+# since ".SECONDARY" above marks every target intermediate and a missing
+# intermediate prerequisite does not force a rebuild, so the stamp of the
+# current knobs is created here, while the makefile is read, and the stamps of
+# the knobs we no longer use are dropped:
+STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
 export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
@@ -210,7 +217,7 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	for s in sink-free beyond fusibility spread extended chained seeded; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/stream-frequency/$${s}.tex"
 	done
-	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain cold-least cold-share-least cold-share-most ordered-least ordered-most peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst band band-widest ops-base ops-hone inline-base inline-hone inline-relay inline-all-base inline-all-hone splits-base splits-hone; do
+	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak cold-gain cold-least cold-share-least cold-share-most stiff stiff-some stiff-least stiff-most stiff-warm peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst alloc-drift band band-widest ops-base ops-hone inline-base inline-hone inline-relay inline-all-base inline-all-hone splits-base splits-hone; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/sabj25-jvms/$${q}.tex"
 	done
 	for q in hone-least hone-most share-least share-most; do

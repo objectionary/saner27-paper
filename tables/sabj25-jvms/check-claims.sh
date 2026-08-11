@@ -62,23 +62,27 @@ frost=$(echo "${rows}" | awk -v f="$(fusible)" '
 awk -v c="${frost}" -v w="${least}" 'BEGIN { exit !(c >= w) }' \
     || fail "the best cold ratio ${frost} beats the best warm ratio ${least}, while the text claims cold gains shrink"
 
-while read -r bench floor; do
-    if [ "${bench}" == 'ordered' ]; then
-        awk -v v="${floor}" 'BEGIN { exit !(v > 1) }' \
-            || fail "ordered speeds up on some JVM when cold (${floor}), while the text calls it a consistent slowdown"
-    else
-        awk -v v="${floor}" 'BEGIN { exit !(v <= 1) }' \
-            || fail "${bench} slows down on every JVM when cold (at least ${floor}), while the text calls ordered the one consistent cold slowdown"
-    fi
-done < <(echo "${rows}" | awk '
+stiff=$(echo "${rows}" | awk '
+    { if (!($1 in m) || $8 < m[$1]) m[$1] = $8 }
+    END { for (b in m) if (m[b] > 1) print b }' | sort | xargs)
+[ "${stiff}" == 'materialize' ] \
+    || fail "the intervals convict '${stiff}' of a cold slowdown on every JVM, while the text names materialize alone"
+loose=$(echo "${rows}" | awk '
     { if (!($1 in m) || $4 < m[$1]) m[$1] = $4 }
-    END { for (b in m) printf "%s %.6f\n", b, m[b] }')
+    END { for (b in m) if (m[b] > 1) print b }' | sort | xargs)
+[ "${loose}" == 'materialize ordered' ] \
+    || fail "the cold ratios above one belong to '${loose}', while the text explains them as materializing, manually traversed, and short-circuiting pipelines"
 
-calm=$(echo "${rows}" | awk '
-    $1 == "ordered" && (!n || $3 > m) { m = $3; n = 1 }
-    END { printf "%.3f", m }')
-awk -v v="${calm}" 'BEGIN { exit !(v <= 1.05) }' \
-    || fail "ordered stays at ${calm} when warm, while the text claims it breaks even once the JIT compiles it"
+for bench in ${loose}; do
+    warm=$(echo "${rows}" | awk -v b="${bench}" '
+        $1 == b && (!n || $3 > m) { m = $3; n = 1 }
+        END { printf "%.3f", m }')
+    chill=$(echo "${rows}" | awk -v b="${bench}" '
+        $1 == b && (!n || $4 > m) { m = $4; n = 1 }
+        END { printf "%.3f", m }')
+    awk -v w="${warm}" -v c="${chill}" 'BEGIN { exit !(w < c) }' \
+        || fail "${bench} loses as much warm (${warm}) as cold (${chill}), while the text claims the JIT recovers the indirection"
+done
 
 awk -v p="${peak}" -v w="${least}" 'BEGIN { exit !((p - 1) <= (1 - w) / 2) }' \
     || fail "the worst slowdown ${peak} is comparable to the best gain ${least}, while the abstract claims otherwise"
@@ -89,12 +93,12 @@ lazy=$(echo "${rows}" | awk '
 [ "${lazy}" -eq 0 ] \
     || fail "on ${lazy} JVMs tuning the JIT cuts more of the stateless time than fusion does, while the text claims fusion cuts more"
 
-greedy=$(echo "${rows}" | awk -v f="$(fusible)" '
+drift=$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    fu[$1] && $6 > 0 && $7 > $6 * 1.01 { n++ }
-    END { print n + 0 }')
-[ "${greedy}" -eq 0 ] \
-    || fail "${greedy} fusible cells allocate more per operation after fusion, while the text claims fusion leaves allocation as it was"
+    fu[$1] && $6 > 0 && (!n || $7 / $6 > m) { m = $7 / $6; n = 1 }
+    END { printf "%.3f", m }')
+awk -v v="${drift}" 'BEGIN { exit !(v < 1.05) }' \
+    || fail "a fused benchmark allocates ${drift} of what it allocated before fusion, while the text quotes that drift as small and rules allocation out as the mechanism"
 
 awk -v b="$(failures bases-inlining)" -v h="$(failures hones-inlining)" \
     'BEGIN { exit !(b > h) }' \
@@ -149,11 +153,5 @@ frigid=$(echo "${rows}" | awk '
     END { printf "%.3f", h }')
 awk -v h="${frigid}" 'BEGIN { exit !(h < 1) }' \
     || fail "the best cold stateless ratio reaches ${frigid} at the top of its interval, while the text claims a cold speedup"
-
-stiff=$(echo "${rows}" | awk '
-    $1 == "ordered" && (!n || $8 < m) { m = $8; n = 1 }
-    END { printf "%.3f", m }')
-awk -v v="${stiff}" 'BEGIN { exit !(v > 1) }' \
-    || fail "the cold interval of ordered reaches down to ${stiff}, so the text cannot call it a consistent slowdown"
 
 echo "👍🏻 the benchmark table supports every claim of the results narrative"

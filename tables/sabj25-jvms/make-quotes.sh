@@ -57,11 +57,47 @@ quote rest-peak "$(echo "${rows}" | awk -v f="$(fusible)" '
 quote cold-gain "$(echo "${rows}" | awk '
     $1 == "stateless" && (!n || $4 < m) { m = $4; n = 1 }
     END { printf "%.0f\\%%", (1 - m) * 100 }')"
-quote ordered-least "$(echo "${rows}" | awk '
-    $1 == "ordered" && (!n || $4 < m) { m = $4; n = 1 }
+# The benchmarks the intervals convict of a cold slowdown, those whose cold
+# interval stays above 1.0 on every JVM, and those that only look slower,
+# where the point ratio exceeds 1.0 everywhere but an interval covers it:
+stiff=$(echo "${rows}" | awk '
+    { if (!($1 in m) || $8 < m[$1]) m[$1] = $8 }
+    END { for (b in m) if (m[b] > 1) print b }' | sort)
+some=$(echo "${rows}" | awk -v s="${stiff}" '
+    BEGIN { split(s, q, "\n"); for (i in q) st[q[i]] = 1 }
+    { if (!($1 in m) || $4 < m[$1]) m[$1] = $4 }
+    END { for (b in m) if (m[b] > 1 && !st[b]) print b }' | sort)
+names() {
+    awk '
+        { f[n++] = "\\ff{" $0 "}" }
+        END {
+            for (i = 0; i < n; i++) {
+                if (i > 0) { printf (i == n - 1 ? " and " : ", ") }
+                printf "%s", f[i]
+            }
+        }'
+}
+quote stiff "$(echo "${stiff}" | names)"
+if [ -z "${some}" ]; then
+    phrase='No other benchmark loses on every JVM.'
+elif [ "$(echo "${some}" | ${GREP} -c .)" -eq 1 ]; then
+    phrase="$(echo "${some}" | names) loses on some of them, and elsewhere its interval covers \\(1.0\\)."
+else
+    phrase="$(echo "${some}" | names) lose on some of them, and elsewhere their intervals cover \\(1.0\\)."
+fi
+quote stiff-some "${phrase}"
+quote stiff-least "$(echo "${rows}" | awk -v s="${stiff}" '
+    BEGIN { split(s, q, "\n"); for (i in q) st[q[i]] = 1 }
+    st[$1] && (!n || $4 < m) { m = $4; n = 1 }
     END { printf "%.2f", m }')"
-quote ordered-most "$(echo "${rows}" | awk '
-    $1 == "ordered" && (!n || $4 > m) { m = $4; n = 1 }
+quote stiff-most "$(echo "${rows}" | awk -v s="${stiff}" '
+    BEGIN { split(s, q, "\n"); for (i in q) st[q[i]] = 1 }
+    st[$1] && (!n || $4 > m) { m = $4; n = 1 }
+    END { printf "%.2f", m }')"
+quote stiff-warm "$(echo "${rows}" | awk -v s="${stiff}
+${some}" '
+    BEGIN { split(s, q, "\n"); for (i in q) st[q[i]] = 1 }
+    st[$1] && (!n || $3 > m) { m = $3; n = 1 }
     END { printf "%.2f", m }')"
 quote peak "$(echo "${rows}" | awk '
     { if ($3 > m) m = $3; if ($4 > m) m = $4 }
@@ -95,6 +131,10 @@ quote alloc-cut "$(echo "${rows}" | awk -v j="$(labels | head -1)" '
 quote alloc-worst "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
     !fu[$1] && $6 > 0 && (!n || $7 / $6 > m) { m = $7 / $6; b = $1; j = $2; n = 1 }
+    END { printf "\\ff{%s} on %s (%+.0f\\%%)", b, j, (m - 1) * 100 }')"
+quote alloc-drift "$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    fu[$1] && $6 > 0 && (!n || $7 / $6 > m) { m = $7 / $6; b = $1; j = $2; n = 1 }
     END { printf "\\ff{%s} on %s (%+.0f\\%%)", b, j, (m - 1) * 100 }')"
 
 quote band "$(echo "${rows}" | awk -v f="$(fusible)" '

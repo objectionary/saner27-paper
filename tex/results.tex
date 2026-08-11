@@ -112,7 +112,9 @@ The objects the rewrite deletes, one stage and one sink per removed
   in which a million items are traversed,
   so their absence cannot show against the per-item traffic
   and fusion cannot be read as an allocation cut.
-The largest increase anywhere in the suite
+Among the benchmarks the rewrite fuses,
+  the largest change is \input{tables/sabj25-jvms/alloc-drift.tex},
+  and the largest increase anywhere in the suite
   is \input{tables/sabj25-jvms/alloc-worst.tex}.
 
 The cold regime rules the compiler out as the explanation.
@@ -189,17 +191,20 @@ When cold, the gains shrink but the risks stay small:
   most other ratios sit at or slightly below \(1.0\),
   and the largest ratio anywhere in the table, cold or warm,
   is \input{tables/sabj25-jvms/peak.tex}---below the \(1.25\) red mark.
-The one consistent cold slowdown is \ff{ordered}
-  (\input{tables/sabj25-jvms/ordered-least.tex}--%
-  \input{tables/sabj25-jvms/ordered-most.tex}
-  across the \input{_env/vendors.tex} JVMs):
-  its pipelines consist of sink-bound slicing
-  and short-circuiting terminals,
-  so fusion collapses only short \ff{filter()}--\ff{map()} segments,
+The cold slowdown that the intervals confirm on every JVM
+  belongs to \input{tables/sabj25-jvms/stiff.tex}
+  (\input{tables/sabj25-jvms/stiff-least.tex}--%
+  \input{tables/sabj25-jvms/stiff-most.tex}
+  across the \input{_env/vendors.tex} JVMs).
+\input{tables/sabj25-jvms/stiff-some.tex}
+Both are pipelines of short segments behind materializing terminals,
+  manual traversal, and short-circuiting slicing,
+  so fusion collapses only a \ff{filter()}--\ff{map()} pair or two,
   and we attribute the cost to the extra indirection of the fused body,
-  which the interpreter pays per item;
-  once the JIT compiles the pipeline,
-  the same benchmark breaks even or speeds up.
+  which the interpreter pays per item.
+Once the JIT compiles them, each loses less than it does cold,
+  the worst warm ratio among them being
+  \input{tables/sabj25-jvms/stiff-warm.tex}.
 
 The stream-characteristics hazard of \cref{sec:background}
   did not show up in these measurements,
