@@ -26,6 +26,25 @@ They introduced an optimization method that
   and then lowers back to opcodes.
 The expressiveness of the rewriting system makes the method extendable.
 
+Both their method and ours rewrite bytecode rather than Java source,
+  for three reasons.
+Bytecode is the simpler of the two languages:
+  it has no generics, no type inference, and no syntactic sugar,
+  so one rewriting rule matches one shape of instructions,
+  where a source-level rule would have to match
+  the many shapes a Java expression may take.
+It is also the more permissive one,
+  since a local variable in source code has a single declared type
+  while a bytecode slot has none,
+  which is what allows operations over unrelated element types
+  to merge into a single body (\cref{sec:merge-distill}).
+Finally, an optimization at this level applies to artifacts as they ship:
+  no source code is needed, no dependency is recompiled,
+  and the compiler that produced them stays as it is,
+  while the \phic{} expressions we rewrite transcribe bytecode
+  instead of abstracting it,
+  so nothing has to be reconstructed on the way back down.
+
 Their experiments showed that this pipeline, when a stream
   has a hundred million elements:
 \\

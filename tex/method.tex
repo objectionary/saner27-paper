@@ -226,16 +226,9 @@ Then we rewrite the instruction pair into a single \pragma{filter}
   or \pragma{map} pragma.
 ``Pragma'' is our term for \phic{} formations that look like instructions
   but do not exist in the bytecode.
-As \cref{fig:rewriting} shows, pragmas stay in the flow of instructions
+Pragmas stay in the flow of instructions
   and carry the data needed for rewriting only temporarily,
   disappearing at the final stage.
-
-\begin{figure*}
-\input{tikz/rules.tex}
-\figcap{Flow of rewriting stages of \hone{}: in five stages we rewrite
-  eight instructions into six instructions through intermediate pragmas.}
-\label{fig:rewriting}
-\end{figure*}
 
 When rewriting instruction pairs into pragmas,
   we preserve all context-dependent parameters.
