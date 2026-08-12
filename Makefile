@@ -31,7 +31,7 @@ TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
 SCRIPTS:= $(shell $(FIND) . -name '*.sh' -type f)
 
-HONE_VERSION=0.29.3
+HONE_VERSION=0.29.4
 JEO_VERSION=0.15.3
 PHINO_VERSION=0.0.106
 
@@ -62,7 +62,11 @@ BYPASS=false
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)_$(PIPELINES)
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)
+# The three tool versions are in the stamp because they decide what bytecode we
+# measure: without them a version bump would relabel the previous version's
+# numbers instead of re-measuring, and the paper would quote one version while
+# showing another.
 # A knob change renames the stamp, and the tables and the _env files must then
 # look older than it. Waiting for the $(STAMP) rule to touch it is not enough,
 # since ".SECONDARY" above marks every target intermediate and a missing

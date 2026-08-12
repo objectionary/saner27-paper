@@ -97,5 +97,7 @@ Each run writes one row to `runs/NN+PIPELINES.csv`:
 `CORPUS` picks how many of `corpus.txt`'s libraries the frequency scan reads.
 `PIPELINES` picks how many random pipelines each generated program holds,
   and `REPEAT` doubles as the number of programs.
-A `.stamp_N_R_V_I_W` file gates rebuilds, so a knob change re-runs benchmarks.
+A `.stamp_N_R_V_I_W` file gates rebuilds, so a knob change re-runs benchmarks;
+  `HONE_VERSION`, `JEO_VERSION`, and `PHINO_VERSION` are in that name too,
+  since a version bump has to re-measure rather than relabel.
 `make BYPASS=true` reuses existing `table.tex` files without re-measuring.
