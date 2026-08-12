@@ -34,6 +34,8 @@ You can provide the following variables:
 (recommended: 10)
 * `CORPUS=40` scans forty library JARs for stream operations
 (recommended: 500)
+* `PIPELINES=20` puts twenty random pipelines in every generated program
+(recommended: 50)
 
 By default, all these parameters are set to their minimums.
 

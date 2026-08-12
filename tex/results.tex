@@ -283,6 +283,43 @@ What \requ{2} asks, and what these measurements establish,
   is that the transformation is behavior-preserving
   and free of runtime overhead on real bytecode (\cref{sec:discussion}).
 
+A passing test suite is evidence about the code its authors wrote,
+  so we also tested the rewrite against code nobody wrote.
+A generator walks a typed grammar of the Stream API and emits
+  \input{tables/random-pipelines/programs.tex} random programs holding
+  \input{tables/random-pipelines/pipelines.tex} pipelines between them,
+  each pipeline a source, up to six intermediate operations that agree
+  on the element type, and a terminal,
+  and each in a class of its own with a \ff{main} that prints its value.
+Nothing may be nondeterministic, since the printed values are the oracle,
+  so no pipeline runs in parallel or ends in \ff{findAny},
+  and a \ff{peek} counter is read only behind a terminal
+  that walks the whole stream.
+Every program must compile under \ff{javac}, which is the first check;
+  it then runs as compiled, is rewritten by \hone{}, and runs again,
+  and the two outputs are compared value by value.
+The programs reached \input{tables/random-pipelines/operations.tex}
+  of the \input{tables/random-pipelines/grammar.tex} operations
+  the grammar spans,
+  \hone{} fused \input{tables/random-pipelines/fused.tex} of their pipelines
+  and removed \input{tables/random-pipelines/cut.tex}
+  of the stream operations they construct, and
+  \input{tables/random-pipelines/verdict.tex}.
+\input{tables/random-pipelines/rejected.tex}
+Randomized differential testing is weaker than a proof
+  and stronger than a suite, since it samples the pipelines
+  the calculus claims to cover
+  instead of the pipelines we thought to write.
+Every fault it provoked was reported to the maintainers of \hone{}
+  and fixed behind a regression fixture of its own,
+  in a version later than the \input{_env/hone-version.tex}
+  measured here.
+The technique was adopted upstream as well:
+  a Java implementation of the same walk now runs
+  on every push to the plugin's main branch,
+  over a wider grammar and excluding no shape it can reach,
+  so what we sampled once guards the rewriter continuously.
+
 \begin{table*}
 \figcap{Fusion eligibility per library, over the bytecode of \envcorpus{}
   popular open source Java libraries, pinned by version and downloaded

@@ -16,6 +16,8 @@ shopt -s nullglob
 #       time after fusion stays close to the time before it.
 #   Streamliner rejects all twelve sabj25 benchmarks while still transforming
 #       all nine of its own control benchmarks.
+#   The differential experiment (random-pipelines) rewrote something, ran
+#       something, and changed no value that it could compare.
 
 fail() {
     echo "⚠️ $1"
@@ -84,6 +86,29 @@ for csv in "${oss[@]}"; do
         $6 > 0 && ($8/$6 < 0.5 || $8/$6 > 1.5) { print "⚠️ " f ": repository " $1 " test-time ratio " $8/$6 " is outside [0.5,1.5], fusion should add no penalty"; bad=1; exit 1 }
     ' "${csv}"
     echo "👍🏻 oss-repos test times show no penalty in ${csv}"
+done
+
+trials=(tables/random-pipelines/runs/*.csv)
+[ "${#trials[@]}" -gt 0 ] || fail "no random-pipelines rows found, the build ran no differential trial"
+for csv in "${trials[@]}"; do
+    awk -F',' -v f="${csv}" '
+        NF != 11 { print "⚠️ " f " line " NR " has " NF " fields, expected 11"; bad=1; exit 1 }
+        $2 <= 0 { print "⚠️ " f ": program " $1 " holds " $2 " pipelines"; bad=1; exit 1 }
+        $4 <= 0 { print "⚠️ " f ": program " $1 " uses no stream operation, the generator is broken"; bad=1; exit 1 }
+        $7 > $6 { print "⚠️ " f ": program " $1 " gained stream operations, " $6 " became " $7; bad=1; exit 1 }
+        $8 != 0 { print "⚠️ " f ": program " $1 " changed " $8 " printed values, the rewrite is not behavior-preserving"; bad=1; exit 1 }
+        $2 >= 10 && $9 >= $2 { print "⚠️ " f ": program " $1 " lost every rewritten class, so nothing was compared"; bad=1; exit 1 }
+        { fused += $5; values += $3; pipelines += $2 }
+        END {
+            if (bad) { exit 1 }
+            # A smoke build holds one or two pipelines, too few to be sure of
+            # fusing anything, so the aggregate claims are checked only when
+            # the program is large enough to make them:
+            if (pipelines >= 10 && fused <= 0) { print "⚠️ " f " shows no fused pipeline, the experiment proves nothing"; exit 1 }
+            if (pipelines >= 10 && values <= 0) { print "⚠️ " f " compared no printed value"; exit 1 }
+        }
+    ' "${csv}"
+    echo "👍🏻 random-pipelines preserved every compared value in ${csv}"
 done
 
 controls=(tables/streamliner-vs-sabj25/strms/*.control)

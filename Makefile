@@ -51,6 +51,8 @@ WARMUPS=1
 FORKS=1
 # How many library JARs to scan for the stream-operation frequency study:
 CORPUS=1
+# How many random pipelines each program of the differential experiment holds:
+PIPELINES=1
 # Set it to "true" in order to see duplicate vendors in tables
 DUP_VENDORS=false
 
@@ -60,7 +62,7 @@ BYPASS=false
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)_$(PIPELINES)
 # A knob change renames the stamp, and the tables and the _env files must then
 # look older than it. Waiting for the $(STAMP) rule to touch it is not enough,
 # since ".SECONDARY" above marks every target intermediate and a missing
@@ -70,7 +72,7 @@ STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$
 STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
-export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
+export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
 .PHONY: all env clean test create-fake-tables texqc ultimate claims docker push
 
@@ -78,7 +80,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=10 FORKS=20 CORPUS=500
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 CORPUS=500 PIPELINES=50
 	$(MAKE) claims VENDORS=4
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
@@ -88,7 +90,7 @@ claims: tables/sabj25-jvms/check-claims.sh tables/sabj25-jvms/ratios.sh
 
 docker: env .image.txt
 	img=$$(cat $<)
-	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS)
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
 
 Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template
 	./docker/generate-dockerfile.sh $@
@@ -214,6 +216,10 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
 	done
+	# The operation ranking is a second table, which make-table.sh writes as a
+	# sibling of the per-library one, so it needs a placeholder of its own or
+	# the paper does not compile without the tables:
+	$(PRINTF) '\\tbd{table skipped}' > tables/stream-frequency/table-ops.tex
 	for s in sink-free beyond fusibility spread extended chained seeded; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/stream-frequency/$${s}.tex"
 	done
@@ -222,6 +228,9 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	done
 	for q in hone-least hone-most share-least share-most; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/oss-repos/$${q}.tex"
+	done
+	for q in programs pipelines values operations grammar fused cut broken mismatches faults verdict rejected; do
+		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/random-pipelines/$${q}.tex"
 	done
 	for e in inlining-base inlining-hone; do
 		$(PRINTF) '\\tbd{excerpt skipped}' > "tables/sabj25-jvms/$${e}.tex"

@@ -61,6 +61,33 @@ Each `make-<name>.sh` renders one number the prose quotes;
   `totals.sh` sums the scans, and its `clusters()` emits the per-library
   pairs that `clustered()` in `functions.sh` bootstraps over.
 
+## How the differential experiment runs
+
+`tables/random-pipelines/` checks that the rewrite preserves behavior on code
+  nobody wrote by hand.
+`pipelines.pl` walks a typed grammar of the Stream API
+  (`--grammar` prints every operation it can reach)
+  and emits `PIPELINES` classes per run, one pipeline each,
+  seeded by the run number, with literal fixtures and a `main` that prints
+  the pipeline's value and its `peek` accumulator.
+One pipeline per class is deliberate: a class the verifier rejects
+  takes down every method in it, and phino's cost grows superlinearly
+  with methods per class (fifty in one class exceeds ten minutes,
+  fifty in fifty classes takes about five).
+`make-run.sh` compiles with `mvn process-classes` (javac is the first check),
+  runs every class, rewrites the same classes with the `-Phone` profile,
+  runs them again, and compares the printed values by name;
+  a rewritten class that refuses to run is counted and named in
+  `outs/NN.broken` rather than raising, since that outcome is a result.
+Each run writes one row to `runs/NN+PIPELINES.csv`:
+  `run,pipelines,values,operations,fused,before,after,mismatches,broken,seconds`
+  plus `Fault/reason:count` pairs, where `values` counts what could be
+  compared; the pipeline count is in every name, so raising the knob
+  generates new programs rather than reusing the measured smaller ones.
+`make-quotes.sh` renders the prose numbers, `verdict.tex` among them,
+  which is a whole clause so the prose cannot claim a cleaner run than
+  the data shows; `table.tex` is rendered but the paper does not include it.
+
 ## Knobs (root `Makefile`, see `README.md`)
 
 `REPEAT`, `ITERATIONS`, `WARMUPS`, `NUMBERS`, and `VENDORS` all default to 1.
@@ -68,5 +95,7 @@ Each `make-<name>.sh` renders one number the prose quotes;
 `REPEAT` sets the run count (`RUNS=01,02,...`), which makes RSD meaningful.
 `ITERATIONS` and `WARMUPS` flow into JMH; `VENDORS` picks how many JVMs, 1M numbers.
 `CORPUS` picks how many of `corpus.txt`'s libraries the frequency scan reads.
+`PIPELINES` picks how many random pipelines each generated program holds,
+  and `REPEAT` doubles as the number of programs.
 A `.stamp_N_R_V_I_W` file gates rebuilds, so a knob change re-runs benchmarks.
 `make BYPASS=true` reuses existing `table.tex` files without re-measuring.
