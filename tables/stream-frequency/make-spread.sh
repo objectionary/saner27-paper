@@ -21,7 +21,9 @@ while read -r chain ext; do
     chains+=("${chain}")
     exts+=("${ext}")
 done < <(clusters)
-if [ "${#chains[@]}" -eq 0 ]; then
+# A corpus small enough to hold no fusible chain at all leaves the bootstrap
+# nothing to resample, which a one-library CORPUS reaches easily:
+if [ "$(perl -E 'say eval join "+", @ARGV, 0' "${chains[@]}")" -eq 0 ]; then
     ${PRINTF} '\\tbd{n/a}\\endinput' > "${tex}"
     exit 0
 fi

@@ -79,6 +79,19 @@ When finished, you will have `paper.pdf` built in your current directory.
 
 The image is `linux/amd64`, because [Phino] ships no other binaries.
 On Apple Silicon it therefore runs emulated, which is slow.
+Emulation also costs one harness:
+  neither QEMU nor Rosetta unblocks a thread that waits in `accept()`
+  when the socket it waits on is closed,
+  so JMH cannot shut its link server down and `tables/sabj25-jvms/`
+  hangs after its first benchmark.
+Time the benchmarks on an `x86_64` machine instead.
+
+Ask for at least `REPOS=2`.
+The container runs as `root`, and `apache/commons-io`,
+  the first repository of `tables/oss-repos/projects.txt`,
+  asserts in its tests that permissions are denied,
+  which never happens to `root`,
+  so that one repository alone leaves the harness nothing to quote.
 
 The `make docker ultimate` command is not supported.
 Instead, manually specify all parameters

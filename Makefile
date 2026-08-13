@@ -409,7 +409,11 @@ _env/ghz.tex: Makefile
 			  *) $(PRINTF) "$${cpu}" ;;
 			esac
 		elif [ "$$(uname)" == 'Linux' ]; then
-			$(PRINTF) '%s' "$$(awk '/MHz/ {$(PRINTF) "%.2f\n", $$4/1000}' /proc/cpuinfo | head -1 | xargs)"
+			# An emulated or virtualized CPU publishes no clock in /proc/cpuinfo,
+			# and an empty one here would have the paper claim a machine that
+			# runs at no speed at all:
+			ghz=$$(awk '/MHz/ {printf "%.2f\n", $$4/1000}' /proc/cpuinfo | head -1 | xargs)
+			$(PRINTF) '%s' "$${ghz:-\\tbd{n/a}}"
 		else
 			echo "Unknown OS, can't get GHz"
 			exit 1
