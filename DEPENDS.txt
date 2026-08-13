@@ -1,6 +1,7 @@
 hard adjustbox
 hard algorithmicx
 hard algpseudocodex
+hard aliascnt
 hard anyfontsize
 hard babel-russian
 hard bbold
@@ -35,6 +36,7 @@ hard figureversions
 hard filehook
 hard float
 hard fmtcount
+hard fontawesome5
 hard fontsize
 hard footmisc
 hard framed
@@ -69,10 +71,12 @@ hard ppt-slides
 hard preprint
 hard semantic
 hard setspace
+hard silence
 hard stmaryrd
 hard svg
 hard textcase
 hard textpos
+hard thmtools
 hard threeparttable
 hard tikzfill
 hard titling

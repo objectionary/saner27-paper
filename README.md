@@ -77,6 +77,9 @@ make docker REPEAT=2 NUMBERS=15
 
 When finished, you will have `paper.pdf` built in your current directory.
 
+The image is `linux/amd64`, because [Phino] ships no other binaries.
+On Apple Silicon it therefore runs emulated, which is slow.
+
 The `make docker ultimate` command is not supported.
 Instead, manually specify all parameters
   with their recommended values.
@@ -88,13 +91,13 @@ The subdirectories contain:
 * `tex/` contains sections of the paper, in TeX.
 * `tables/` contains a few directories with standalone Make projects
 that run benchmarks and collect their results, producing TeX tables.
-* `tikz/` contains TikZ diagrams for the paper.
-* `streamliner/` contains [Streamliner] source code, without tests and
-some other files irrelevant to this experiment.
+* `tables/streamliner-vs-sabj25/streamliner/` contains [Streamliner] source
+code, without tests and some other files irrelevant to this experiment.
 * `eloquence/` contains scripts for grammar checking of the LaTeX paper.
 * `bibliography/` contains `main.bib` in BibTeX format.
 
 [paper.pdf]: https://github.com/objectionary/hone-paper/blob/gh-pages/paper.pdf
+[Phino]: https://github.com/objectionary/phino
 [Poppler]: https://poppler.freedesktop.org/
 [SdkMan]: https://sdkman.io/
 [Vale]: https://vale.sh/docs/install

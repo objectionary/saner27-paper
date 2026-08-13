@@ -94,14 +94,23 @@ claims: tables/sabj25-jvms/check-claims.sh tables/sabj25-jvms/ratios.sh
 
 docker: env .image.txt
 	img=$$(cat $<)
-	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
+	# The Maven cache lives in a named volume rather than in the container,
+	# because a cold cache downloads the whole dependency tree of every harness
+	# again, and one truncated jar out of hundreds fails the experiment hours
+	# into it. A Docker volume is used instead of the host's own "~/.m2", so
+	# that a container running as root cannot leave root-owned files there:
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
 
-Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template
+Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template Makefile
 	./docker/generate-dockerfile.sh $@
 
 .image.txt: Dockerfile
 	docker pull --platform=linux/x86_64 yegor256/hone-paper || echo 'Failed to pull Docker image'
-	opts=()
+	# The pulled image is only a cache: BuildKit reads layers out of it when it
+	# carries an inline cache manifest, which the "--build-arg" below is what
+	# puts there. Without both flags the pull downloads gigabytes and the build
+	# then ignores every one of them:
+	opts=('--cache-from=yegor256/hone-paper' '--build-arg=BUILDKIT_INLINE_CACHE=1')
 	if [ "$$(uname)" == 'Darwin' ]; then
 		opts+=('--platform=linux/x86_64')
 	fi
@@ -133,8 +142,10 @@ env:
 	    echo "$${SHELL} version must be 5 or higher; current $${SHELL} version: $${bash}"
 	    exit 1
 	fi
-	if ! $(TIMEOUT) 10 docker ps -a >/dev/null 2>&1; then
-		echo 'Docker is either not installed or its daemon did not answer in 10 seconds, while Hone plugin needs it to do its optimizations'
+	# Hone plugin only falls back to Docker when the phino it expects is absent:
+	if [ "$$(phino --version 2>/dev/null)" != '$(PHINO_VERSION)' ] \
+		&& ! $(TIMEOUT) 10 docker ps -a >/dev/null 2>&1; then
+		echo 'Docker is either not installed or its daemon did not answer in 10 seconds, while Hone plugin needs it to do its optimizations, since Phino $(PHINO_VERSION) is not installed locally'
 		exit 1
 	fi
 	if ! echo 'foo' | $(GREP) -F 'foo' >/dev/null; then
@@ -189,7 +200,11 @@ env:
 	n=$$(basename "$@")
 	n=$${n%.*}
 	latexmk -pdf "$${n}" >>log.txt 2>&1
-	if [ -e "$${HOME}/.sdkman/bin/sdkman-init.sh" ]; then
+	# The benchmarks leave SdkMan pointing at whichever early-access JVM they
+	# measured last, which is a rude thing to do to a developer's shell. The
+	# switch back only happens when this JVM is already there, since
+	# downloading one just to end the build would be even ruder:
+	if [ -e "$${HOME}/.sdkman/candidates/java/24.0.2-zulu" ]; then
 		source ./tables/sdk-use.sh 24.0.2-zulu
 	fi
 	echo "👇🏻 The PDF paper was successfully built and saved to $@ ($$(du -sh "$@" | cut -f1))"
