@@ -39,15 +39,22 @@ echo "checked out ${repo} at ${sha}"
 
 timeout=$(command -v gtimeout || command -v timeout || echo '')
 budget=2400
-# This non-empty argLine serves two purposes. It neutralizes JaCoCo's late
+# This non-empty argLine serves three purposes. It neutralizes JaCoCo's late
 # @{argLine} placeholder, which the timing runs (initialize surefire:test) would
 # otherwise leave literal, because JaCoCo prepare-agent binds to
 # process-test-classes and is never reached there. It also re-opens the java.base
 # packages that reflection-heavy suites (e.g. commons-lang ToStringBuilder and
 # EqualsBuilder) read on JDK 25, which strongly encapsulates them by default;
 # without this, our CLI override would strip the --add-opens the projects declare.
-addopens="--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.time.chrono=ALL-UNNAMED -Xshare:off"
-flags=(--batch-mode --errors -ntp -q -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip "-DargLine=${addopens}")
+# Finally, it pins the heap of the forked test JVM, which otherwise defaults to a
+# quarter of the machine's memory and makes the outcome of a suite depend on how
+# large the machine is: mybatis-3 asserts that its SoftCache drops entries under
+# pressure, and its three million arrays of five kilobytes fit whole in the 15Gb
+# a 61Gb host grants, so nothing was ever dropped and the suite failed. The same
+# ceiling holds for the runs before and after fusion, so the ratio the paper
+# quotes is unaffected, while two machines of different sizes now agree.
+argline="-Xmx4g --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.time.chrono=ALL-UNNAMED -Xshare:off"
+flags=(--batch-mode --errors -ntp -q -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip "-DargLine=${argline}")
 if [ -n "${extra}" ]; then
     read -r -a words <<< "${extra}"
     flags+=("${words[@]}")
