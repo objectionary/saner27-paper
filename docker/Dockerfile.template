@@ -12,11 +12,14 @@ WORKDIR /hn
 SHELL ["/bin/bash", "-e", "-o", "pipefail", "-c"]
 
 # What the base image doesn't carry: "poppler-utils" and "aspell-en" for the
-# checks in "make env", and "parallel" for the rewrite script the
-# hone-maven-plugin runs, which expects the tools of the Hone image:
+# checks in "make env", "parallel" for the rewrite script the hone-maven-plugin
+# runs, which expects the tools of the Hone image, and "cloc" for the size of
+# each repository the oss-repos harness measures, which otherwise falls back to
+# counting every line of every file, comments and blanks among them:
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends \
     aspell-en=* \
+    cloc=* \
     parallel=* \
     poppler-utils=* \
   && apt-get clean \
