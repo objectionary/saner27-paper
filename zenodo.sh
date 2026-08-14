@@ -48,7 +48,6 @@ products=(
     "objectionary/hone-maven-plugin:${HONE_VERSION}"
     "objectionary/jeo-maven-plugin:${JEO_VERSION}"
     "objectionary/phino:${PHINO_VERSION}"
-    "objectionary/kafka:stable"
 )
 
 for ln in "${products[@]}" ; do
