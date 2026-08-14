@@ -75,7 +75,14 @@ Run it like this:
 make docker REPEAT=2 NUMBERS=15
 ```
 
-When finished, you will have `paper.pdf` built in your current directory.
+When finished, you will have `paper.pdf` in your current directory,
+  and `zenodo.zip` beside it,
+  which holds that PDF, the LaTeX sources as `arXiv.zip`,
+  every CSV the harnesses measured,
+  and the released jars and sources of the tools under study.
+That one archive is what a run is worth keeping:
+  it travels off the machine that measured it,
+  and it is what gets uploaded to Zenodo.
 
 The image is `linux/amd64`, because [Phino] ships no other binaries.
 On Apple Silicon it therefore runs emulated, which is slow.
@@ -127,10 +134,10 @@ Keep `REPOS` above one, because the container runs as `root`,
   assert that permissions get denied, which never happens to `root`.
 Keep `CORPUS` above one too, or the frequency table has nothing to report.
 
-When the run finishes, copy `tables/*/*.tex` and `_env/*.tex` off the machine
-  into the same paths of a local clone,
-  and render the paper there with `make paper.pdf BYPASS=true`,
-  which reuses the measured numbers instead of measuring them again.
+When the run finishes, copy `zenodo.zip` off the machine and unpack it.
+The rendered `paper.pdf` is inside, next to the sources it was rendered from
+  and the CSV files the harnesses measured,
+  so nothing has to be built again on the machine that reads it.
 Then terminate the instance, since nothing on it is needed any more.
 
 ## Repository Structure

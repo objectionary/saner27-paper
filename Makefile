@@ -99,7 +99,11 @@ docker: env-docker .image.txt
 	# again, and one truncated jar out of hundreds fails the experiment hours
 	# into it. A Docker volume is used instead of the host's own "~/.m2", so
 	# that a container running as root cannot leave root-owned files there:
-	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make paper.pdf REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
+	# The container builds the Zenodo archive and not merely the PDF, since the
+	# machine that runs the experiment is usually not the machine that reads the
+	# paper: one file then carries the rendered paper, its sources, and the raw
+	# data off that machine, and it is the file Zenodo is fed:
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make zenodo.zip REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
 
 Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template Makefile
 	./docker/generate-dockerfile.sh $@
@@ -128,7 +132,7 @@ arXiv.zip: paper.pdf arXiv.sh
 	./arXiv.sh >>log.txt 2>&1
 	$(PRINTF) '👇🏻 ZIP archive for arXiv saved to %s (%s)\n' "$@" "$$(du -sh "$@" | cut -f1)"
 
-zenodo.zip: arXiv.zip zenodo.sh
+zenodo.zip: paper.pdf arXiv.zip zenodo.sh
 	$(PRINTF) '\n👉🏻 Packaging %s...\n' "$@"
 	./zenodo.sh >>log.txt 2>&1
 	$(PRINTF) '👇🏻 ZIP archive for Zenodo saved to %s (%s)\n' "$@" "$$(du -sh "$@" | cut -f1)"
