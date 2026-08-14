@@ -97,6 +97,42 @@ The `make docker ultimate` command is not supported.
 Instead, manually specify all parameters
   with their recommended values.
 
+## How to Run in AWS EC2
+
+The instance must be `x86_64`, because [Phino] publishes binaries for nothing
+  else, and because JMH hangs in `tables/sabj25-jvms/` under emulation.
+An `m7i.4xlarge` with Ubuntu 24.04 is enough: sixteen cores, 64Gb of RAM,
+  and a 120Gb `gp3` root volume, which has to be asked for explicitly,
+  since the default eight gigabytes do not even hold the Docker image.
+Do not take a burstable instance, any `t3` among them,
+  whose CPU credits throttle the benchmarks and spoil their timings.
+
+Install `docker-ce` and `docker-buildx-plugin` from Docker's own repository,
+  because the `docker.io` package of Ubuntu knows nothing about the `--load`
+  flag that the image build uses.
+Then install `git` and `make`, and add the login user to the `docker` group.
+Nothing else belongs on the machine:
+  the experiment carries its own TeX, Java, Maven, and Phino inside the image,
+  and `make docker` checks the host for Bash and Docker only.
+
+Clone the repository with `--recursive`,
+  or run `git submodule update --init` right after cloning,
+  or else `make` refuses every target,
+  since it includes `eloquence/eloquence.defs` while reading its own makefile.
+Start the experiment through `setsid` and `nohup`,
+  so that a dropped SSH session does not take it down,
+  for instance `make docker REPEAT=2 NUMBERS=15 REPOS=2 CORPUS=20`.
+Keep `REPOS` above one, because the container runs as `root`,
+  while the tests of the first repository of `tables/oss-repos/projects.txt`
+  assert that permissions get denied, which never happens to `root`.
+Keep `CORPUS` above one too, or the frequency table has nothing to report.
+
+When the run finishes, copy `tables/*/*.tex` and `_env/*.tex` off the machine
+  into the same paths of a local clone,
+  and render the paper there with `make paper.pdf BYPASS=true`,
+  which reuses the measured numbers instead of measuring them again.
+Then terminate the instance, since nothing on it is needed any more.
+
 ## Repository Structure
 
 The subdirectories contain:
