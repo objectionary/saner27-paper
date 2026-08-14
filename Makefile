@@ -102,8 +102,10 @@ docker: env-docker .image.txt
 	# The container builds the Zenodo archive and not merely the PDF, since the
 	# machine that runs the experiment is usually not the machine that reads the
 	# paper: one file then carries the rendered paper, its sources, and the raw
-	# data off that machine, and it is the file Zenodo is fed:
-	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make zenodo.zip REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
+	# data off that machine, and it is the file Zenodo is fed. "BYPASS" travels
+	# with the knobs, because a run that is already measured has to be packaged
+	# again without spending another day measuring it:
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make zenodo.zip BYPASS=$(BYPASS) REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
 
 Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template Makefile
 	./docker/generate-dockerfile.sh $@
