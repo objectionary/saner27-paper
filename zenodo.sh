@@ -24,6 +24,41 @@ log "The paper.pdf is the paper itself, rendered from the sources of arXiv.zip."
 cp arXiv.zip "${dir}"
 log "The arXiv.zip contains LaTeX sources of the paper."
 
+# The whole repository travels as one zip, named after the commit it was taken
+# from, the way the products below are named after their tags. It carries the
+# harnesses, the lists that pin what they sampled (which libraries were scanned,
+# which repositories at which commit, which JVM builds were measured), and the
+# sources of the paper. Copying files by name would leave out whatever script is
+# written next, so git decides what is in.
+sha=$(git rev-parse HEAD)
+short=$(git rev-parse --short HEAD)
+git archive --format=zip --output="${dir}/hone-paper-${short}.zip" HEAD
+log "The hone-paper-${short}.zip is the whole objectionary/hone-paper repository at commit ${sha}: the harnesses, the lists of libraries, repositories and JVMs they sampled, and the sources of the paper."
+${PRINTF} '%s\n' "${sha}" > "${dir}/commit.txt"
+# A zip taken from a commit says nothing about edits that were never committed,
+# and those edits are what actually ran, so the archive admits to them instead
+# of implying that its sources are the ones that produced its numbers:
+if [ -n "$(git status --porcelain)" ]; then
+    ${PRINTF} 'dirty\n' >> "${dir}/commit.txt"
+    log "WARNING: the working copy held uncommitted changes when this archive was built, so hone-paper-${short}.zip may differ from what produced these numbers."
+fi
+log "The commit.txt names the commit this archive was built from, and says 'dirty' when the working copy was not clean."
+
+# The Dockerfile is generated rather than tracked, so sources.zip cannot carry
+# it, and it is the only record of which six JDKs, which Phino, and which TeX
+# Live the numbers below were measured under:
+if [ -e Dockerfile ]; then
+    cp Dockerfile "${dir}"
+    log "The Dockerfile is the environment the experiment ran in, naming every JVM and tool version."
+fi
+
+# The log holds the only account of why a repository or a benchmark was skipped,
+# down to the names of the tests that failed, which no CSV records:
+if [ -e log.txt ]; then
+    gzip -c log.txt > "${dir}/log.txt.gz"
+    log "The log.txt.gz is the full output of the run, where every skipped repository names the tests that failed."
+fi
+
 jars=(
     "org/eolang/hone-maven-plugin/${HONE_VERSION}/hone-maven-plugin-${HONE_VERSION}.jar"
     "org/eolang/jeo-maven-plugin/${JEO_VERSION}/jeo-maven-plugin-${JEO_VERSION}.jar"
@@ -38,11 +73,18 @@ for jar in "${jars[@]}" ; do
     log "The ${n} file is a released version of the product, from Maven Central: ${url}."
 done
 
+# Not only the CSV files: the scans count operations into ".ops", Streamliner
+# reports one outcome per method into ".methods" beside the ".control" that
+# proves the fork still works, and the generated pipelines name in ".broken"
+# whatever refused to run after being rewritten. The paper quotes all of them,
+# some as prose, and none of it is anywhere else:
 while IFS= read -r f; do
     mkdir -p "${dir}/$(dirname "${f}")"
     cp "${f}" "${dir}/${f}"
-done < <(${FIND} tables -name '*.csv' -o -name '*.out')
-log "The tables/ directory contains raw data collected by the JMH."
+done < <(${FIND} tables \
+    -name '*.csv' -o -name '*.out' -o -name '*.ops' \
+    -o -name '*.methods' -o -name '*.control' -o -name '*.broken')
+log "The tables/ directory contains the raw data of every harness, measured by the scripts in sources.zip."
 
 products=(
     "objectionary/hone-maven-plugin:${HONE_VERSION}"

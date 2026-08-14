@@ -76,9 +76,12 @@ make docker REPEAT=2 NUMBERS=15
 ```
 
 When finished, you will have `paper.pdf` in your current directory,
-  and `zenodo.zip` beside it,
-  which holds that PDF, the LaTeX sources as `arXiv.zip`,
-  every CSV the harnesses measured,
+  and `zenodo.zip` beside it, which holds that PDF,
+  the LaTeX sources as `arXiv.zip`,
+  this whole repository at the commit that produced the run,
+  the raw data of every harness,
+  the `Dockerfile` naming each tool version the numbers were measured under,
+  the log the run wrote,
   and the released jars and sources of the tools under study.
 That one archive is what a run is worth keeping:
   it travels off the machine that measured it,
