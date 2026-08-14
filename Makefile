@@ -78,7 +78,7 @@ RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
 export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
-.PHONY: all env clean test create-fake-tables texqc ultimate claims docker push
+.PHONY: all env env-docker clean test create-fake-tables texqc ultimate claims docker push
 
 all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
@@ -92,7 +92,7 @@ ultimate:
 claims: tables/sabj25-jvms/check-claims.sh tables/sabj25-jvms/ratios.sh
 	cd tables/sabj25-jvms && ./check-claims.sh
 
-docker: env .image.txt
+docker: env-docker .image.txt
 	img=$$(cat .image.txt)
 	# The Maven cache lives in a named volume rather than in the container,
 	# because a cold cache downloads the whole dependency tree of every harness
@@ -133,15 +133,33 @@ zenodo.zip: arXiv.zip zenodo.sh
 	./zenodo.sh >>log.txt 2>&1
 	$(PRINTF) '👇🏻 ZIP archive for Zenodo saved to %s (%s)\n' "$@" "$$(du -sh "$@" | cut -f1)"
 
+# Both entry points below need a modern Bash, since the recipes use arrays,
+# which the Bash that macOS ships, still at version three, does not have:
+define modern-bash
+bash=$${BASH_VERSINFO:-0}
+if [ "$${bash}" -lt 5 ]; then
+    "$${SHELL}" --version
+    ps -p $$
+    echo "$${SHELL} version must be 5 or higher; current $${SHELL} version: $${bash}"
+    exit 1
+fi
+endef
+
+# What the Docker path asks of the host, which is Bash and a daemon and nothing
+# else, because every other tool the experiment needs is inside the image. The
+# full "env" below is for running the experiment without Docker:
+.SILENT:
+env-docker:
+	$(modern-bash)
+	if ! $(TIMEOUT) 10 docker ps -a >/dev/null 2>&1; then
+		echo 'Docker is either not installed or its daemon did not answer in 10 seconds'
+		exit 1
+	fi
+	echo "👌🏻 Docker answers, and the image carries the rest"
+
 .SILENT:
 env:
-	bash=$${BASH_VERSINFO:-0}
-	if [ "$${bash}" -lt 5 ]; then
-	    "$${SHELL}" --version
-	    ps -p $$
-	    echo "$${SHELL} version must be 5 or higher; current $${SHELL} version: $${bash}"
-	    exit 1
-	fi
+	$(modern-bash)
 	# Hone plugin only falls back to Docker when the phino it expects is absent:
 	if [ "$$(phino --version 2>/dev/null)" != '$(PHINO_VERSION)' ] \
 		&& ! $(TIMEOUT) 10 docker ps -a >/dev/null 2>&1; then
