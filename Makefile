@@ -431,7 +431,13 @@ _env/ghz.tex: Makefile
 			# and an empty one here would have the paper claim a machine that
 			# runs at no speed at all:
 			ghz=$$(awk '/MHz/ {printf "%.2f\n", $$4/1000}' /proc/cpuinfo | head -1 | xargs)
-			$(PRINTF) '%s' "$${ghz:-\\tbd{n/a}}"
+			# The fallback is spelled out instead of being the default of the
+			# expansion above, since the brace it opens would end that expansion
+			# early and leave the closing one in the TeX, where it is an error:
+			if [ -z "$${ghz}" ]; then
+				ghz='\tbd{n/a}'
+			fi
+			$(PRINTF) '%s' "$${ghz}"
 		else
 			echo "Unknown OS, can't get GHz"
 			exit 1
