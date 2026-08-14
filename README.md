@@ -80,7 +80,7 @@ When finished, you will have `paper.pdf` built in your current directory.
 The image is `linux/amd64`, because [Phino] ships no other binaries.
 On Apple Silicon it therefore runs emulated, which is slow.
 Emulation also costs one harness:
-  neither QEMU nor Rosetta unblocks a thread that waits in `accept()`
+  QEMU never unblocks a thread that waits in `accept()`
   when the socket it waits on is closed,
   so JMH cannot shut its link server down and `tables/sabj25-jvms/`
   hangs after its first benchmark.

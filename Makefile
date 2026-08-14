@@ -93,7 +93,7 @@ claims: tables/sabj25-jvms/check-claims.sh tables/sabj25-jvms/ratios.sh
 	cd tables/sabj25-jvms && ./check-claims.sh
 
 docker: env .image.txt
-	img=$$(cat $<)
+	img=$$(cat .image.txt)
 	# The Maven cache lives in a named volume rather than in the container,
 	# because a cold cache downloads the whole dependency tree of every harness
 	# again, and one truncated jar out of hundreds fails the experiment hours
