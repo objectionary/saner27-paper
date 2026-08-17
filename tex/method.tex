@@ -60,7 +60,7 @@ class Numbers {
  int total(int[] a) {
   return IntStream
    .of(a)
-   .map((*@\highlight{x -> x * x}@*))
+   .map((*@\ul{x -> x * x}@*))
    .sum();
  }
 }
@@ -82,7 +82,7 @@ public int
  invokeinterface
  ireturn
 private static int
-  (*@\highlight{total\textdollar{}0}@*)(int):
+  (*@\ul{total\textdollar{}0}@*)(int):
  iload_0
  iload_0
  imul
@@ -101,7 +101,7 @@ private static int
   interfaces -> [[ ]],
   |j\textdollar{}object\char64init\char64| -> [[\dots]],
   |j\textdollar{}total| -> [[\dots]],
-  |\highlight{j\textdollar{}total\textdollar{}0}| -> [[
+  |\ul{j\textdollar{}total\textdollar{}0}| -> [[
     @ -> Q.method,
     access -> 4106,
     descriptor -> "(I)I",
@@ -180,8 +180,8 @@ A rule may use functions predefined in \phino{},
   our rewriting engine, for example:
 \begin{phiquation}
 [[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
-  \qquad\qquad\text{when}\quad \highlight{|matches|}(|"\char94Numbers\textdollar{}"|, e_1)
-  \qquad\qquad\text{where}\quad e_2 := \highlight{|concat|}(|"Op"|, name).
+  \qquad\qquad\text{when}\quad \ul{|matches|}(|"\char94Numbers\textdollar{}"|, e_1)
+  \qquad\qquad\text{where}\quad e_2 := \ul{|concat|}(|"Op"|, name).
 \end{phiquation}
 The ``when'' part makes the rule applicable only if \ff{matches()} returns true,
   that is, the \(e_1\) variable contains data matching
@@ -271,7 +271,7 @@ Rewriting a \pragma{filter} pragma into \pragma{distill}
 static int map$0(int x) {
   x = x + 1; // for example
   return x; }
-static void (*@\highlight{distill\textdollar{}0}@*)(int x) {
+static void (*@\ul{distill\textdollar{}0}@*)(int x) {
   x = map$0(x); }
 \end{ffcode}
 \end{subfigure}
@@ -280,7 +280,7 @@ static void (*@\highlight{distill\textdollar{}0}@*)(int x) {
 \begin{ffcode}
 static boolean filter$1(int x) {
   return x > 42; } // for example
-static void (*@\highlight{distill\textdollar{}1}@*)(int x) {
+static void (*@\ul{distill\textdollar{}1}@*)(int x) {
   if (!filter$1(x)) return; }
 \end{ffcode}
 \end{subfigure}
@@ -326,11 +326,11 @@ We then convert each consecutive pair of \pragma{distill} pragmas
 \begin{ffcode}
 IntStream.of(NN)
   .distill((x) -> {
-    (*@\highlight{x = map\textdollar{}1(x);}@*) })
+    (*@\ul{x = map\textdollar{}1(x);}@*) })
   .distill((x) -> {
-    (*@\highlight{if (!filter\textdollar{}1(x)) return;}@*) })
+    (*@\ul{if (!filter\textdollar{}1(x)) return;}@*) })
   .distill((x) -> {
-    (*@\highlight{x = map\textdollar{}2(x);}@*) });
+    (*@\ul{x = map\textdollar{}2(x);}@*) });
 \end{ffcode}
 \end{subfigure}
 \hfill
@@ -338,9 +338,9 @@ IntStream.of(NN)
 \begin{ffcode}
 IntStream.of(NN)
   .distill((x) -> {
-    (*@\highlight{x = map\textdollar{}1(x);}@*)
-    (*@\highlight{if (!filter\textdollar{}1(x)) return;}@*)
-    (*@\highlight{x = map\textdollar{}2(x);}@*)
+    (*@\ul{x = map\textdollar{}1(x);}@*)
+    (*@\ul{if (!filter\textdollar{}1(x)) return;}@*)
+    (*@\ul{x = map\textdollar{}2(x);}@*)
   });
 \end{ffcode}
 \end{subfigure}
@@ -360,7 +360,7 @@ In this stream pipeline, the first \ff{map()} accepts a \ff{String}
 \\
 \begin{ffcode}
 Stream.of("a", "b").map(
-  s -> (*@\highlight{new File(s)}@*)).map(f -> (*@\highlight{f.toPath()}@*));
+  s -> (*@\ul{new File(s)}@*)).map(f -> (*@\ul{f.toPath()}@*));
 \end{ffcode}
 \\
 The concatenated method body would look like this:
@@ -368,9 +368,9 @@ The concatenated method body would look like this:
 \begin{ffcode}
 private static void distill$0(String x) {
   // "java.io.File" into "x"
-  (*@\highlight{x =}@*) map$1(x);
+  (*@\ul{x =}@*) map$1(x);
   // "java.nio.Path" into "x"
-  (*@\highlight{x =}@*) map$2(x); }
+  (*@\ul{x =}@*) map$2(x); }
 \end{ffcode}
 \\
 For the Java compiler, this looks like a type mismatch error.
@@ -399,7 +399,7 @@ Here the first \ff{map()} returns \ff{int},
 \begin{ffcode}
 Stream.of("a", "b")
   .map(s -> s.length())
-  .map((*@\highlight{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
+  .map((*@\ul{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
 \end{ffcode}
 \\
 The concatenated method body would look like this:
@@ -407,10 +407,10 @@ The concatenated method body would look like this:
 \begin{ffcode}
 private static void distill$0(String x) {
   // Stores "int" into "x"
-  (*@\highlight{x =}@*) map$1(x);
+  (*@\ul{x =}@*) map$1(x);
   // Expects "x" to be a reference
   // to "java.lang.Integer"
-  x = map$2((*@\highlight{x}@*)); } (*@\label{ln:pop}@*)
+  x = map$2((*@\ul{x}@*)); } (*@\label{ln:pop}@*)
 \end{ffcode}
 \\
 The JVM chokes on this code.
@@ -427,7 +427,7 @@ We automatically convert the code at line \cref{ln:map-Integer} to this:
 \begin{ffcode}
 Stream.of("a", "b")
   .map(s -> s.length())
-  (*@\highlight{.map(i -> Integer.valueOf(i))}@*)
+  (*@\ul{.map(i -> Integer.valueOf(i))}@*)
   .map((Integer x) -> x + 1);
 \end{ffcode}
 \\
