@@ -88,7 +88,7 @@ We therefore leave sink-bound operations intact,
   treating them as boundaries between
   independently fused segments of a pipeline.
 
-Sink-free operations further split into stateless and stateful.
+Sink-free operations further split into \emph{stateless} and \emph{stateful}.
 \ff{map()}, \ff{filter()}, \ff{peek()}, \ff{flatMap()}, \ff{mapMulti()},
   and the primitive conversions treat every item independently
   and may be fused on any stream.
