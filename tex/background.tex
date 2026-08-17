@@ -2,6 +2,7 @@
 % SPDX-License-Identifier: MIT
 
 All non-static methods of the \ff{Stream} interface
+  in the \ff{java.util.stream} package
   may be classified as either non-terminal or terminal.
 Non-terminal methods, like \ff{limit()} or \ff{peek()},
   return instances of the \ff{Stream} interface,
@@ -11,7 +12,7 @@ Non-terminal methods, like \ff{limit()} or \ff{peek()},
   like a count of elements or their sum.
 
 Stream fusion is the process of replacing two or more adjacent non-terminal
-  operations with one non-terminal operation.
+  operations with one non-terminal operation~\citep{coutts2007}.
 The result of stream fusion is still a stream, but with fewer operations.
 Stream unrolling is the process of replacing a stream with an imperative
   alternative, such as a loop.
