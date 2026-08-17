@@ -25,8 +25,8 @@ For example, a stream may be created in a method and then returned
   for further processing:
 \\
 \begin{ffcode}
-(*@\ul{Stream<String>}@*) titles() {
-  return db.query("SELECT * FROM book")
+Stream<String> titles() {
+  (*@\ul{return}@*) db.query("SELECT * FROM book")
     .filter(b -> b.year() > 2025)
     .filter(b -> b.cost() < 19.99)
     .map(b -> b.title()); }
