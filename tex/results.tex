@@ -44,13 +44,6 @@ The \emph{warm} regime is JMH \ff{AverageTime} at steady state,
   with \input{_env/warmups.tex} warmup
   and \input{_env/iterations.tex} measurement iterations,
   reached only after the just-in-time compiler has optimized the pipeline.
-\begin{sloppypar}
-Both builds run this regime under
-  \input{tables/sabj25-jvms/tuned.tex},
-  which record eight receiver types per profile point instead of two,
-  the most HotSpot allows,
-  and raise the inlining depth, the size of a hot callee,
-  and the compiled size still worth inlining above their defaults.
 We compare against a compiler configured to win, not a default one.
 The \emph{cold} regime is JMH \ff{SingleShotTime}:
   a single measured invocation in a freshly started JVM with no warmup,
@@ -63,7 +56,6 @@ In summary, the method fused the sink-free operations of every benchmark
   while preserving its verified result,
   answering \requ{1} in the affirmative:
   all sink-free operations can be collapsed into a single \ff{mapMulti()}.
-\end{sloppypar}
 
 Four benchmarks are dominated by chains of fusible per-item operations:
   \ff{stateless}, \ff{fold}, \ff{sources}, and \ff{overhead}.
@@ -217,7 +209,7 @@ The stream-characteristics hazard of \cref{sec:background}
 A pipeline of only size-preserving stages ending in such a terminal
   would lose its constant-time short-circuit after fusion;
   a guard that recognizes this shape and declines fusion
-  remains future work (\cref{sec:limitations}).
+  remains future work.
 
 We also attempted to apply Streamliner~\citep{moller2020eliminating},
   the closest prior tool, to the same benchmarks.
@@ -338,9 +330,11 @@ The technique was adopted upstream as well:
 
 \begin{table}
 \figcap{The most frequent intermediate stream operations across the whole
-  corpus of \cref{tab:stream-frequency}, with their kind---\ff{map}/\ff{filter}
-  as handled by previous fusion, stateless or stateful sink-free, or
-  sink-bound---and their share of all counted intermediate operations.}
+  corpus of \cref{tab:stream-frequency}; the seven most invoked are listed,
+  with the rest folded into one aggregate row.
+  ``Kind'' is \ff{map}/\ff{filter} as handled by previous fusion,
+  stateless or stateful sink-free, or sink-bound;
+  ``Share,'' the operation's share of all counted intermediate operations.}
 \begin{center}
 \input{tables/stream-frequency/table-ops.tex}
 \label{tab:stream-ops}
