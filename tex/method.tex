@@ -4,22 +4,22 @@
 Our bytecode-to-bytecode optimization pipeline consists of seven steps:
 \begin{enumerate}
 \item Transform bytecode \ff{.class} files into
-  \(\varphi\)-expressions (\cref{sec:bytecode-to-phi});
+  \(\varphi\)-expressions;
 \item Rewrite \ff{invokedynamic}+\ff{invokeinterface} pairs of instructions
   into single \pragma{map}, \pragma{filter}, \pragma{peek}, and similar
-  pragmas (\cref{sec:to-pragmas}),
+  pragmas,
   which are intermediate abstractions that look like bytecode instructions
   and stay in the \(\varphi\)-expression temporarily;
 \item Lift some pragmas by rewriting them
-  into a \pragma{distill} pragma (\cref{sec:to-distill});
+  into a \pragma{distill} pragma;
 \item Repeatedly merge two consecutive
-  \pragma{distill} pragmas into one (\cref{sec:merge-distill});
+  \pragma{distill} pragmas into one;
 \item Lower \pragma{distill} pragmas by rewriting them
-  into \pragma{mapMulti} pragmas (\cref{sec:to-mapMulti});
+  into \pragma{mapMulti} pragmas;
 \item Merge adjacent \pragma{mapMulti} pragmas by rewriting them
-  into a single \pragma{mapMulti} pragma (\cref{sec:merge-mapMulti});
+  into a single \pragma{mapMulti} pragma;
 \item Transform \(\varphi\)-expressions back into
-  bytecode \ff{.class} files (\cref{sec:phi-to-bytecode}).
+  bytecode \ff{.class} files.
 \end{enumerate}
 
 We explain each step below,
