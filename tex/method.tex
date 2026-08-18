@@ -2,25 +2,26 @@
 % SPDX-License-Identifier: MIT
 
 Our bytecode-to-bytecode optimization pipeline consists of seven steps:
-\begin{enumerate}
-\item Transform bytecode \ff{.class} files into
+\begin{inparaenum}[(1)]
+\item transform bytecode \ff{.class} files into
   \(\varphi\)-expressions;
-\item Rewrite \ff{invokedynamic}+\ff{invokeinterface} pairs of instructions
+\item rewrite pairs of \ff{invokedynamic} and \ff{invokeinterface}
+  instructions
   into single \pragma{map}, \pragma{filter}, \pragma{peek}, and similar
   pragmas,
   which are intermediate abstractions that look like bytecode instructions
   and stay in the \(\varphi\)-expression temporarily;
-\item Lift some pragmas by rewriting them
+\item lift some pragmas by rewriting them
   into a \pragma{distill} pragma;
-\item Repeatedly merge two consecutive
+\item repeatedly merge two consecutive
   \pragma{distill} pragmas into one;
-\item Lower \pragma{distill} pragmas by rewriting them
+\item lower \pragma{distill} pragmas by rewriting them
   into \pragma{mapMulti} pragmas;
-\item Merge adjacent \pragma{mapMulti} pragmas by rewriting them
+\item merge adjacent \pragma{mapMulti} pragmas by rewriting them
   into a single \pragma{mapMulti} pragma;
-\item Transform \(\varphi\)-expressions back into
+\item transform \(\varphi\)-expressions back into
   bytecode \ff{.class} files.
-\end{enumerate}
+\end{inparaenum}
 
 We explain each step below,
   skipping some implementation details for brevity.
