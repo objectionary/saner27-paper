@@ -36,15 +36,9 @@ The full calculus was introduced by \citet{bugayenko2021eolang};
   we use the subset sufficient to represent Java bytecode.
 
 The Java compiler transforms every class into a bytecode file that includes
-  a constant pool,
-  access flags,
-  information about this class,
-  a reference to a super class,
-  a list of implemented interfaces,
-  class fields,
-  methods,
-  and
-  attributes~\citep{collberg2007empirical,miecznikowski2002decompiling}.
+  a constant pool, access flags, a super class reference,
+  implemented interfaces, fields, methods,
+  and attributes~\citep{collberg2007empirical,miecznikowski2002decompiling}.
 We scan every bytecode file using the
   ASM library\footnote{\url{https://asm.ow2.io/}}
   and disassemble it into \(\varphi\)-expressions.
@@ -121,8 +115,8 @@ private static int
   {Java class after compilation and disassembly to \(\varphi\)-expression.}
 \end{figure*}
 
-\Cref{fig:jeo} demonstrates how a simple Java class with
-  a stream pipeline in one of its methods is disassembled
+\Cref{fig:jeo} shows a simple Java class with
+  a stream pipeline in one of its methods, disassembled
   into a \(\varphi\)-expression after compilation to bytecode.
 The subset of \phic{} that we use resembles S-expressions,
   a notation for nested list (tree-structured) data.
@@ -272,9 +266,9 @@ As explained in \cref{sec:background},
   and \ff{distinct()} only when the pipeline provably
   stays sequential or is explicitly unordered.
 
-Thus every lifted pragma becomes a \pragma{distill} pragma:
-  the difference between mapping, filtering, and other operations disappears,
-  and a pipeline is rewritten into one of only \pragma{distill} pragmas.
+The difference between mapping, filtering, and other operations
+  thus disappears:
+  a pipeline is rewritten into one of only \pragma{distill} pragmas.
 
 \subsection{Two \pragma{distill} Pragmas to a Single \pragma{distill}}
 \label{sec:merge-distill}
@@ -337,11 +331,11 @@ private static void distill$0(String x) {
   (*@\ul{x =}@*) map$2(x); }
 \end{ffcode}
 \\
-For the Java compiler, this looks like a type mismatch error.
-However, for the JVM it doesn't.
+To the Java compiler this looks like a type mismatch;
+  to the JVM it doesn't.
 
 In Java source code, a local variable has a single declared type
-  throughout its scope; a bytecode slot carries no such declared type.
+  throughout its scope; a bytecode slot carries none.
 Assigning a \ff{String} to a variable declared as \ff{File}
   is a compile-time error,
   yet the \ff{ASTORE} instruction accepts any reference regardless of type:
@@ -349,8 +343,6 @@ Assigning a \ff{String} to a variable declared as \ff{File}
   updating it at every store,
   so one slot may hold references of unrelated types
   at different points of the same method.
-For the verifier, a slot is a reference cell
-  whose type follows the value last stored into it.
 Thanks to this, we can merge two \pragma{distill} pragmas
   even when they return objects of different types.
 

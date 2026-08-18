@@ -21,10 +21,9 @@
 {\setlength{\tabcolsep}{1.8pt}\intabular{sabj25-jvms}}
 \end{table*}
 
-To answer \requ{1}, we used our new benchmarks,
-  introduced in \cref{sec:benchmarks}.
-We ran the benchmarks on \input{_env/vendors.tex} JVMs,
-  using a machine with an \input{_env/arch.tex}
+To answer \requ{1}, we ran the benchmarks of \cref{sec:benchmarks}
+  on \input{_env/vendors.tex} JVMs,
+  on a machine with an \input{_env/arch.tex}
   CPU of \input{_env/cores.tex} cores at \input{_env/ghz.tex}\,GHz,
   with \input{_env/ram.tex}\,GB of RAM,
   under \input{_env/os.tex}.
@@ -43,9 +42,8 @@ The \emph{cold} regime is JMH \ff{SingleShotTime}:
   since profile-driven compilation never runs there,
   averaged over \input{_env/forks.tex} forks---%
   the regime of short-lived processes, such as command-line tools,
-  build plugins, and serverless functions,
-  that exit before the JIT reaches steady state.
-\Cref{tab:sabj25-jvms} shows the collected measurements.
+  build plugins, and serverless functions.
+\Cref{tab:sabj25-jvms} shows the measurements.
 In summary, the method fused the sink-free operations of every benchmark
   while preserving its verified result,
   answering \requ{1} in the affirmative:
@@ -96,8 +94,7 @@ The objects the rewrite deletes, one stage and one sink per removed
   operation, are allocated once per pipeline construction,
   while the profiler reports the bytes of a whole benchmark operation,
   in which a million items are traversed,
-  so their absence cannot show against the per-item traffic
-  and fusion cannot be read as an allocation cut.
+  so their absence cannot show against the per-item traffic.
 Among the benchmarks the rewrite fuses,
   the largest change is \input{tables/sabj25-jvms/alloc-drift.tex},
   and the largest increase anywhere in the suite
@@ -233,7 +230,7 @@ We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
 \end{table*}
 
 To answer \requ{2}, we cloned \input{_env/repos.tex} mature
-  open source Java repositories, built each of them with Maven,
+  open source Java repositories, built each with Maven,
   measured the time taken by their unit test suites,
   applied \hone{} to the compiled \ff{.class} files,
   and measured that time again.
