@@ -342,55 +342,48 @@ The technique was adopted upstream as well:
 \end{table}
 
 The value of extending fusion beyond \ff{map} and \ff{filter}
-  depends on how often the additional operations appear in real code.
-To measure this, we disassembled the bytecode of \envcorpus{} open source
+  depends on how often the additional operations appear in real code,
+  so we disassembled the bytecode of \envcorpus{} open source
   Java libraries, fetched by pinned version from Maven Central,
-  and counted every stream operation call site.
-The corpus is drawn in two strata.
-The first \input{tables/stream-frequency/seeded.tex} libraries we picked
-  by hand, since collections, reactive, and functional libraries are where
-  stream pipelines are expected to live.
-The rest come from the artifacts that the Spring Boot and Quarkus
-  dependency lists pin, ranked by how many packages depend on them
+  counted every stream operation call site,
+  and split the operations of each method into the maximal runs
+  of adjacent sink-free operations that \hone{} fuses,
+  following the boundaries of \cref{sec:background}.
+The corpus is drawn in two strata:
+  \input{tables/stream-frequency/seeded.tex} libraries picked by hand,
+  since collections, reactive, and functional libraries are where
+  stream pipelines are expected to live,
+  and the artifacts that the Spring Boot and Quarkus dependency lists pin,
+  ranked by how many packages depend on them
   according to \ff{deps.dev}\footnote{\url{https://deps.dev/}}
-  and kept while they publish a jar of classes.
-The first stratum leans towards code that streams and the second towards
-  code that others build on, so neither is a uniform sample of Maven Central;
-  what the corpus speaks for is the library code
-  that a popular Java project pulls in.
-Within each method we recovered the order of the operations
-  and split it into maximal runs of adjacent sink-free operations---%
-  the chains \hone{} fuses---following the boundaries of \cref{sec:background}:
-  a source, a terminal, or a sink-bound operation ends a run.
-Fusible chains are scarce in library code:
+  and kept while they publish a jar of classes;
+  the first stratum leans towards code that streams
+  and the second towards code that others build on,
+  so the corpus speaks not for Maven Central at large
+  but for the library code that a popular Java project pulls in.
+Fusible chains are scarce in that code:
   only \input{tables/stream-frequency/chained.tex}
   of the \envcorpus{} libraries hold even one,
-  and \cref{tab:stream-frequency} shows how few each of those holds.
-Most pipelines in library code are too short to fuse,
+  \cref{tab:stream-frequency} shows how few each of those holds,
+  and most pipelines are too short to fuse,
   so the case for fusion rests on the pipelines that run hot
   rather than on the ubiquity of the pattern.
-
-Where chains do occur, the operations we add are the common case.
-Sink-free operations account for
+Where chains do occur, however, the operations we add are the common case:
+  sink-free operations account for
   \input{tables/stream-frequency/sink-free.tex}
   of all intermediate stream operations,
-  so the fragment we fuse is the fragment that real code uses,
-  and beyond \ff{map} and \ff{filter} they still make up
-  \input{tables/stream-frequency/beyond.tex}
-  of the sink-free total.
-Their effect on fusibility is concrete:
-  \input{tables/stream-frequency/fusibility.tex} of the fusible chains
-  in the corpus hold no adjacent \ff{map}/\ff{filter} pair
-  and are therefore optimizable only through the sink-free extension,
-  while previous \ff{map}/\ff{filter} fusion~\citep{bugayenko2026soap}
-  leaves them intact.
-That share is pooled over chains, while the corpus samples libraries,
-  whose chains share an authorship and a coding style:
+  those beyond \ff{map} and \ff{filter} make up
+  \input{tables/stream-frequency/beyond.tex} of the sink-free total,
+  and \input{tables/stream-frequency/fusibility.tex} of the fusible chains
+  hold no adjacent \ff{map}/\ff{filter} pair,
+  so previous fusion~\citep{bugayenko2026soap} leaves them intact
+  and only the sink-free extension collapses them.
+That extension-only share is pooled over chains,
+  which within one library share an authorship and a style:
   resampling the libraries themselves puts it at
-  \input{tables/stream-frequency/spread.tex}.
-It is also spread unevenly, since only
-  \input{tables/stream-frequency/extended.tex} of the
-  \input{tables/stream-frequency/chained.tex} libraries that hold a chain
-  hold an extension-only one,
-  so the extension pays where chains cluster
-  and not evenly across the corpus.
+  \input{tables/stream-frequency/spread.tex},
+  and only \input{tables/stream-frequency/extended.tex} of the
+  \input{tables/stream-frequency/chained.tex} chained libraries
+  hold an extension-only chain,
+  so the extension pays where chains cluster,
+  not evenly across the corpus.
