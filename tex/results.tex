@@ -246,22 +246,18 @@ We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
 {\setlength{\tabcolsep}{2pt}\intabular{oss-repos}}
 \end{table*}
 
-To answer \requ{2}, we applied our optimization to the bytecode
-  of \input{_env/repos.tex} mature open source Java repositories.
-We cloned \input{_env/repos.tex} such repositories,
-  built each of them with Maven,
-  and measured the time taken by their unit test suites.
-Then, we applied \hone{} to the compiled \ff{.class} files
-  and measured the test execution time again.
-\Cref{tab:oss-repos} reports the measurements.
-In summary, the \hone{} optimization introduced no functional regressions
-  and left total test time essentially unchanged, so it imposes no penalty
-  on real code.
-A test suite is not a performance workload,
-  so we neither expected nor sought a speedup here.
-
-The rewrite is not free at build time, and the table prices it.
-\hone{} spent between \input{tables/oss-repos/hone-least.tex}
+To answer \requ{2}, we cloned \input{_env/repos.tex} mature
+  open source Java repositories, built each of them with Maven,
+  measured the time taken by their unit test suites,
+  applied \hone{} to the compiled \ff{.class} files,
+  and measured that time again.
+\Cref{tab:oss-repos} reports the measurements:
+  \hone{} introduced no functional regressions
+  and left total test time essentially unchanged,
+  and since a test suite is not a performance workload,
+  we neither expected nor sought a speedup here.
+The rewrite is not free at build time, and the table prices it:
+  \hone{} spent between \input{tables/oss-repos/hone-least.tex}
   and \input{tables/oss-repos/hone-most.tex} seconds per repository,
   which is \input{tables/oss-repos/share-least.tex}
   to \input{tables/oss-repos/share-most.tex}
