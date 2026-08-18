@@ -273,7 +273,7 @@ The cost is paid once per build, on the machine that packages the
   would fuse its release builds rather than all of them.
 What \requ{2} asks, and what these measurements establish,
   is that the transformation is behavior-preserving
-  and free of runtime overhead on real bytecode (\cref{sec:discussion}).
+  and free of runtime overhead on real bytecode.
 
 A passing test suite is evidence about the code its authors wrote,
   so we also tested the rewrite against code nobody wrote.
@@ -373,7 +373,7 @@ Most pipelines in library code are too short to fuse,
 Where chains do occur, the operations we add are the common case.
 Sink-free operations account for
   \input{tables/stream-frequency/sink-free.tex}
-  of all intermediate stream operations (\cref{tab:stream-ops}),
+  of all intermediate stream operations,
   so the fragment we fuse is the fragment that real code uses,
   and beyond \ff{map} and \ff{filter} they still make up
   \input{tables/stream-frequency/beyond.tex}
@@ -383,7 +383,7 @@ Their effect on fusibility is concrete:
   in the corpus hold no adjacent \ff{map}/\ff{filter} pair
   and are therefore optimizable only through the sink-free extension,
   while previous \ff{map}/\ff{filter} fusion~\citep{bugayenko2026soap}
-  leaves them intact (\cref{tab:stream-frequency}).
+  leaves them intact.
 That share is pooled over chains, while the corpus samples libraries,
   whose chains share an authorship and a coding style:
   resampling the libraries themselves puts it at
