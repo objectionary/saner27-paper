@@ -67,6 +67,16 @@
 \hbadness=10000 %
 \vbadness=10000 %
 
+% For double-blind review, the next line makes \anon print its first
+% argument in red, hiding authors, tool names, and artifact links;
+% comment it out for the camera-ready:
+\let\authoranonymous\relax
+\ifx\authoranonymous\relax
+\author{
+  \IEEEauthorblockN{\textcolor{red}{Anonymous Authors}}
+  \IEEEauthorblockA{\textcolor{red}{Omitted for double-blind review}}
+}
+\else
 \author{
   \IEEEauthorblockN{Yegor Bugayenko}
   \IEEEauthorblockA{Huawei, Shenzhen, China\\
@@ -84,6 +94,7 @@
     volodya.lombrozo@gmail.com\\
     ORCID 0009-0007-2420-5675}
 }
+\fi
 
 \def\trans{\mathrel{\leadsto}}
 \ifdefined\anon
