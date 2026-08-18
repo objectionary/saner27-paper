@@ -83,9 +83,11 @@ done
     ${PRINTF} '{\\normalfont{}Library} & {\\normalfont{}Version} & {\\normalfont{}Classes} & {\\normalfont{}Streams} & {\\normalfont{}Ops} & {\\normalfont{}Chains} & {\\normalfont{}Ext} & {\\normalfont{}\\%%Ext}\\\\\n'
     ${PRINTF} '\\midrule\n'
     ${PRINTF} '%s' "${rows}"
-    ${PRINTF} '  \multicolumn{2}{r|}{Other %d libraries:} & %d & %d & %d & %d & %d & %s\\\\\n' \
-        "$((scanned - listed))" \
-        "${oclasses}" "${ostreams}" "${ointops}" "${ochains}" "${oext}" "$(pct "${oext}" "${ochains}")"
+    if [ "$((scanned - listed))" -gt 0 ]; then
+        ${PRINTF} '  \multicolumn{2}{r|}{Other %d libraries:} & %d & %d & %d & %d & %d & %s\\\\\n' \
+            "$((scanned - listed))" \
+            "${oclasses}" "${ostreams}" "${ointops}" "${ochains}" "${oext}" "$(pct "${oext}" "${ochains}")"
+    fi
     ${PRINTF} '\\midrule\n'
     ${PRINTF} '  \multicolumn{2}{r|}{Total:} & %d & %d & %d & %d & %d & %s\\\\\n' \
         "${tclasses}" "${tstreams}" "${tintops}" "${tchains}" "${text}" "$(pct "${text}" "${tchains}")"
