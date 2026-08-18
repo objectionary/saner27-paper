@@ -42,24 +42,15 @@ Orthogonally, \citet{khatchadourian2020safe}
   which may complement our method.
 
 As for bytecode rewriting machinery,
-  ASM\footnote{\url{https://asm.ow2.io/}},
-  Apache Commons
-  BCEL\footnote{\url{https://commons.apache.org/proper/commons-bcel/}},
-  Byte Buddy\footnote{\url{https://bytebuddy.net/}},
-  Javassist\footnote{\url{https://www.javassist.org/}},
-  and Soot~\citep{vallee1999soot}
-  are the most widely used frameworks for Java bytecode
-  analysis and transformation.
-Their APIs are \emph{imperative}:
-  the developer manually traverses the code structure
-  and issues sequences of modification operations,
+  the widely used frameworks---ASM, Apache Commons BCEL, Byte Buddy,
+  Javassist, and Soot~\citep{vallee1999soot}---expose
+  \emph{imperative} APIs, in which the developer traverses
+  the code structure and issues modification operations,
   which makes non-trivial optimizations laborious.
-Another group of tools translates bytecode into intermediate
-  representations intended for static analysis rather than modification,
-  such as Doop\footnote{\url{https://github.com/plast-lab/doop}},
-  WALA~\citep{santos2022program},
+Doop, WALA~\citep{santos2022program},
   OPAL~\citep{eichberg2014software,reif2020tacai},
-  and Tai-e~\citep{tian23tai},
+  and Tai-e~\citep{tian23tai} translate bytecode into intermediate
+  representations intended for static analysis rather than modification,
   while GraalVM~\citep{duboscq2013graal} rewrites its graph-based IR
   only through hand-written compiler phases.
 Unlike these tools, \phino{}, which our method relies on,

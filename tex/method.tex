@@ -181,22 +181,10 @@ Applying the rule to the expression of \cref{fig:jeo-right}
   produces a new \(\varphi\)-expression
   representing the modified program, which can be reassembled into executable bytecode.
 
-A rule may use functions predefined in \phino{},
-  our rewriting engine, for example:
-%
-\begin{phiquation}
-[[ B_1, name -> e_1, B_2 ]] \longrightarrow [[ B_1, name -> e_2, B_2 ]]
-  \qquad\qquad\text{when}\quad \ul{|matches|}(|"\char94Numbers\textdollar{}"|, e_1)
-  \qquad\qquad\text{where}\quad e_2 := \ul{|concat|}(|"Op"|, name).
-\end{phiquation}
-%
-The ``when'' part makes the rule applicable only if \ff{matches()} returns true,
-  that is, the \(e_1\) variable contains data matching
-  the \ff{\textasciicircum{}Numbers\textdollar{}} regular expression.
-When the rule is applied, the ``where'' part runs
-  and sets \(e_2\) to the data computed by the \ff{concat()} function.
-Applying this rule to the \(\varphi\)-expression of \cref{fig:jeo-right}
-  renames the class \ff{Numbers} to \ff{OpNumbers}.
+A rule may also carry a ``when'' guard,
+  which tests its variables with functions predefined
+  in \phino{}, our rewriting engine,
+  and a ``where'' clause, which computes new data from them.
 
 A collection of rewriting rules constitutes a rewriting system.
 We apply the rules in no particular order,
@@ -378,27 +366,17 @@ Stream.of("a", "b")
   .map((*@\ul{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
 \end{ffcode}
 \\
-The concatenated method body would look like this:
-\\
-\begin{ffcode}
-private static void distill$0(String x) {
-  // Stores "int" into "x"
-  (*@\ul{x =}@*) map$1(x);
-  // Expects "x" to be a reference
-  // to "java.lang.Integer"
-  x = map$2((*@\ul{x}@*)); } (*@\label{ln:pop}@*)
-\end{ffcode}
-\\
-The JVM chokes on this code.
-At line \cref{ln:pop}, the value of \ff{x} taken from the stack
-  is expected to be a reference to an object,
-  but it is a 4-byte integer pushed by the previous line.
+In the concatenated body, the call to the second method
+  would take from the stack a value expected to be
+  a reference to an object,
+  but find the 4-byte integer stored by the first;
+  the verifier rejects such code.
 
 To make such pragmas mergeable, we insert an intermediate
   \pragma{distill} pragma that performs explicit boxing,
   converting primitives to objects with the \ff{valueOf()} static method
   available in all wrapper classes, such as \ff{Integer} and \ff{Double}.
-We automatically convert the code at line \cref{ln:map-Integer} to this:
+We automatically convert the code at \cref{ln:map-Integer} to this:
 \\
 \begin{ffcode}
 Stream.of("a", "b")

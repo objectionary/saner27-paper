@@ -76,32 +76,24 @@ In our study, we asked the following research questions:
     without introducing correctness or performance regressions?
 \end{description}
 
-The problem of streams being slow was studied earlier
-  with a few benchmarks.
-\citet{biboudis2014clash} introduced the first set of benchmarks.
-Later, \citet{moller2020eliminating} refined it.
-However, even though it is the most recent, it covers only
-  two non-terminal methods of the entire Stream arsenal:
-  \ff{map()} and \ff{filter()}.
-To fill this gap, we introduced a new set of benchmarks
-  that extends the existing one
-  by covering all non-terminal Stream operations.
-We then used these benchmarks to confirm that the method
-  fuses every sink-free operation while preserving results,
-  and that fusion cuts the steady-state execution time
-  of pipelines dominated by fusible operations
+Since no existing benchmarks exercise more of the Stream API
+  than \ff{map()} and \ff{filter()} (\cref{sec:benchmarks}),
+  we introduced a new suite covering all non-terminal operations,
+  and used it to confirm that the method fuses every sink-free operation
+  while preserving results,
+  cutting the steady-state execution time of pipelines
+  dominated by fusible operations
   by up to \input{tables/sabj25-jvms/gain.tex},
   measured against a just-in-time compiler tuned to compete,
   with no comparable slowdown on the others.
-
 We extended the rewriting system of \hone{}%
   \footnote{\anon{URL anonymized}
     {\url{https://github.com/objectionary/hone-maven-plugin}}},
   an open source Maven plugin
-  created earlier by \citet{bugayenko2026soap}.
-Then, we integrated the plugin into \input{_env/repos.tex}
-  Java projects and confirmed that their test suites keep passing
-  and run in the same time after our optimizations---%
+  created earlier by \citet{bugayenko2026soap},
+  integrated it into \input{_env/repos.tex} Java projects,
+  and confirmed that their test suites keep passing
+  and run in the same time---%
   neither correctness nor performance regressed.
 
 In summary, the contributions of this paper are:
