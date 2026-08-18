@@ -1,17 +1,9 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Across \input{_env/repeat.tex} runs, total test duration before and after
-  optimization was, for practical purposes, unchanged.
-As \cref{sec:results} explains, we read this as evidence of non-regression,
-  and make no claim about production speedups:
-  measuring fusion on production-representative workloads is not our goal,
-  and we leave it to future work.
-
-Demonstrating a practical speedup is, in any case, not what this paper sets
-  out to do.
-Our contribution is a method,
-  offered to researchers and to designers of Java compilers.
+Demonstrating a practical speedup on representative production workloads
+  is not what this paper sets out to do; we leave it to future work.
+Our contribution is a method.
 The Stream API was introduced to make Java more expressive:
   stream-based code is often more concise and readable than the equivalent
   procedural loop,
@@ -43,6 +35,3 @@ Our measurements suggest the two mechanisms compose rather than compete:
 Because the transformation is expressed declaratively, as \phic{} rewriting
   rules rather than hand-written compiler passes,
   it can be read, audited, and extended to further operations.
-We present this as a new point in the optimization space:
-  a demonstration that fusing the entire sink-free fragment of the Stream API
-  is achievable at compile time, not only inside the runtime.

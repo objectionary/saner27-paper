@@ -1,25 +1,16 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Java streams are known for their expressiveness
-  and, at the same time, for low performance
-  compared to their procedural counterparts: loops.
 We extended an existing stream fusion method,
   which joined adjacent \ff{map()} and \ff{filter()} operations
   into a single \ff{mapMulti()},
   to fuse all sink-free stream operations available in JDK~25,
   entirely at compile time, by rewriting bytecode.
-Three ideas carried the extension, and outlive our implementation:
-  a normal form that reduces every fusible operation to one shape,
-  so that fusion is a single merge rule
-  instead of one rule per pair of operation kinds;
-  two liberties that bytecode grants and Java source does not,
-  the retyping of a local slot at every store
-  and the synthesis of boxing where a primitive meets a wrapper;
-  and the static conditions under which a stateful
-  or short-circuit-sensitive operation may be fused at all.
+The three ideas that carried the extension---%
+  the normal form, the two liberties of bytecode,
+  and the static fusibility conditions---outlive our implementation.
 Fusing the full sink-free fragment of the Stream API
-  proved feasible;
+  proved feasible:
   on benchmarks dominated by fusible operations
   it cuts steady-state execution time
   by up to \input{tables/sabj25-jvms/gain.tex},
@@ -27,6 +18,6 @@ Fusing the full sink-free fragment of the Stream API
   no correctness or performance regressions.
 Our claim is narrow but, we believe, durable:
   this class of optimization, long the province of the just-in-time compiler,
-  can be performed ahead of time and declaratively.
-We offer the method to researchers and to designers of Java compilers
+  can be performed ahead of time and declaratively,
+  and we offer it to researchers and to designers of Java compilers
   as a new point in the optimization space.
