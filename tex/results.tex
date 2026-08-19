@@ -168,26 +168,23 @@ On the remaining benchmarks, dominated by sink-bound operations,
   with the largest of them---\input{tables/sabj25-jvms/rest-peak.tex}---%
   isolated to one JVM.
 
-When cold, the gains shrink but the risks stay small:
+When cold, the gains shrink:
   \ff{stateless} still runs up to
   \input{tables/sabj25-jvms/cold-gain.tex} faster,
   most other ratios sit at or slightly below \(1.0\),
-  and the largest ratio anywhere in the table, cold or warm,
-  is \input{tables/sabj25-jvms/peak.tex}---below the \(1.25\) red mark.
-The cold slowdown that the intervals confirm on every JVM
-  belongs to \input{tables/sabj25-jvms/stiff.tex}
-  (\input{tables/sabj25-jvms/stiff-least.tex}--%
-  \input{tables/sabj25-jvms/stiff-most.tex}
-  across the \input{_env/vendors.tex} JVMs).
-\input{tables/sabj25-jvms/stiff-some.tex}
-Both are pipelines of short segments behind materializing terminals,
-  manual traversal, and short-circuiting slicing,
-  so fusion collapses only a \ff{filter()}--\ff{map()} pair or two,
-  and we attribute the cost to the extra indirection of the fused body,
-  which the interpreter pays per item.
-Once the JIT compiles them, each loses less than it does cold,
-  the worst warm ratio among them being
-  \input{tables/sabj25-jvms/stiff-warm.tex}.
+  and nothing anywhere in the table, cold or warm,
+  exceeds \input{tables/sabj25-jvms/peak.tex}.
+The benchmark that loses most when cold is
+  \input{tables/sabj25-jvms/worst.tex}.
+\input{tables/sabj25-jvms/worst-verdict.tex}
+It constructs \input{tables/sabj25-jvms/worst-ops-base.tex}
+  intermediate stream operations before fusion
+  and \input{tables/sabj25-jvms/worst-ops-hone.tex} after it,
+  and we attribute what it loses to the extra indirection
+  of the fused body, which the interpreter pays per item.
+Once the JIT compiles it, it loses less than it does cold:
+  its warm ratio on the same JVM is
+  \input{tables/sabj25-jvms/worst-warm.tex}.
 
 The stream-characteristics hazard of \cref{sec:background}
   did not show up in these measurements:

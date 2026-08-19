@@ -57,48 +57,30 @@ quote rest-peak "$(echo "${rows}" | awk -v f="$(fusible)" '
 quote cold-gain "$(echo "${rows}" | awk '
     $1 == "stateless" && (!n || $4 < m) { m = $4; n = 1 }
     END { printf "%.0f\\%%", (1 - m) * 100 }')"
-# The benchmarks the intervals convict of a cold slowdown, those whose cold
-# interval stays above 1.0 on every JVM, and those that only look slower,
-# where the point ratio exceeds 1.0 everywhere but an interval covers it:
-stiff=$(echo "${rows}" | awk '
-    { if (!($1 in m) || $8 < m[$1]) m[$1] = $8 }
-    END { for (b in m) if (m[b] > 1) print b }' | sort)
-some=$(echo "${rows}" | awk -v s="${stiff}" '
-    BEGIN { split(s, q, "\n"); for (i in q) st[q[i]] = 1 }
-    { if (!($1 in m) || $4 < m[$1]) m[$1] = $4 }
-    END { for (b in m) if (m[b] > 1 && !st[b]) print b }' | sort)
-names() {
-    awk '
-        { f[n++] = "\\ff{" $0 "}" }
-        END {
-            for (i = 0; i < n; i++) {
-                if (i > 0) { printf (i == n - 1 ? " and " : ", ") }
-                printf "%s", f[i]
-            }
-        }'
-}
-quote stiff "$(echo "${stiff}" | names)"
-if [ -z "${some}" ]; then
-    phrase='No other benchmark loses on every JVM.'
-elif [ "$(echo "${some}" | ${GREP} -c .)" -eq 1 ]; then
-    phrase="$(echo "${some}" | names) loses on some of them, and elsewhere its interval covers \\(1.0\\)."
+# The one benchmark that loses most when cold, which is the only cell the
+# prose discusses there. Which benchmark that is changes from run to run, so
+# the text names none of them and quotes these instead: the cell itself, what
+# its intervals say across the JVMs, how many operations it constructs before
+# and after fusion, and what it still loses once the compiler has seen it:
+read -r chilled onjvm < <(echo "${rows}" | awk '
+    (!n || $4 > m) { m = $4; b = $1; j = $2; n = 1 }
+    END { print b, j }')
+quote worst "$(echo "${rows}" | awk -v b="${chilled}" -v j="${onjvm}" '
+    $1 == b && $2 == j { printf "\\ff{%s} on %s (%.2f)", b, j, $4 }')"
+quote worst-warm "$(echo "${rows}" | awk -v b="${chilled}" -v j="${onjvm}" '
+    $1 == b && $2 == j { printf "%.2f", $3 }')"
+above=$(echo "${rows}" | awk -v b="${chilled}" '$1 == b && $8 > 1 { n++ } END { print n + 0 }')
+vms=$(echo "${rows}" | awk -v b="${chilled}" '$1 == b { n++ } END { print n + 0 }')
+if [ "${above}" -eq 0 ]; then
+    phrase='No interval separates it from \(1.0\) on any JVM.'
+elif [ "${above}" -eq "${vms}" ]; then
+    phrase='Its interval stays above \(1.0\) on every JVM.'
 else
-    phrase="$(echo "${some}" | names) lose on some of them, and elsewhere their intervals cover \\(1.0\\)."
+    phrase="Its interval stays above \\(1.0\\) on $(numeral "${above}") of the $(numeral "${vms}") JVMs, and covers it elsewhere."
 fi
-quote stiff-some "${phrase}"
-quote stiff-least "$(echo "${rows}" | awk -v s="${stiff}" '
-    BEGIN { split(s, q, "\n"); for (i in q) st[q[i]] = 1 }
-    st[$1] && (!n || $4 < m) { m = $4; n = 1 }
-    END { printf "%.2f", m }')"
-quote stiff-most "$(echo "${rows}" | awk -v s="${stiff}" '
-    BEGIN { split(s, q, "\n"); for (i in q) st[q[i]] = 1 }
-    st[$1] && (!n || $4 > m) { m = $4; n = 1 }
-    END { printf "%.2f", m }')"
-quote stiff-warm "$(echo "${rows}" | awk -v s="${stiff}
-${some}" '
-    BEGIN { split(s, q, "\n"); for (i in q) st[q[i]] = 1 }
-    st[$1] && (!n || $3 > m) { m = $3; n = 1 }
-    END { printf "%.2f", m }')"
+quote worst-verdict "${phrase}"
+quote worst-ops-base "$(stages bases-ops "${chilled}")"
+quote worst-ops-hone "$(stages hones-ops "${chilled}")"
 quote peak "$(echo "${rows}" | awk '
     { if ($3 > m) m = $3; if ($4 > m) m = $4 }
     END { printf "%.2f", m }')"
