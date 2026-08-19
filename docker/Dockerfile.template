@@ -54,6 +54,17 @@ ENV PATH=${JAVA_HOME}/bin:${PATH}
 ENV MAVEN_VERSION=3.9.9
 RUN /usr/bin/install-maven.sh
 
+# The repository builds of tables/oss-repos/ run as this user, not as root. A
+# third of those suites assert that the operating system refuses something --
+# a write to a file that is not writable, a delete of what only its owner may
+# delete -- and root is refused nothing, so they failed before Hone was ever
+# involved. Everything below /root becomes readable, since SdkMan lives there
+# and the JVM is read from it; the last line is the proof, and it fails the
+# image build rather than leaving the harness to discover it a run later:
+RUN useradd --create-home --shell /bin/bash builder \
+  && chmod a+rx /root \
+  && runuser -u builder -- env "HOME=/home/builder" "JAVA_HOME=${JAVA_HOME}" "PATH=${PATH}" mvn --version
+
 COPY tables tables
 COPY tex tex
 COPY bibliography/main.bib bibliography/main.bib

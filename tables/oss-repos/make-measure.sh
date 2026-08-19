@@ -61,6 +61,25 @@ if [ -n "${extra}" ]; then
     echo "extra Maven flags for ${repo}: ${extra}"
 fi
 
+# A third of these suites assert that the operating system refuses something:
+# a write to a file that is not writable, a delete of what the owner alone may
+# delete. Root is refused nothing, so under Docker those suites failed before
+# Hone was ever involved, and the harness had no ratio to quote for them. Every
+# Maven call therefore drops to an unprivileged user, keeping a repository of
+# its own inside the cached volume, since the artifacts root leaves there are
+# writable by root alone. Outside the container the build is unprivileged
+# already, and nothing here changes it:
+guest=()
+if [ "$(id -u)" -eq 0 ] && command -v runuser >/dev/null 2>&1 && id builder >/dev/null 2>&1; then
+    cache="${HOME}/.m2/builder"
+    mkdir -p "${cache}"
+    chown builder:builder "${cache}"
+    chown -R builder:builder "${work}"
+    guest=(runuser -u builder -- env "HOME=/home/builder" "JAVA_HOME=${JAVA_HOME}" "PATH=${PATH}")
+    flags+=("-Dmaven.repo.local=${cache}")
+    echo "Maven runs as builder, since root passes the tests that assert denial"
+fi
+
 now() {
     perl -MTime::HiRes=time -E 'printf("%.3f\n", time)'
 }
@@ -68,9 +87,9 @@ now() {
 mvnt() {
     local rc=0
     if [ -n "${timeout}" ]; then
-        "${timeout}" "${budget}" mvn "${flags[@]}" "$@" || rc=$?
+        "${timeout}" "${budget}" "${guest[@]}" mvn "${flags[@]}" "$@" || rc=$?
     else
-        mvn "${flags[@]}" "$@" || rc=$?
+        "${guest[@]}" mvn "${flags[@]}" "$@" || rc=$?
     fi
     return "${rc}"
 }

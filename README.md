@@ -96,12 +96,10 @@ Emulation also costs one harness:
   hangs after its first benchmark.
 Time the benchmarks on an `x86_64` machine instead.
 
-Ask for at least `REPOS=2`.
-The container runs as `root`, and `apache/commons-io`,
-  the first repository of `tables/oss-repos/projects.txt`,
-  asserts in its tests that permissions are denied,
-  which never happens to `root`,
-  so that one repository alone leaves the harness nothing to quote.
+The repositories of `tables/oss-repos/` are built inside the container
+  by an unprivileged user, not by `root`,
+  since a third of their test suites assert that the operating system
+  refuses a write or a delete, and `root` is refused nothing.
 
 The `make docker ultimate` command is not supported.
 Instead, manually specify all parameters
@@ -157,10 +155,7 @@ Clone the repository with `--recursive`,
 Start the experiment through `setsid` and `nohup`,
   so that a dropped SSH session does not take it down,
   for instance `make docker REPEAT=2 NUMBERS=15 REPOS=2 CORPUS=20`.
-Keep `REPOS` above one, because the container runs as `root`,
-  while the tests of the first repository of `tables/oss-repos/projects.txt`
-  assert that permissions get denied, which never happens to `root`.
-Keep `CORPUS` above one too, or the frequency table has nothing to report.
+Keep `CORPUS` above one, or the frequency table has nothing to report.
 
 When the run finishes, copy `zenodo.zip` off the machine and unpack it.
 The rendered `paper.pdf` is inside, next to the sources it was rendered from
