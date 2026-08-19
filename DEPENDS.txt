@@ -41,6 +41,7 @@ hard fontsize
 hard footmisc
 hard framed
 hard fvextra
+hard handstroke
 hard href-ul
 hard hyperxmp
 hard hyphen-russian

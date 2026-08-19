@@ -85,7 +85,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 ultimate:
 	start=$$(date '+%s.%N')
 	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 CORPUS=500 PIPELINES=50
-	$(MAKE) claims VENDORS=4
+	$(MAKE) claims VENDORS=3
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
 

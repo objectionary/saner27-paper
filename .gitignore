@@ -40,6 +40,7 @@ iexec.ret
 log.txt
 main.pdf
 node_modules/
+paper.ffcode
 paper.pdf
 seconds.tex
 streamliner/out.csv
