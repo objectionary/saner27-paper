@@ -111,11 +111,36 @@ Instead, manually specify all parameters
 
 The instance must be `x86_64`, because [Phino] publishes binaries for nothing
   else, and because JMH hangs in `tables/sabj25-jvms/` under emulation.
-An `m7i.4xlarge` with Ubuntu 24.04 is enough: sixteen cores, 64Gb of RAM,
-  and a 120Gb `gp3` root volume, which has to be asked for explicitly,
-  since the default eight gigabytes do not even hold the Docker image.
-Do not take a burstable instance, any `t3` among them,
-  whose CPU credits throttle the benchmarks and spoil their timings.
+It must also be bare metal.
+A shared instance is a slice of a host: Nitro does not oversubscribe its cores,
+  but the last-level cache and the memory bandwidth of the socket belong to
+  whoever else is on that host, and nothing inside the guest can see that
+  traffic, let alone bound it.
+These benchmarks read differences of a few percent per item,
+  so it lands in the numbers.
+An `m5zn.metal` with Ubuntu 24.04 is enough,
+  and it is the smallest x86 host AWS rents whole:
+  twenty four cores at 4.5GHz, 192Gb of RAM.
+Nothing here needs that much memory,
+  but a host is rented entire or not at all, and billed that way,
+  so expect several times the price of the shared instance that would do.
+Ask for a 120Gb `gp3` root volume explicitly,
+  since the default eight gigabytes do not even hold the Docker image,
+  and allow a few extra minutes for a bare-metal machine to boot.
+Metal settles the burstable question too:
+  no `t3` is ever bare, and their CPU credits throttle the benchmarks
+  and spoil their timings.
+
+Metal narrows the band the numbers sit in;
+  it does not order two cells that sit inside it.
+Which benchmark loses most when cold has swapped between runs
+  over a gap of two parts in a thousand,
+  and GC timing or the order the compiler picks its methods in
+  is enough to flip such a pair on any machine.
+The prose therefore renders that ranking from the data
+  rather than naming a benchmark,
+  and `tables/sabj25-jvms/check-claims.sh` fails the build
+  when the numbers stop supporting what the paper says.
 
 Install `docker-ce` and `docker-buildx-plugin` from Docker's own repository,
   because the `docker.io` package of Ubuntu knows nothing about the `--load`
