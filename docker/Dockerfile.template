@@ -65,6 +65,12 @@ RUN useradd --create-home --shell /bin/bash builder \
   && chmod a+rx /root \
   && runuser -u builder -- env "HOME=/home/builder" "JAVA_HOME=${JAVA_HOME}" "PATH=${PATH}" mvn --version
 
+# The repository is bind-mounted at /hn and this image runs as root, so when
+# the host clones it as an ordinary user, git reads a directory it does not own
+# and refuses it as "dubious ownership". Nothing notices until the last step,
+# where zenodo.sh asks git which commit produced the run:
+RUN git config --global --add safe.directory /hn
+
 COPY tables tables
 COPY tex tex
 COPY bibliography/main.bib bibliography/main.bib

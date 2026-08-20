@@ -54,6 +54,25 @@ quote rest-peak "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
     !fu[$1] && (!n || $3 > m) { m = $3; b = $1; j = $2; n = 1 }
     END { printf "\\ff{%s} on %s", b, j }')"
+# How many of those cells rise above 1.1, and out of how many. The count moves
+# with the machine, so the prose quotes it instead of naming one cell and
+# calling it alone:
+loud=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    !fu[$1] && $3 > 1.1 { n++ }
+    END { print n + 0 }')
+cells=$(echo "${rows}" | awk -v f="$(fusible)" '
+    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
+    !fu[$1] { n++ }
+    END { print n + 0 }')
+if [ "${loud}" -eq 0 ]; then
+    phrase='No cell there rises above \(1.1\).'
+elif [ "${loud}" -eq 1 ]; then
+    phrase="Of the ${cells} cells there, one rises above \\(1.1\\)."
+else
+    phrase="Of the ${cells} cells there, $(numeral "${loud}") rise above \\(1.1\\)."
+fi
+quote rest-verdict "${phrase}"
 quote cold-gain "$(echo "${rows}" | awk '
     $1 == "stateless" && (!n || $4 < m) { m = $4; n = 1 }
     END { printf "%.0f\\%%", (1 - m) * 100 }')"
