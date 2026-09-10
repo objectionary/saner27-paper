@@ -24,6 +24,15 @@ Our bytecode-to-bytecode optimization pipeline consists of seven steps:
 \end{inparaenum}
 We explain each step below,
   skipping some implementation details for brevity.
+Steps 3 to 6 are one argument in three moves---lift, merge, lower---%
+  each preserving the same invariant: the chain of pragmas between
+  the source and the terminal applies the same function to each item,
+  in the same order, as the operations it replaced.
+Lifting normalizes shapes without touching that function, merging
+  replaces two functions by their composition, and lowering
+  re-expresses one function as a \ff{mapMulti()} body.
+The invariant holds only under side conditions that the rules test
+  before they fire, collected in \cref{sec:limitations}.
 
 \subsection{Bytecode to \(\varphi\)-Expressions}
 \label{sec:bytecode-to-phi}
