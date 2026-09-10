@@ -39,12 +39,8 @@ It is also the more permissive one,
   while a bytecode slot has none,
   which is what allows operations over unrelated element types
   to merge into a single body.
-Finally, an optimization at this level applies to artifacts as they ship:
-  no source code is needed, no dependency is recompiled,
-  and the compiler that produced them stays as it is,
-  while the \phic{} expressions we rewrite transcribe bytecode
-  instead of abstracting it,
-  so nothing has to be reconstructed on the way back down.
+Finally, it applies to artifacts as they ship:
+  no source code is needed and no dependency is recompiled.
 
 Their experiments showed that this pipeline, when a stream
   has a hundred million elements:
