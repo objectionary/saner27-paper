@@ -4,7 +4,27 @@
 Our method and its evaluation have limitations,
   some of which may be reduced in future versions.
 
-First, the benchmarks of \cref{sec:benchmarks} process arrays
+First, we do not prove the rewrite sound.
+The invariant of \cref{sec:method} rests on side conditions the rules
+  test before firing---a lambda or a method reference as the argument,
+  sequentiality for \ff{skip()} and \ff{dropWhile()}, sequentiality or
+  explicit unorderedness for \ff{distinct()}, no downstream
+  short-circuit for \ff{flatMap()}, and no sink-bound operation inside
+  a fused run---and on the verifier, which rejects a merge whose slot
+  types do not line up.
+Each is argued in \cref{sec:background} and \cref{sec:method};
+  none is mechanized.
+Two gaps remain.
+The characteristics \ff{mapMulti()} clears are not behavior,
+  yet a downstream \ff{count()} reads them,
+  so a fused pipeline may traverse where the original did not.
+And a rule may fire on a shape we did not anticipate;
+  our evidence against that is differential rather than deductive,
+  and \cref{sec:results} reports what it found.
+A proof would have to model the \ff{Sink} lifecycle and the verifier's
+  type flow, which we leave to future work.
+
+Second, the benchmarks of \cref{sec:benchmarks} process arrays
   of \input{_env/numbers.tex} million elements;
   the results may differ with arrays of different sizes.
 All measurements relied on JMH and ran on a single hardware configuration,
@@ -14,14 +34,14 @@ Where we observed a speedup, it was confined to our own benchmarks,
   and we cannot claim a benefit across
   all JVM implementations or stream workloads.
 
-Second, we applied the method to the bytecode
+Third, we applied the method to the bytecode
   of \input{_env/repos.tex} mature open source Java repositories.
 Although these codebases contain hundreds of thousands of lines of code,
   we cannot guarantee that they cover all Stream API usage patterns;
   applying the method to other Java codebases may yield different results,
   including disruption of functionality.
 
-Third, code that inspects bytecode structure at runtime
+Fourth, code that inspects bytecode structure at runtime
   through the Reflection API may break after optimization:
   fusion changes the set of synthetic methods in a class,
   so, for example, an assertion on \ff{getDeclaredMethods().length}
@@ -29,14 +49,14 @@ Third, code that inspects bytecode structure at runtime
 Fortunately, such runtime bytecode analysis
   is neither good practice nor popular.
 
-Fourth, we fuse only operations whose argument is a lambda expression
+Fifth, we fuse only operations whose argument is a lambda expression
   or a method reference.
 An operation receiving an instance of a functional class,
   such as \ff{.map(new Square())},
   compiles to \ff{new}, \ff{dup}, and \ff{invokespecial}
   instead of \ff{invokedynamic}, and stays intact.
 
-Fifth, the runtime metrics we collected are coarse.
+Sixth, the runtime metrics we collected are coarse.
 Allocation per operation and the inlining decisions of \cref{sec:results}
   come from one benchmark on one JVM,
   and the operation counts of the same section are static:
