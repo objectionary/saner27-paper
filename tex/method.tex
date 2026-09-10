@@ -128,41 +128,32 @@ private static int
   a stream pipeline in one of its methods, disassembled
   into a \(\varphi\)-expression after compilation to bytecode.
 The subset of \phic{} that we use resembles S-expressions,
-  a notation for nested list (tree-structured) data.
-Each \(\varphi\)-expression consists of four primitive constructs:
-  attributes, data, dispatches, and formations.
-An \emph{attribute} is an identifier that either starts
-  with a lowercase English letter
-  or equals \(\varphi\),
-  for example \ff{j\textdollar{}Numbers} or \ff{descriptor}.
-A \emph{data} is either an integer or a string in double quotes,
-  for example \ff{61} or \ff{"(I)I"}.
-A \emph{dispatch} consists of \(\Phi\) followed by a sequence of attribute names
-  separated by dots, for example \(\Phi.\ff{imul}\) or \(\Phi.|class|\).
-This structural notion of dispatch names where a value is resolved
-  and is unrelated to the JVM's run-time virtual method dispatch.
-A \emph{formation}
-  is an ordered set of key-value pairs,
-  where keys are attributes and values are either
-  formations, dispatches, or data; for example \phiq{ [[ @ -> Q.ireturn ]] }.
-In such expressions, orange marks the syntax constructs of the calculus,
+  a notation for nested list (tree-structured) data,
+  and has four primitive constructs.
+An \emph{attribute} is an identifier that starts
+  with a lowercase English letter or equals \(\varphi\),
+  such as \ff{j\textdollar{}Numbers} or \ff{descriptor}.
+A \emph{data} is an integer or a string in double quotes,
+  such as \ff{61} or \ff{"(I)I"}.
+A \emph{dispatch} is \(\Phi\) followed by attribute names separated
+  by dots, such as \(\Phi.\ff{imul}\); it names where a value is
+  resolved, and is unrelated to the JVM's virtual method dispatch.
+A \emph{formation} is an ordered set of key-value pairs
+  whose values are formations, dispatches, or data,
+  such as \phiq{ [[ @ -> Q.ireturn ]] }.
+Orange marks the syntax constructs of the calculus,
   such as \phiq{[[}, \phiq{]]}, \phiq{->}, and \phiq{@},
   while everything in black is variables.
 
-Every bytecode instruction maps to a formation
-  with the \(\varphi\) attribute attached to a relevant dispatch.
-\Cref{fig:jeo-right} shows four bytecode instructions
-  represented by four formations,
-  attached to the \ff{body} attribute
-  within the \ff{j\textdollar{}total\textdollar{}0} formation.
-The \ff{\textdollar{}0} suffix is the Java compiler's own name
-  for the synthetic method that holds the lambda body defined inside \ff{total()}.
+Every bytecode instruction maps to a formation whose \(\varphi\)
+  attribute holds a dispatch that qualifies it:
+  $Q.class$ marks a Java class, and $Q.method$ a Java method.
+\Cref{fig:jeo-right} shows four instructions as four such formations,
+  attached to the \ff{body} of \ff{j\textdollar{}total\textdollar{}0},
+  whose \ff{\textdollar{}0} suffix is the Java compiler's own name for
+  the synthetic method holding the lambda body of \ff{total()}.
 Parameterized instructions, like \ff{ILOAD},
   carry their parameters as attached attributes.
-The dispatches attached to the \(\varphi\) attributes identify
-  the semantics of each formation; they act as qualifiers.
-For example, $Q.class$ marks a Java class,
-  and $Q.method$ marks a Java method.
 We prepend Java class, method, and variable names, like \ff{Numbers}
   and \ff{total}, with the \ff{j\textdollar{}} prefix to distinguish them
   from bytecode-specific meta-attributes like \ff{body}, \ff{access},
