@@ -7,8 +7,8 @@
   before and after fusion---interface calls on a \ff{java.util.stream}
   interface that return another stream,
   counted in the bytecode built for the first JVM of the table;
-  ``Warm'' and ``Cold'' are the execution time after fusion
-  over the time before it,
+  ``Warm'' and ``Cold'' are the ratio of the execution time after fusion
+  to the time before it,
   in the two regimes of \cref{sec:results},
   where below \(1.0\) means a speedup,
   green marks ratios below \(0.75\) and red above \(1.25\)
@@ -44,10 +44,15 @@ The \emph{cold} regime is JMH \ff{SingleShotTime}:
   the regime of short-lived processes, such as command-line tools,
   build plugins, and serverless functions.
 \Cref{tab:sabj25-jvms} shows the measurements.
-In summary, the method fused the sink-free operations of every benchmark
-  while preserving its verified result,
-  answering \requ{1} in the affirmative:
-  all sink-free operations can be collapsed into a single \ff{mapMulti()}.
+Benchmarks alone cannot answer \requ{1}, and we do not ask them to.
+The answer is by construction: \cref{sec:method} gives a rule for every
+  sink-free operation of JDK~25, and the boundaries of
+  \cref{sec:background} say where each may fire.
+What the measurements add is that the construction holds when run---%
+  the method fused the sink-free operations of every benchmark
+  while preserving its verified result---%
+  and the generated pipelines later in this section
+  exercise it on code we did not write.
 
 Four benchmarks are dominated by chains of fusible per-item operations:
   \ff{stateless}, \ff{fold}, \ff{sources}, and \ff{overhead}.
@@ -75,12 +80,11 @@ The ``Ops'' column of \cref{tab:sabj25-jvms} counts them in the bytecode:
   \ff{stateless} constructs \input{tables/sabj25-jvms/ops-base.tex}
   intermediate stream operations before fusion
   and \input{tables/sabj25-jvms/ops-hone.tex} after it.
-Every operation the rewrite removes takes two interface dispatches
-  out of the path of every item---%
-  the hop into that stage's own \ff{Sink}
-  and the call from there into its lambda---%
-  and leaves in their place a static call into a concatenated
-  method body, which the compiler inlines for free.
+Each removed operation spares every item two interface calls:
+  the hop into that stage's own \ff{Sink},
+  and the call from there into the stage's lambda.
+In their place the item meets one static call into the concatenated
+  body, which the compiler inlines.
 The benchmarks whose count the rewrite leaves untouched
   show no consistent gain in either regime,
   since nothing left their per-item path.
@@ -89,12 +93,14 @@ The mechanism is not allocation.
 With the JMH \ff{gc} profiler on, \ff{stateless} allocates
   \input{tables/sabj25-jvms/alloc-base.tex}\,MB per operation before fusion
   and \input{tables/sabj25-jvms/alloc-hone.tex}\,MB after it,
-  a change of \input{tables/sabj25-jvms/alloc-cut.tex}.
+  a change of \input{tables/sabj25-jvms/alloc-cut.tex}:
+  the rewrite frees no memory, so the time it saves
+  is not time spent allocating or collecting.
+That the figure holds still is what we expect.
 The objects the rewrite deletes, one stage and one sink per removed
-  operation, are allocated once per pipeline construction,
+  operation, are allocated once when the pipeline is built,
   while the profiler reports the bytes of a whole benchmark operation,
-  in which a million items are traversed,
-  so their absence cannot show against the per-item traffic.
+  in which a million items are traversed.
 Among the benchmarks the rewrite fuses,
   the largest change is \input{tables/sabj25-jvms/alloc-drift.tex},
   and the largest increase anywhere in the suite
@@ -222,7 +228,7 @@ We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
   of the edited classes, counted with \ff{javap}, after fusion versus before;
   ``\hone{},'' the time in seconds \hone{} spent optimizing the \ff{.class} files;
   ``\(\%\)\hone{},'' that time as a share of a build that includes it;
-  ``Ratio,'' the test time after fusion over the time before it.}
+  ``Ratio,'' the ratio of the test time after fusion to the time before it.}
 {\setlength{\tabcolsep}{2pt}\intabular{oss-repos}}
 \end{table*}
 
@@ -244,6 +250,8 @@ The rewrite is not free at build time, and the table prices it:
   of a build that carries it,
   measured against a full recompilation of the same project
   from a warm local Maven repository.
+Neither side of that share counts image pulls
+  or dependency downloads, which a build pays either way.
 The cost is paid once per build, on the machine that packages the
   artifact and never on the machines that run it,
   but it is large enough that a project rebuilding on every commit
@@ -252,8 +260,8 @@ What \requ{2} asks, and what these measurements establish,
   is that the transformation is behavior-preserving
   and free of runtime overhead on real bytecode.
 
-A passing test suite is evidence about the code its authors wrote,
-  so we also tested the rewrite against code nobody wrote.
+A test suite exercises the pipelines its authors happened to write,
+  so we also ran the rewrite over pipelines nobody wrote.
 A generator walks a typed grammar of the Stream API and emits
   \input{tables/random-pipelines/programs.tex} random programs holding
   \input{tables/random-pipelines/pipelines.tex} pipelines between them,
@@ -267,9 +275,10 @@ Nothing may be nondeterministic, since the printed values are the oracle,
 Every program must compile under \ff{javac}, which is the first check;
   it then runs as compiled, is rewritten by \hone{}, and runs again,
   and the two outputs are compared value by value.
-The programs reached \input{tables/random-pipelines/operations.tex}
-  of the \input{tables/random-pipelines/grammar.tex} operations
-  the grammar spans,
+The generated programs used
+  \input{tables/random-pipelines/operations.tex}
+  of the \input{tables/random-pipelines/grammar.tex} stream operations
+  the grammar can reach,
   \hone{} fused \input{tables/random-pipelines/fused.tex} of their pipelines
   and removed \input{tables/random-pipelines/cut.tex}
   of the stream operations they construct, and
@@ -318,7 +327,7 @@ The technique was adopted upstream as well:
 
 The value of extending fusion beyond \ff{map} and \ff{filter}
   depends on how often the additional operations appear in real code,
-  so we disassembled the bytecode of \envcorpus{} open source
+  so we scanned, with \ff{javap}, the bytecode of \envcorpus{} open source
   Java libraries, fetched by pinned version from Maven Central,
   counted every stream operation call site,
   and split the operations of each method into the maximal runs
@@ -362,3 +371,19 @@ That extension-only share is pooled over chains,
   hold an extension-only chain,
   so the extension pays where chains cluster,
   not evenly across the corpus.
+
+We close with the two answers.
+\requ{1}: yes.
+Every sink-free operation of JDK~25 has a rule, and the rewrite
+  collapsed the sink-free runs it found---in the twelve benchmarks,
+  in \input{_env/repos.tex} repositories, and in
+  \input{tables/random-pipelines/pipelines.tex} generated pipelines---%
+  while preserving every value we could compare.
+\requ{2}: yes for correctness and for runtime, at a price in build time.
+No test suite regressed, test time was unchanged, and \hone{} took
+  \input{tables/oss-repos/share-least.tex} to
+  \input{tables/oss-repos/share-most.tex} of each build.
+The speedups of \cref{tab:sabj25-jvms} do not follow, however:
+  fusible chains are scarce in the corpus above,
+  so a project should expect a gain where its own pipelines run hot
+  and not across its bytecode at large.

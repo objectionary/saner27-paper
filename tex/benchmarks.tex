@@ -29,12 +29,16 @@ None of them exercise the full set of terminal and intermediate methods,
 We created 12 benchmarks and published them in an open GitHub repository%
   \footnote{\anon{URL anonymized}
     {\url{https://github.com/objectionary/sabj25}}}.
-Each benchmark consists of a few stream pipelines,
-  all exercising one facet of the API:
-  stateless and stateful intermediate operations, gatherers,
-  composed collectors, reductions, fan-outs, materializing terminals,
-  concurrent execution, per-pipeline overhead, stream sources,
-  text streams, and short-circuiting terminals.
+Each benchmark consists of a few of the
+  \input{tables/sabj25-jvms/suite-pipelines.tex} stream pipelines
+  the suite builds, all exercising one facet of the API,
+  and is named after it:
+  \ff{stateless} and \ff{stateful} intermediate operations,
+  \ff{gatherers}, composed \ff{collectors}, reductions (\ff{fold}),
+  fan-outs (\ff{fanout}), materializing terminals (\ff{materialize}),
+  \ff{concurrent} execution, per-pipeline \ff{overhead},
+  stream \ff{sources}, \ff{text} streams,
+  and short-circuiting terminals (\ff{ordered}).
 
 Four principles guided the design.
 First, coverage:
@@ -50,10 +54,27 @@ Third, verifiability:
   and compares it with a precomputed constant,
   so a rewrite that changes the behavior of a pipeline
   aborts the measurement instead of silently scoring wrong code.
+Where order is what the rewrite might break, the fold is the
+  order-sensitive \(h \mapsto 31h + x\) rather than a sum,
+  so a permuted or substituted result fails the comparison
+  that a sum would pass.
+The check is still a digest, and a digest can collide;
+  the differential experiment of \cref{sec:results}
+  compares values one by one instead.
 Fourth, resistance to dead-code elimination:
   every computed value either contributes to the verified sum
   or is fed to a \ff{Blackhole} from JMH (the Java Microbenchmark Harness),
   so the JIT compiler cannot discard the work being measured.
 Besides, some pipelines chain enough distinct lambdas
-  to turn the call sites inside the stream library megamorphic,
+  to turn the call sites inside the stream library \emph{megamorphic}---%
+  seeing so many receiver types that the just-in-time compiler
+  stops devirtualizing them---%
   reproducing the profile pollution that gives fusion its opportunity.
+
+The suite is designed for coverage rather than for gain,
+  and the measurements bear that out: only four of the twelve
+  benchmarks gain from fusion, and \cref{tab:sabj25-jvms} reports
+  the other eight as they came out.
+Two experiments of \cref{sec:results} stand outside the suite
+  altogether---the bytecode of libraries we did not write,
+  and pipelines drawn from a grammar rather than composed by us.

@@ -91,9 +91,11 @@
                 <argument>${project.build.directory}/benchmark.jar</argument>
                 <argument>-rf</argument>
                 <argument>csv</argument>
-                <!-- Only this run carries the allocation profiler, so that
+                <!--
+                Only this run carries the allocation profiler, so that
                 the timings the paper reports, which come from the tuned
-                runs of make-out.sh and make-hone.sh, stay untouched. -->
+                runs of make-out.sh and make-hone.sh, stay untouched.
+                -->
                 <argument>-prof</argument>
                 <argument>gc</argument>
                 <argument>-r</argument>

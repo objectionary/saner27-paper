@@ -1,14 +1,13 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-All non-static methods of the \ff{Stream} interface
-  in the \ff{java.util.stream} package
-  are either non-terminal or terminal.
-Non-terminal methods, like \ff{limit()} or \ff{peek()},
-  return instances of the \ff{Stream} interface,
-  thus letting the pipeline continue, while
-  terminal methods, like \ff{count()} or \ff{sum()},
-  return something else, turning a pipeline into a result.
+Every operation of the Stream API is either non-terminal or terminal.
+A non-terminal one, like \ff{peek()} or \ff{mapToInt()},
+  returns another \ff{BaseStream}---%
+  \ff{Stream} itself, or one of \ff{IntStream}, \ff{LongStream},
+  and \ff{DoubleStream}---thus letting the pipeline continue.
+A terminal one, like \ff{count()} or \ff{collect()},
+  ends the pipeline, returning a value or nothing at all.
 
 Stream fusion replaces two or more adjacent non-terminal
   operations with one non-terminal operation~\citep{coutts2007};
@@ -53,10 +52,7 @@ We call a stream operation \emph{sink-free}
 In terms of the \ff{Sink} interface, such an operation
   interacts with the pipeline through \ff{accept()} alone,
   needing nothing else from the lifecycle.
-\ff{map()}, \ff{filter()}, \ff{peek()}, \ff{distinct()}, \ff{skip()},
-  \ff{dropWhile()}, \ff{flatMap()}, \ff{mapMulti()},
-  and the primitive conversions, like \ff{mapToInt()} and \ff{boxed()},
-  are sink-free.
+The operations listed in \cref{sec:introduction} are all sink-free.
 The remaining non-terminal operations are \emph{sink-bound}:
   \ff{limit()} and \ff{takeWhile()} cancel the traversal
   through \ff{cancellationRequested()};

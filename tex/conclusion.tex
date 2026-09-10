@@ -16,6 +16,10 @@ Fusing the full sink-free fragment of the Stream API
   by up to \input{tables/sabj25-jvms/gain.tex},
   and on the projects we tested it introduced
   no correctness or performance regressions.
+Where it pays is narrower than where it applies:
+  fusible chains are scarce in the library bytecode we surveyed,
+  so the gain belongs to the pipelines a program runs hot
+  rather than to its bytecode at large.
 Our claim is narrow but, we believe, durable:
   this class of optimization, long the province of the just-in-time compiler,
   can be performed ahead of time and declaratively,

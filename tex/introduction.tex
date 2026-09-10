@@ -4,7 +4,8 @@
 The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}}
   introduced in Java~8 makes stream processing
   more expressive~\citep{kiselyov2017}.
-However, it relies heavily on virtual calls to temporary objects.
+However, it relies heavily on virtual calls to the short-lived objects
+  that each of its operations allocates to relay items downstream.
 Consequently, streams may work slower
   than imperative loops~\citep{khatchadourian2020study}.
 
@@ -21,9 +22,11 @@ The \ff{mapMulti()} operation, added in JDK~16,
 They introduced an optimization method that
   converts bytecode to \phic{}
   expressions~\citep{bugayenko2021eolang,kudasov2022formalizing},
-  lifts opcodes to so-called pragmas using rewriting rules,
-  fuses them,
-  and then lowers back to opcodes.
+  lifts opcodes, by rewriting rules, to \emph{pragmas}---%
+  temporary terms that stand in the flow of instructions
+  where a stream operation was, carrying what fusion needs
+  and surviving only until the lowering---%
+  fuses them, and then lowers back to opcodes.
 The expressiveness of the rewriting system makes the method extendable.
 
 Both their method and ours rewrite bytecode rather than Java source,
@@ -38,12 +41,8 @@ It is also the more permissive one,
   while a bytecode slot has none,
   which is what allows operations over unrelated element types
   to merge into a single body.
-Finally, an optimization at this level applies to artifacts as they ship:
-  no source code is needed, no dependency is recompiled,
-  and the compiler that produced them stays as it is,
-  while the \phic{} expressions we rewrite transcribe bytecode
-  instead of abstracting it,
-  so nothing has to be reconstructed on the way back down.
+Finally, it applies to artifacts as they ship:
+  no source code is needed and no dependency is recompiled.
 
 Their experiments showed that this pipeline, when a stream
   has a hundred million elements:
@@ -67,6 +66,10 @@ Whether other methods can be fused safely and effectively
 We call a stream operation \emph{sink-free} if it interacts
   with the pipeline only by receiving and emitting items,
   never controlling the traversal of the stream.
+They are \ff{map()}, \ff{filter()}, \ff{peek()},
+  \ff{distinct()}, \ff{skip()}, \ff{dropWhile()}, \ff{flatMap()},
+  \ff{mapMulti()}, and the primitive conversions,
+  such as \ff{mapToInt()} and \ff{boxed()}.
 In our study, we asked the following research questions:
 \begin{description}
   \item[\requ{1}] Can stream fusion via \ff{mapMulti()}
@@ -81,8 +84,9 @@ Since no existing benchmarks exercise more of the Stream API
   we introduced a new suite covering all non-terminal operations,
   and used it to confirm that the method fuses every sink-free operation
   while preserving results,
-  cutting the steady-state execution time of pipelines
-  dominated by fusible operations
+  cutting the steady-state execution time---%
+  what a pipeline costs after the JVM has warmed it up---%
+  of pipelines dominated by fusible operations
   by up to \input{tables/sabj25-jvms/gain.tex},
   measured against a just-in-time compiler tuned to compete,
   with no comparable slowdown on the others.
@@ -98,17 +102,16 @@ We extended the rewriting system of \hone{}%
 
 In summary, the contributions of this paper are:
 \begin{itemize}
-  \item \pragma{distill}, a normal form for sink-free per-item operations:
-    mapping, filtering, peeking, and the stateful operations
-    all become pragmas of one shape,
-    whose per-item state the fused lambda captures as a single list,
-    so that fusion is one binary merge rule
-    instead of one rule per pair of operation kinds.
-  \item Two licenses that bytecode grants and Java source does not:
-    mapping operations with unrelated element types merge into one body,
-    because the verifier retypes a local slot at every store;
-    and where a primitive meets a wrapper, a boxing operation
-    is synthesized instead of the merge being abandoned.
+  \item A normal form, \pragma{distill}, that spares the rewriting system
+    a rule per pair of operation kinds: mapping, filtering, peeking,
+    and the stateful operations all reduce to pragmas of one shape,
+    so fusing any two of them is one binary merge rule.
+  \item Two liberties that bytecode grants and Java source does not.
+    One slot may hold a \ff{String} and then a \ff{File}, since the
+    verifier retypes it at every store, so \ff{map()} operations over
+    unrelated element types merge into one body; and where a primitive
+    meets a wrapper, we synthesize a boxing step rather than abandon
+    the merge (\cref{sec:merge-distill}).
   \item The static conditions under which a fusible operation
     stays behavior-preserving: sequentiality for \ff{skip()}
     and \ff{dropWhile()}, sequentiality or explicit unorderedness

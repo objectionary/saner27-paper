@@ -10,3 +10,10 @@ extend-exclude = [
 
 [default.extend-identifiers]
 befores = "befores"
+
+# Maven artifact names in the generated corpus of
+# tables/stream-frequency, which are spelled as their
+# publishers spell them and are not prose:
+[default.extend-words]
+testng = "testng"
+vertx = "vertx"
