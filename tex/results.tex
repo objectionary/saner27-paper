@@ -250,6 +250,8 @@ The rewrite is not free at build time, and the table prices it:
   of a build that carries it,
   measured against a full recompilation of the same project
   from a warm local Maven repository.
+Neither side of that share counts image pulls
+  or dependency downloads, which a build pays either way.
 The cost is paid once per build, on the machine that packages the
   artifact and never on the machines that run it,
   but it is large enough that a project rebuilding on every commit
