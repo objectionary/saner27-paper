@@ -318,7 +318,7 @@ The technique was adopted upstream as well:
 
 The value of extending fusion beyond \ff{map} and \ff{filter}
   depends on how often the additional operations appear in real code,
-  so we disassembled the bytecode of \envcorpus{} open source
+  so we scanned, with \ff{javap}, the bytecode of \envcorpus{} open source
   Java libraries, fetched by pinned version from Maven Central,
   counted every stream operation call site,
   and split the operations of each method into the maximal runs
