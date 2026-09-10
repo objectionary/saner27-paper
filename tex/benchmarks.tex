@@ -70,3 +70,11 @@ Besides, some pipelines chain enough distinct lambdas
   seeing so many receiver types that the just-in-time compiler
   stops devirtualizing them---%
   reproducing the profile pollution that gives fusion its opportunity.
+
+The suite is designed for coverage rather than for gain,
+  and the measurements bear that out: only four of the twelve
+  benchmarks gain from fusion, and \cref{tab:sabj25-jvms} reports
+  the other eight as they came out.
+Two experiments of \cref{sec:results} stand outside the suite
+  altogether---the bytecode of libraries we did not write,
+  and pipelines drawn from a grammar rather than composed by us.
