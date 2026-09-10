@@ -57,5 +57,7 @@ Fourth, resistance to dead-code elimination:
   or is fed to a \ff{Blackhole} from JMH (the Java Microbenchmark Harness),
   so the JIT compiler cannot discard the work being measured.
 Besides, some pipelines chain enough distinct lambdas
-  to turn the call sites inside the stream library megamorphic,
+  to turn the call sites inside the stream library \emph{megamorphic}---%
+  seeing so many receiver types that the just-in-time compiler
+  stops devirtualizing them---%
   reproducing the profile pollution that gives fusion its opportunity.
