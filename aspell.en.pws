@@ -5,6 +5,7 @@ anonymized
 apache
 APIs
 autoboxing
+BaseStream
 BCEL
 benchmarking
 BiConsumer
@@ -22,6 +23,7 @@ DaCapo
 Datalog
 declaratively
 decompilation
+devirtualizing
 disassembler
 Doop
 dropWhile
