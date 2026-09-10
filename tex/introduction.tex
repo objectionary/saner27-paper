@@ -22,9 +22,11 @@ The \ff{mapMulti()} operation, added in JDK~16,
 They introduced an optimization method that
   converts bytecode to \phic{}
   expressions~\citep{bugayenko2021eolang,kudasov2022formalizing},
-  lifts opcodes to so-called pragmas using rewriting rules,
-  fuses them,
-  and then lowers back to opcodes.
+  lifts opcodes, by rewriting rules, to \emph{pragmas}---%
+  temporary terms that stand in the flow of instructions
+  where a stream operation was, carrying what fusion needs
+  and surviving only until the lowering---%
+  fuses them, and then lowers back to opcodes.
 The expressiveness of the rewriting system makes the method extendable.
 
 Both their method and ours rewrite bytecode rather than Java source,
