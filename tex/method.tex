@@ -161,8 +161,9 @@ We prepend Java class, method, and variable names, like \ff{Numbers}
 
 Because \phic{} is defined through composable symbolic structures,
   its expressions are amenable to rule-based rewriting.
-For example, the following rule replaces multiplication with addition,
-  transforming the \ff{IMUL} instruction of \cref{fig:jeo-middle} to \ff{IADD}:
+The notation reads most easily on a rule that does something plainly
+  wrong---turning the \ff{IMUL} of \cref{fig:jeo-middle} into an
+  \ff{IADD}, so that \ff{total()} sums where it squared:
 %
 \begin{phiquation}
 \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
@@ -172,8 +173,12 @@ Here, the left subterm is the pattern and the right one is the replacement.
 The variables \(B_1\) and \(B_2\) match any sequence of key–value pairs,
   possibly empty.
 Applying the rule to the expression of \cref{fig:jeo-right}
-  produces a new \(\varphi\)-expression
-  representing the modified program, which can be reassembled into executable bytecode.
+  produces a new \(\varphi\)-expression, which reassembles
+  into executable bytecode.
+Nothing in the calculus forbids a rule like this one.
+What keeps the rules of the rest of this section behavior-preserving
+  is an obligation on us rather than on the engine,
+  discharged as \cref{sec:limitations} sets out.
 
 A rule may also carry a ``when'' guard,
   which tests its variables with functions predefined
