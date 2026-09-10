@@ -52,10 +52,7 @@ We call a stream operation \emph{sink-free}
 In terms of the \ff{Sink} interface, such an operation
   interacts with the pipeline through \ff{accept()} alone,
   needing nothing else from the lifecycle.
-\ff{map()}, \ff{filter()}, \ff{peek()}, \ff{distinct()}, \ff{skip()},
-  \ff{dropWhile()}, \ff{flatMap()}, \ff{mapMulti()},
-  and the primitive conversions, like \ff{mapToInt()} and \ff{boxed()},
-  are sink-free.
+The operations listed in \cref{sec:introduction} are all sink-free.
 The remaining non-terminal operations are \emph{sink-bound}:
   \ff{limit()} and \ff{takeWhile()} cancel the traversal
   through \ff{cancellationRequested()};

@@ -66,6 +66,10 @@ Whether other methods can be fused safely and effectively
 We call a stream operation \emph{sink-free} if it interacts
   with the pipeline only by receiving and emitting items,
   never controlling the traversal of the stream.
+They are \ff{map()}, \ff{filter()}, \ff{peek()},
+  \ff{distinct()}, \ff{skip()}, \ff{dropWhile()}, \ff{flatMap()},
+  \ff{mapMulti()}, and the primitive conversions,
+  such as \ff{mapToInt()} and \ff{boxed()}.
 In our study, we asked the following research questions:
 \begin{description}
   \item[\requ{1}] Can stream fusion via \ff{mapMulti()}
