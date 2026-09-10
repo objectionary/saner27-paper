@@ -275,9 +275,10 @@ Nothing may be nondeterministic, since the printed values are the oracle,
 Every program must compile under \ff{javac}, which is the first check;
   it then runs as compiled, is rewritten by \hone{}, and runs again,
   and the two outputs are compared value by value.
-The programs reached \input{tables/random-pipelines/operations.tex}
-  of the \input{tables/random-pipelines/grammar.tex} operations
-  the grammar spans,
+The generated programs used
+  \input{tables/random-pipelines/operations.tex}
+  of the \input{tables/random-pipelines/grammar.tex} stream operations
+  the grammar can reach,
   \hone{} fused \input{tables/random-pipelines/fused.tex} of their pipelines
   and removed \input{tables/random-pipelines/cut.tex}
   of the stream operations they construct, and
