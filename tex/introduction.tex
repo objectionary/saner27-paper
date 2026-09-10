@@ -97,12 +97,10 @@ We extended the rewriting system of \hone{}%
 
 In summary, the contributions of this paper are:
 \begin{itemize}
-  \item \pragma{distill}, a normal form for sink-free per-item operations:
-    mapping, filtering, peeking, and the stateful operations
-    all become pragmas of one shape,
-    whose per-item state the fused lambda captures as a single list,
-    so that fusion is one binary merge rule
-    instead of one rule per pair of operation kinds.
+  \item A normal form, \pragma{distill}, that spares the rewriting system
+    a rule per pair of operation kinds: mapping, filtering, peeking,
+    and the stateful operations all reduce to pragmas of one shape,
+    so fusing any two of them is one binary merge rule.
   \item Two licenses that bytecode grants and Java source does not:
     mapping operations with unrelated element types merge into one body,
     because the verifier retypes a local slot at every store;
