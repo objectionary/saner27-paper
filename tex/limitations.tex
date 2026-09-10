@@ -46,6 +46,10 @@ Fourth, code that inspects bytecode structure at runtime
   fusion changes the set of synthetic methods in a class,
   so, for example, an assertion on \ff{getDeclaredMethods().length}
   stops holding.
+We do not detect such code and do not decline to fuse near it:
+  a guard would have to see through
+  \ff{Class.forName()} and its string arguments,
+  which is undecidable in general.
 Fortunately, such runtime bytecode analysis
   is neither good practice nor popular.
 
