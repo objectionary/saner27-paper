@@ -59,6 +59,11 @@ An operation receiving an instance of a functional class,
   such as \ff{.map(new Square())},
   compiles to \ff{new}, \ff{dup}, and \ff{invokespecial}
   instead of \ff{invokedynamic}, and stays intact.
+The \ff{invokedynamic} shape names the static method that holds
+  the body, which is what a merge concatenates.
+A constructed instance names a virtual method instead,
+  and which body that method runs is not decided
+  until a receiver arrives.
 
 Sixth, the runtime metrics we collected are coarse.
 Allocation per operation and the inlining decisions of \cref{sec:results}
