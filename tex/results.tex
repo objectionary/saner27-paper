@@ -93,12 +93,14 @@ The mechanism is not allocation.
 With the JMH \ff{gc} profiler on, \ff{stateless} allocates
   \input{tables/sabj25-jvms/alloc-base.tex}\,MB per operation before fusion
   and \input{tables/sabj25-jvms/alloc-hone.tex}\,MB after it,
-  a change of \input{tables/sabj25-jvms/alloc-cut.tex}.
+  a change of \input{tables/sabj25-jvms/alloc-cut.tex}:
+  the rewrite frees no memory, so the time it saves
+  is not time spent allocating or collecting.
+That the figure holds still is what we expect.
 The objects the rewrite deletes, one stage and one sink per removed
-  operation, are allocated once per pipeline construction,
+  operation, are allocated once when the pipeline is built,
   while the profiler reports the bytes of a whole benchmark operation,
-  in which a million items are traversed,
-  so their absence cannot show against the per-item traffic.
+  in which a million items are traversed.
 Among the benchmarks the rewrite fuses,
   the largest change is \input{tables/sabj25-jvms/alloc-drift.tex},
   and the largest increase anywhere in the suite
