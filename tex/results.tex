@@ -7,8 +7,8 @@
   before and after fusion---interface calls on a \ff{java.util.stream}
   interface that return another stream,
   counted in the bytecode built for the first JVM of the table;
-  ``Warm'' and ``Cold'' are the execution time after fusion
-  over the time before it,
+  ``Warm'' and ``Cold'' are the ratio of the execution time after fusion
+  to the time before it,
   in the two regimes of \cref{sec:results},
   where below \(1.0\) means a speedup,
   green marks ratios below \(0.75\) and red above \(1.25\)
@@ -222,7 +222,7 @@ We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
   of the edited classes, counted with \ff{javap}, after fusion versus before;
   ``\hone{},'' the time in seconds \hone{} spent optimizing the \ff{.class} files;
   ``\(\%\)\hone{},'' that time as a share of a build that includes it;
-  ``Ratio,'' the test time after fusion over the time before it.}
+  ``Ratio,'' the ratio of the test time after fusion to the time before it.}
 {\setlength{\tabcolsep}{2pt}\intabular{oss-repos}}
 \end{table*}
 
