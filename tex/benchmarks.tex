@@ -29,8 +29,10 @@ None of them exercise the full set of terminal and intermediate methods,
 We created 12 benchmarks and published them in an open GitHub repository%
   \footnote{\anon{URL anonymized}
     {\url{https://github.com/objectionary/sabj25}}}.
-Each benchmark consists of a few stream pipelines,
-  all exercising one facet of the API, and is named after it:
+Each benchmark consists of a few of the
+  \input{tables/sabj25-jvms/suite-pipelines.tex} stream pipelines
+  the suite builds, all exercising one facet of the API,
+  and is named after it:
   \ff{stateless} and \ff{stateful} intermediate operations,
   \ff{gatherers}, composed \ff{collectors}, reductions (\ff{fold}),
   fan-outs (\ff{fanout}), materializing terminals (\ff{materialize}),

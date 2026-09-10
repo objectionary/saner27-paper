@@ -172,3 +172,12 @@ quote cold-share-most "$(echo "${rows}" | awk '
         m = (1 - $4) / (1 - $3); n = 1
     }
     END { printf "%.0f\\%%", m * 100 }')"
+
+# How many stream pipelines the twelve benchmarks build between them,
+# counted as the stream sources their code constructs, so that the prose
+# states the scale of the suite from the suite rather than from memory.
+sources='(Long|Int|Double)?Stream\.(of|iterate|generate|range|rangeClosed|concat|empty)\('
+sources="${sources}"'|Arrays\.stream\(|\.stream\(\)|\.chars\(\)|\.lines\(\)'
+sources="${sources}"'|\.codePoints\(\)|\.splitAsStream\('
+found=$(${GREP} -oE "${sources}" sabj25/src/main/Main.java | wc -l)
+quote suite-pipelines "$(echo "${found}" | tr -d ' ')"
