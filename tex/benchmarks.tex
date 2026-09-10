@@ -54,6 +54,13 @@ Third, verifiability:
   and compares it with a precomputed constant,
   so a rewrite that changes the behavior of a pipeline
   aborts the measurement instead of silently scoring wrong code.
+Where order is what the rewrite might break, the fold is the
+  order-sensitive \(h \mapsto 31h + x\) rather than a sum,
+  so a permuted or substituted result fails the comparison
+  that a sum would pass.
+The check is still a digest, and a digest can collide;
+  the differential experiment of \cref{sec:results}
+  compares values one by one instead.
 Fourth, resistance to dead-code elimination:
   every computed value either contributes to the verified sum
   or is fed to a \ff{Blackhole} from JMH (the Java Microbenchmark Harness),
