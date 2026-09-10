@@ -44,10 +44,15 @@ The \emph{cold} regime is JMH \ff{SingleShotTime}:
   the regime of short-lived processes, such as command-line tools,
   build plugins, and serverless functions.
 \Cref{tab:sabj25-jvms} shows the measurements.
-In summary, the method fused the sink-free operations of every benchmark
-  while preserving its verified result,
-  answering \requ{1} in the affirmative:
-  all sink-free operations can be collapsed into a single \ff{mapMulti()}.
+Benchmarks alone cannot answer \requ{1}, and we do not ask them to.
+The answer is by construction: \cref{sec:method} gives a rule for every
+  sink-free operation of JDK~25, and the boundaries of
+  \cref{sec:background} say where each may fire.
+What the measurements add is that the construction holds when run---%
+  the method fused the sink-free operations of every benchmark
+  while preserving its verified result---%
+  and the generated pipelines later in this section
+  exercise it on code we did not write.
 
 Four benchmarks are dominated by chains of fusible per-item operations:
   \ff{stateless}, \ff{fold}, \ff{sources}, and \ff{overhead}.
