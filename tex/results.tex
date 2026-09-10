@@ -367,3 +367,19 @@ That extension-only share is pooled over chains,
   hold an extension-only chain,
   so the extension pays where chains cluster,
   not evenly across the corpus.
+
+We close with the two answers.
+\requ{1}: yes.
+Every sink-free operation of JDK~25 has a rule, and the rewrite
+  collapsed the sink-free runs it found---in the twelve benchmarks,
+  in \input{_env/repos.tex} repositories, and in
+  \input{tables/random-pipelines/pipelines.tex} generated pipelines---%
+  while preserving every value we could compare.
+\requ{2}: yes for correctness and for runtime, at a price in build time.
+No test suite regressed, test time was unchanged, and \hone{} took
+  \input{tables/oss-repos/share-least.tex} to
+  \input{tables/oss-repos/share-most.tex} of each build.
+The speedups of \cref{tab:sabj25-jvms} do not follow, however:
+  fusible chains are scarce in the corpus above,
+  so a project should expect a gain where its own pipelines run hot
+  and not across its bytecode at large.
