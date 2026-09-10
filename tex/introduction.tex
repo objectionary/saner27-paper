@@ -80,8 +80,9 @@ Since no existing benchmarks exercise more of the Stream API
   we introduced a new suite covering all non-terminal operations,
   and used it to confirm that the method fuses every sink-free operation
   while preserving results,
-  cutting the steady-state execution time of pipelines
-  dominated by fusible operations
+  cutting the steady-state execution time---%
+  what a pipeline costs after the JVM has warmed it up---%
+  of pipelines dominated by fusible operations
   by up to \input{tables/sabj25-jvms/gain.tex},
   measured against a just-in-time compiler tuned to compete,
   with no comparable slowdown on the others.
