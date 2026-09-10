@@ -80,12 +80,11 @@ The ``Ops'' column of \cref{tab:sabj25-jvms} counts them in the bytecode:
   \ff{stateless} constructs \input{tables/sabj25-jvms/ops-base.tex}
   intermediate stream operations before fusion
   and \input{tables/sabj25-jvms/ops-hone.tex} after it.
-Every operation the rewrite removes takes two interface dispatches
-  out of the path of every item---%
-  the hop into that stage's own \ff{Sink}
-  and the call from there into its lambda---%
-  and leaves in their place a static call into a concatenated
-  method body, which the compiler inlines for free.
+Each removed operation spares every item two interface calls:
+  the hop into that stage's own \ff{Sink},
+  and the call from there into the stage's lambda.
+In their place the item meets one static call into the concatenated
+  body, which the compiler inlines.
 The benchmarks whose count the rewrite leaves untouched
   show no consistent gain in either regime,
   since nothing left their per-item path.
