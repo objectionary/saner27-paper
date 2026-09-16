@@ -15,9 +15,18 @@ The invariant of \cref{sec:method} rests on side conditions the rules
 Each is argued in \cref{sec:background} and \cref{sec:method};
   none is mechanized.
 Two gaps remain.
-The characteristics \ff{mapMulti()} clears are not behavior,
-  yet a downstream \ff{count()} reads them,
-  so a fused pipeline may traverse where the original did not.
+Fusion preserves the values a pipeline produces, but not its traversal:
+  \ff{mapMulti()} clears \ff{SIZED}, so a \ff{count()} that the JDK
+  answered from the source alone now walks the whole pipeline.
+Both runs satisfy the specification, since \ff{count()} is documented
+  as possibly not executing the pipeline,
+  yet they are not the same observable run---%
+  a per-element side effect that never fired now fires for every element,
+  and an exception thrown inside a lambda surfaces
+  where the original completed.
+No rule declines fusion on this shape today,
+  and it is the one place where the rewrite adds work
+  rather than removing it.
 And a rule may fire on a shape we did not anticipate;
   our evidence against that is differential rather than deductive,
   and \cref{sec:results} reports what it found.
