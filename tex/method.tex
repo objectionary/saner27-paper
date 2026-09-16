@@ -354,15 +354,21 @@ Thanks to this, we can merge two \pragma{distill} pragmas
 However, concatenation fails for two \pragma{distill} pragmas
   if one returns a primitive type while the other
   accepts a primitive wrapper class.
-Here the first \ff{map()} returns \ff{int},
-  while the second accepts an instance of \ff{Integer}:
+A lambda given to \ff{map()} on a \ff{Stream} implements \ff{Function}
+  and therefore returns a reference,
+  so a primitive reaches a merge only where the stream changes shape.
+Here \ff{mapToInt()} leaves an \ff{int},
+  while the second \ff{map()} accepts an instance of \ff{Integer}:
 \\
 \begin{ffcode}
 Stream.of("a", "b")
-  .map(s -> s.length())
+  .(*@\ul{mapToInt}@*)(s -> s.length())
+  .boxed()
   .map((*@\ul{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
 \end{ffcode}
 \\
+The \ff{boxed()} operation carries no lambda of its own,
+  so absorbing it leaves the \ff{int} in the slot untouched.
 In the concatenated body, the call to the second method
   would take from the stack a value expected to be
   a reference to an object,
@@ -377,13 +383,15 @@ We automatically convert the code at \cref{ln:map-Integer} to this:
 \\
 \begin{ffcode}
 Stream.of("a", "b")
-  .map(s -> s.length())
+  .mapToInt(s -> s.length())
+  .boxed()
   (*@\ul{.map(i -> Integer.valueOf(i))}@*)
   .map((Integer x) -> x + 1);
 \end{ffcode}
 \\
-We insert similar operations for backward casting,
-  from wrapper classes to primitive types.
+We insert similar operations for the reverse direction,
+  unboxing a wrapper into a primitive
+  through the \ff{intValue()} family of instance methods.
 
 \subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
 \label{sec:to-mapMulti}
