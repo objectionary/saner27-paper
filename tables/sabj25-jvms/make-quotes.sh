@@ -113,11 +113,9 @@ if awk -v s="${share}" 'BEGIN { exit !(s >= 0.5) }'; then
     phrase="Most of the gain is thus work that the item's path no longer performs,
   rather than a decision the compiler took because of fusion."
 else
-    phrase="Most of the gain is thus not work removed from the item's path.
-It appears only once the compiler runs,
-  so the rewrite earns the larger part of its speedup
-  by handing the compiler a shape it optimizes better,
-  and the removal of operations accounts for the rest."
+    phrase="Most of the gain therefore arrives only once the compiler runs,
+  so fusion earns it by handing the compiler a better shape,
+  not by removing work from the item's path."
 fi
 quote int-verdict "${phrase}"
 quote int-share-most "$(echo "${rows}" | awk '

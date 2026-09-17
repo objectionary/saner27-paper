@@ -42,16 +42,12 @@ The \emph{cold} regime is JMH \ff{SingleShotTime}:
   averaged over \input{_env/forks.tex} forks---%
   the regime of short-lived processes, such as command-line tools,
   build plugins, and serverless functions.
-A single shot does not keep the compiler out.
-One invocation over a million items crosses every back-edge threshold,
-  so the profiling tier runs, the optimizing tier follows,
-  and the driving loop is replaced on-stack partway through the measurement.
-The \emph{interpreted} regime therefore repeats the cold one under \ff{-Xint},
-  where nothing is compiled at all.
-It covers the benchmarks dominated by fusible operations,
-  which are the ones the claim below rests on,
-  and it is slower than any regime a user would deploy,
-  so we read it only for what it isolates.
+A single shot does not keep the compiler out:
+  one invocation over a million items crosses every back-edge threshold,
+  so both tiers run and the driving loop is replaced on-stack midway.
+The \emph{interpreted} regime therefore repeats it under \ff{-Xint},
+  where nothing is compiled at all, over the fusible benchmarks alone---%
+  nobody deploys an interpreter, and we read it only for what it isolates.
 \Cref{tab:sabj25-jvms} shows the measurements.
 Benchmarks alone cannot answer \requ{1}, and we do not ask them to.
 The answer is by construction: \cref{sec:method} gives a rule for every
@@ -116,27 +112,22 @@ Among the benchmarks the rewrite fuses,
   is \input{tables/sabj25-jvms/alloc-worst.tex}.
 
 The interpreted regime separates the two explanations.
-Under \ff{-Xint} no method is ever compiled,
-  so nothing measured there can be credited
-  to an inlining decision or a receiver profile,
-  and what fusion removes there is work
-  the item's path no longer performs.
+Under \ff{-Xint} nothing is compiled,
+  so what fusion removes there is work the item's path no longer performs,
+  owed to no inlining decision or receiver profile.
 It removes between
   \input{tables/sabj25-jvms/int-least.tex}
   and \input{tables/sabj25-jvms/int-gain.tex}
   of the interpreted time of \ff{stateless},
   which is \input{tables/sabj25-jvms/int-share-least.tex}
   to \input{tables/sabj25-jvms/int-share-most.tex}
-  of what it removes from the same benchmark when warm.
+  of what it removes when warm.
 \input{tables/sabj25-jvms/int-verdict.tex}
-The cold regime cannot carry this argument,
-  since the compiler runs inside its single shot,
-  but it answers a different question---%
-  what a short-lived process actually experiences---%
-  and there fusion removes between
+Cold cannot carry that argument, since the compiler runs inside its shot,
+  but it answers what a short-lived process experiences:
   \input{tables/sabj25-jvms/cold-least.tex}
-  and \input{tables/sabj25-jvms/cold-gain.tex}
-  of the cold time of the same benchmark.
+  to \input{tables/sabj25-jvms/cold-gain.tex}
+  off the same benchmark.
 
 What the compiler adds on top is a narrower profile, not fewer refusals.
 \Cref{fig:inlining} shows the decisions it reported
