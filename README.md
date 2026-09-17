@@ -13,7 +13,7 @@ In order to reproduce the experiments and then compile the paper,
 
 ```bash
 git clone --recurse-submodules https://github.com/objectionary/hone-paper.git
-make REPEAT=2 NUMBERS=15
+make REPEAT=2
 ```
 
 If issues occur, check the `log.txt` file.
@@ -22,8 +22,6 @@ You can provide the following variables:
 
 * `REPEAT=5` requests five repetitive test runs
 (recommended: 10)
-* `NUMBERS=7` makes our tests use seven million numbers in test arrays
-(recommended: 100)
 * `VENDORS=3` makes our tests use no more than three JVM vendors
 (recommended: 10)
 * `REPOS=5` passes five open source repositories through Hone
@@ -72,7 +70,7 @@ However, benchmark accuracy may be reduced.
 Run it like this:
 
 ```bash
-make docker REPEAT=2 NUMBERS=15
+make docker REPEAT=2
 ```
 
 When finished, you will have `paper.pdf` in your current directory,
@@ -154,7 +152,7 @@ Clone the repository with `--recursive`,
   since it includes `eloquence/eloquence.defs` while reading its own makefile.
 Start the experiment through `setsid` and `nohup`,
   so that a dropped SSH session does not take it down,
-  for instance `make docker REPEAT=2 NUMBERS=15 REPOS=2 CORPUS=20`.
+  for instance `make docker REPEAT=2 REPOS=2 CORPUS=20`.
 Keep `CORPUS` above one, or the frequency table has nothing to report.
 
 When the run finishes, copy `zenodo.zip` off the machine and unpack it.

@@ -35,8 +35,15 @@ HONE_VERSION=0.29.4
 JEO_VERSION=0.15.3
 PHINO_VERSION=0.0.106
 
-# How many million items to keep in test arrays:
+# How many million items to keep in test arrays. The benchmarks do not
+# honor this yet: sabj25/Main.java, cloned from SABJ25_REPO, fixes its
+# arrays at one million items, and nothing under tables/sabj25-jvms reads
+# this variable. Until that is wired upstream, any other value would put
+# a size in the paper that no benchmark ever measured, so we refuse it:
 NUMBERS=1
+ifneq ($(NUMBERS),1)
+  $(error NUMBERS=$(NUMBERS) is not honored, the benchmarks always measure one million items)
+endif
 # How many times to repeat the tests (to show RSD):
 REPEAT=1
 # How many JVMs to test:
@@ -84,7 +91,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 CORPUS=500 PIPELINES=50
+	$(MAKE) paper.pdf VENDORS=3 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 CORPUS=500 PIPELINES=50
 	$(MAKE) claims VENDORS=3
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
