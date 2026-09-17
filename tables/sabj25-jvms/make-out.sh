@@ -27,6 +27,18 @@ mvn --batch-mode --errors --fail-fast clean package \
 java -jar target/benchmark.jar -bm ss -wi 0 -f "${FORKS}" -i 1 \
     -rf csv -rff target/results-cold.csv
 
+# The cold regime above still compiles: a single invocation over a million
+# items crosses every back-edge threshold, so C1 and C2 both run and the
+# driving loop is swapped on-stack partway through the measurement. This run
+# adds "-Xint", where nothing is compiled at all, so a gain measured here is
+# work the item's path no longer performs and cannot be a compiler decision.
+# Only the fusible benchmarks run here, since they carry the claim and
+# interpreting the whole suite over a million items costs hours.
+java -jar target/benchmark.jar "sabj25.Main.($(fusible | tr ' ' '|'))\$" \
+    -bm ss -wi 0 -f "${FORKS}" -i 1 \
+    -jvmArgsAppend "-Xint" \
+    -rf csv -rff target/results-int.csv
+
 java -jar target/benchmark.jar -jvmArgsAppend "$(tuned)" \
     -r 100ms -w 100ms -i "${ITERATIONS}" -wi "${WARMUPS}" \
     -rf csv -rff target/results-tuned.csv
@@ -41,6 +53,9 @@ cp target/results.csv "${csv}"
 cold="${csv/bases/bases-cold}"
 mkdir -p "$(dirname "${cold}")"
 cp target/results-cold.csv "${cold}"
+int="${csv/bases/bases-int}"
+mkdir -p "$(dirname "${int}")"
+cp target/results-int.csv "${int}"
 tune="${csv/bases/bases-tuned}"
 mkdir -p "$(dirname "${tune}")"
 cp target/results-tuned.csv "${tune}"

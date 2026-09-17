@@ -76,6 +76,54 @@ quote rest-verdict "${phrase}"
 quote cold-gain "$(echo "${rows}" | awk '
     $1 == "stateless" && (!n || $4 < m) { m = $4; n = 1 }
     END { printf "%.0f\\%%", (1 - m) * 100 }')"
+# The interpreted regime, where "-Xint" keeps every compiler out of the
+# measurement, so a gain here is work the item's path no longer performs.
+# The cold regime cannot carry that claim, since a single shot over a
+# million items still reaches C2 and swaps the driving loop on-stack.
+# Only the fusible benchmarks run under "-Xint", so a zero in that column
+# means "never measured", and a percentage rendered from it would be one
+# the run never produced:
+interpreted=$(echo "${rows}" | awk '$1 == "stateless" && $12 > 0')
+if [ -z "${interpreted}" ]; then
+    echo "No interpreted measurement for stateless, so the gain that rules the compiler out cannot be quoted"
+    exit 1
+fi
+quote int-gain "$(echo "${interpreted}" | awk '
+    (!n || $12 < m) { m = $12; n = 1 }
+    END { printf "%.0f\\%%", (1 - m) * 100 }')"
+quote int-least "$(echo "${interpreted}" | awk '
+    (!n || $12 > m) { m = $12; n = 1 }
+    END { printf "%.0f\\%%", (1 - m) * 100 }')"
+quote int-share-least "$(echo "${interpreted}" | awk '
+    $3 < 1 && (!n || (1 - $12) / (1 - $3) < m) { m = (1 - $12) / (1 - $3); n = 1 }
+    END { printf "%.0f\\%%", m * 100 }')"
+quote int-share-most "$(echo "${interpreted}" | awk '
+    $3 < 1 && (!n || (1 - $12) / (1 - $3) > m) { m = (1 - $12) / (1 - $3); n = 1 }
+    END { printf "%.0f\\%%", m * 100 }')"
+
+# Which mechanism the prose may credit is a question the run answers, not
+# the author: the interpreted gain is work the item's path no longer
+# performs, and whatever is left over appears only once the compiler runs.
+# So the sentence is rendered from the weakest share the table holds,
+# and the paper cannot claim a mechanism the measurement does not show:
+share=$(echo "${interpreted}" | awk '
+    $3 < 1 && (!n || (1 - $12) / (1 - $3) < m) { m = (1 - $12) / (1 - $3); n = 1 }
+    END { printf "%.3f", m }')
+if awk -v s="${share}" 'BEGIN { exit !(s >= 0.5) }'; then
+    phrase="Most of the gain is thus work that the item's path no longer performs,
+  rather than a decision the compiler took because of fusion."
+else
+    phrase="Most of the gain is thus not work removed from the item's path.
+It appears only once the compiler runs,
+  so the rewrite earns the larger part of its speedup
+  by handing the compiler a shape it optimizes better,
+  and the removal of operations accounts for the rest."
+fi
+quote int-verdict "${phrase}"
+quote int-share-most "$(echo "${rows}" | awk '
+    $1 == "stateless" && $12 > 0 && $3 < 1 && (!n || (1 - $12) / (1 - $3) > m) \
+        { m = (1 - $12) / (1 - $3); n = 1 }
+    END { printf "%.0f\\%%", m * 100 }')"
 # The one benchmark that loses most when cold, which is the only cell the
 # prose discusses there. Which benchmark that is changes from run to run, so
 # the text names none of them and quotes these instead: the cell itself, what

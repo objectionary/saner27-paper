@@ -27,6 +27,13 @@ score() {
     ${PRINTF} '%s' "${s}"
 }
 
+# The score of one JMH row, or nothing when the row is absent. The
+# interpreted regime measures only the fusible benchmarks, so a row
+# missing there means "not measured under -Xint", not "stale data".
+maybe() {
+    ${GREP} -F "$2" "$1" | cut -f5 -d, || true
+}
+
 first=$(${FIND} bases -name "*+${v}.csv" | sort | head -1)
 benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED} 's/^sabj25.Main.//' | ${GREP} -v ':' | sort -u)
 
@@ -38,6 +45,8 @@ benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED
         chopt=()
         tms=()
         thopt=()
+        ims=()
+        ihopt=()
         alloc=()
         halloc=()
         while IFS= read -r f; do
@@ -60,9 +69,30 @@ benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED
         while IFS= read -r f; do
             thopt+=("$(score "${f}" "sabj25.Main.${bench}\"")")
         done < <(${FIND} hones-tuned -name "*+${v}.csv" | sort)
+        while IFS= read -r f; do
+            s=$(maybe "${f}" "sabj25.Main.${bench}\"")
+            if [ -n "${s}" ]; then
+                ims+=("${s}")
+            fi
+        done < <(${FIND} bases-int -name "*+${v}.csv" | sort)
+        while IFS= read -r f; do
+            s=$(maybe "${f}" "sabj25.Main.${bench}\"")
+            if [ -n "${s}" ]; then
+                ihopt+=("${s}")
+            fi
+        done < <(${FIND} hones-int -name "*+${v}.csv" | sort)
         read -r clo chi <<< "$(interval "${cms[*]}" "${chopt[*]}")"
         read -r wlo whi <<< "$(interval "${tms[*]}" "${thopt[*]}")"
-        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
+        if [ "${#ims[@]}" -gt 0 ] && [ "${#ihopt[@]}" -gt 0 ]; then
+            read -r ilo ihi <<< "$(interval "${ims[*]}" "${ihopt[*]}")"
+            iavg=$(average "${ims[@]}")
+            irsd=$(rsd "${ims[@]}")
+            ihavg=$(average "${ihopt[@]}")
+            ihrsd=$(rsd "${ihopt[@]}")
+        else
+            ilo=0 ihi=0 iavg=0 irsd=0 ihavg=0 ihrsd=0
+        fi
+        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
             "$(average "${ms[@]}")" "$(rsd "${ms[@]}")" \
             "$(average "${hopt[@]}")" "$(rsd "${hopt[@]}")" \
             "$(average "${cms[@]}")" "$(rsd "${cms[@]}")" \
@@ -70,6 +100,8 @@ benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED
             "$(average "${tms[@]}")" "$(rsd "${tms[@]}")" \
             "$(average "${thopt[@]}")" "$(rsd "${thopt[@]}")" \
             "$(average "${alloc[@]}")" "$(average "${halloc[@]}")" \
-            "${clo}" "${chi}" "${wlo}" "${whi}"
+            "${clo}" "${chi}" "${wlo}" "${whi}" \
+            "${iavg}" "${irsd}" "${ihavg}" "${ihrsd}" \
+            "${ilo}" "${ihi}"
     done <<< "${benches}"
 ) > "${csv}"

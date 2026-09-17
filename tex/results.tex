@@ -9,7 +9,7 @@
   counted in the bytecode built for the first JVM of the table;
   ``Warm'' and ``Cold'' are the ratio of the execution time after fusion
   to the time before it,
-  in the two regimes of \cref{sec:results},
+  in the two deployable regimes of \cref{sec:results},
   where below \(1.0\) means a speedup,
   green marks ratios below \(0.75\) and red above \(1.25\)
   (display cues only, not decision thresholds);
@@ -27,7 +27,7 @@ To answer \requ{1}, we ran the benchmarks of \cref{sec:benchmarks}
   CPU of \input{_env/cores.tex} cores at \input{_env/ghz.tex}\,GHz,
   with \input{_env/ram.tex}\,GB of RAM,
   under \input{_env/os.tex}.
-We measured each benchmark in two regimes.
+We measured each benchmark in three regimes.
 The \emph{warm} regime is JMH \ff{AverageTime} at steady state,
   with \input{_env/warmups.tex} warmup
   and \input{_env/iterations.tex} measurement iterations,
@@ -39,10 +39,19 @@ We compare against a compiler configured to win, not a default one:
 The \emph{cold} regime is JMH \ff{SingleShotTime}:
   a single measured invocation in a freshly started JVM
   with no warmup and stock flags,
-  since profile-driven compilation never runs there,
   averaged over \input{_env/forks.tex} forks---%
   the regime of short-lived processes, such as command-line tools,
   build plugins, and serverless functions.
+A single shot does not keep the compiler out.
+One invocation over a million items crosses every back-edge threshold,
+  so the profiling tier runs, the optimizing tier follows,
+  and the driving loop is replaced on-stack partway through the measurement.
+The \emph{interpreted} regime therefore repeats the cold one under \ff{-Xint},
+  where nothing is compiled at all.
+It covers the benchmarks dominated by fusible operations,
+  which are the ones the claim below rests on,
+  and it is slower than any regime a user would deploy,
+  so we read it only for what it isolates.
 \Cref{tab:sabj25-jvms} shows the measurements.
 Benchmarks alone cannot answer \requ{1}, and we do not ask them to.
 The answer is by construction: \cref{sec:method} gives a rule for every
@@ -106,19 +115,28 @@ Among the benchmarks the rewrite fuses,
   and the largest increase anywhere in the suite
   is \input{tables/sabj25-jvms/alloc-worst.tex}.
 
-The cold regime rules the compiler out as the explanation.
-A single-shot fork leaves the just-in-time compiler no profile to work from
-  and no second chance to recompile,
-  so no inlining decision can be credited with anything measured there,
-  and yet fusion still removes between
+The interpreted regime separates the two explanations.
+Under \ff{-Xint} no method is ever compiled,
+  so nothing measured there can be credited
+  to an inlining decision or a receiver profile,
+  and what fusion removes there is work
+  the item's path no longer performs.
+It removes between
+  \input{tables/sabj25-jvms/int-least.tex}
+  and \input{tables/sabj25-jvms/int-gain.tex}
+  of the interpreted time of \ff{stateless},
+  which is \input{tables/sabj25-jvms/int-share-least.tex}
+  to \input{tables/sabj25-jvms/int-share-most.tex}
+  of what it removes from the same benchmark when warm.
+\input{tables/sabj25-jvms/int-verdict.tex}
+The cold regime cannot carry this argument,
+  since the compiler runs inside its single shot,
+  but it answers a different question---%
+  what a short-lived process actually experiences---%
+  and there fusion removes between
   \input{tables/sabj25-jvms/cold-least.tex}
   and \input{tables/sabj25-jvms/cold-gain.tex}
-  of the cold time of \ff{stateless},
-  which is \input{tables/sabj25-jvms/cold-share-least.tex}
-  to \input{tables/sabj25-jvms/cold-share-most.tex}
-  of what it removes from the same benchmark when warm.
-Most of the gain is thus work that the item's path no longer performs,
-  rather than a decision the compiler took because of fusion.
+  of the cold time of the same benchmark.
 
 What the compiler adds on top is a narrower profile, not fewer refusals.
 \Cref{fig:inlining} shows the decisions it reported
@@ -187,7 +205,7 @@ It constructs \input{tables/sabj25-jvms/worst-ops-base.tex}
   intermediate stream operations before fusion
   and \input{tables/sabj25-jvms/worst-ops-hone.tex} after it,
   and we attribute what it loses to the extra indirection
-  of the fused body, which the interpreter pays per item.
+  of the fused body, which every item pays.
 Once the JIT compiles it, it loses less than it does cold:
   its warm ratio on the same JVM is
   \input{tables/sabj25-jvms/worst-warm.tex}.
