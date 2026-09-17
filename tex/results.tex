@@ -36,11 +36,10 @@ We compare against a compiler configured to win, not a default one:
   both builds run under tuned flags\footnote{\envtuned{}.}
   chosen so that each compiler competes at the widest receiver profile
   the JVM allows and at inlining budgets well above its own defaults.
-The budgets are named per compiler rather than once for the table,
-  since a flag that raises them on one compiler
-  is accepted in silence and ignored by another;
-  a single list would have left a column stock
-  in a table the text calls tuned throughout.
+Each compiler needs its own flags,
+  because a JVM accepts the flags of another compiler
+  and then ignores them.
+One list for the whole table would leave some columns untuned.
 The \emph{cold} regime is JMH \ff{SingleShotTime}:
   a single measured invocation in a freshly started JVM
   with no warmup and stock flags,
