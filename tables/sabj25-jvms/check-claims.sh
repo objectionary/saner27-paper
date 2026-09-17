@@ -149,4 +149,21 @@ frigid=$(echo "${rows}" | awk '
 awk -v h="${frigid}" 'BEGIN { exit !(h < 1) }' \
     || fail "the best cold stateless ratio reaches ${frigid} at the top of its interval, while the text claims a cold speedup"
 
+# The interpreted regime is where the text separates work removed from a
+# compiler decision, so stateless has to speed up under "-Xint" on every
+# JVM and the weakest of those gains has to clear its own interval before
+# the text may quote it against the warm gain; which of the two mechanisms
+# that comparison credits is left to make-quotes.sh, which renders the
+# sentence from the same numbers rather than asserting either:
+read -r bleak brim <<< "$(echo "${rows}" | awk '
+    $1 == "stateless" && $12 > 0 && (!n || $12 > m) { m = $12; h = $14; n = 1 }
+    END { if (n) printf "%.3f %.3f", m, h }')"
+if [ -z "${bleak}" ]; then
+    fail "no interpreted measurement for stateless, so the text cannot rule the compiler out"
+fi
+awk -v c="${bleak}" 'BEGIN { exit !(c < 1) }' \
+    || fail "stateless reaches ${bleak} under -Xint on some JVM, while the text claims fusion removes interpreted time on all of them"
+awk -v h="${brim}" 'BEGIN { exit !(h < 1) }' \
+    || fail "the weakest interpreted stateless ratio reaches ${brim} at the top of its interval, so the run cannot tell that gain from no change"
+
 echo "👍🏻 the benchmark table supports every claim of the results narrative"
