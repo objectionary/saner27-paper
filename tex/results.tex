@@ -237,6 +237,8 @@ We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
   of the edited classes, counted with \ff{javap}, after fusion versus before;
   ``\hone{},'' the time in seconds \hone{} spent optimizing the \ff{.class} files;
   ``\(\%\)\hone{},'' that time as a share of a build that includes it;
+  ``Green,'' the runs whose suite passed after fusion,
+  over those that passed before it;
   ``Ratio,'' the ratio of the test time after fusion to the time before it.}
 {\setlength{\tabcolsep}{2pt}\intabular{oss-repos}}
 \end{table*}
@@ -246,9 +248,11 @@ To answer \requ{2}, we cloned \input{_env/repos.tex} mature
   measured the time taken by their unit test suites,
   applied \hone{} to the compiled \ff{.class} files,
   and measured that time again.
-\Cref{tab:oss-repos} reports the measurements:
-  \hone{} introduced no functional regressions
-  and left total test time essentially unchanged,
+An untimed run precedes the timed one on both sides,
+  so neither is charged for the caches the other then reuses.
+\Cref{tab:oss-repos} reports the measurements.
+\input{tables/oss-repos/verdict.tex}
+Suite time shows no measurable regression,
   and since a test suite is not a performance workload,
   we neither expected nor sought a speedup here.
 The rewrite is not free at build time, and the table prices it:
@@ -266,8 +270,8 @@ The cost is paid once per build, on the machine that packages the
   but it is large enough that a project rebuilding on every commit
   would fuse its release builds rather than all of them.
 What \requ{2} asks, and what these measurements establish,
-  is that the transformation is behavior-preserving
-  and free of runtime overhead on real bytecode.
+  is that the transformation preserves behavior
+  and costs no measurable suite time on real bytecode.
 
 A test suite exercises the pipelines its authors happened to write,
   so we also ran the rewrite over pipelines nobody wrote.
@@ -389,7 +393,8 @@ Every sink-free operation of JDK~25 has a rule, and the rewrite
   \input{tables/random-pipelines/pipelines.tex} generated pipelines---%
   while preserving every value we could compare.
 \requ{2}: yes for correctness and for runtime, at a price in build time.
-No test suite regressed, test time was unchanged, and \hone{} took
+The ``Green'' column of \cref{tab:oss-repos} counts the suites,
+  suite time showed no measurable regression, and \hone{} took
   \input{tables/oss-repos/share-least.tex} to
   \input{tables/oss-repos/share-most.tex} of each build.
 The speedups of \cref{tab:sabj25-jvms} do not follow, however:

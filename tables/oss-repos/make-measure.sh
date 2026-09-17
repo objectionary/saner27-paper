@@ -158,7 +158,7 @@ streams=$(count_streams || true)
 streams=${streams:-0}
 echo "classes referencing java.util.stream in ${repo}: ${streams}"
 if [ "${rc}" -ne 0 ]; then
-    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped,0,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
+    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped,0,0,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
     rm -rf "${work}"
     exit 0
 fi
@@ -171,12 +171,18 @@ mvnt -f "${work}" clean test-compile || echo "failed to recompile ${repo}"
 compile=$(perl -E "say $(now) - ${cstart}")
 echo "recompiled ${repo} from scratch in ${compile}s"
 
+# Each timed suite is preceded by an untimed one, so both are measured against
+# the same warm file system cache and the same resolved surefire providers.
+# Only the after-fusion side used to get that warm-up, and the before-fusion
+# side paid for the caches the after-fusion side then reused, which moved the
+# ratio the paper quotes in the rewrite's favour.
+mvnt -f "${work}" initialize surefire:test || true
 start=$(now)
 rc=0
 mvnt -f "${work}" initialize surefire:test || rc=$?
 before=$(perl -E "say $(now) - ${start}")
 if [ "${rc}" -ne 0 ]; then
-    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped,0,0,%s\n' \
+    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped,0,0,%s,0\n' \
         "${repo}" "${sha}" "${loc}" "${streams}" "${before}" "${compile}" > "${csv}"
     rm -rf "${work}"
     exit 0
@@ -195,6 +201,13 @@ mvnt --update-snapshots -f "${work}" \
 # single class PHINO cannot finish in time, leaving the rest of the repo intact.
 # Force Docker: Hone 0.27.4 otherwise runs the rewrite script against a local
 # phino, and that script needs GNU coreutils that macOS lacks (e.g. timeout).
+# @todo #104:45min Count the classes Hone left unfused because they hit
+#  "-Dhone.timeout=120". A class that exceeds the budget is skipped silently,
+#  so it lowers "Edits" without saying why, and a reader cannot tell a class
+#  the rules do not cover from one the clock ran out on. The plugin reports
+#  the skip on its output, so the count should be parsed from there and
+#  carried into the CSV next to the rewrite failures already counted below.
+hfails=0
 while IFS= read -r -d '' cdir; do
     module=$(dirname "$(dirname "${cdir}")")
     echo "applying Hone in ${module}"
@@ -204,12 +217,15 @@ while IFS= read -r -d '' cdir; do
         "-Dhone.timeout=120" \
         "-Dhone.always-with-docker=false" \
         "-Dhone.phino-version=${PHINO_VERSION}" \
-        "-Dhone.jeo-version=${JEO_VERSION}" || echo "Hone failed in ${module} for ${repo}"
+        "-Dhone.jeo-version=${JEO_VERSION}" || {
+        hfails=$(( hfails + 1 ))
+        echo "Hone failed in ${module} for ${repo}"
+    }
 done < <(${FIND} "${work}" -type d -path '*/target/classes' -print0)
 hone=$(perl -E "say $(now) - ${hstart}")
 edits=$(count_optimized || true)
 edits=${edits:-0}
-echo "Hone rewrote ${edits} stream-using classes of ${repo} in ${hone}s"
+echo "Hone rewrote ${edits} stream-using classes of ${repo} in ${hone}s, failing in ${hfails} modules"
 read -r opsbefore opsafter < <(count_ops || echo '0 0')
 opsbefore=${opsbefore:-0}
 opsafter=${opsafter:-0}
@@ -222,9 +238,9 @@ mvnt -f "${work}" initialize surefire:test || rc=$?
 after=$(perl -E "say $(now) - ${start}")
 out=pass
 [ "${rc}" -eq 0 ] || out=fail
-${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s,%s,%s,%s\n' \
+${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s,%s,%s,%s,%s\n' \
     "${repo}" "${sha}" "${loc}" "${classes}" "${streams}" "${edits}" \
     "${before}" "${hone}" "${after}" "${out}" "${opsbefore}" "${opsafter}" \
-    "${compile}" > "${csv}"
+    "${compile}" "${hfails}" > "${csv}"
 rm -rf "${work}"
 echo "tests of ${repo} ended ${out} after fusion in ${after}s"
