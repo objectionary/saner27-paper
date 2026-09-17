@@ -86,7 +86,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=9 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 CORPUS=500 PIPELINES=50
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=10 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 CORPUS=500 PIPELINES=50
 	$(MAKE) claims VENDORS=3
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
@@ -271,7 +271,7 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	for q in warm-least warm-most warm-exceptions gain rest-least rest-most rest-peak rest-verdict suite-pipelines cold-gain cold-least worst worst-warm worst-verdict worst-ops-base worst-ops-hone int-gain int-least int-share-least int-share-most int-verdict peak tuned jit-least jit-most alloc-base alloc-hone alloc-cut alloc-worst alloc-drift band band-widest ops-base ops-hone inline-base inline-hone inline-relay inline-all-base inline-all-hone splits-base splits-hone; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/sabj25-jvms/$${q}.tex"
 	done
-	for q in hone-least hone-most share-least share-most; do
+	for q in hone-least hone-most share-least share-most verdict; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/oss-repos/$${q}.tex"
 	done
 	for q in programs pipelines values operations grammar fused cut broken mismatches faults verdict rejected; do
