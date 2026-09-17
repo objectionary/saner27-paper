@@ -63,4 +63,3 @@ quote share-least "$(echo "${rows}" | awk '
 quote share-most "$(echo "${rows}" | awk '
     { s = $2 / ($2 + $3) * 100; if (!n || s > m) { m = s; n = 1 } }
     END { printf "%.0f\\%%", m }')"
-
