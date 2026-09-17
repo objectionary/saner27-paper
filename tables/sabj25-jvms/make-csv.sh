@@ -14,14 +14,14 @@ v=${v%.*}
 
 mkdir -p "$(dirname "${csv}")"
 
-# The score of one JMH row in one results file. A missing row means the
-# file was collected by an older harness, so we stop instead of averaging
-# a hole away.
+# The score of one JMH row in one results file. A missing row means the file
+# was collected by an older harness, or that the JVM died before JMH could
+# write the row, so we stop instead of averaging a hole away.
 score() {
     local s
     s=$(${GREP} -F "$2" "$1" | cut -f5 -d,)
     if [ -z "${s}" ]; then
-        echo "no '$2' row in $1, this data predates the current harness and must be re-measured" >&2
+        echo "no '$2' row in $1, so that run did not finish or predates the current harness, and must be re-measured" >&2
         exit 1
     fi
     ${PRINTF} '%s' "${s}"
@@ -34,8 +34,12 @@ maybe() {
     ${GREP} -F "$2" "$1" | cut -f5 -d, || true
 }
 
-first=$(${FIND} bases -name "*+${v}.csv" | sort | head -1)
-benches=$(${GREP} -F 'sabj25.Main.' "${first}" | cut -f1 -d, | tr -d '"' | ${SED} 's/^sabj25.Main.//' | ${GREP} -v ':' | sort -u)
+# The benchmark list is the union over every results file rather than the
+# first one. A benchmark whose JVM ran out of memory leaves no row behind, so
+# taking the list from one file would drop it from the table as though it had
+# never been asked for, while the union names it and "score" above stops.
+benches=$(${FIND} bases hones -name "*+${v}.csv" -exec "${GREP}" -h -F 'sabj25.Main.' {} + \
+    | cut -f1 -d, | tr -d '"' | ${SED} 's/^sabj25.Main.//' | ${GREP} -v ':' | sort -u)
 
 (
     while IFS= read -r bench; do
