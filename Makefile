@@ -34,6 +34,7 @@ SCRIPTS:= $(shell $(FIND) . -name '*.sh' -type f)
 HONE_VERSION=0.29.4
 JEO_VERSION=0.15.3
 PHINO_VERSION=0.0.106
+SABJ25_VERSION=5e3c7e1daf23395eaa89c1cbf1c63545efeb6f6e
 
 # How many million items to keep in test arrays:
 NUMBERS=1
@@ -62,11 +63,12 @@ BYPASS=false
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
 # The three tool versions are in the stamp because they decide what bytecode we
 # measure: without them a version bump would relabel the previous version's
 # numbers instead of re-measuring, and the paper would quote one version while
-# showing another.
+# showing another. The benchmark commit is there for the same reason, since it
+# decides what source that bytecode comes from.
 # A knob change renames the stamp, and the tables and the _env files must then
 # look older than it. Waiting for the $(STAMP) rule to touch it is not enough,
 # since ".SECONDARY" above marks every target intermediate and a missing
@@ -76,7 +78,7 @@ STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$
 STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
-export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION DUP_VENDORS PRINTF FIND GREP SED
+export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION SABJ25_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
 .PHONY: all env env-docker clean test create-fake-tables texqc ultimate claims docker push
 

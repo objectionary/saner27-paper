@@ -14,6 +14,7 @@ ITERATIONS=1
 WARMUPS=1
 FORKS=1
 VENDORS=1
+NUMBERS=1
 
 PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
 FIND := $(shell which gfind 2>/dev/null || echo find)
@@ -25,6 +26,7 @@ JEO_VERSION=0.15.3
 PHINO_VERSION=0.0.106
 
 SABJ25_REPO=https://github.com/objectionary/sabj25.git
+SABJ25_VERSION=5e3c7e1daf23395eaa89c1cbf1c63545efeb6f6e
 
 JVMS := $(shell head -$(VENDORS) jvms.txt | awk '{print $$4 "-" $$2}')
 
@@ -32,7 +34,7 @@ BASES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),bases/$(run)+$(jvm).csv))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).csv))
 CSVS=$(foreach jvm,$(JVMS),csvs/$(jvm).csv)
 
-export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS FORKS VENDORS PRINTF FIND GREP SED
+export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS FORKS VENDORS NUMBERS PRINTF FIND GREP SED
 
 all: table.tex
 
@@ -52,21 +54,31 @@ csvs/%.csv: $(BASES) $(HONES) Makefile ../functions.sh ./make-csv.sh
 	echo "Created $@"
 
 .SILENT:
-$(BASES): %: Makefile ./make-out.sh ./ratios.sh pom.xml | sabj25
+$(BASES): %: Makefile ./make-out.sh ./ratios.sh pom.xml | sabj25/.version-$(SABJ25_VERSION)
 	start=$$SECONDS
 	./make-out.sh "$@" >>../../log.txt 2>&1
 	echo "Generated $@ in $$((SECONDS-start))s with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
-$(HONES): %: Makefile ./make-hone.sh ./ratios.sh pom.xml | sabj25
+$(HONES): %: Makefile ./make-hone.sh ./ratios.sh pom.xml | sabj25/.version-$(SABJ25_VERSION)
 	start=$$SECONDS
 	./make-hone.sh "$@" >>../../log.txt 2>&1
 	echo "Generated $@ in $$((SECONDS-start))s with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
+# The marker inside the clone is named after the commit the clone holds, so
+# that raising SABJ25_VERSION reaches machines that already measured once. A
+# bare "sabj25" directory as an order-only prerequisite is only ever built when
+# absent, so every such machine went on measuring the benchmarks it first
+# cloned and never saw an upstream fix.
 .SILENT:
-sabj25:
-	git clone --depth=1 "$(SABJ25_REPO)" sabj25
-	echo "Cloned $(SABJ25_REPO) into $$(pwd)/sabj25"
+sabj25/.version-$(SABJ25_VERSION):
+	rm -rf sabj25
+	git init --quiet sabj25
+	git -C sabj25 remote add origin "$(SABJ25_REPO)"
+	git -C sabj25 fetch --quiet --depth=1 origin "$(SABJ25_VERSION)"
+	git -C sabj25 checkout --quiet FETCH_HEAD
+	touch "$@"
+	echo "Cloned $(SABJ25_REPO) at $(SABJ25_VERSION) into $$(pwd)/sabj25"
 
 clean:
 	rm -f ./*.tex
