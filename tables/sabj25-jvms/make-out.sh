@@ -39,7 +39,7 @@ java -jar target/benchmark.jar "sabj25.Main.($(fusible | tr ' ' '|'))\$" \
     -jvmArgsAppend "-Xint" \
     -rf csv -rff target/results-int.csv
 
-java -jar target/benchmark.jar -jvmArgsAppend "$(tuned)" \
+java -jar target/benchmark.jar -jvmArgsAppend "$(tuned "${v}")" \
     -r 100ms -w 100ms -i "${ITERATIONS}" -wi "${WARMUPS}" \
     -rf csv -rff target/results-tuned.csv
 

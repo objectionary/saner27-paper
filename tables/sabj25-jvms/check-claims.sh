@@ -17,6 +17,33 @@ fail() {
     exit 1
 }
 
+# A compiler configured to win has to be configured on every column, not only
+# on the ones whose compiler is C2. This reads the flags rather than the
+# scores, because the claim is about how the JVMs were configured, and because
+# what the configuration buys is a few percent that no cheap run can resolve;
+# it therefore stands ahead of the measurements, so that a column tuned for
+# the wrong compiler is named before a run rather than after one. Graal parses
+# the C2 budgets and acts on none of them, so a Graal column carrying those
+# names is the one stock column in a table the text calls tuned throughout,
+# which is how it read before:
+while read -r key; do
+    case "${key}" in
+        *-graal) ;;
+        *) continue ;;
+    esac
+    case "$(tuned "${key}")" in
+        *-XX:MaxInlineLevel*|*-XX:FreqInlineSize*|*-XX:InlineSmallCode*)
+            fail "${key} is tuned with C2 inlining flags, which Graal parses without acting on, while the text calls its column tuned"
+            ;;
+    esac
+    case "$(tuned "${key}")" in
+        *-Djdk.graal.*) ;;
+        *)
+            fail "${key} is given no inlining budget its compiler reads, while the text calls its column tuned"
+            ;;
+    esac
+done < <(keys)
+
 rows=$(ratios)
 [ -n "${rows}" ] || fail "no benchmark ratios found in csvs/, there is nothing to check the claims against"
 
