@@ -34,8 +34,34 @@ labels() {
     head -"${VENDORS:-1}" jvms.txt | awk 'NF {print $1}'
 }
 
+# @todo #103:45min Say what the set of JVMs actually spans. "tex/results.tex"
+#  reports that the benchmarks ran on so many JVMs, which invites the reader
+#  to count that many optimizers, while every row of "jvms.txt" but GraalVM
+#  reaches its steady state through the same C2; the table therefore varies
+#  the packaging more than the compiler. A clause rendered from "jvms.txt",
+#  the way the flag footnote now is, would state the span without naming a
+#  vendor the run may not have measured, since VENDORS decides which columns
+#  exist and the default of one leaves GraalVM out of the table entirely.
+
+# The flags that give the just-in-time compiler of the named JVM its best
+# chance against fusion, where the name is the SDKMAN identifier of the
+# build, as "keys" prints it. The receiver profile is recorded by the
+# interpreter and read by whichever compiler runs, so that flag is shared;
+# the inlining budgets are not. GraalVM compiles with Graal rather than C2
+# and accepts "-XX:MaxInlineLevel" and its two neighbours in silence while
+# acting on none of them, so one list for every vendor left that column
+# stock while the text called every column tuned. Graal refuses to start on
+# an option it does not know, so a name that goes stale here stops the run
+# instead of quietly measuring an untuned JVM.
 tuned() {
-    echo '-XX:TypeProfileWidth=8 -XX:MaxInlineLevel=24 -XX:FreqInlineSize=525 -XX:InlineSmallCode=5000'
+    case "$1" in
+        *-graal)
+            echo '-XX:TypeProfileWidth=8 -Djdk.graal.MaximumInliningSize=600 -Djdk.graal.TrivialInliningSize=20 -Djdk.graal.TuneInlinerExploration=1.0 -Djdk.graal.TypicalGraphSize=6500'
+            ;;
+        *)
+            echo '-XX:TypeProfileWidth=8 -XX:MaxInlineLevel=24 -XX:FreqInlineSize=525 -XX:InlineSmallCode=5000'
+            ;;
+    esac
 }
 
 # Turns a PrintInlining log into a histogram of the decisions the

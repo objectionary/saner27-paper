@@ -19,6 +19,50 @@ quote() {
     echo "Quote $1: $2"
 }
 
+# The space-separated items of the second argument as an English list, each
+# wrapped in the TeX command the first argument names, or in nothing when it
+# is empty.
+series() {
+    echo "$2" | tr ' ' '\n' | awk -v cmd="$1" '
+        NF { f[n++] = (cmd == "" ? $0 : "\\" cmd "{" $0 "}") }
+        END {
+            for (i = 0; i < n; i++) {
+                if (i > 0) { printf (i == n - 1 ? (n == 2 ? " and " : ", and ") : ", ") }
+                printf "%s", f[i]
+            }
+        }'
+}
+
+# The tuned flags of every JVM under test, grouped by the list they share and
+# followed by the JVMs it was used on. The vendors do not share one list,
+# since the C2 inlining budgets reach no compiler but C2, and reading the
+# groups off jvms.txt keeps the footnote true to whichever columns VENDORS
+# leaves in the table rather than naming a JVM the run never measured.
+flags() {
+    local sets=() names=() label key list found i
+    while read -r label key; do
+        list=$(tuned "${key}")
+        found=-1
+        for ((i = 0; i < ${#sets[@]}; i++)); do
+            if [ "${sets[i]}" = "${list}" ]; then
+                found=${i}
+            fi
+        done
+        if [ "${found}" -lt 0 ]; then
+            sets+=("${list}")
+            names+=("${label}")
+        else
+            names[found]="${names[found]} ${label}"
+        fi
+    done < <(head -"${VENDORS:-1}" jvms.txt | awk 'NF {print $1, $4 "-" $2}')
+    for ((i = 0; i < ${#sets[@]}; i++)); do
+        if [ "${i}" -gt 0 ]; then
+            ${PRINTF} '; '
+        fi
+        ${PRINTF} '%s on %s' "$(series ff "${sets[i]}")" "$(series '' "${names[i]}")"
+    done
+}
+
 quote warm-least "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
     fu[$1] && (!n || $3 < m) { m = $3; n = 1 }
@@ -149,14 +193,7 @@ quote worst-ops-hone "$(stages hones-ops "${chilled}")"
 quote peak "$(echo "${rows}" | awk '
     { if ($3 > m) m = $3; if ($4 > m) m = $4 }
     END { printf "%.2f", m }')"
-quote tuned "$(tuned | tr ' ' '\n' | awk '
-    { f[n++] = "\\ff{" $0 "}" }
-    END {
-        for (i = 0; i < n; i++) {
-            if (i > 0) { printf (i == n - 1 ? ", and " : ", ") }
-            printf "%s", f[i]
-        }
-    }')"
+quote tuned "$(flags)"
 quote jit-least "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
     fu[$1] && (!n || $5 < m) { m = $5; n = 1 }
