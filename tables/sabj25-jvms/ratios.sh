@@ -7,11 +7,14 @@
 # flags give the just-in-time compiler its best chance against fusion,
 # how an inlining log turns into a digest, and a function that prints
 # every cell of the table as one line per benchmark and JVM pair,
-# "bench jvm warm cold jit alloc halloc clo chi wlo whi", where "warm"
-# and "cold" are the two ratios the table shows, "jit" is what the tuned
-# flags bought the unfused baseline, "alloc" and "halloc" are the
-# allocated bytes per operation before and after fusion, and the last
-# four are the bootstrap interval bounds of the cold and the warm ratio;
+# "bench jvm warm cold jit alloc halloc clo chi wlo whi int ilo ihi",
+# where "warm" and "cold" are the two ratios the table shows, "jit" is
+# what the tuned flags bought the unfused baseline, "alloc" and "halloc"
+# are the allocated bytes per operation before and after fusion, the next
+# four are the bootstrap interval bounds of the cold and the warm ratio,
+# and "int" is the ratio under "-Xint", where nothing is compiled, with
+# its own interval; the cold regime compiles despite its single shot, so
+# only "int" separates work removed from a compiler decision;
 # make-out.sh, make-hone.sh, make-quotes.sh, make-inlining.sh and
 # check-claims.sh all source this. The bytecode operation counter it
 # leans on is shared with the differential harness and lives one level up.
@@ -118,18 +121,21 @@ ratios() {
     local i
     for ((i = 0; i < ${#vms[@]}; i++)); do
         while IFS=, read -r bench ms _ _ _ cms _ chopt _ tms _ thopt _ \
-            alloc halloc clo chi wlo whi; do
+            alloc halloc clo chi wlo whi ims _ ihopt _ ilo ihi; do
             awk -v bench="${bench}" -v jvm="${names[i]}" \
                 -v warm="${thopt}" -v wbase="${tms}" \
                 -v cold="${chopt}" -v cbase="${cms}" \
                 -v stock="${ms}" \
                 -v alloc="${alloc}" -v halloc="${halloc}" \
                 -v clo="${clo}" -v chi="${chi}" -v wlo="${wlo}" -v whi="${whi}" \
+                -v inter="${ihopt}" -v ibase="${ims}" \
+                -v ilo="${ilo}" -v ihi="${ihi}" \
                 'BEGIN {
                     if (wbase > 0 && cbase > 0 && stock > 0) {
-                        printf "%s %s %.6f %.6f %.6f %.1f %.1f %.6f %.6f %.6f %.6f\n", \
+                        printf "%s %s %.6f %.6f %.6f %.1f %.1f %.6f %.6f %.6f %.6f %.6f %.6f %.6f\n", \
                             bench, jvm, warm / wbase, cold / cbase, wbase / stock, \
-                            alloc, halloc, clo, chi, wlo, whi
+                            alloc, halloc, clo, chi, wlo, whi, \
+                            (ibase > 0 ? inter / ibase : 0), ilo, ihi
                     }
                 }'
         done < "csvs/${vms[i]}.csv"

@@ -4,6 +4,7 @@
 bases/
 bases-cold/
 bases-inlining/
+bases-int/
 bases-ops/
 bases-tuned/
 csvs/
@@ -11,6 +12,7 @@ dependency-reduced-pom.xml
 hones/
 hones-cold/
 hones-inlining/
+hones-int/
 hones-ops/
 hones-tuned/
 main/
