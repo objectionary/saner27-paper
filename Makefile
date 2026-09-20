@@ -31,9 +31,9 @@ TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
 SCRIPTS:= $(shell $(FIND) . -name '*.sh' -type f)
 
-HONE_VERSION=0.29.4
+HONE_VERSION=0.29.5
 JEO_VERSION=0.15.3
-PHINO_VERSION=0.0.106
+PHINO_VERSION=0.0.133
 SABJ25_VERSION=5e3c7e1daf23395eaa89c1cbf1c63545efeb6f6e
 
 # How many million items to keep in test arrays:

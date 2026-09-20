@@ -21,9 +21,9 @@ FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
 SED := $(shell which gsed 2>/dev/null || echo sed)
 
-HONE_VERSION=0.29.4
+HONE_VERSION=0.29.5
 JEO_VERSION=0.15.3
-PHINO_VERSION=0.0.106
+PHINO_VERSION=0.0.133
 
 SABJ25_REPO=https://github.com/objectionary/sabj25.git
 SABJ25_VERSION=5e3c7e1daf23395eaa89c1cbf1c63545efeb6f6e
