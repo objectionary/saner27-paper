@@ -31,7 +31,7 @@ TEXS := $(wildcard tex/*.tex)
 TIKZ := $(wildcard tikz/*.tex)
 SCRIPTS:= $(shell $(FIND) . -name '*.sh' -type f)
 
-HONE_VERSION=0.29.5
+HONE_VERSION=0.30.0
 JEO_VERSION=0.15.3
 PHINO_VERSION=0.0.133
 SABJ25_VERSION=5e3c7e1daf23395eaa89c1cbf1c63545efeb6f6e
@@ -276,6 +276,9 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	done
 	for q in programs pipelines values operations grammar fused cut broken mismatches faults verdict rejected; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/random-pipelines/$${q}.tex"
+	done
+	for q in cells fused intact rejected everywhere objectonly nevermixed elsewhere arg-capturing arg-methodref arg-object unmixed refusal verdict; do
+		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/fusion-coverage/$${q}.tex"
 	done
 	for e in inlining-base inlining-hone; do
 		$(PRINTF) '\\tbd{excerpt skipped}' > "tables/sabj25-jvms/$${e}.tex"

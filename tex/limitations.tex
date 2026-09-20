@@ -79,17 +79,24 @@ We do not detect such code and do not decline to fuse near it:
 Fortunately, such runtime bytecode analysis
   is neither good practice nor popular.
 
-Fifth, we fuse only operations whose argument is a lambda expression
-  or a method reference.
+Fifth, how the argument is written decides whether an operation fuses,
+  and \cref{tab:fusion-coverage} shows for which operations it decides what.
 An operation receiving an instance of a functional class,
   such as \ff{.map(new Square())},
   compiles to \ff{new}, \ff{dup}, and \ff{invokespecial}
-  instead of \ff{invokedynamic}, and stays intact.
+  instead of \ff{invokedynamic}.
 The \ff{invokedynamic} shape names the static method that holds
-  the body, which is what a merge concatenates.
-A constructed instance names a virtual method instead,
-  and which body that method runs is not decided
-  until a receiver arrives.
+  the body, which is what a merge concatenates,
+  while a constructed instance names a virtual method
+  whose body is not decided until a receiver arrives.
+Rules of their own now close that gap for
+  \input{tables/fusion-coverage/arg-object.tex},
+  by treating the instance as a captured value
+  rather than as a body to concatenate;
+  every other operation handed such an instance stays intact.
+A capturing lambda is the same problem in milder form,
+  and it is closed for fewer operations still:
+  \input{tables/fusion-coverage/arg-capturing.tex}.
 
 Sixth, the runtime metrics we collected are coarse.
 Allocation per operation and the inlining decisions of \cref{sec:results}

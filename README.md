@@ -170,6 +170,10 @@ The subdirectories contain:
 * `tex/` contains sections of the paper, in TeX.
 * `tables/` contains a few directories with standalone Make projects
 that run benchmarks and collect their results, producing TeX tables.
+* `tables/fusion-coverage/` is the one of them with no knob:
+it asks the same question of every sink-free operation on every stream
+shape, and a sample of that matrix would answer RQ1 for a sample of the
+Stream API.
 * `tables/streamliner-vs-sabj25/streamliner/` contains [Streamliner] source
 code, without tests and some other files irrelevant to this experiment.
 * `eloquence/` contains scripts for grammar checking of the LaTeX paper.

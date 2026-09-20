@@ -1,0 +1,6 @@
+*.tex
+javas/
+outs/
+runs/
+src/
+target/

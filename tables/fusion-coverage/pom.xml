@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+* SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+* SPDX-License-Identifier: MIT
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.eolang</groupId>
+  <artifactId>fusion-coverage</artifactId>
+  <packaging>jar</packaging>
+  <version>0.0.0</version>
+  <name>fusion-coverage</name>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.test.skip>true</maven.test.skip>
+    <!-- To be provided in the command line: -->
+    <jvm.version>???</jvm.version>
+    <hone.version>???</hone.version>
+    <jeo.version>???</jeo.version>
+    <phino.version>???</phino.version>
+  </properties>
+  <build>
+    <sourceDirectory>src/main</sourceDirectory>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+        <configuration>
+          <source>${jvm.version}</source>
+          <target>${jvm.version}</target>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <profile>
+      <id>hone</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.eolang</groupId>
+            <artifactId>hone-maven-plugin</artifactId>
+            <version>${hone.version}</version>
+            <executions>
+              <execution>
+                <phase>process-classes</phase>
+                <goals>
+                  <goal>pull</goal>
+                  <goal>optimize</goal>
+                </goals>
+                <configuration>
+                  <debug>false</debug>
+                  <rules>streams/*</rules>
+                  <phinoVersion>${phino.version}</phinoVersion>
+                  <jeoVersion>${jeo.version}</jeoVersion>
+                  <smallSteps>true</smallSteps>
+                  <includes>
+                    <glob>/target/classes/coverage/*.class</glob>
+                  </includes>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

@@ -21,7 +21,7 @@ FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
 SED := $(shell which gsed 2>/dev/null || echo sed)
 
-HONE_VERSION=0.29.5
+HONE_VERSION=0.30.0
 JEO_VERSION=0.15.3
 PHINO_VERSION=0.0.133
 
