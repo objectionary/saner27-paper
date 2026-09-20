@@ -266,10 +266,10 @@ When such pragmas are later merged,
   the state objects of all fused operations are collected
   into a single list that the final lambda captures.
 As explained in \cref{sec:background},
-  the rules lift \ff{skip()} and \ff{dropWhile()}
-  only when the pipeline provably stays sequential,
-  and \ff{distinct()} only when the pipeline provably
-  stays sequential or is explicitly unordered.
+  the rules lift all three only when the method holding the pipeline
+  has no \ff{parallel()} or \ff{parallelStream()} call in it,
+  and lift \ff{distinct()} in spite of such a call
+  when an \ff{unordered()} precedes it.
 
 The difference between mapping, filtering, and other operations
   thus disappears:

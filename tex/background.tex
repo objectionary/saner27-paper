@@ -95,9 +95,22 @@ Such state observes items in arrival order,
   and state updated on arrival cannot tell
   whether an item belongs to that prefix.
 We therefore fuse \ff{skip()} and \ff{dropWhile()}
-  only when the stream provably stays sequential:
-  it is created, never handed to \ff{parallel()},
-  and terminated within the same method.
+  only when the method holding the pipeline
+  contains no \ff{parallel()} or \ff{parallelStream()} call.
+The test is syntactic and method-local:
+  it reads the body the operation sits in and nothing else,
+  so a single \ff{parallel()} anywhere in that body
+  withdraws the fusion from every pipeline the body holds,
+  even one that never reaches it.
+Declining a sound rewrite costs only speed,
+  so the test errs on the safe side---%
+  though only against a stream the body itself makes parallel.
+A stream that arrives as a parameter,
+  or comes back from a call,
+  carries no such call in the body that consumes it,
+  and a method that returns a pipeline it never terminates
+  is the same case seen from the other end;
+  we revisit this residue in \cref{sec:limitations}.
 \ff{distinct()} drops an item whenever an equal one was already seen,
   so on an unordered stream it is indifferent to arrival order
   and a thread-safe set fuses it even in parallel.
@@ -105,9 +118,13 @@ On an ordered stream, however, \ff{distinct()} is stable---%
   among equal items it keeps the one first in encounter order---%
   which a set filled in arrival order cannot guarantee
   once several workers race to populate it.
-We therefore fuse \ff{distinct()} only when the stream provably
-  stays sequential or is explicitly unordered,
-  leaving an ordered parallel \ff{distinct()} intact.
+We therefore fuse \ff{distinct()} under the same test,
+  relaxed by one case: an \ff{unordered()} call
+  on the same stream interface, earlier in the same body,
+  restores the fusion a \ff{parallel()} would have withdrawn,
+  since an unordered \ff{distinct()} may keep any item among equals
+  and the set already does.
+An ordered parallel \ff{distinct()} is left intact.
 
 Fusion preserves the values a pipeline produces,
   but not all of its metadata.
