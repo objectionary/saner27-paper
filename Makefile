@@ -277,6 +277,9 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	for q in programs pipelines values operations grammar fused cut broken mismatches faults verdict rejected; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/random-pipelines/$${q}.tex"
 	done
+	for q in cells fused intact rejected everywhere objectonly nevermixed elsewhere arg-capturing arg-methodref arg-object unmixed refusal verdict; do
+		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/fusion-coverage/$${q}.tex"
+	done
 	for e in inlining-base inlining-hone; do
 		$(PRINTF) '\\tbd{excerpt skipped}' > "tables/sabj25-jvms/$${e}.tex"
 	done

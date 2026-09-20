@@ -21,6 +21,22 @@
 {\setlength{\tabcolsep}{1.8pt}\intabular{sabj25-jvms}}
 \end{table*}
 
+\begin{table}
+\figcap{Which sink-free operations \hone{} fuses, one cell per probe:
+  \(\bullet\) the probe's two operations collapsed into one
+  and it printed what it printed before,
+  \(\circ\) they stayed intact,
+  \textcolor{red}{\(\times\)} they collapsed into something
+  that no longer runs or no longer agrees;
+  a blank cell is a method the JDK does not have.
+  The stream-shape columns pass the operation a plain lambda;
+  the argument-shape columns pass it a lambda that captures a local,
+  a method reference, and an instance of a functional class,
+  read on the shape each operation is most at home on---%
+  an object stream, or an \ff{IntStream} for \ff{mapToObj()}.}
+{\setlength{\tabcolsep}{1.5pt}\small\intabular{fusion-coverage}}
+\end{table}
+
 To answer \requ{1}, we ran the benchmarks of \cref{sec:benchmarks}
   on \input{_env/vendors.tex} JVMs,
   on a machine with an \input{_env/arch.tex}
@@ -53,10 +69,64 @@ The \emph{interpreted} regime therefore repeats it under \ff{-Xint},
   nobody deploys an interpreter, and we read it only for what it isolates.
 \Cref{tab:sabj25-jvms} shows the measurements.
 Benchmarks alone cannot answer \requ{1}, and we do not ask them to.
-The answer is by construction: \cref{sec:method} gives a rule for every
-  sink-free operation of JDK~25, and the boundaries of
-  \cref{sec:background} say where each may fire.
-What the measurements add is that the construction holds when run---%
+Twelve benchmarks exercise the operations their authors chose to write,
+  so a rule that fires on none of them would go unnoticed,
+  and a rule set with a hole in it would still pass.
+We therefore put the question to the Stream API itself
+  rather than settling it by construction.
+\Cref{tab:fusion-coverage} is the answer.
+Each of its cells is one probe: a pipeline of exactly two operations,
+  the operation the cell names beside a neighbour known to fuse,
+  compiled, run, rewritten, and run again.
+Two adjacent fusible operations collapse into one,
+  so the operations the probe constructs after the rewrite decide the cell,
+  and the value it prints decides whether the collapse was honest.
+Of the \input{tables/fusion-coverage/cells.tex} cells,
+  \input{tables/fusion-coverage/verdict.tex}.
+
+The cells that stay intact are not scattered,
+  and reading where they fall is reading where the rule set stops.
+Beside an operation of another kind,
+  \input{tables/fusion-coverage/everywhere.tex} fuse on every stream shape,
+  and \input{tables/fusion-coverage/objectonly.tex} fuse on an object stream
+  and on no primitive one.
+\input{tables/fusion-coverage/nevermixed.tex}%
+  \input{tables/fusion-coverage/elsewhere.tex}
+That last group is the one a coverage claim is most likely to overstate,
+  and the last column of the table says why it is not empty of fusion:
+  \input{tables/fusion-coverage/unmixed.tex} fuse beside a copy of
+  themselves, so they collapse a run of their own kind
+  and decline to mix with the rest.
+The reason is structural.
+A user-written \ff{mapMulti()} is fused by a rule that joins it
+  to another \ff{mapMulti()}, while every other operation is first lifted
+  to a \pragma{distill} and merged as one;
+  nothing lowers a user \ff{mapMulti()} into a \pragma{distill},
+  so the two populations never meet.
+\ff{flatMap()} inherits the boundary, since it is rewritten
+  into a \ff{mapMulti()} before anything tries to merge it.
+
+The conversions stop at a boundary no rule can move,
+  because the method that would carry them across is missing from the JDK:
+  \ff{IntStream} has no \ff{mapMultiToObj}, so a chain that changes
+  element shape has no single \ff{mapMulti} to collapse into.
+A conversion out of an object stream fuses with what precedes it,
+  a conversion into one does not,
+  and the stages on the far side fuse among themselves,
+  so such a chain yields two fused runs rather than one---%
+  a cost of one stage, never of a result.
+How the argument is written moves a third set of cells.
+A plain lambda fuses wherever the operation does;
+  a method reference reaches
+  \input{tables/fusion-coverage/arg-methodref.tex};
+  a capturing lambda reaches only
+  \input{tables/fusion-coverage/arg-capturing.tex};
+  and an operation handed an instance of a functional class,
+  which \cref{sec:limitations} once had to exclude outright,
+  now fuses for \input{tables/fusion-coverage/arg-object.tex}.
+\input{tables/fusion-coverage/refusal.tex}
+What the measurements of \cref{tab:sabj25-jvms} add is that the coverage
+  holds under load---%
   the method fused the sink-free operations of every benchmark
   while preserving its verified result---%
   and the generated pipelines later in this section
@@ -389,12 +459,16 @@ That extension-only share is pooled over chains,
   not evenly across the corpus.
 
 We close with the two answers.
-\requ{1}: yes.
-Every sink-free operation of JDK~25 has a rule, and the rewrite
-  collapsed the sink-free runs it found---in the twelve benchmarks,
+\requ{1}: yes, with the edges of \cref{tab:fusion-coverage}.
+Every sink-free operation of JDK~25 has a rule, and
+  \input{tables/fusion-coverage/verdict.tex};
+  the rewrite collapsed the sink-free runs it found---%
+  in the twelve benchmarks,
   in \input{_env/repos.tex} repositories, and in
   \input{tables/random-pipelines/pipelines.tex} generated pipelines---%
   while preserving every value we could compare.
+Where a cell stays intact the operation is left as the JDK wrote it,
+  so the answer is bounded rather than qualified.
 \requ{2}: yes for correctness and for runtime, at a price in build time.
 The ``Green'' column of \cref{tab:oss-repos} counts the suites,
   suite time showed no measurable regression, and \hone{} took
