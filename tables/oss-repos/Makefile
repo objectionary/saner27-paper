@@ -19,7 +19,7 @@ SED := $(shell which gsed 2>/dev/null || echo sed)
 
 HONE_VERSION=0.30.0
 JEO_VERSION=0.15.3
-PHINO_VERSION=0.0.133
+PHINO_VERSION=0.0.135
 
 # The JVM, in SDKMAN notation, used to build every repository:
 JVM=25.0.3-zulu
