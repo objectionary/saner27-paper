@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 # Read a "javap -p -c" dump on stdin and report, per method, the fusible chains
-# of stream operations and, corpus-wide, how often each operation occurs. A
-# chain is a maximal run of two or more adjacent sink-free operations, following
-# the paper's taxonomy: sink-bound operations (limit, takeWhile, sorted, gather),
+# of stream operations. A chain is a maximal run of two or more adjacent
+# sink-free operations, following the paper's taxonomy: sink-bound operations (limit, takeWhile, sorted, gather),
 # terminals, and sources split a pipeline into independently fused segments. A
 # chain counts as "prior-eligible" when previous map/filter-only fusion could
 # already collapse two adjacent operations inside it; otherwise it is fusible
@@ -16,8 +15,6 @@ BEGIN {
           "mapMultiToLong mapMultiToDouble boxed asLongStream asDoubleStream " \
           "distinct skip dropWhile", w, " ");
     for (i in w) sinkfree[w[i]] = 1;
-    split("distinct skip dropWhile", w, " ");
-    for (i in w) stateful[w[i]] = 1;
     split("map filter", w, " ");
     for (i in w) prior[w[i]] = 1;
     split("limit takeWhile sorted gather", w, " ");
@@ -37,10 +34,9 @@ BEGIN {
         run[++n] = op;
         sinkfreeops++;
         if (!(op in prior)) beyondops++;
-        tally(op);
     } else if (op in sinkbound) {
         flush();
-        tally(op);
+        boundops++;
     } else {
         flush();
     }
@@ -57,19 +53,6 @@ END {
     flush();
     printf "SUMMARY intops=%d sinkfree=%d beyond=%d chains=%d prior=%d ext=%d\n", \
         sinkfreeops + boundops, sinkfreeops, beyondops, chains, priorchains, extchains;
-    for (o in count) printf "OP %s %s %d\n", o, category(o), count[o];
-}
-
-function tally(o) {
-    count[o]++;
-    if (o in sinkbound) boundops++;
-}
-
-function category(o) {
-    if (o in prior) return "prior";
-    if (o in stateful) return "stateful";
-    if (o in sinkfree) return "stateless";
-    return "sinkbound";
 }
 
 # Close the current run: a run of two or more sink-free operations is one

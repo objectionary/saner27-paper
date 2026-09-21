@@ -42,8 +42,6 @@ work="work/${slug}"
 rm -rf "${work}"
 mkdir -p "${work}"
 jar="${work}/lib.jar"
-ops="${csv%.csv}.ops"
-: > "${ops}"
 
 if ! curl -fsSL "${url}" -o "${jar}"; then
     echo "failed to download ${coord} from ${url}"
@@ -72,7 +70,6 @@ echo "${coord}: ${streams} classes reference java.util.stream"
 if [ "${streams}" -gt 0 ]; then
     xargs -0 javap -p -c < "${work}/streamed.0" 2>/dev/null \
         | "${AWK}" -f analyze.awk > "${work}/lines.txt" || true
-    ${GREP} '^OP ' "${work}/lines.txt" | ${SED} 's/^OP //' > "${ops}" || true
     summary=$(${GREP} '^SUMMARY ' "${work}/lines.txt" | ${SED} 's/^SUMMARY //' || true)
     eval "$(echo "${summary}" | tr ' ' '\n')"
 fi

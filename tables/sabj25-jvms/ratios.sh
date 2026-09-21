@@ -15,9 +15,9 @@
 # and "int" is the ratio under "-Xint", where nothing is compiled, with
 # its own interval; the cold regime compiles despite its single shot, so
 # only "int" separates work removed from a compiler decision;
-# make-out.sh, make-hone.sh, make-quotes.sh, make-inlining.sh and
-# check-claims.sh all source this. The bytecode operation counter it
-# leans on is shared with the differential harness and lives one level up.
+# make-out.sh, make-hone.sh, make-quotes.sh and check-claims.sh all source
+# this. The bytecode operation counter it leans on is shared with the
+# differential harness and lives one level up.
 
 # shellcheck disable=SC1091
 source ../functions.sh

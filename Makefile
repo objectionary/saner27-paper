@@ -261,10 +261,6 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
 	done
-	# The operation ranking is a second table, which make-table.sh writes as a
-	# sibling of the per-library one, so it needs a placeholder of its own or
-	# the paper does not compile without the tables:
-	$(PRINTF) '\\tbd{table skipped}' > tables/stream-frequency/table-ops.tex
 	for s in sink-free beyond fusibility spread extended chained seeded; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/stream-frequency/$${s}.tex"
 	done
@@ -279,9 +275,6 @@ create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/wa
 	done
 	for q in cells fused intact rejected everywhere objectonly nevermixed elsewhere arg-capturing arg-methodref arg-object unmixed refusal verdict; do
 		$(PRINTF) '\\tbd{n/a}\\endinput' > "tables/fusion-coverage/$${q}.tex"
-	done
-	for e in inlining-base inlining-hone; do
-		$(PRINTF) '\\tbd{excerpt skipped}' > "tables/sabj25-jvms/$${e}.tex"
 	done
 	mkdir -p _env
 	$(PRINTF) '0.0.0' > _env/jeo-version.tex

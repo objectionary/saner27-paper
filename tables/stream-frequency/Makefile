@@ -30,7 +30,7 @@ export CORPUS JVM PRINTF FIND GREP SED
 all: table.tex
 
 .SILENT:
-table.tex: $(SCANS) $(SHARES) Makefile ../functions.sh ./make-table.sh rank.awk corpus.txt
+table.tex: $(SCANS) $(SHARES) Makefile ../functions.sh ./make-table.sh corpus.txt
 	./make-table.sh "$@" >>../../log.txt 2>&1
 	n=$$(basename "$@")
 	n=$${n%.*}

@@ -6,19 +6,11 @@ set -e -o pipefail
 
 tex=$1
 
-# The operation-frequency ranking goes into a sibling file, so the paper can
-# render it as a separate numbered table next to the per-library one.
-case "$(basename "${tex}")" in
-    *-compact.tex) opstex="$(dirname "${tex}")/table-ops-compact.tex" ;;
-    *)             opstex="$(dirname "${tex}")/table-ops.tex" ;;
-esac
-
 # shellcheck disable=SC1091
 source ../functions.sh
 
 GREP=${GREP:-grep}
 SED=${SED:-sed}
-AWK=$(command -v gawk || echo awk)
 
 # How many individual libraries to list before folding the rest into "Others":
 TOP=12
@@ -71,12 +63,6 @@ rm -f "${sorted}"
 oclasses=$((tclasses - pclasses)); ostreams=$((tstreams - pstreams))
 ointops=$((tintops - pintops)); ochains=$((tchains - pchains)); oext=$((text - pext))
 
-opsfiles=()
-for slug in "${slugs[@]}"; do
-    f="scans/01+${slug}.ops"
-    [ -f "${f}" ] && opsfiles+=("${f}")
-done
-
 {
     ${PRINTF} '\\begin{tabularx}{\\linewidth}{Xl|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
     ${PRINTF} '\\toprule\n'
@@ -94,13 +80,3 @@ done
     ${PRINTF} '\\bottomrule\n'
     ${PRINTF} '\\end{tabularx}\n'
 } > "${tex}"
-
-{
-    ${PRINTF} '\\begin{tabularx}{\\linewidth}{Xl>{\\ttfamily}r>{\\ttfamily\\arraybackslash}r}\n'
-    ${PRINTF} '\\toprule\n'
-    ${PRINTF} '{\\normalfont{}Operation} & {\\normalfont{}Kind} & {\\normalfont{}Count} & {\\normalfont{}Share}\\\\\n'
-    ${PRINTF} '\\midrule\n'
-    [ "${#opsfiles[@]}" -gt 0 ] && "${AWK}" -f rank.awk "${opsfiles[@]}"
-    ${PRINTF} '\\bottomrule\n'
-    ${PRINTF} '\\end{tabularx}\n'
-} > "${opstex}"
