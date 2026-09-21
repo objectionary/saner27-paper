@@ -2,135 +2,109 @@
 % SPDX-License-Identifier: MIT
 
 \begin{table*}
-\figcap{Effect of fusion on the JMH benchmarks, per JVM:
-  ``Ops'' counts the intermediate stream operations the method constructs
-  before and after fusion---interface calls on a \ff{java.util.stream}
-  interface that return another stream,
-  counted in the bytecode built for the first JVM of the table;
-  ``Warm'' and ``Cold'' are the ratio of the execution time after fusion
-  to the time before it,
-  in the two deployable regimes of \cref{sec:results},
-  where below \(1.0\) means a speedup,
-  green marks ratios below \(0.75\) and red above \(1.25\)
-  (display cues only, not decision thresholds);
-  ``\(\pm\)95\%,'' the half-width of a \(95\%\) percentile bootstrap
-  confidence interval for the ratio to its left,
-  resampled from the \envrepeat{} runs of that benchmark,
-  so a ratio closer to \(1.0\) than its own interval
-  is not distinguishable from no change.}
+\figcap{Effect of fusion on the JMH benchmarks, per JVM.
+  ``Ops,'' the intermediate stream operations the method constructs
+  before and after fusion, in the bytecode of the first JVM;
+  ``Warm'' and ``Cold,'' the ratio of execution time after fusion to
+  the time before it, in the two deployable regimes of
+  \cref{sec:results}, below \(1.0\) a speedup and the colors cues
+  rather than thresholds; ``\(\pm\)95\%,'' the half-width of a \(95\%\)
+  percentile bootstrap interval for the ratio to its left over the
+  \envrepeat{} runs, so a ratio nearer \(1.0\) than its interval
+  says nothing.}
 {\setlength{\tabcolsep}{1.8pt}\intabular{sabj25-jvms}}
 \end{table*}
 
 \begin{table}
 \figcap{Which sink-free operations \hone{} fuses, one cell per probe:
-  \(\bullet\) the probe's two operations collapsed into one
-  and it printed what it printed before,
-  \(\circ\) they stayed intact,
-  \textcolor{red}{\(\times\)} the rewriter refused the probe,
-  or what it left no longer runs or no longer agrees;
-  a blank cell is a method the JDK does not have.
-  The stream-shape columns pass the operation a plain lambda;
-  the argument-shape columns pass it a lambda that captures a local,
-  a method reference, and an instance of a functional class,
-  read on the shape each operation is most at home on---%
-  an object stream, or an \ff{IntStream} for \ff{mapToObj()}.}
+  \(\bullet\) the two operations collapsed into one and it printed what
+  it printed before, \(\circ\) they stayed intact,
+  \textcolor{red}{\(\times\)} the rewriter refused the probe or what it
+  left no longer runs or agrees; a blank cell is a method the JDK does
+  not have.
+  The stream-shape columns pass a plain lambda; the argument-shape
+  columns pass a lambda capturing a local, a method reference, and an
+  instance of a functional class, read on each operation's home shape.}
 {\setlength{\tabcolsep}{1.5pt}\small\intabular{fusion-coverage}}
 \end{table}
 
 To answer \requ{1}, we ran the benchmarks of \cref{sec:benchmarks}
-  on \input{_env/vendors.tex} JVMs,
-  on a machine with an \input{_env/arch.tex}
-  CPU of \input{_env/cores.tex} cores at \input{_env/ghz.tex}\,GHz,
-  with \input{_env/ram.tex}\,GB of RAM,
+  in three regimes on \input{_env/vendors.tex} JVMs, on a machine with
+  an \input{_env/arch.tex} CPU of \input{_env/cores.tex} cores at
+  \input{_env/ghz.tex}\,GHz and \input{_env/ram.tex}\,GB of RAM,
   under \input{_env/os.tex}.
-We measured each benchmark in three regimes.
 The \emph{warm} regime is JMH \ff{AverageTime} at steady state,
   with \input{_env/warmups.tex} warmup
-  and \input{_env/iterations.tex} measurement iterations,
-  reached only after the just-in-time compiler has optimized the pipeline.
-We compare against a compiler configured to win, not a default one:
-  both builds run under tuned flags\footnote{\envtuned{}.}
+  and \input{_env/iterations.tex} measurement iterations.
+Both builds run under tuned flags\footnote{\envtuned{}.}
   chosen so that each compiler competes at the widest receiver profile
-  the JVM allows and at inlining budgets well above its own defaults.
-Each compiler needs its own flags,
-  because a JVM accepts the flags of another compiler
-  and then ignores them.
+  the JVM allows and at inlining budgets well above its own defaults---%
+  each needs its own, since a JVM accepts the flags of another compiler
+  and then ignores them---%
+  so we compare against a compiler configured to win, not a default one.
 The \emph{cold} regime is JMH \ff{SingleShotTime}:
-  a single measured invocation in a freshly started JVM
+  one measured invocation in a freshly started JVM
   with no warmup and stock flags,
   averaged over \input{_env/forks.tex} forks---%
-  the regime of short-lived processes, such as command-line tools,
-  build plugins, and serverless functions.
-A single shot does not keep the compiler out:
-  one invocation over a million items crosses every back-edge threshold,
-  so both tiers run and the driving loop is replaced on-stack midway.
-The \emph{interpreted} regime therefore repeats it under \ff{-Xint},
-  where nothing is compiled at all, over the fusible benchmarks alone---%
-  nobody deploys an interpreter, and we read it only for what it isolates.
+  the regime of command-line tools, build plugins,
+  and serverless functions.
+A single shot does not keep the compiler out,
+  since one invocation over a million items crosses every back-edge
+  threshold, so the \emph{interpreted} regime repeats it under \ff{-Xint},
+  over the fusible benchmarks alone; nobody deploys an interpreter,
+  and we read it only for what it isolates.
 \Cref{tab:sabj25-jvms} shows the measurements.
-Benchmarks alone cannot answer \requ{1}, and we do not ask them to.
-Twelve benchmarks exercise the operations their authors chose to write,
-  so a rule that fires on none of them would go unnoticed,
-  and a rule set with a hole in it would still pass.
-We therefore put the question to the Stream API itself
-  rather than settling it by construction.
-\Cref{tab:fusion-coverage} is the answer.
-Each of its cells is one probe: a pipeline of exactly two operations,
-  the operation the cell names beside a neighbour known to fuse,
+
+Benchmarks alone cannot answer \requ{1}, since twelve of them exercise
+  the operations their authors chose to write and a rule set with a hole
+  in it would still pass.
+We therefore put the question to the Stream API itself,
+  and \cref{tab:fusion-coverage} is the answer.
+Each cell is one probe: a pipeline of exactly two operations,
+  the one the cell names beside a neighbour known to fuse,
   compiled, run, rewritten, and run again.
-Two adjacent fusible operations collapse into one,
-  so the operations the probe constructs after the rewrite decide the cell,
+The operations the probe constructs after the rewrite decide the cell,
   and the value it prints decides whether the collapse was honest.
 Of the \input{tables/fusion-coverage/cells.tex} cells,
   \input{tables/fusion-coverage/verdict.tex}.
 
-The cells that stay intact are not scattered,
-  and reading where they fall is reading where the rule set stops.
+Where the intact cells fall is where the rule set stops.
 Beside an operation of another kind,
   \input{tables/fusion-coverage/everywhere.tex} fuse on every stream shape,
   and \input{tables/fusion-coverage/objectonly.tex} fuse on an object stream
   and on no primitive one.
 \input{tables/fusion-coverage/nevermixed.tex}%
   \input{tables/fusion-coverage/elsewhere.tex}
-That last group is the one a coverage claim is most likely to overstate,
-  and the last column of the table says why it is not empty of fusion:
+The last column says why that group is not empty of fusion:
   \input{tables/fusion-coverage/unmixed.tex} fuse beside a copy of
-  themselves, so they collapse a run of their own kind
-  and decline to mix with the rest.
-The reason is structural.
-A user-written \ff{mapMulti()} is fused by a rule that joins it
-  to another \ff{mapMulti()}, while every other operation is first lifted
-  to a \pragma{distill} and merged as one;
+  themselves, collapsing a run of their own kind and declining to mix.
+The reason is structural: a user-written \ff{mapMulti()} is fused by a
+  rule that joins it to another \ff{mapMulti()}, while every other
+  operation is lifted to a \pragma{distill} and merged as one, and
   nothing lowers a user \ff{mapMulti()} into a \pragma{distill},
   so the two populations never meet.
-\ff{flatMap()} inherits the boundary, since it is rewritten
+\ff{flatMap()} inherits the boundary, being rewritten
   into a \ff{mapMulti()} before anything tries to merge it.
 
 The conversions stop at a boundary no rule can move,
-  because the method that would carry them across is missing from the JDK:
-  \ff{IntStream} has no \ff{mapMultiToObj}, so a chain that changes
+  since \ff{IntStream} has no \ff{mapMultiToObj}: a chain that changes
   element shape has no single \ff{mapMulti} to collapse into.
 A conversion out of an object stream fuses with what precedes it,
-  a conversion into one does not,
-  and the stages on the far side fuse among themselves,
-  so such a chain yields two fused runs rather than one---%
+  one into an object stream does not, and the stages beyond fuse among
+  themselves, so such a chain yields two fused runs rather than one---%
   a cost of one stage, never of a result.
 How the argument is written moves a third set of cells.
 A plain lambda fuses wherever the operation does;
   a method reference reaches
   \input{tables/fusion-coverage/arg-methodref.tex};
-  a capturing lambda reaches only
+  a capturing lambda only
   \input{tables/fusion-coverage/arg-capturing.tex};
-  and an operation handed an instance of a functional class,
-  which \cref{sec:limitations} once had to exclude outright,
-  now fuses for \input{tables/fusion-coverage/arg-object.tex}.
+  and an operation handed an instance of a functional class fuses for
+  \input{tables/fusion-coverage/arg-object.tex}.
 \input{tables/fusion-coverage/refusal.tex}
-What the measurements of \cref{tab:sabj25-jvms} add is that the coverage
-  holds under load---%
-  the method fused the sink-free operations of every benchmark
-  while preserving its verified result---%
-  and the generated pipelines later in this section
-  exercise it on code we did not write.
+The measurements of \cref{tab:sabj25-jvms} add that the coverage holds
+  under load, the method having fused every benchmark's sink-free
+  operations while preserving its verified result.
 
 Four benchmarks are dominated by chains of fusible per-item operations:
   \ff{stateless}, \ff{fold}, \ff{sources}, and \ff{overhead}.
@@ -139,14 +113,12 @@ When warm, fusion lowers their execution time on every JVM tested,
   and \input{tables/sabj25-jvms/warm-most.tex},
   \input{tables/sabj25-jvms/warm-exceptions.tex};
   the megamorphic chains of \ff{stateless} gain the most,
-  shedding up to \input{tables/sabj25-jvms/gain.tex}
-  of their execution time,
+  shedding up to \input{tables/sabj25-jvms/gain.tex} of their time,
   with a bootstrap interval of \input{tables/sabj25-jvms/band.tex}
   that leaves no room for reading the gain as noise.
 No interval in the table is wider
   than \(\pm\)\input{tables/sabj25-jvms/band-widest.tex},
-  which is the precision below which its ratios say nothing.
-Every one of these gains is measured against a compiler configured to win.
+  the precision below which its ratios say nothing.
 The tuned flags on their own move the unfused baseline
   to between \input{tables/sabj25-jvms/jit-least.tex}
   and \input{tables/sabj25-jvms/jit-most.tex} of its stock time,
@@ -158,11 +130,11 @@ The ``Ops'' column of \cref{tab:sabj25-jvms} counts them in the bytecode:
   \ff{stateless} constructs \input{tables/sabj25-jvms/ops-base.tex}
   intermediate stream operations before fusion
   and \input{tables/sabj25-jvms/ops-hone.tex} after it.
-Each removed operation spares every item two interface calls:
+Each removed operation spares every item two interface calls---%
   the hop into that stage's own \ff{Sink},
-  and the call from there into the stage's lambda.
-In their place the item meets one static call into the concatenated
-  body, which the compiler inlines.
+  and the call from there into the stage's lambda---%
+  replaced by one static call into the concatenated body,
+  which the compiler inlines.
 The benchmarks whose count the rewrite leaves untouched
   show no consistent gain in either regime,
   since nothing left their per-item path.
@@ -171,23 +143,18 @@ The mechanism is not allocation.
 With the JMH \ff{gc} profiler on, \ff{stateless} allocates
   \input{tables/sabj25-jvms/alloc-base.tex}\,MB per operation before fusion
   and \input{tables/sabj25-jvms/alloc-hone.tex}\,MB after it,
-  a change of \input{tables/sabj25-jvms/alloc-cut.tex}:
-  the rewrite frees no memory, so the time it saves
-  is not time spent allocating or collecting.
-That the figure holds still is what we expect.
-The objects the rewrite deletes, one stage and one sink per removed
-  operation, are allocated once when the pipeline is built,
-  while the profiler reports the bytes of a whole benchmark operation,
-  in which a million items are traversed.
-Among the benchmarks the rewrite fuses,
-  the largest change is \input{tables/sabj25-jvms/alloc-drift.tex},
-  and the largest increase anywhere in the suite
-  is \input{tables/sabj25-jvms/alloc-worst.tex}.
+  a change of \input{tables/sabj25-jvms/alloc-cut.tex},
+  so the time it saves is not time spent allocating or collecting.
+That is expected: the objects the rewrite deletes are allocated once,
+  when the pipeline is built, while the profiler reports the bytes of a
+  whole benchmark operation traversing a million items.
+Among the benchmarks it fuses, the largest change is
+  \input{tables/sabj25-jvms/alloc-drift.tex}, and the largest increase
+  anywhere in the suite is \input{tables/sabj25-jvms/alloc-worst.tex}.
 
-The interpreted regime separates the two explanations.
-Under \ff{-Xint} nothing is compiled,
-  so what fusion removes there is work the item's path no longer performs,
-  owed to no inlining decision or receiver profile.
+The interpreted regime separates the two explanations, since under
+  \ff{-Xint} what fusion removes is work the item's path no longer
+  performs, owed to no inlining decision or receiver profile.
 It removes between
   \input{tables/sabj25-jvms/int-least.tex}
   and \input{tables/sabj25-jvms/int-gain.tex}
@@ -203,52 +170,29 @@ Cold cannot carry that argument, since the compiler runs inside its shot,
   off the same benchmark.
 
 What the compiler adds on top is a narrower profile, not fewer refusals.
-\Cref{fig:inlining} shows the decisions it reported
-  for the \ff{java.util.stream} call sites of \ff{stateless}.
+We collected its decisions for the \ff{java.util.stream} call sites
+  of \ff{stateless} with \ff{-XX:+PrintInlining},
+  on the first JVM of \cref{tab:sabj25-jvms}.
 Refusals to inline the generic per-item sink dispatch,
   which every stage of an unfused pipeline goes through,
   fall from \input{tables/sabj25-jvms/inline-base.tex}
   to \input{tables/sabj25-jvms/inline-hone.tex},
-  and the number of call sites whose receiver profile is split
-  between several types falls from
+  and the call sites whose receiver profile is split
+  between several types fall from
   \input{tables/sabj25-jvms/splits-base.tex}
   to \input{tables/sabj25-jvms/splits-hone.tex}.
-The dispatch itself does not disappear:
-  the fused body reaches its consumer
-  through \ff{LongStream.LongMapMultiConsumer},
-  which the compiler declines
-  \input{tables/sabj25-jvms/inline-relay.tex} times,
-  just as it declined the sinks,
-  so the refusals in the log as a whole rise from
-  \input{tables/sabj25-jvms/inline-all-base.tex}
+The dispatch itself does not disappear: the fused body reaches its
+  consumer through \ff{LongStream.LongMapMultiConsumer}, which the
+  compiler declines \input{tables/sabj25-jvms/inline-relay.tex} times,
+  just as it declined the sinks, so the refusals in the log as a whole
+  rise from \input{tables/sabj25-jvms/inline-all-base.tex}
   to \input{tables/sabj25-jvms/inline-all-hone.tex}.
-What falls is not their number in the log but the number of them
-  one item meets: a single consumer hop instead of a hop per operation.
-Fusion is thus a preparation for the JIT rather than a substitute:
-  it hands the compiler fewer and narrower call sites,
-  which the compiler cannot manufacture on its own.
+What falls is not their number in the log but the number one item
+  meets: a single consumer hop instead of a hop per operation.
+Fusion is thus a preparation for the JIT rather than a substitute,
+  handing it fewer and narrower call sites
+  than it can manufacture on its own.
 
-\begin{figure*}
-\settwocapwidths{0.5}
-\begin{subfigure}[t]{\firstsf}
-\footnotesize
-\input{tables/sabj25-jvms/inlining-base.tex}
-\end{subfigure}
-\hfill
-\begin{subfigure}[t]{\secondsf}
-\footnotesize
-\input{tables/sabj25-jvms/inlining-hone.tex}
-\end{subfigure}
-\twofigcaps
-  {inlining}
-  {Before fusion.}
-  {After fusion.}
-  {The three most frequent inlining decisions that the just-in-time
-   compiler reported for the \ff{java.util.stream} call sites
-   of the \ff{stateless} benchmark, collected with \ff{-XX:+PrintInlining}
-   on the first JVM of \cref{tab:sabj25-jvms}, with the number of
-   occurrences in brackets and the package name dropped.}
-\end{figure*}
 On the remaining benchmarks, dominated by sink-bound operations,
   collectors, and terminals that fusion leaves intact,
   warm ratios stay between \input{tables/sabj25-jvms/rest-least.tex}
@@ -268,10 +212,9 @@ The benchmark that loses most when cold is
 It constructs \input{tables/sabj25-jvms/worst-ops-base.tex}
   intermediate stream operations before fusion
   and \input{tables/sabj25-jvms/worst-ops-hone.tex} after it,
-  and we attribute what it loses to the extra indirection
-  of the fused body, which every item pays.
-Once the JIT compiles it, it loses less than it does cold:
-  its warm ratio on the same JVM is
+  so we attribute its loss to the extra indirection
+  of the fused body, which every item pays;
+  once the JIT compiles it, its warm ratio on the same JVM is
   \input{tables/sabj25-jvms/worst-warm.tex}.
 
 The stream-characteristics hazard of \cref{sec:background}
@@ -281,38 +224,31 @@ The stream-characteristics hazard of \cref{sec:background}
   stand behind \ff{filter()} in our benchmarks,
   which already clears that flag before fusion touches the pipeline.
 
-We also attempted to apply Streamliner~\citep{moller2020eliminating},
-  the closest prior tool, to the same benchmarks.
-Since Streamliner predates recent JVMs,
-  we first extended its abstract interpreter,
-  which understood only some primitive types,
-  to also handle \ff{char} and \ff{short} values
-  found in the static fields of modern JDK classes.
-After this fix, Streamliner still rejected all twelve benchmarks:
-  on most of them, its interprocedural analysis reported
-  a critical loss of precision,
-  and on the others it failed with internal errors.
-As a control, the same patched Streamliner, on the same JVM,
-  successfully transformed all nine benchmarks
-  of \citet{biboudis2014clash}.
-We conclude that the pipelines of \cref{sec:benchmarks} are out of reach
-  for whole-pipeline static unrolling as implemented by Streamliner,
-  and a numeric comparison with \hone{} is therefore impossible.
+We also applied Streamliner~\citep{moller2020eliminating},
+  the closest prior tool, to the same benchmarks, first extending its
+  abstract interpreter, which understood only some primitive types,
+  to handle the \ff{char} and \ff{short} values in the static fields
+  of modern JDK classes.
+It still rejected all twelve, reporting a critical loss of precision
+  in its interprocedural analysis on most and failing with internal
+  errors on the rest, while the same patched build, on the same JVM,
+  transformed all nine benchmarks of \citet{biboudis2014clash}.
+The pipelines of \cref{sec:benchmarks} are thus out of reach for
+  whole-pipeline static unrolling, so a numeric comparison
+  with \hone{} is impossible.
+
 
 \begin{table*}
-\figcap{Effect of fusion on the test suites of open source repositories:
-  ``Hash'' is the Git commit checked out;
-  ``LoC,'' the Java lines of code;
-  ``Classes,'' the compiled \ff{.class} files;
-  ``Streams,'' the classes referencing the \ff{java.util.stream} API;
-  ``Edits,'' the classes in which \hone{} reduced the number of stream calls;
-  ``\(\Delta\)Ops,'' the percentage change in the number of bytecode operations
-  of the edited classes, counted with \ff{javap}, after fusion versus before;
-  ``\hone{},'' the time in seconds \hone{} spent optimizing the \ff{.class} files;
-  ``\(\%\)\hone{},'' that time as a share of a build that includes it;
-  ``Green,'' the runs whose suite passed after fusion,
-  over those that passed before it;
-  ``Ratio,'' the ratio of the test time after fusion to the time before it.}
+\figcap{Effect of fusion on the test suites of open source repositories.
+  ``Hash,'' the Git commit; ``LoC,'' the Java lines of code;
+  ``Classes,'' the compiled \ff{.class} files; ``Streams,'' those
+  referencing the \ff{java.util.stream} API; ``Edits,'' those in which
+  \hone{} reduced the number of stream calls; ``\(\Delta\)Ops,'' the
+  percentage change in their bytecode operations, from \ff{javap};
+  ``\hone{},'' the seconds \hone{} spent optimizing, and
+  ``\(\%\)\hone{},'' that time as a share of a build including it;
+  ``Green,'' the runs whose suite passed after fusion over those that
+  passed before; ``Ratio,'' the test time after fusion over before.}
 {\setlength{\tabcolsep}{2pt}\intabular{oss-repos}}
 \end{table*}
 
@@ -325,44 +261,35 @@ An untimed run precedes the timed one on both sides,
   so neither is charged for the caches the other then reuses.
 \Cref{tab:oss-repos} reports the measurements.
 \input{tables/oss-repos/verdict.tex}
-Suite time shows no measurable regression,
-  and since a test suite is not a performance workload,
-  we neither expected nor sought a speedup here.
+Suite time shows no measurable regression, and since a test suite is
+  not a performance workload, we neither expected nor sought a speedup.
 The rewrite is not free at build time, and the table prices it:
   \hone{} spent between \input{tables/oss-repos/hone-least.tex}
   and \input{tables/oss-repos/hone-most.tex} seconds per repository,
   which is \input{tables/oss-repos/share-least.tex}
-  to \input{tables/oss-repos/share-most.tex}
-  of a build that carries it,
-  measured against a full recompilation of the same project
-  from a warm local Maven repository.
-Neither side of that share counts image pulls
-  or dependency downloads, which a build pays either way.
-The cost is paid once per build, on the machine that packages the
-  artifact and never on the machines that run it,
-  but it is large enough that a project rebuilding on every commit
-  would fuse its release builds rather than all of them.
-What \requ{2} asks, and what these measurements establish,
-  is that the transformation preserves behavior
-  and costs no measurable suite time on real bytecode.
+  to \input{tables/oss-repos/share-most.tex} of a build that carries it,
+  measured against a full recompilation from a warm local Maven
+  repository.
+It is paid once per build, on the machine that packages the artifact
+  and never on those that run it, but it is large enough that a project
+  rebuilding on every commit would fuse its release builds alone.
 
 A test suite exercises the pipelines its authors happened to write,
   so we also ran the rewrite over pipelines nobody wrote.
 A generator walks a typed grammar of the Stream API and emits
   \input{tables/random-pipelines/programs.tex} random programs holding
   \input{tables/random-pipelines/pipelines.tex} pipelines between them,
-  each pipeline a source, up to six intermediate operations that agree
-  on the element type, and a terminal,
-  and each in a class of its own with a \ff{main} that prints its value.
+  each a source, up to six intermediate operations agreeing on the
+  element type, and a terminal, in a class of its own
+  with a \ff{main} that prints its value.
 Nothing may be nondeterministic, since the printed values are the oracle,
   so no pipeline runs in parallel or ends in \ff{findAny},
   and a \ff{peek} counter is read only behind a terminal
   that walks the whole stream.
-Every program must compile under \ff{javac}, which is the first check;
-  it then runs as compiled, is rewritten by \hone{}, and runs again,
-  and the two outputs are compared value by value.
-The generated programs used
-  \input{tables/random-pipelines/operations.tex}
+Every program must compile under \ff{javac}, the first check,
+  then runs as compiled, is rewritten by \hone{}, and runs again,
+  the two outputs compared value by value.
+The programs used \input{tables/random-pipelines/operations.tex}
   of the \input{tables/random-pipelines/grammar.tex} stream operations
   the grammar can reach,
   \hone{} fused \input{tables/random-pipelines/fused.tex} of their pipelines
@@ -370,46 +297,23 @@ The generated programs used
   of the stream operations they construct, and
   \input{tables/random-pipelines/verdict.tex}.
 \input{tables/random-pipelines/rejected.tex}
-Randomized differential testing is weaker than a proof
-  and stronger than a suite, since it samples the pipelines
-  the calculus claims to cover
-  instead of the pipelines we thought to write.
-Every fault it provoked was reported to the maintainers of \hone{}
-  and fixed behind a regression fixture of its own,
-  in the \input{_env/hone-version.tex} measured here.
-The technique was adopted upstream as well:
-  a Java implementation of the same walk now runs
-  on every push to the plugin's main branch,
-  over a wider grammar and excluding no shape it can reach,
-  so what we sampled once guards the rewriter continuously.
+Every fault it provoked was fixed behind a regression fixture of its
+  own, in the \input{_env/hone-version.tex} measured here, and a Java
+  implementation of the same walk, over a wider grammar, now runs on
+  every push to the plugin's main branch, guarding it continuously.
 
 \begin{table*}
 \figcap{Fusion eligibility per library, over the bytecode of \envcorpus{}
-  popular open source Java libraries; the twelve that invoke the most
-  operations are listed, with the rest folded into one aggregate row.
-  ``Classes'' is the number of \ff{.class} files;
-  ``Streams,'' those referencing the \ff{java.util.stream} API;
-  ``Ops,'' the intermediate stream operations they invoke;
-  ``Chains,'' the maximal runs of two or more adjacent sink-free operations
-  that \hone{} fuses;
-  ``Ext,'' the chains that hold no adjacent \ff{map}/\ff{filter} pair,
-  fusible only by the sink-free extension;
-  and ``\(\%\)Ext,'' their share.}
+  popular open source Java libraries; the twelve invoking the most
+  operations are listed, the rest folded into one row.
+  ``Classes,'' the \ff{.class} files; ``Streams,'' those referencing the
+  \ff{java.util.stream} API; ``Ops,'' the intermediate stream operations
+  they invoke; ``Chains,'' the maximal runs of two or more adjacent
+  sink-free operations that \hone{} fuses; ``Ext,'' the chains holding
+  no adjacent \ff{map}/\ff{filter} pair, fusible only by the sink-free
+  extension; ``\(\%\)Ext,'' their share.}
 \intabular{stream-frequency}
 \end{table*}
-
-\begin{table}
-\figcap{The most frequent intermediate stream operations across the whole
-  corpus of \cref{tab:stream-frequency}; the seven most invoked are listed,
-  with the rest folded into one aggregate row.
-  ``Kind'' is \ff{map}/\ff{filter} as handled by previous fusion,
-  stateless or stateful sink-free, or sink-bound;
-  ``Share,'' the operation's share of all counted intermediate operations.}
-\begin{center}
-\input{tables/stream-frequency/table-ops.tex}
-\label{tab:stream-ops}
-\end{center}
-\end{table}
 
 The value of extending fusion beyond \ff{map} and \ff{filter}
   depends on how often the additional operations appear in real code,
@@ -422,15 +326,11 @@ The value of extending fusion beyond \ff{map} and \ff{filter}
 The corpus is drawn in two strata:
   \input{tables/stream-frequency/seeded.tex} libraries picked by hand,
   since collections, reactive, and functional libraries are where
-  stream pipelines are expected to live,
-  and the artifacts that the Spring Boot and Quarkus dependency lists pin,
-  ranked by how many packages depend on them
-  according to \ff{deps.dev}\footnote{\url{https://deps.dev/}}
-  and kept while they publish a jar of classes;
-  the first stratum leans towards code that streams
-  and the second towards code that others build on,
-  so the corpus speaks not for Maven Central at large
-  but for the library code that a popular Java project pulls in.
+  stream pipelines are expected to live, and the artifacts the Spring
+  Boot and Quarkus dependency lists pin, ranked by how many packages
+  depend on them according to \ff{deps.dev}\footnote{\url{https://deps.dev/}};
+  it speaks not for Maven Central at large but for the library code
+  a popular Java project pulls in.
 Fusible chains are scarce in that code:
   only \input{tables/stream-frequency/chained.tex}
   of the \envcorpus{} libraries hold even one,
@@ -448,33 +348,25 @@ Where chains do occur, however, the operations we add are the common case:
   hold no adjacent \ff{map}/\ff{filter} pair,
   so previous fusion~\citep{bugayenko2026soap} leaves them intact
   and only the sink-free extension collapses them.
-That extension-only share is pooled over chains,
-  which within one library share an authorship and a style:
-  resampling the libraries themselves puts it at
-  \input{tables/stream-frequency/spread.tex},
-  and only \input{tables/stream-frequency/extended.tex} of the
-  \input{tables/stream-frequency/chained.tex} chained libraries
-  hold an extension-only chain,
-  so the extension pays where chains cluster,
-  not evenly across the corpus.
+That share is pooled over chains, which within one library share an
+  authorship and a style: resampling the libraries themselves puts it
+  at \input{tables/stream-frequency/spread.tex}, and only
+  \input{tables/stream-frequency/extended.tex} of the
+  \input{tables/stream-frequency/chained.tex} chained libraries hold an
+  extension-only chain, so the extension pays where chains cluster.
 
 We close with the two answers.
 \requ{1}: yes, with the edges of \cref{tab:fusion-coverage}.
-Every sink-free operation of JDK~25 has a rule, and
-  \input{tables/fusion-coverage/verdict.tex};
-  the rewrite collapsed the sink-free runs it found---%
-  in the twelve benchmarks,
-  in \input{_env/repos.tex} repositories, and in
+Every sink-free operation of JDK~25 has a rule,
+  \input{tables/fusion-coverage/verdict.tex},
+  and the rewrite collapsed the sink-free runs it found---%
+  in the twelve benchmarks, in \input{_env/repos.tex} repositories, and in
   \input{tables/random-pipelines/pipelines.tex} generated pipelines---%
   while preserving every value we could compare.
-Where a cell stays intact the operation is left as the JDK wrote it,
-  so the answer is bounded rather than qualified.
-\requ{2}: yes for correctness and for runtime, at a price in build time.
-The ``Green'' column of \cref{tab:oss-repos} counts the suites,
-  suite time showed no measurable regression, and \hone{} took
+\requ{2}: yes for correctness and for runtime, at a price in build time,
+  as the ``Green'' column of \cref{tab:oss-repos} and the
   \input{tables/oss-repos/share-least.tex} to
-  \input{tables/oss-repos/share-most.tex} of each build.
+  \input{tables/oss-repos/share-most.tex} of each build record.
 The speedups of \cref{tab:sabj25-jvms} do not follow, however:
-  fusible chains are scarce in the corpus above,
-  so a project should expect a gain where its own pipelines run hot
+  a project should expect a gain where its own pipelines run hot
   and not across its bytecode at large.

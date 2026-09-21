@@ -14,7 +14,7 @@ Consequently, streams may work slower
   may be replaced, without altering behavior,
   by a single \ff{mapMulti()}, thus decreasing the number of objects
   and increasing performance.
-The \ff{mapMulti()} operation, added in JDK~16,
+That operation, added in JDK~16,
   takes a callback that receives each element together with a \ff{Consumer}
   to which it may emit zero or more elements downstream;
   it thus generalizes both \ff{map()}, which emits exactly one element,
@@ -31,18 +31,15 @@ The expressiveness of the rewriting system makes the method extendable.
 
 Both their method and ours rewrite bytecode rather than Java source,
   for three reasons.
-Bytecode is the simpler of the two languages:
-  it has no generics, no type inference, and no syntactic sugar,
-  so one rewriting rule matches one shape of instructions,
-  where a source-level rule would have to match
-  the many shapes a Java expression may take.
-It is also the more permissive one,
-  since a local variable in source code has a single declared type
-  while a bytecode slot has none,
-  which is what allows operations over unrelated element types
-  to merge into a single body.
-Finally, it applies to artifacts as they ship:
-  no source code is needed and no dependency is recompiled.
+It is the simpler language, with no generics, type inference, or
+  syntactic sugar, so one rule matches one shape of instructions where
+  a source-level rule would have to match the many shapes a Java
+  expression may take.
+It is the more permissive one, since a source variable has a single
+  declared type while a bytecode slot has none, which is what lets
+  operations over unrelated element types merge into one body.
+And it applies to artifacts as they ship: no source code is needed
+  and no dependency is recompiled.
 
 Their experiments showed that this pipeline, when a stream
   has a hundred million elements:
@@ -83,12 +80,11 @@ Since no existing benchmarks exercise more of the Stream API
   than \ff{map()} and \ff{filter()} (\cref{sec:benchmarks}),
   we introduced a new suite covering all non-terminal operations,
   and used it to confirm that the method fuses every sink-free operation
-  while preserving results,
-  cutting the steady-state execution time---%
-  what a pipeline costs after the JVM has warmed it up---%
+  while preserving results, cutting the steady-state execution time---%
+  what a pipeline costs once the JVM has warmed it up---%
   of pipelines dominated by fusible operations
   by up to \input{tables/sabj25-jvms/gain.tex},
-  measured against a just-in-time compiler tuned to compete,
+  against a just-in-time compiler tuned to compete,
   with no comparable slowdown on the others.
 We extended the rewriting system of \hone{}%
   \footnote{\anon{URL anonymized}
@@ -97,38 +93,30 @@ We extended the rewriting system of \hone{}%
   created earlier by \citet{bugayenko2026soap},
   integrated it into \input{_env/repos.tex} Java projects,
   and confirmed that their test suites keep passing
-  and run in the same time---%
-  neither correctness nor performance regressed.
+  and run in the same time.
 
-In summary, the contributions of this paper are:
-\begin{itemize}
-  \item A normal form, \pragma{distill}, that spares the rewriting system
-    a rule per pair of operation kinds: mapping, filtering, peeking,
-    and the stateful operations all reduce to pragmas of one shape,
-    so fusing any two of them is one binary merge rule.
-  \item Two liberties that bytecode grants and Java source does not.
-    One slot may hold a \ff{String} and then a \ff{File}, since the
-    verifier retypes it at every store, so \ff{map()} operations over
-    unrelated element types merge into one body; and where a primitive
-    meets a wrapper, we synthesize a boxing step rather than abandon
-    the merge (\cref{sec:merge-distill}).
-  \item The static conditions under which a fusible operation
-    stays behavior-preserving: sequentiality for \ff{skip()},
-    \ff{dropWhile()}, and \ff{distinct()}, which an explicitly
-    unordered stream relaxes for the last of the three,
-    and the absence of a downstream short-circuit for \ff{flatMap()}.
-    We state them alongside the weaker, method-local test
-    by which the rules approximate sequentiality
-    (\cref{sec:limitations}).
-  \item An extension of the rewriting system \hone{}
-    that fuses every sink-free method of JDK~25,
-    from \ff{map()} and \ff{filter()} to all the rest.
-  \item A new set of benchmarks for the Java~25 Stream API,
-    the first to cover all of its non-terminal operations.
-\end{itemize}
+This paper contributes, in summary:
+  a normal form, \pragma{distill}, that reduces mapping, filtering,
+  peeking, and the stateful operations to pragmas of one shape,
+  so fusing any two of them is one binary merge rule;
+  two liberties that bytecode grants and Java source does not---%
+  a slot may hold a \ff{String} and then a \ff{File}, since the
+  verifier retypes it at every store, so \ff{map()} operations over
+  unrelated element types merge into one body, and where a primitive
+  meets a wrapper we synthesize a boxing step
+  (\cref{sec:merge-distill});
+  the static conditions under which a fusible operation stays
+  behavior-preserving---sequentiality for \ff{skip()},
+  \ff{dropWhile()}, and \ff{distinct()}, which an explicitly unordered
+  stream relaxes for the last, and no downstream short-circuit for
+  \ff{flatMap()}---alongside the weaker, method-local test by which
+  the rules approximate it (\cref{sec:limitations});
+  an extension of \hone{} that fuses every sink-free method of JDK~25;
+  and a new set of benchmarks for the Java~25 Stream API,
+  the first to cover all of its non-terminal operations.
 
-All artifacts of this study are published to Zenodo:
-  the benchmarks, the rewriting rules, the harnesses that run them,
-  and the raw results of every experiment we report---%
+All artifacts are published to Zenodo---the benchmarks, the rewriting
+  rules, the harnesses that run them, and the raw results of every
+  experiment we report---%
   \anon{the DOI is withheld for double-blind review}
     {\tbd{https://doi.org/10.5281/zenodo.0000000}}.

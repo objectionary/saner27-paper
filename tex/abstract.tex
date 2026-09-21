@@ -21,12 +21,10 @@ The extension rests on three ideas:
 No existing benchmark suite exercises the full breadth of the Stream API,
   so we introduced one that covers every operation.
 On these benchmarks the method fuses every sink-free operation
-  while preserving each result;
-  on the pipelines dominated by fusible operations,
-  it cuts steady-state execution time
+  while preserving each result, and on the pipelines dominated by
+  fusible operations it cuts steady-state execution time
   by up to \input{tables/sabj25-jvms/gain.tex},
-  even against a just-in-time compiler configured with the widest receiver
-  profile it allows and inlining budgets well above its defaults,
+  even against a just-in-time compiler tuned to compete,
   with no comparable slowdown on any other pipeline in that regime.
 We further applied it to
   \input{_env/repos.tex}
