@@ -71,13 +71,18 @@ jobs:
       # oss-repos clones and Hone-rewrites a real project (a ~40-minute
       # per-repo budget) and never fits the runner timeout, so build only the
       # sabj25 table for real, stub the rest, and assemble a preview PDF; the
-      # full numbers come from "make ultimate" on bigger hardware
+      # full numbers come from "make ultimate" on bigger hardware.
+      # The prose quotes numbers from files the sub-Makefiles emit beside
+      # each table, and BYPASS only touches table.tex, so the stubs have to
+      # be laid down first and the real targets removed again afterwards
       - run: |
           knobs="REPEAT=1 VENDORS=1 NUMBERS=10 WARMUPS=1 ITERATIONS=1"
           # shellcheck disable=SC2086
+          make create-fake-tables $knobs
+          rm -f tables/sabj25-jvms/table.tex _env/hone-version.tex \
+            _env/jeo-version.tex _env/phino-version.tex
+          # shellcheck disable=SC2086
           make tables/sabj25-jvms/table.tex $knobs || ( tail -500 log.txt; exit 1 )
-          printf '\\tbd{table skipped}' > tables/oss-repos/table.tex
-          printf '\\tbd{table skipped}' > tables/streamliner-vs-sabj25/table.tex
           # shellcheck disable=SC2086
           make paper.pdf BYPASS=true $knobs || ( tail -500 log.txt; exit 1 )
       - run: |
