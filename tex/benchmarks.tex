@@ -14,22 +14,18 @@ The suite of \citet{biboudis2014clash},
   and the one reused by \citet{moller2020eliminating}
   and \citet{bugayenko2026soap},
   measures only \ff{map()} and \ff{filter()}.
-\ff{StreamProf}~\citep{rosales2023profiling},
-  the first dedicated stream profiler for the JVM,
-  targets the runtime overhead of \ff{map()}, \ff{filter()},
-  and \ff{reduce()} rather than the breadth of the API,
-  and the stream benchmarks scattered across
-  GitHub\footnote{E.g.,
+\ff{StreamProf}~\citep{rosales2023profiling}, the first dedicated stream
+  profiler for the JVM, targets the runtime overhead of \ff{map()},
+  \ff{filter()}, and \ff{reduce()} rather than the breadth of the API,
+  and the stream benchmarks scattered across GitHub\footnote{E.g.,
     \url{https://github.com/keaz/java-stream-benchmark} and
     \url{https://github.com/Nikolas-Charalambidis/java-16-mapmulti-benchmark}.}
-  each stay narrow, touching a handful of methods.
-None of them exercise the full set of terminal and intermediate methods,
-  let alone their combinations.
+  each touch a handful of methods.
 
 We created 12 benchmarks and published them in an open GitHub repository%
   \footnote{\anon{URL anonymized}
     {\url{https://github.com/objectionary/sabj25}}}.
-Each benchmark consists of a few of the
+Each consists of a few of the
   \input{tables/sabj25-jvms/suite-pipelines.tex} stream pipelines
   the suite builds, all exercising one facet of the API,
   and is named after it:
@@ -42,8 +38,8 @@ Each benchmark consists of a few of the
 
 Four principles guided the design.
 First, coverage:
-  together, the pipelines invoke all non-terminal methods of the Java~25 Stream API
-  and most terminal ones,
+  together, the pipelines invoke all non-terminal methods of the Java~25
+  Stream API and most terminal ones,
   on object and primitive streams, sequentially and in parallel.
 Second, determinism:
   every pipeline consumes a fixed input
@@ -56,25 +52,22 @@ Third, verifiability:
   aborts the measurement instead of silently scoring wrong code.
 Where order is what the rewrite might break, the fold is the
   order-sensitive \(h \mapsto 31h + x\) rather than a sum,
-  so a permuted or substituted result fails the comparison
-  that a sum would pass.
+  so a permuted result fails the comparison a sum would pass.
 The check is still a digest, and a digest can collide;
   the differential experiment of \cref{sec:results}
   compares values one by one instead.
 Fourth, resistance to dead-code elimination:
   every computed value either contributes to the verified sum
-  or is fed to a \ff{Blackhole} from JMH (the Java Microbenchmark Harness),
-  so the JIT compiler cannot discard the work being measured.
-Besides, some pipelines chain enough distinct lambdas
-  to turn the call sites inside the stream library \emph{megamorphic}---%
-  seeing so many receiver types that the just-in-time compiler
-  stops devirtualizing them---%
+  or is fed to a \ff{Blackhole} from JMH (the Java Microbenchmark
+  Harness), so the JIT compiler cannot discard the work being measured.
+Some pipelines also chain enough distinct lambdas to turn the call sites
+  inside the stream library \emph{megamorphic}---seeing so many receiver
+  types that the just-in-time compiler stops devirtualizing them---%
   reproducing the profile pollution that gives fusion its opportunity.
 
-The suite is designed for coverage rather than for gain,
-  and the measurements bear that out: only four of the twelve
-  benchmarks gain from fusion, and \cref{tab:sabj25-jvms} reports
-  the other eight as they came out.
-Two experiments of \cref{sec:results} stand outside the suite
-  altogether---the bytecode of libraries we did not write,
-  and pipelines drawn from a grammar rather than composed by us.
+The suite is designed for coverage rather than for gain, and the
+  measurements bear that out: only four of the twelve benchmarks gain
+  from fusion, and \cref{tab:sabj25-jvms} reports the other eight as
+  they came out.
+Two experiments of \cref{sec:results} stand outside it---the bytecode
+  of libraries we did not write, and pipelines drawn from a grammar.

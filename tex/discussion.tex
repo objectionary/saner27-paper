@@ -1,34 +1,25 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Demonstrating a practical speedup on representative production workloads
-  is not what this paper sets out to do; we leave it to future work.
-Our contribution is a method.
-The Stream API was introduced to make Java more expressive:
-  stream-based code is often more concise and readable than the equivalent
-  procedural loop,
-  and greater readability is associated with higher maintainability
-  and fewer defects.
-Yet this expressiveness carries a runtime cost.
-The developers of Apache Cassandra, for example, reported:
-  ``Unfortunately, we quickly realized that Streams and Lambdas were
-  pretty bad from a performance point of view; due to this fact,
-  we stopped using them in hot path.''~\cite{mazinanian2017understanding}
-A method that narrows this gap is therefore worth having,
-  and worth studying independently of any particular workload.
+Demonstrating a practical speedup on production workloads is not what
+  this paper sets out to do: our contribution is a method.
+The Stream API was introduced to make Java more expressive, yet that
+  expressiveness carries a runtime cost---the developers of Apache
+  Cassandra, for one, stopped using streams in their hot path over
+  it~\cite{mazinanian2017understanding}---so a method that narrows the
+  gap is worth studying independently of any particular workload.
 
-What distinguishes our method is where it acts.
+What distinguishes ours is where it acts.
 Reducing the overhead of a stream pipeline is usually left to the
   just-in-time compiler, which inlines and devirtualizes the pipeline
   only after it warms up, only on the JVM that happens to run it,
   and only while its call sites stay monomorphic enough to inline.
-Our method instead fuses ahead of time, by rewriting bytecode:
+Ours instead fuses ahead of time, by rewriting bytecode:
   the transformation is fixed in the \ff{.class} file,
-  applies on every JVM, needs no warmup,
-  and reaches pipelines the JIT cannot help---%
-  including those returned from a method in an intermediate, non-terminated
-  state, which no unrolling into a loop can touch.
-Our measurements suggest the two mechanisms compose rather than compete:
+  applies on every JVM, needs no warmup, and reaches pipelines the JIT
+  cannot help---including those returned from a method in an
+  intermediate state, which no unrolling into a loop can touch.
+The two mechanisms compose rather than compete:
   the largest gains of \cref{tab:sabj25-jvms} appear at steady state,
   where the fused call site lets the JIT inline
   what the original megamorphic chain would not.

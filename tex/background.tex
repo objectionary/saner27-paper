@@ -2,24 +2,20 @@
 % SPDX-License-Identifier: MIT
 
 Every operation of the Stream API is either non-terminal or terminal.
-A non-terminal one, like \ff{peek()} or \ff{mapToInt()},
-  returns another \ff{BaseStream}---%
-  \ff{Stream} itself, or one of \ff{IntStream}, \ff{LongStream},
-  and \ff{DoubleStream}---thus letting the pipeline continue.
-A terminal one, like \ff{count()} or \ff{collect()},
-  ends the pipeline, returning a value or nothing at all.
+A non-terminal one, like \ff{peek()} or \ff{mapToInt()}, returns another
+  \ff{BaseStream}---\ff{Stream} itself, or one of \ff{IntStream},
+  \ff{LongStream}, and \ff{DoubleStream}---letting the pipeline continue.
+A terminal one, like \ff{count()} or \ff{collect()}, ends it,
+  returning a value or nothing at all.
 
-Stream fusion replaces two or more adjacent non-terminal
-  operations with one non-terminal operation~\citep{coutts2007};
-  the result is still a stream, but with fewer operations.
-Stream unrolling replaces a stream with an imperative
-  alternative, such as a loop~\citep{moller2020eliminating}.
-Either is expected to outperform the original stream.
-The advantage of fusion over unrolling, however,
-  is that it applies to streams in their intermediate
-  state---not yet expected to be terminated.
-For example, a stream may be created in a method and then returned
-  for further processing:
+Stream fusion replaces two or more adjacent non-terminal operations
+  with one~\citep{coutts2007}; the result is still a stream, but with
+  fewer operations.
+Stream unrolling replaces a stream with an imperative alternative,
+  such as a loop~\citep{moller2020eliminating}.
+Either is expected to outperform the original, but only fusion applies
+  to a stream in its intermediate state, not yet expected to be
+  terminated---one created in a method and returned, say:
 \\
 \begin{ffcode}
 Stream<String> titles() {
@@ -29,13 +25,9 @@ Stream<String> titles() {
     .map(b -> b.title()); }
 \end{ffcode}
 \\
-Stream unrolling cannot be applied here,
-  since the stream lacks a terminal operation;
-  stream fusion can,
-  replacing, for example, its three non-terminal operations
-  with a single \ff{mapMulti()}.
-While stream unrolling has its own advantages,
-  this research is concerned only with stream fusion.
+Unrolling cannot be applied here, since the stream lacks a terminal
+  operation, while fusion can replace its three non-terminal operations
+  with a single \ff{mapMulti()}, and only fusion concerns us here.
 
 Internally, the JDK connects adjacent pipeline stages
   through the \ff{Sink} interface,
@@ -45,38 +37,26 @@ Internally, the JDK connects adjacent pipeline stages
   \ff{end()} announces its completion,
   and \ff{cancellationRequested()} lets a stage
   ask the upstream to stop sending items.
-We call a stream operation \emph{sink-free}
-  if it only receives items one by one
-  and may transform, drop, or emit them downstream,
-  without controlling how the stream is traversed.
-In terms of the \ff{Sink} interface, such an operation
-  interacts with the pipeline through \ff{accept()} alone,
+The sink-free operations of \cref{sec:introduction} are exactly those
+  that interact with the pipeline through \ff{accept()} alone,
   needing nothing else from the lifecycle.
-The operations listed in \cref{sec:introduction} are all sink-free.
 The remaining non-terminal operations are \emph{sink-bound}:
   \ff{limit()} and \ff{takeWhile()} cancel the traversal
   through \ff{cancellationRequested()};
   \ff{sorted()} buffers all items and emits them only at \ff{end()};
   and \ff{gather()} may use the entire lifecycle.
-Since a terminal operation emits nothing downstream,
-  every sink-free operation is non-terminal by construction.
-In our study, we fuse only sink-free operations.
+Every sink-free operation is therefore non-terminal,
+  and we fuse only sink-free ones.
 
-This restriction is forced by the fusion target itself:
-  the \ff{mapMulti()} operation, into which we collapse a chain,
-  is itself sink-free---its
-  body may transform, drop, or emit items,
-  but has no access to the rest of the \ff{Sink} lifecycle.
-A stateful guard inside the fused body,
-  such as a countdown counter for \ff{limit()}
-  or a sticky latch for \ff{takeWhile()},
-  would reproduce the values of the original pipeline
-  but not its traversal contract:
-  the source would keep being pulled after the cut-off.
-On an unbounded source, e.g.\ \ff{Stream.iterate(...).limit(n)},
-  the rewritten pipeline would never terminate,
-  while on a bounded source it would traverse all items,
-  defeating the purpose of the cancellation.
+That restriction is forced by the fusion target itself:
+  \ff{mapMulti()}, into which we collapse a chain, is itself sink-free,
+  with no access to the rest of the \ff{Sink} lifecycle.
+A stateful guard inside the fused body, such as a countdown counter for
+  \ff{limit()}, would reproduce the values of the original pipeline but
+  not its traversal contract, since the source would keep being pulled
+  after the cut-off: on an unbounded source, e.g.\
+  \ff{Stream.iterate(...).limit(n)}, the rewritten pipeline would never
+  terminate, and on a bounded one it would traverse every item.
 We therefore leave sink-bound operations intact,
   treating them as boundaries between
   independently fused segments of a pipeline.
@@ -88,60 +68,41 @@ Sink-free operations further split into \emph{stateless} and \emph{stateful}.
 \ff{distinct()}, \ff{skip()}, and \ff{dropWhile()} keep per-item state:
   a set of already seen items, a countdown counter,
   and a sticky latch, respectively.
-Such state observes items in arrival order,
-  while on a parallel stream the contracts of \ff{skip()}
-  and \ff{dropWhile()} refer to encounter order:
-  both drop a prefix of the stream,
-  and state updated on arrival cannot tell
-  whether an item belongs to that prefix.
+Such state observes items in arrival order, while on a parallel stream
+  the contracts of \ff{skip()} and \ff{dropWhile()} refer to encounter
+  order: both drop a prefix, and state updated on arrival cannot tell
+  whether an item belongs to it.
 We therefore fuse \ff{skip()} and \ff{dropWhile()}
   only when the method holding the pipeline
   contains no \ff{parallel()} or \ff{parallelStream()} call.
-The test is syntactic and method-local:
-  it reads the body the operation sits in and nothing else,
-  so a single \ff{parallel()} anywhere in that body
-  withdraws the fusion from every pipeline the body holds,
-  even one that never reaches it.
-Declining a sound rewrite costs only speed,
-  so the test errs on the safe side---%
-  though only against a stream the body itself makes parallel.
-A stream that arrives as a parameter,
-  or comes back from a call,
-  carries no such call in the body that consumes it,
-  and a method that returns a pipeline it never terminates
-  is the same case seen from the other end;
-  we revisit this residue in \cref{sec:limitations}.
+The test is syntactic and method-local, so a single \ff{parallel()}
+  anywhere in that body withdraws the fusion from every pipeline it
+  holds; declining a sound rewrite costs only speed, and
+  \cref{sec:limitations} says where the approximation leaks.
 \ff{distinct()} drops an item whenever an equal one was already seen,
   so on an unordered stream it is indifferent to arrival order
   and a thread-safe set fuses it even in parallel.
-On an ordered stream, however, \ff{distinct()} is stable---%
-  among equal items it keeps the one first in encounter order---%
-  which a set filled in arrival order cannot guarantee
-  once several workers race to populate it.
-We therefore fuse \ff{distinct()} under the same test,
-  relaxed by one case: an \ff{unordered()} call
-  on the same stream interface, earlier in the same body,
-  restores the fusion a \ff{parallel()} would have withdrawn,
-  since an unordered \ff{distinct()} may keep any item among equals
-  and the set already does.
+On an ordered stream, however, it is stable---among equal items it
+  keeps the one first in encounter order---which a set filled in
+  arrival order cannot guarantee once several workers race to fill it.
+We therefore fuse \ff{distinct()} under the same test, relaxed by one
+  case: an \ff{unordered()} call on the same stream interface, earlier
+  in the same body, restores the fusion a \ff{parallel()} would have
+  withdrawn, since an unordered \ff{distinct()} may keep any item among
+  equals and the set already does.
 An ordered parallel \ff{distinct()} is left intact.
 
 Fusion preserves the values a pipeline produces,
   but not all of its metadata.
-Internally, every stage of a pipeline advertises
-  \emph{characteristics}---flags such as \ff{SIZED}, \ff{SORTED},
-  \ff{DISTINCT}, and \ff{ORDERED}---which downstream stages consult
-  to pick faster execution paths:
-  \ff{count()} on a pipeline whose stages preserve \ff{SIZED}
-  returns the known size without traversing the stream,
-  and \ff{toArray()} preallocates the resulting array.
-Since \ff{mapMulti()} may emit any number of items per input,
-  it reports \ff{NOT\_SIZED} and clears \ff{SORTED} and \ff{DISTINCT},
-  just as \ff{flatMap()} does.
-Replacing a chain of size-preserving operations,
-  such as \ff{map()} and \ff{peek()}, with a single \ff{mapMulti()}
-  therefore strips flags that a downstream stage might have exploited,
-  turning a constant-time short-circuit into a full traversal.
+Every stage advertises \emph{characteristics}---flags such as \ff{SIZED},
+  \ff{SORTED}, \ff{DISTINCT}, and \ff{ORDERED}---which downstream stages
+  consult to pick faster paths: \ff{count()} on a pipeline preserving
+  \ff{SIZED} returns the known size without traversing the stream, and
+  \ff{toArray()} preallocates its array.
+Since \ff{mapMulti()} may emit any number of items per input, it reports
+  \ff{NOT\_SIZED} and clears \ff{SORTED} and \ff{DISTINCT}, just as
+  \ff{flatMap()} does, so replacing a chain of size-preserving operations
+  with one \ff{mapMulti()} strips flags a downstream stage might have
+  exploited, turning a constant-time short-circuit into a full traversal.
 This cost is inherent to the fusion target rather than to our method:
   any rewrite into \ff{mapMulti()} pays it.
-We return to this effect when interpreting the measurements.

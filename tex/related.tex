@@ -9,31 +9,27 @@ Both have been studied in functional languages since
   and implemented in compilers such as GHC since 1993~\citep{gill1993fusion}.
 A common approach is ``deductive fusion''~\citep{bird1989calculation,wadler1990deforestation,meijer1991bananas,chin1992fusion,gill1993fusion,takano1995deforestation,bird1997algebra,hamilton2002deforestation,coutts2007,hinze2011fusion},
   which repeatedly applies rewrite rules to produce an optimized program.
-Similar techniques have been applied to OCaml
-  and Scala~\citep{kiselyov2017} through staging and metaprogramming,
-  while the recently proposed \textsc{SuperFusion}~\citep{ji2024superfusion}
-  relies on supercompilation.
+Similar techniques reached OCaml and Scala~\citep{kiselyov2017} through
+  staging and metaprogramming, while the recent
+  \textsc{SuperFusion}~\citep{ji2024superfusion} uses supercompilation.
 
 In the object-oriented world,
   \citet{kiselyov2017} were the first to bring stream fusion
   to the Java ecosystem with \textit{strymonas},
-  a library for Scala and OCaml that cannot be adapted to Java,
-  which lacks the necessary staging and metaprogramming capabilities,
-  and that replaces the standard streaming
-  mechanisms~\citep{kiselyov2024complete}.
+  a library for Scala and OCaml that replaces the standard streaming
+  mechanisms~\citep{kiselyov2024complete} and cannot be adapted to Java,
+  which lacks the necessary staging and metaprogramming capabilities.
 The Java library of \citet{ribeiro2018java} transforms streams into loops,
-  but also requires abandoning the standard Stream API,
+  but also abandons the standard Stream API,
   which may work for new projects but not for legacy applications.
-\citet{moller2020eliminating} were the first to propose
-  compile-time stream optimization:
-  Streamliner, a command-line tool that unrolls
-  stream pipelines into imperative loops;
-  unlike our method, it is not limited to a specific Stream API,
-  relying instead on static analysis of the stream library implementation.
+\citet{moller2020eliminating} were the first to propose compile-time
+  stream optimization: Streamliner, a command-line tool that unrolls
+  pipelines into imperative loops; unlike ours, it is not tied to a
+  specific Stream API, relying on static analysis of the library itself.
 \citet{bugayenko2026soap} already compared fusion via \ff{mapMulti()}
   against Streamliner on the benchmarks of \citet{biboudis2014clash}
   and showed that fusion outperforms unrolling there;
-  our own attempt to apply Streamliner to the new benchmarks
+  our own attempt on the new benchmarks
   is reported in \cref{sec:results}.
 Steno for LINQ queries in C\#~\citep{murray2011steno}
   and LinqOptimizer for F\# also unroll pipelines into imperative loops.
@@ -44,16 +40,14 @@ Orthogonally, \citet{khatchadourian2020safe}
 As for bytecode rewriting machinery,
   the widely used frameworks---ASM, Apache Commons BCEL, Byte Buddy,
   Javassist, and Soot~\citep{vallee1999soot}---expose
-  \emph{imperative} APIs, in which the developer traverses
-  the code structure and issues modification operations,
-  which makes non-trivial optimizations laborious.
+  \emph{imperative} APIs, in which the developer traverses the code
+  and issues modifications, making non-trivial optimizations laborious.
 Doop, WALA~\citep{santos2022program},
   OPAL~\citep{eichberg2014software,reif2020tacai},
   and Tai-e~\citep{tian23tai} translate bytecode into intermediate
-  representations intended for static analysis rather than modification,
+  representations meant for static analysis rather than modification,
   while GraalVM~\citep{duboscq2013graal} rewrites its graph-based IR
   only through hand-written compiler phases.
-Unlike these tools, \phino{}, which our method relies on,
-  is \emph{declarative}:
-  the developer specifies rewriting rules, while the system
-  finds matching sites and applies the transformations.
+Unlike these, \phino{}, which our method relies on, is
+  \emph{declarative}: the developer specifies rewriting rules
+  and the system finds the matching sites and applies them.
