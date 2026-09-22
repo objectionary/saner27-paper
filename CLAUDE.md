@@ -28,6 +28,11 @@ Each pipeline is timed twice: from plain `javac`, then after Hone rewrites it.
 `make-hone.sh` builds the optimized variant with the `-Phone` Maven profile,
   which runs the hone-maven-plugin `pull` and `optimize` goals,
   rewriting bytecode through JEO and PHINO `streams/*` rules to fuse pipelines.
+Every harness passes `-Dhone.skip-verification=true`, since the check Hone
+  0.31.0 turned on verifies each assembled class against a classpath holding
+  the module's own `target/classes` alone, so a class touching a dependency
+  is refused for a type the verifier cannot find; each harness runs what it
+  rewrote and checks it more strictly than that.
 Both invoke JMH, writing scores to `target/results.csv`.
 `sdk-use.sh` switches the active JVM through SDKMAN before each build.
 JMH runs in AverageTime mode, milliseconds (set in `Main.java`);

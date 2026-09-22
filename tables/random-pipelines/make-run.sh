@@ -63,9 +63,16 @@ done < <(classes)
 counts > "outs/${n}+base.ops"
 
 start=${SECONDS}
+# Hone 0.31.0 made jeo verify every class it assembles, against a classpath
+# that holds the module's own target/classes and nothing else, so a class
+# touching any dependency is refused for a type the verifier cannot find
+# rather than for anything wrong with it. The check is skipped here, which
+# is what every earlier version of Hone did, and the harness makes a
+# stronger one of its own by running what it rewrote:
 mvn --update-snapshots --batch-mode --errors --fail-fast -Phone clean process-classes \
     "-Djvm.version=${JVM%%.*}" "-Dhone.version=${HONE_VERSION}" \
-    "-Djeo.version=${JEO_VERSION}" "-Dphino.version=${PHINO_VERSION}"
+    "-Djeo.version=${JEO_VERSION}" "-Dphino.version=${PHINO_VERSION}" \
+    "-Dhone.skip-verification=true"
 seconds=$((SECONDS - start))
 counts > "outs/${n}+hone.ops"
 
