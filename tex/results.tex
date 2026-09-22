@@ -141,7 +141,7 @@ The benchmarks whose count the rewrite leaves untouched
 
 The mechanism is not allocation.
 With the JMH \ff{gc} profiler on, \ff{stateless} allocates
-  \input{tables/sabj25-jvms/alloc-base.tex}\,MB per operation before fusion
+  \input{tables/sabj25-jvms/alloc-base.tex}\,MB per invocation before fusion
   and \input{tables/sabj25-jvms/alloc-hone.tex}\,MB after it,
   a change of \input{tables/sabj25-jvms/alloc-cut.tex},
   so the time it saves is not time spent allocating or collecting.
@@ -243,8 +243,8 @@ The pipelines of \cref{sec:benchmarks} are thus out of reach for
   ``Hash,'' the Git commit; ``LoC,'' the Java lines of code;
   ``Classes,'' the compiled \ff{.class} files; ``Streams,'' those
   referencing the \ff{java.util.stream} API; ``Edits,'' those in which
-  \hone{} reduced the number of stream calls; ``\(\Delta\)Ops,'' the
-  percentage change in their bytecode operations, from \ff{javap};
+  \hone{} reduced the number of stream calls; ``\(\Delta\)Insn,'' the
+  percentage change in their bytecode instructions, from \ff{javap};
   ``\hone{},'' the seconds \hone{} spent optimizing, and
   ``\(\%\)\hone{},'' that time as a share of a build including it;
   ``Green,'' the runs whose suite passed after fusion over those that
@@ -309,7 +309,8 @@ Every fault it provoked was fixed behind a regression fixture of its
   ``Classes,'' the \ff{.class} files; ``Streams,'' those referencing the
   \ff{java.util.stream} API; ``Ops,'' the intermediate stream operations
   they invoke; ``Chains,'' the maximal runs of two or more adjacent
-  sink-free operations that \hone{} fuses; ``Ext,'' the chains holding
+  sink-free operations, read from the disassembly alone and therefore an
+  upper bound on what \hone{} fuses; ``Ext,'' the chains holding
   no adjacent \ff{map}/\ff{filter} pair, fusible only by the sink-free
   extension; ``\(\%\)Ext,'' their share.}
 \intabular{stream-frequency}
@@ -321,8 +322,14 @@ The value of extending fusion beyond \ff{map} and \ff{filter}
   Java libraries, fetched by pinned version from Maven Central,
   counted every stream operation call site,
   and split the operations of each method into the maximal runs
-  of adjacent sink-free operations that \hone{} fuses,
+  of adjacent sink-free operations that \hone{} may fuse,
   following the boundaries of \cref{sec:background}.
+The scan reads names, not shapes, so the ``Chains'' column bounds the
+  opportunity rather than counting rewrites: an argument that is an object rather
+  than a lambda (\cref{tab:fusion-coverage}), a \ff{parallel()} elsewhere
+  in the method, a short-circuit below a \ff{flatMap()}, and a primitive
+  boundary with no \ff{mapMulti} target each withdraw the fusion, and
+  none of them is visible in \ff{javap} output (\cref{sec:limitations}).
 The corpus is drawn in two strata:
   \input{tables/stream-frequency/seeded.tex} libraries picked by hand,
   since collections, reactive, and functional libraries are where
@@ -331,7 +338,7 @@ The corpus is drawn in two strata:
   depend on them according to \ff{deps.dev}\footnote{\url{https://deps.dev/}};
   it speaks not for Maven Central at large but for the library code
   a popular Java project pulls in.
-Fusible chains are scarce in that code:
+Syntactically fusible chains are scarce in that code:
   only \input{tables/stream-frequency/chained.tex}
   of the \envcorpus{} libraries hold even one,
   \cref{tab:stream-frequency} shows how few each of those holds,
