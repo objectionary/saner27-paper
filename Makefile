@@ -50,6 +50,12 @@ ITERATIONS=1
 WARMUPS=1
 # How many forks for the cold (SingleShotTime, no-warmup) measurement:
 FORKS=1
+# How many forks for the warm (AverageTime, tuned) measurement, which is the
+# regime the main claim rests on and the one a noisy just-in-time compiler
+# scatters most. Without a knob of its own the warm run would take the two
+# forks the cloned harness annotates, and the only way to widen it would be
+# REPEAT, which re-measures every other regime and every other table too:
+WARM_FORKS=1
 # How many library JARs to scan for the stream-operation frequency study:
 CORPUS=1
 # How many random pipelines each program of the differential experiment holds:
@@ -63,7 +69,7 @@ BYPASS=false
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(WARM_FORKS)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
 # The three tool versions are in the stamp because they decide what bytecode we
 # measure: without them a version bump would relabel the previous version's
 # numbers instead of re-measuring, and the paper would quote one version while
@@ -78,7 +84,7 @@ STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$
 STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 
-export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION SABJ25_VERSION DUP_VENDORS PRINTF FIND GREP SED
+export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS WARM_FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION SABJ25_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
 .PHONY: all env env-docker clean test create-fake-tables texqc ultimate claims docker push
 
@@ -86,7 +92,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=10 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 CORPUS=500 PIPELINES=50
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=10 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 WARM_FORKS=8 CORPUS=500 PIPELINES=50
 	$(MAKE) claims VENDORS=3
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
@@ -107,7 +113,7 @@ docker: env-docker .image.txt
 	# data off that machine, and it is the file Zenodo is fed. "BYPASS" travels
 	# with the knobs, because a run that is already measured has to be packaged
 	# again without spending another day measuring it:
-	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make zenodo.zip BYPASS=$(BYPASS) REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make zenodo.zip BYPASS=$(BYPASS) REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) WARM_FORKS=$(WARM_FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
 
 Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template Makefile
 	./docker/generate-dockerfile.sh $@
@@ -222,7 +228,7 @@ env:
 	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
-%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/corpus.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex _env/vendors.tex
+%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/warm-forks.tex _env/corpus.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex _env/vendors.tex
 	n=$$(basename "$@")
 	n=$${n%.*}
 	latexmk -pdf "$${n}" >>log.txt 2>&1
@@ -256,7 +262,7 @@ texqc: paper.pdf Makefile
 		$(PRINTF) '%'\''d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
 	fi
 
-create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/corpus.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/repos.tex _env/vendors.tex
+create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/warm-forks.tex _env/corpus.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/repos.tex _env/vendors.tex
 	for t in $(TABLES); do
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
@@ -347,6 +353,13 @@ _env/forks.tex: Makefile $(STAMP)
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(FORKS)")" > $@
 	echo "Forks: $$(cat $@)"
+
+.SILENT:
+_env/warm-forks.tex: Makefile $(STAMP)
+	source tables/functions.sh
+	mkdir -p "$$(dirname "$@")"
+	$(PRINTF) '%s\\endinput' "$$(numeral "$(WARM_FORKS)")" > $@
+	echo "Warm forks: $$(cat $@)"
 
 .SILENT:
 _env/vendors.tex: Makefile $(STAMP)

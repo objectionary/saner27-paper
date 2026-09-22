@@ -32,6 +32,10 @@ You can provide the following variables:
 (recommended: 10)
 * `WARMUPS=2` requests JMH to do two warming-up iterations
 (recommended: 10)
+* `FORKS=4` measures the cold regime in four freshly started JVMs
+(recommended: 10)
+* `WARM_FORKS=4` measures the warm regime in four freshly started JVMs
+(recommended: 8)
 * `CORPUS=40` scans forty library JARs for stream operations
 (recommended: 500)
 * `PIPELINES=20` puts twenty random pipelines in every generated program
