@@ -1,34 +1,34 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-No existing Java benchmark suite exercises the breadth of the Stream API.
+No existing Java benchmark suite covers the Stream API broadly.
 SPECjbb 2015\(^\text{\textregistered}\)\footnote{\url{https://www.spec.org/jbb2015/}}
   and DaCapo~\citep{blackburn2006dacapo}%
   \footnote{\url{https://github.com/dacapobench/dacapobench}}
   (version 23.11 at the time of writing)
-  aim no workload at a stream pipeline, though the programs they
-  embed call the API, while the Renaissance Benchmark Suite%
+  have no workload aimed at stream pipelines,
+  although the programs they include call the API.
+The Renaissance Benchmark Suite%
   \footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
-  touches it in six classes, none chaining more than four
+  uses it in six classes, none chaining more than four
   adjacent non-terminal operations.
 The suite of \citet{biboudis2014clash}, reused by
   \citet{moller2020eliminating} and \citet{bugayenko2026soap},
   measures only \ff{map()} and \ff{filter()}.
 \ff{StreamProf}~\citep{rosales2023profiling}, the first dedicated stream
-  profiler for the JVM, targets the runtime overhead of \ff{map()},
+  profiler for the JVM, targets the overhead of \ff{map()},
   \ff{filter()}, and \ff{reduce()}, and the stream benchmarks
   scattered across GitHub\footnote{E.g.,
     \url{https://github.com/keaz/java-stream-benchmark} and
     \url{https://github.com/Nikolas-Charalambidis/java-16-mapmulti-benchmark}.}
-  each touch a handful of methods.
+  each use a handful of methods.
 
-We created 12 benchmarks and published them in an open GitHub repository%
+We created 12 benchmarks and published them on GitHub%
   \footnote{\anon{URL anonymized}
     {\url{https://github.com/objectionary/sabj25}}}.
-Each consists of a few of the
-  \input{tables/sabj25-jvms/suite-pipelines.tex} stream pipelines
-  the suite builds, all exercising one facet of the API,
-  and is named after it:
+Each groups a few of the
+  \input{tables/sabj25-jvms/suite-pipelines.tex} pipelines of the suite
+  that exercise one part of the API, and is named after it:
   \ff{stateless} and \ff{stateful} intermediate operations,
   \ff{gatherers}, composed \ff{collectors}, reductions (\ff{fold}),
   fan-outs (\ff{fanout}), materializing terminals (\ff{materialize}),
@@ -50,24 +50,23 @@ Third, verifiability:
   and compares it with a precomputed constant,
   so a rewrite that changes the behavior of a pipeline
   aborts the measurement instead of silently scoring wrong code.
-Where order is what the rewrite might break, the fold is the
+Where the rewrite might break order, the fold is the
   order-sensitive \(h \mapsto 31h + x\) rather than a sum,
-  so a permuted result fails the comparison a sum would pass.
-The check is still a digest, and a digest can collide;
-  the differential experiment of \cref{sec:results}
-  compares values one by one instead.
+  so a permuted result fails the check that a sum would pass.
+The check is still a digest, and a digest can collide,
+  so our differential experiment compares values one by one.
 Fourth, resistance to dead-code elimination:
   every computed value either contributes to the verified sum
-  or is fed to a \ff{Blackhole} from JMH (the Java Microbenchmark
-  Harness), so the JIT compiler cannot discard the work being measured.
-Some pipelines also chain enough distinct lambdas to turn the call sites
-  inside the stream library \emph{megamorphic}---seeing so many receiver
-  types that the just-in-time compiler stops devirtualizing them---%
-  reproducing the profile pollution that gives fusion its opportunity.
+  or goes to a \ff{Blackhole} of JMH (the Java Microbenchmark
+  Harness), so the JIT compiler cannot discard the measured work.
+Some pipelines also chain enough distinct lambdas to make the call sites
+  inside the stream library \emph{megamorphic}: they see so many receiver
+  types that the just-in-time compiler stops devirtualizing them.
+This reproduces the profile pollution that gives fusion its opportunity.
 
-The suite is designed for coverage rather than for gain, and the
-  measurements bear that out: only four of the twelve benchmarks gain
-  from fusion, and \cref{tab:sabj25-jvms} reports the other eight as
-  they came out.
-Two experiments of \cref{sec:results} stand outside it---the bytecode
-  of libraries we did not write, and pipelines drawn from a grammar.
+The suite is designed for coverage, not for gain, and the measurements
+  confirm this: only four of the twelve benchmarks gain from fusion,
+  and \cref{tab:sabj25-jvms} reports the other eight as measured.
+Two further experiments go beyond the suite: one on the bytecode
+  of libraries we did not write, and one on pipelines generated
+  from a grammar.

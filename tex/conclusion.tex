@@ -5,13 +5,13 @@ We extended an existing stream fusion method, which joined adjacent
   \ff{map()} and \ff{filter()} operations into a single \ff{mapMulti()},
   to fuse every sink-free operation of JDK~25,
   ahead of time, by rewriting bytecode.
-Fusing the full sink-free fragment proved feasible:
+Fusing all sink-free operations proved feasible:
   on benchmarks dominated by fusible operations it cuts steady-state
   execution time by up to \input{tables/sabj25-jvms/gain.tex},
-  and on the projects we tested it introduced
+  and on the projects we tested it caused
   no correctness or performance regressions.
-Where it pays is narrower than where it applies,
-  since syntactically fusible chains are scarce in the bytecode we surveyed.
-Yet the claim is durable: this class of optimization, long the province
-  of the just-in-time compiler, can be performed
-  ahead of time and declaratively.
+The method pays off in fewer places than it applies,
+  since syntactically fusible chains are rare in the bytecode we surveyed.
+Still, the result stands: this kind of optimization,
+  long left to the just-in-time compiler,
+  can be done ahead of time and declaratively.

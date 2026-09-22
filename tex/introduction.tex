@@ -3,51 +3,50 @@
 
 The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}}
   introduced in Java~8 makes stream processing more expressive.
-However, each of its operations adds a stage that relays items
-  downstream, so every item pays a virtual call at each one.
-Consequently, streams may work slower than imperative
+However, each of its operations adds a stage that passes items
+  downstream, so every item pays a virtual call at every stage.
+As a result, streams may run slower than imperative
   loops~\citep{biboudis2014clash}.
 
-\citet{bugayenko2026soap} discovered
-  that any combination of adjacent \ff{map()} and \ff{filter()} operations
-  may be replaced, without altering behavior,
-  by a single \ff{mapMulti()}, thus decreasing the number of objects
-  and increasing performance.
+\citet{bugayenko2026soap} found
+  that any chain of adjacent \ff{map()} and \ff{filter()} operations
+  can be replaced, without changing behavior,
+  by a single \ff{mapMulti()}, which reduces the number of objects
+  and improves performance.
 That operation, added in JDK~16,
-  takes a callback that receives each element together with a \ff{Consumer}
-  to which it may emit zero or more elements downstream;
-  it thus generalizes both \ff{map()}, which emits exactly one element,
+  takes a callback that receives each element and a \ff{Consumer},
+  to which it may pass zero or more elements downstream.
+It thus generalizes both \ff{map()}, which emits exactly one element,
   and \ff{filter()}, which emits zero or one.
-They introduced an optimization method that
-  converts bytecode to \phic{}
+Their method converts bytecode to \phic{}
   expressions~\citep{bugayenko2021eolang,kudasov2022formalizing},
-  lifts opcodes, by rewriting rules, to \emph{pragmas}---%
-  temporary terms that stand in the flow of instructions
-  where a stream operation was, carrying what fusion needs
-  and surviving only until the lowering---%
-  fuses them, and then lowers back to opcodes.
-The expressiveness of the rewriting system makes the method extendable.
+  uses rewriting rules to lift instructions to \emph{pragmas},
+  fuses the pragmas, and lowers them back to instructions.
+A pragma is a temporary term that stands in the flow of instructions
+  where a stream operation was, carries what fusion needs,
+  and lasts only until the lowering.
+Because the rewriting system is expressive, the method can be extended.
 
-Both their method and ours rewrite bytecode rather than Java source,
+Like theirs, our method rewrites bytecode rather than Java source,
   for three reasons.
-It is the simpler language, with no generics, type inference, or
-  syntactic sugar, so one rule matches one shape of instructions where
-  a source-level rule would have to match the many shapes a Java
-  expression may take.
-It is the more permissive one, since a source variable has a single
-  declared type while a bytecode slot has none, which is what lets
-  operations over unrelated element types merge into one body.
-And it applies to artifacts as they ship: no source code is needed
+First, bytecode is simpler: it has no generics, type inference, or
+  syntactic sugar, so one rule matches one shape of instructions,
+  while a source-level rule would have to match the many forms
+  a Java expression can take.
+Second, bytecode is more permissive: a source variable has one declared
+  type, while a bytecode slot has none, which lets operations over
+  unrelated element types merge into one body.
+Third, bytecode is what ships: no source code is needed
   and no dependency is recompiled.
 
-Their experiments showed that this pipeline, when a stream
-  has a hundred million elements:
+Their experiments showed that, on a stream of a hundred million
+  elements, this pipeline:
 \\
 \begin{ffcode}
 s.(*@\ul{map}@*)(x -> x*2).(*@\ul{filter}@*)(x -> x>10).sum();
 \end{ffcode}
 \\
-takes twice as long as this functionally equivalent fused pipeline:
+takes twice as long as this equivalent fused one:
 \\
 \begin{ffcode}
 s.(*@\ul{mapMulti}@*)((x, c) -> {
@@ -56,19 +55,19 @@ s.(*@\ul{mapMulti}@*)((x, c) -> {
 \end{ffcode}
 \\
 However, in Java~25 the \ff{Stream} interface alone declares 22
-  non-terminal methods, both \ff{sorted()} overloads counted,
-  and the primitive interfaces add more.
-Whether other methods can be fused safely and effectively
-  was left unanswered.
+  non-terminal methods, counting both \ff{sorted()} overloads,
+  and the primitive stream interfaces add more.
+Whether these can also be fused safely and effectively
+  remained an open question.
 
 We call a stream operation \emph{sink-free} if it returns a stream and
-  adds a stage that interacts with the pipeline only by receiving and
-  emitting items, never controlling the traversal.
-They are \ff{map()}, \ff{filter()}, \ff{peek()},
+  adds a stage that only receives and emits items,
+  never controlling the traversal.
+These are \ff{map()}, \ff{filter()}, \ff{peek()},
   \ff{distinct()}, \ff{skip()}, \ff{dropWhile()}, \ff{flatMap()},
   \ff{mapMulti()}, and the primitive conversions,
   such as \ff{mapToInt()} and \ff{boxed()}.
-In our study, we asked the following research questions:
+We asked two research questions:
 \begin{description}
   \item[\requ{1}] Can stream fusion via \ff{mapMulti()}
     be applied to all sink-free stream operations?
@@ -77,47 +76,46 @@ In our study, we asked the following research questions:
     without introducing correctness or performance regressions?
 \end{description}
 
-Since no existing benchmarks exercise more of the Stream API
-  than \ff{map()} and \ff{filter()} (\cref{sec:benchmarks}),
-  we introduced a new suite covering all non-terminal operations,
-  and used it to confirm that the method fuses every sink-free operation
-  while preserving results, cutting the steady-state execution time---%
-  what a pipeline costs once the JVM has warmed it up---%
-  of pipelines dominated by fusible operations
-  by up to \input{tables/sabj25-jvms/gain.tex},
+No existing benchmarks exercise more of the Stream API
+  than \ff{map()} and \ff{filter()},
+  so we built a new suite that covers all non-terminal operations.
+On it, the method fuses every sink-free operation
+  and preserves every result.
+On pipelines dominated by fusible operations, it cuts the steady-state
+  execution time, that is, what a pipeline costs once the JVM
+  has warmed it up, by up to \input{tables/sabj25-jvms/gain.tex},
   against a just-in-time compiler tuned to compete,
-  with no comparable slowdown on the others.
+  with no comparable slowdown on the other pipelines.
 We extended the rewriting system of \hone{}%
   \footnote{\anon{URL anonymized}
     {\url{https://github.com/objectionary/hone-maven-plugin}}},
-  the open source Maven plugin implementing that method,
-  integrated it into \envrepos{} Java
+  the open source Maven plugin that implements the method,
+  applied it to \envrepos{} Java
   \plural{\envrepos}{project}{projects},
-  and confirmed that every test suite keeps passing
+  and confirmed that every test suite still passes
   and runs in the same time.
 
-This paper contributes, in summary:
-  a normal form, \pragma{distill}, that reduces mapping, filtering,
+This paper makes five contributions.
+First, a normal form, \pragma{distill}, that reduces mapping, filtering,
   peeking, and the stateful operations to pragmas of one shape,
-  so fusing any two of them is one binary merge rule;
-  two liberties that bytecode grants and Java source does not---%
-  a slot may hold a \ff{String} and then a \ff{File}, since the
+  so that fusing any two of them takes one binary merge rule.
+Second, two freedoms that bytecode gives and Java source does not:
+  a slot may hold a \ff{String} and later a \ff{File}, since the
   verifier retypes it at every store, so \ff{map()} operations over
-  unrelated element types merge into one body, and where a primitive
-  meets a wrapper we synthesize a boxing step
-  (\cref{sec:merge-distill});
-  the static conditions under which a fusible operation stays
-  behavior-preserving---sequentiality for \ff{skip()},
-  \ff{dropWhile()}, and \ff{distinct()}, which an explicitly unordered
-  stream relaxes for the last, and no downstream short-circuit for
-  \ff{flatMap()}---alongside the weaker, method-local test by which
-  the rules approximate it (\cref{sec:limitations});
-  an extension of \hone{} that fuses every sink-free method of JDK~25;
-  and a new set of benchmarks for the Java~25 Stream API,
+  unrelated element types merge into one body;
+  and where a primitive meets a wrapper, we synthesize a boxing step.
+Third, the static conditions under which a fusible operation
+  preserves behavior: a sequential stream for \ff{skip()},
+  \ff{dropWhile()}, and \ff{distinct()}, where an unordered stream
+  is also enough for \ff{distinct()},
+  and no downstream short-circuit for \ff{flatMap()};
+  the rules check a weaker, method-local version of these conditions.
+Fourth, an extension of \hone{} that fuses every sink-free method of JDK~25.
+Fifth, a new benchmark suite for the Java~25 Stream API,
   the first to cover all of its non-terminal operations.
 
-All artifacts are published to Zenodo---the benchmarks, the rewriting
+All artifacts are published on Zenodo: the benchmarks, the rewriting
   rules, the harnesses that run them, and the raw results of every
-  experiment we report---%
-  \anon{the DOI is withheld for double-blind review}
-    {\tbd{https://doi.org/10.5281/zenodo.0000000}}.
+  experiment we report
+  (\anon{the DOI is withheld for double-blind review}
+    {\tbd{https://doi.org/10.5281/zenodo.0000000}}).

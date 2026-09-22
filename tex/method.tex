@@ -1,26 +1,25 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Our bytecode-to-bytecode optimization pipeline consists of the seven
-  steps the subsections below are named after, which we explain in turn,
-  skipping some implementation details.
-Steps 3 to 6 are one argument in three moves---lift, merge, lower---%
-  each preserving the same invariant: the chain of pragmas between
-  the source and the terminal applies the same function to each item,
-  in the same order, as the operations it replaced.
-It holds only under side conditions the rules test before they fire,
-  collected in \cref{sec:limitations}.
+Our bytecode-to-bytecode optimization has seven steps,
+  one per subsection below; we skip some implementation details.
+Steps 3 to 6 (lift, merge, lower) all keep the same invariant:
+  the chain of pragmas between the source and the terminal applies
+  the same function to each item, in the same order,
+  as the operations it replaced.
+The invariant holds only under side conditions
+  that the rules check before they fire.
 
 \subsection{Bytecode to \(\varphi\)-Expressions}
 \label{sec:bytecode-to-phi}
 
-To reason about and transform bytecode structurally, we encode it as
-  \(\varphi\)-expressions, a minimal, uniform representation that exposes
-  both instructions and metadata in a single composable form.
-The full calculus was introduced by \citet{bugayenko2021eolang};
-  we use the subset sufficient for Java bytecode.
-We scan every bytecode file---its constant pool, access flags, fields,
-  methods, and attributes~\citep{collberg2007empirical,miecznikowski2002decompiling}---%
+To transform bytecode structurally, we encode it as
+  \(\varphi\)-expressions, a minimal and uniform representation that
+  shows both instructions and metadata in one composable form.
+\citet{bugayenko2021eolang} introduced the full calculus;
+  we use the subset needed for Java bytecode.
+We read every bytecode file (its constant pool, access flags, fields,
+  methods, and attributes~\citep{collberg2007empirical,miecznikowski2002decompiling})
   with the ASM library\footnote{\url{https://asm.ow2.io/}}
   and disassemble it into \(\varphi\)-expressions,
   one \ff{.phi} file per \ff{.class} file.
@@ -78,63 +77,62 @@ static int (*@\ul{total\textdollar{}0}@*)(int):
   {Simplified \(\varphi\)-expression.}
   {Java class after compilation and disassembly to \(\varphi\)-expression.}
 \end{figure*}
-\Cref{fig:jeo} shows a simple Java class with a stream pipeline in one
-  of its methods, disassembled into a \(\varphi\)-expression after
-  compilation to bytecode.
+\Cref{fig:jeo} shows a simple Java class with a stream pipeline,
+  compiled to bytecode and disassembled into a \(\varphi\)-expression.
 The subset of \phic{} we use resembles S-expressions, a notation for
-  nested tree-structured data, and has four primitive constructs.
+  nested trees, and has four primitive constructs.
 An \emph{attribute} is an identifier starting with a lowercase English
   letter or equal to \(\varphi\), such as \ff{j\textdollar{}Numbers}.
 A \emph{data} is an integer or a quoted string, such as \ff{"(I)I"}.
 A \emph{dispatch} is \(\Phi\) followed by attribute names separated by
-  dots, such as \(\Phi.\ff{imul}\); it names where a value is resolved,
-  and is unrelated to the JVM's virtual method dispatch.
+  dots, such as \(\Phi.\ff{imul}\); it names where a value is found,
+  and has nothing to do with virtual method dispatch in the JVM.
 A \emph{formation} is an ordered set of key-value pairs whose values are
   formations, dispatches, or data, such as \phiq{ [[ @ -> Q.ireturn ]] }.
-Orange marks the syntax constructs of the calculus, such as \phiq{[[},
-  \phiq{]]}, \phiq{->}, and \phiq{@}; everything black is variables.
+Orange marks the syntax of the calculus, such as \phiq{[[},
+  \phiq{]]}, \phiq{->}, and \phiq{@}; everything in black is a variable.
 
 Every bytecode instruction maps to a formation whose \(\varphi\)
-  attribute holds a dispatch that qualifies it: $Q.class$ marks a Java
+  attribute holds a dispatch naming its kind: $Q.class$ marks a Java
   class, and $Q.method$ a Java method.
-\Cref{fig:jeo-right} shows four instructions as four such formations,
-  attached to the \ff{body} of \ff{j\textdollar{}total\textdollar{}0},
-  the two its \ff{of6} omits being a label and a line number;
-  parameterized instructions, like \ff{ILOAD}, carry their parameters
-  as attached attributes.
+\Cref{fig:jeo-right} shows four instructions as four such formations
+  in the \ff{body} of \ff{j\textdollar{}total\textdollar{}0};
+  the two that its \ff{of6} omits are a label and a line number.
+Instructions with parameters, like \ff{ILOAD},
+  carry them as attached attributes.
 The \ff{j\textdollar{}} prefix distinguishes Java names from bytecode
   meta-attributes like \ff{body} and \ff{descriptor}.
-That method holds the lambda body of \ff{total()}, and the Java compiler
-  calls it \ff{lambda\textdollar{}total\textdollar{}0};
-  we shorten such names throughout.
+That method holds the lambda body of \ff{total()};
+  the Java compiler names it \ff{lambda\textdollar{}total\textdollar{}0},
+  and we shorten such names throughout.
 
-Because \phic{} is defined through composable symbolic structures,
-  its expressions are amenable to rule-based rewriting.
-The notation reads most easily on a rule that does something plainly
-  wrong---turning the \ff{IMUL} of \cref{fig:jeo-middle} into an
-  \ff{IADD}, so \ff{total()} sums where it squared:
+Since \phic{} is built from composable symbolic structures,
+  its expressions suit rule-based rewriting.
+The notation is easiest to read on a rule that does something plainly
+  wrong: it turns the \ff{IMUL} of \cref{fig:jeo-middle} into an
+  \ff{IADD}, so \ff{total()} adds where it squared:
 %
 \begin{phiquation}
 \frg{pattern}{ [[ B_1, @ -> Q.imul, B_2 ]] } \longrightarrow \frg{replacement}{ [[ B_1, @ -> Q.iadd, B_2 ]] }.
 \end{phiquation}
 %
-The left subterm is the pattern and the right one the replacement,
-  while \(B_1\) and \(B_2\) match any sequence of key–value pairs,
-  possibly empty; applying it to \cref{fig:jeo-right} produces a new
+The left side is the pattern and the right side is the replacement;
+  \(B_1\) and \(B_2\) match any sequence of key–value pairs,
+  possibly empty.
+Applying the rule to \cref{fig:jeo-right} produces a new
   \(\varphi\)-expression, which reassembles into executable bytecode.
-Nothing in the calculus forbids such a rule: what keeps the rest of
-  this section's rules behavior-preserving is an obligation on us rather
-  than on the engine, discharged as \cref{sec:limitations} sets out.
-A rule may also carry a ``when'' guard, which tests its variables with
-  functions predefined in \phino{}, our rewriting engine, and a
+The calculus does not forbid such a rule: keeping the rules below
+  behavior-preserving is our obligation, not the engine's.
+A rule may also have a ``when'' guard, which tests its variables with
+  functions built into \phino{}, our rewriting engine, and a
   ``where'' clause, which computes new data from them.
-We apply the rules one at a time, in the order of the numbered groups
-  the subsections below follow---normalize, lift, fold, fuse, lower---%
-  each repeatedly until it stops matching or a per-rule cap is reached.
-That order is what the argument rests on, not confluence: where two
-  rules would undo each other, the one that reverts marks its output
-  so the other no longer matches it.
-Termination we do not prove; the cap bounds it.
+We apply the rules one group at a time, in the order of the subsections
+  below (normalize, lift, fold, fuse, lower),
+  each until it stops matching or reaches a per-rule cap.
+Our argument rests on this order, not on confluence:
+  where two rules would undo each other, the one that reverts
+  marks its output so that the other no longer matches it.
+We do not prove termination; the cap bounds it.
 
 \subsection{Instructions to Pragmas}
 \label{sec:to-pragmas}
@@ -143,114 +141,118 @@ The Java compiler translates a lambda expression into one
   \ff{invokedynamic} instruction and one synthetic static method holding
   the body\footnote{\url{https://cr.openjdk.org/~briangoetz/lambda/lambda-translation.html}}.
 The instruction is a call site that links the first time it runs:
-  the JVM asks the bootstrap method to spin a hidden class implementing
-  the ``functional'' interface and to bind it to the site, after which
-  every execution pushes an instance onto the
+  the JVM asks the bootstrap method to create a hidden class implementing
+  the functional interface and binds it to the site;
+  after that, every execution pushes an instance onto the
   stack~\citep{rose2009bytecodes}.
-For a lambda capturing nothing, that instance is a singleton the site
-  hands out again on every item, so what an item pays is the call
-  through the interface, not the making of the object.
+For a lambda that captures nothing, the instance is a singleton that
+  the site returns for every item, so each item pays for the call
+  through the interface, not for creating an object.
 In \cref{fig:jeo}, the \ff{invokedynamic} asks the JDK's
   \ff{LambdaMetafactory} for a class implementing \ff{IntUnaryOperator},
   whose only method, \ff{applyAsInt()}, calls the compiler-generated
   \ff{total\textdollar{}0}.
-The \ff{invokeinterface} that follows is not part of the translation but
-  the stream operation itself: it pops that instance together with the
-  \ff{IntStream}, calls \ff{map()}, and pushes the resulting
-  \ff{IntStream} back.
+The \ff{invokeinterface} that follows is not part of the lambda
+  translation but the stream operation itself: it pops that instance
+  and the \ff{IntStream}, calls \ff{map()}, and pushes the resulting
+  \ff{IntStream}.
 
-Method references and lambdas capturing local variables or \ff{this}
-  compile to slightly different shapes, which we first normalize to the
-  one just described, then rewrite the two instructions into a single
-  \pragma{filter} or \pragma{map} pragma.
-``Pragma'' is our term for \phic{} formations that look like instructions
-  but do not exist in the bytecode: they stay in the flow of
-  instructions, carry the data rewriting needs only temporarily,
-  and disappear at the final stage.
-We preserve all context-dependent parameters in them, while constant
-  ones need not appear---the \ff{LambdaMetafactory} class name and
-  call-site details are the same across all \ff{invokedynamic}
-  instructions related to \ff{java.util.stream} classes.
+Method references and lambdas that capture local variables or \ff{this}
+  compile to slightly different shapes.
+We first normalize them to the shape just described, then rewrite the
+  two instructions into a single \pragma{filter} or \pragma{map} pragma.
+We use the term ``pragma'' for \phic{} formations that look like
+  instructions but do not exist in bytecode: they stay in the flow of
+  instructions, temporarily carry the data that rewriting needs,
+  and disappear at the final step.
+Pragmas keep all context-dependent parameters and omit constant ones,
+  since the \ff{LambdaMetafactory} class name and call-site details
+  are the same for all \ff{invokedynamic} instructions
+  of \ff{java.util.stream} classes.
 
 \subsection{Lifting Pragmas to \pragma{distill}}
 \label{sec:to-distill}
 
-Then we rewrite both \pragma{filter} and \pragma{map} pragmas into
-  \pragma{distill}, a new pragma giving mapping and filtering a single
-  uniform representation; it abstracts an imaginary stream operation
+Next, we rewrite both \pragma{filter} and \pragma{map} pragmas into
+  \pragma{distill}, a new pragma that represents mapping and filtering
+  the same way: it stands for an imaginary stream operation
   that accepts an item and returns \ff{void}.
 Rewriting a \pragma{map} pragma into \pragma{distill} adds a private
   static method, such as \ff{distill\textdollar{}0} next to the
-  compiler-generated \ff{map\textdollar{}0}, that accepts one argument,
+  compiler-generated \ff{map\textdollar{}0}, that takes one argument,
   returns \ff{void}, calls the existing mapping method, and assigns the
-  returned value to its only parameter.
-Such a method computes nothing on its own, since the assignment dies
-  with the call; it carries the item forward only once
-  \cref{sec:merge-distill} has concatenated these bodies into one method,
-  where the parameter is a slot the next body reads.
+  result to its only parameter.
+On its own, such a method computes nothing,
+  since the assignment is lost when the call returns.
+It carries the item forward only after the next step concatenates
+  these bodies into one method,
+  where the parameter becomes a slot that the next body reads.
 Rewriting a \pragma{filter} pragma adds a method with the same signature,
   which calls the existing predicate and returns early,
   dropping the item, when the result is false.
 
-Other per-item operations are lifted similarly.
-The \pragma{peek} pragma becomes a \pragma{distill}
-  that calls the existing static method and keeps the item unchanged.
-Stateful operations---\ff{distinct()}, \ff{skip()}, and \ff{dropWhile()}---\allowbreak
-  become \pragma{distill} pragmas carrying a state object:
-  a thread-safe set of seen items, a countdown counter,
+Other per-item operations are lifted the same way.
+A \pragma{peek} pragma becomes a \pragma{distill}
+  that calls the existing static method and leaves the item unchanged.
+The stateful operations, \ff{distinct()}, \ff{skip()}, and
+  \ff{dropWhile()}, become \pragma{distill} pragmas carrying a state
+  object: a thread-safe set of seen items, a countdown counter,
   and a sticky latch, respectively.
-When such pragmas are merged, the state objects of all fused operations
-  are collected into one list that the final lambda captures.
-\Cref{sec:background} gives the conditions
-  under which the rules lift these three.
+When such pragmas merge, the state objects of all fused operations
+  go into one list that the final lambda captures.
+The rules lift these three only when the method has no \ff{parallel()}
+  call or, for \ff{distinct()}, an earlier \ff{unordered()} call.
 The difference between mapping, filtering, and other operations
   thus disappears:
-  a pipeline is rewritten into one of only \pragma{distill} pragmas.
+  the pipeline becomes a chain of \pragma{distill} pragmas only.
 
 \subsection{Two \pragma{distill} Pragmas to a Single \pragma{distill}}
 \label{sec:merge-distill}
 
-We then convert each consecutive pair of \pragma{distill} pragmas
-  into a single \pragma{distill} by concatenating their lambda bodies.
-Three consecutive pragmas whose lambdas respectively assign
-  \ff{map\textdollar{}1(x)} to \ff{x}, return early unless
-  \ff{filter\textdollar{}1(x)} holds, and assign
-  \ff{map\textdollar{}2(x)} to \ff{x},
-  thus become one whose body performs all three in that order,
-  and which is equivalent to them.
+We then replace each consecutive pair of \pragma{distill} pragmas
+  with a single one, by concatenating their lambda bodies.
+For example, three consecutive pragmas whose lambdas
+  assign \ff{map\textdollar{}1(x)} to \ff{x},
+  return early unless \ff{filter\textdollar{}1(x)} holds,
+  and assign \ff{map\textdollar{}2(x)} to \ff{x}
+  become one pragma whose body does all three in that order,
+  which is equivalent to them.
 
-Concatenation works when all mapping operations use object types.
-Here the first \ff{map()} accepts a \ff{String} instance
-  while the second accepts a \ff{File} one:
+Concatenation works when all mapping operations use object types,
+  even different ones.
+Here the first \ff{map()} accepts a \ff{String}
+  and the second a \ff{File}:
 \\
 \begin{ffcode}
 Stream.of("a", "b").map(
   s -> (*@\ul{new File(s)}@*)).map(f -> (*@\ul{f.toPath()}@*));
 \end{ffcode}
 \\
-The concatenated body would assign a \ff{String} into the slot
-  that a \ff{File} then reads,
-  which to the Java compiler is a type mismatch and to the JVM is not.
-A local variable in Java source code has a single declared type
-  throughout its scope; a bytecode slot carries none, and \ff{ASTORE}
-  accepts any reference, since the verifier tracks a slot's type as
-  values flow through the method, retyping it at every store.
+The concatenated body stores a \ff{String} in the slot
+  that the \ff{File} code then reads.
+The Java compiler would reject this as a type mismatch,
+  but the JVM accepts it.
+A local variable in Java source has a single declared type throughout
+  its scope, while a bytecode slot has none: \ff{ASTORE} accepts any
+  reference, and the verifier tracks the type of a slot as values flow
+  through the method, updating it at every store.
 One slot may therefore hold unrelated types at different points of the
-  same method, and we merge two \pragma{distill} pragmas even when they
+  same method, so we merge two \pragma{distill} pragmas even when they
   return objects of different types.
-Two obligations of the merged body are not about types: a \ff{long} or
-  \ff{double} item takes two slots, moving the consumer of
-  \cref{sec:to-mapMulti} to slot 2, and since class file version 50 the
-  verifier reads frames from a \ff{StackMapTable} rather than inferring
-  them, so our rules build one for every branch a merge adds.
+The merged body has two further obligations, unrelated to types.
+A \ff{long} or \ff{double} item takes two slots,
+  which moves the consumer of the next step to slot 2.
+And since class file version 50, the verifier reads frames from a
+  \ff{StackMapTable} rather than inferring them,
+  so our rules build a frame for every branch a merge adds.
 
-Concatenation fails, however, when one pragma returns a primitive type
-  while the other accepts a primitive wrapper class.
-A lambda given to \ff{map()} on a \ff{Stream} implements \ff{Function}
-  and therefore returns a reference,
-  so a primitive reaches a merge only where the stream changes shape.
+Concatenation fails, however, when one pragma returns a primitive
+  and the next accepts its wrapper class.
+A lambda passed to \ff{map()} on a \ff{Stream} implements \ff{Function}
+  and so returns a reference;
+  a primitive reaches a merge only where the stream changes shape.
 Here \ff{mapToInt()} leaves an \ff{int},
-  while the second \ff{map()} accepts an instance of \ff{Integer}:
+  while the second \ff{map()} expects an \ff{Integer}:
 \\
 \begin{ffcode}
 Stream.of("a", "b")
@@ -259,43 +261,45 @@ Stream.of("a", "b")
   .map((*@\ul{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
 \end{ffcode}
 \\
-The \ff{boxed()} operation carries no lambda of its own, so absorbing
-  it leaves the \ff{int} in the slot untouched, and the second method
-  would take from the stack a value expected to be a reference but find
-  the 4-byte integer the first stored; the verifier rejects such code.
-We therefore insert, at \cref{ln:map-Integer}, an intermediate
-  \pragma{distill} pragma that boxes explicitly---%
-  \ff{.map(i -> Integer.valueOf(i))}, through the \ff{valueOf()} static
-  method that all wrapper classes provide---%
-  and a similar one for the reverse direction,
-  unboxing through the \ff{intValue()} family of instance methods.
+The \ff{boxed()} operation has no lambda of its own, so absorbing it
+  leaves the \ff{int} in the slot unchanged.
+The second method would then expect a reference on the stack but find
+  the 4-byte integer that the first stored,
+  and the verifier rejects such code.
+We therefore insert, at \cref{ln:map-Integer}, an extra
+  \pragma{distill} pragma that boxes explicitly,
+  as \ff{.map(i -> Integer.valueOf(i))}, through the \ff{valueOf()}
+  static method that every wrapper class provides.
+A similar pragma unboxes in the reverse direction,
+  through the \ff{intValue()} family of instance methods.
 
 \subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
 \label{sec:to-mapMulti}
 
-We then turn all \pragma{distill} pragmas into \pragma{mapMulti} pragmas,
-  which become instructions at the next stage;
-  the data in \pragma{distill} suffices to generate them.
-The two differ only in that \pragma{distill} accepts an item
-  while \pragma{mapMulti} accepts a \ff{BiConsumer}; both return void.
-The rewrite creates a new private static method whose body copies
-  the \pragma{distill} one, with extra instructions at the end
-  that send the item to the \ff{accept()} method of the \ff{Consumer}
-  (the second \ff{BiConsumer} argument).
+We then turn every \pragma{distill} pragma into a \pragma{mapMulti}
+  pragma, which becomes an instruction at the last step;
+  the data in \pragma{distill} is enough to generate it.
+The two differ only in their arguments: \pragma{distill} accepts
+  an item, while \pragma{mapMulti} accepts a \ff{BiConsumer};
+  both return \ff{void}.
+The rewrite creates a new private static method that copies
+  the \pragma{distill} body and appends instructions that pass the item
+  to the \ff{accept()} method of the \ff{Consumer},
+  the second argument of the \ff{BiConsumer}.
 A one-argument lambda \ff{(x)} thus becomes \ff{(x, c)},
-  its body kept intact, with a trailing \ff{c.accept(x)} appended.
+  with its body intact and \ff{c.accept(x)} appended.
 
 \subsection{Two \pragma{mapMulti} Pragmas to a Single \pragma{mapMulti}}
 \label{sec:merge-mapMulti}
 
-Not every pragma is lifted to \pragma{distill},
-  which transforms or drops its item,
-  emitting at most one item per input.
-Two operations emit more than one and so cannot be expressed as one:
-  programmer-written \ff{mapMulti()} and \ff{flatMap()}.
-We rewrite the latter into a \pragma{mapMulti} pragma whose lambda
-  applies the original mapping function
-  and drains the returned stream into the downstream consumer:
+Not every pragma can be lifted to \pragma{distill},
+  which transforms or drops its item
+  and so emits at most one item per input.
+Two operations can emit more and cannot be expressed as \pragma{distill}:
+  a \ff{mapMulti()} written by the programmer, and \ff{flatMap()}.
+We rewrite \ff{flatMap()} into a \pragma{mapMulti} pragma whose lambda
+  applies the original mapping function and passes every item
+  of the returned stream to the downstream consumer:
 \\
 \begin{ffcode}
 (x, c) -> {
@@ -304,37 +308,39 @@ We rewrite the latter into a \pragma{mapMulti} pragma whose lambda
       r.sequential().forEach(c); } }
 \end{ffcode}
 \\
-Its three guards are obligations of the native operation:
-  a null inner stream is dropped rather than dereferenced,
-  a parallel one is forced sequential before its items reach the
-  consumer, and the closing releases the descriptor behind an
-  I/O-backed source, such as the one \ff{Files.lines()} opens.
-That drain consumes the returned stream in full
-  and cannot relay a downstream short-circuit back to its source,
-  unlike the native \ff{flatMap()}, which stops mid-stream
-  once a downstream operation cancels the traversal.
+Its three guards come from the contract of the native operation:
+  a null inner stream is skipped rather than dereferenced,
+  a parallel one is made sequential before its items reach the
+  consumer, and closing the stream releases the file descriptor
+  behind an I/O source, such as the one \ff{Files.lines()} opens.
+This lambda consumes the whole returned stream and cannot pass
+  a downstream short-circuit back to its source,
+  unlike the native \ff{flatMap()}, which stops
+  as soon as a downstream operation cancels the traversal.
 We therefore rewrite \ff{flatMap()} only when no short-circuiting
-  operation appears downstream in the same pipeline,
-  meaning \ff{limit()}, \ff{takeWhile()}, \ff{findFirst()},
-  \ff{findAny()}, \ff{anyMatch()}, \ff{allMatch()}, and \ff{noneMatch()},
-  so an unbounded inner stream still terminates.
-Consequently, a pipeline may contain adjacent \pragma{mapMulti} pragmas.
+  operation appears later in the same pipeline,
+  namely \ff{limit()}, \ff{takeWhile()}, \ff{findFirst()},
+  \ff{findAny()}, \ff{anyMatch()}, \ff{allMatch()}, or \ff{noneMatch()},
+  so that an unbounded inner stream still terminates.
+As a result, a pipeline may contain adjacent \pragma{mapMulti} pragmas.
 
-We merge each such pair by composition, synthesizing a new private
+We merge each such pair by composition, creating a new private
   static method, \ff{(x, c) -> a(x, y -> b(y, c))},
-  that drives the first lambda with a consumer wrapping the second
-  together with the downstream one.
+  which calls the first lambda with a consumer that wraps the second
+  together with the downstream consumer.
 Here \ff{a} and \ff{b} are the static methods of the two pragmas,
-  their bodies untouched, so every item the first emits flows through
-  the second and only those surviving both reach the consumer.
-The merged pragma is itself a \pragma{mapMulti},
+  with their bodies unchanged, so every item the first emits passes
+  through the second, and only the items that survive both
+  reach the downstream consumer.
+The merged pragma is again a \pragma{mapMulti},
   so a chain of three or more collapses pairwise into one.
 
 \subsection{Lowering Pragmas to Bytecode}
 \label{sec:phi-to-bytecode}
 
-Then we transform pragmas into instructions, of which there may be as
-  many types as there are sink-free methods in the \ff{Stream} interface.
-The transformation is trivial, since pragmas retain all the information
-  the instructions carried, and the ASM library finally turns
-  \(\varphi\)-expressions back into bytecode \ff{.class} files.
+Finally, we turn pragmas back into instructions;
+  there may be as many kinds of them as there are sink-free methods
+  in the \ff{Stream} interface.
+This step is trivial, since pragmas keep all the information
+  the instructions carried, and the ASM library then turns
+  the \(\varphi\)-expressions back into \ff{.class} files.
