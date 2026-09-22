@@ -93,14 +93,19 @@ benches=$(${FIND} bases hones -name "*+${v}.csv" -exec "${GREP}" -h -F 'sabj25.M
                 ihopt+=("${s}")
             fi
         done < <(${FIND} hones-int -name "*+${v}.csv" | sort)
+        # The warm files alone, though the interval this bounds stands beside
+        # the Cold column too. The cold regime times one invocation per fork,
+        # so the samples JMH averages there are whole forks and the error it
+        # prints over them is the spread between processes, which the ratio
+        # already carries, rather than the spread inside a run, which the
+        # ratio leaves out and this number is here to size:
         jerr=0
         while IFS= read -r f; do
             r=$(jitter "${f}" "sabj25.Main.${bench}\"")
             if [ -n "${r}" ] && awk "BEGIN {exit !(${r} > ${jerr})}"; then
                 jerr=${r}
             fi
-        done < <(${FIND} bases-cold hones-cold bases-tuned hones-tuned \
-            -name "*+${v}.csv" | sort)
+        done < <(${FIND} bases-tuned hones-tuned -name "*+${v}.csv" | sort)
         read -r clo chi <<< "$(interval "${cms[*]}" "${chopt[*]}")"
         read -r wlo whi <<< "$(interval "${tms[*]}" "${thopt[*]}")"
         if [ "${#ims[@]}" -gt 0 ] && [ "${#ihopt[@]}" -gt 0 ]; then
