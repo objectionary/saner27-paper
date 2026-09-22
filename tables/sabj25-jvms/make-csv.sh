@@ -34,6 +34,14 @@ maybe() {
     ${GREP} -F "$2" "$1" | cut -f5 -d, || true
 }
 
+# The error JMH reports for one row of one results file, as a share of the
+# score it stands beside. JMH writes NaN there when the run left it too few
+# samples to estimate one, and such a row is dropped rather than read as a
+# zero, since "not measured" and "no spread" are not the same claim.
+jitter() {
+    ${GREP} -F "$2" "$1" | awk -F, '$6 != "NaN" && $5 > 0 { print $6 / $5 }'
+}
+
 # The benchmark list is the union over every results file rather than the
 # first one. A benchmark whose JVM ran out of memory leaves no row behind, so
 # taking the list from one file would drop it from the table as though it had
@@ -85,6 +93,14 @@ benches=$(${FIND} bases hones -name "*+${v}.csv" -exec "${GREP}" -h -F 'sabj25.M
                 ihopt+=("${s}")
             fi
         done < <(${FIND} hones-int -name "*+${v}.csv" | sort)
+        jerr=0
+        while IFS= read -r f; do
+            r=$(jitter "${f}" "sabj25.Main.${bench}\"")
+            if [ -n "${r}" ] && awk "BEGIN {exit !(${r} > ${jerr})}"; then
+                jerr=${r}
+            fi
+        done < <(${FIND} bases-cold hones-cold bases-tuned hones-tuned \
+            -name "*+${v}.csv" | sort)
         read -r clo chi <<< "$(interval "${cms[*]}" "${chopt[*]}")"
         read -r wlo whi <<< "$(interval "${tms[*]}" "${thopt[*]}")"
         if [ "${#ims[@]}" -gt 0 ] && [ "${#ihopt[@]}" -gt 0 ]; then
@@ -96,7 +112,7 @@ benches=$(${FIND} bases hones -name "*+${v}.csv" -exec "${GREP}" -h -F 'sabj25.M
         else
             ilo=0 ihi=0 iavg=0 irsd=0 ihavg=0 ihrsd=0
         fi
-        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
+        ${PRINTF} '%s,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n' "${bench}" \
             "$(average "${ms[@]}")" "$(rsd "${ms[@]}")" \
             "$(average "${hopt[@]}")" "$(rsd "${hopt[@]}")" \
             "$(average "${cms[@]}")" "$(rsd "${cms[@]}")" \
@@ -106,6 +122,6 @@ benches=$(${FIND} bases hones -name "*+${v}.csv" -exec "${GREP}" -h -F 'sabj25.M
             "$(average "${alloc[@]}")" "$(average "${halloc[@]}")" \
             "${clo}" "${chi}" "${wlo}" "${whi}" \
             "${iavg}" "${irsd}" "${ihavg}" "${ihrsd}" \
-            "${ilo}" "${ihi}"
+            "${ilo}" "${ihi}" "${jerr}"
     done <<< "${benches}"
 ) > "${csv}"

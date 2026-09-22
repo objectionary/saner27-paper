@@ -28,7 +28,7 @@ sabj25=(tables/sabj25-jvms/csvs/*.csv)
 [ "${#sabj25[@]}" -gt 0 ] || fail "no sabj25-jvms CSVs found, the build produced no benchmark data"
 for csv in "${sabj25[@]}"; do
     awk -F',' -v f="${csv}" '
-        NF != 25 { print "⚠️ " f " line " NR " has " NF " fields, expected 25"; bad=1; exit 1 }
+        NF != 26 { print "⚠️ " f " line " NR " has " NF " fields, expected 26"; bad=1; exit 1 }
         $2 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive warm baseline time " $2; bad=1; exit 1 }
         $4 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive warm fused time " $4; bad=1; exit 1 }
         $6 <= 0 { print "⚠️ " f ": benchmark " $1 " has non-positive cold baseline time " $6; bad=1; exit 1 }
@@ -50,6 +50,7 @@ for csv in "${sabj25[@]}"; do
         $18 <= 0 || $19 <= 0 { print "⚠️ " f ": benchmark " $1 " has a non-positive warm interval [" $18 "," $19 "]"; bad=1; exit 1 }
         $8/$6 < $16 * 0.999 || $8/$6 > $17 * 1.001 { print "⚠️ " f ": benchmark " $1 " cold ratio " $8/$6 " falls outside its own interval [" $16 "," $17 "]"; bad=1; exit 1 }
         $12/$10 < $18 * 0.999 || $12/$10 > $19 * 1.001 { print "⚠️ " f ": benchmark " $1 " tuned ratio " $12/$10 " falls outside its own interval [" $18 "," $19 "]"; bad=1; exit 1 }
+        $26 < 0 { print "⚠️ " f ": benchmark " $1 " has a negative JMH error share " $26; bad=1; exit 1 }
         { n++; if ($12/$10 < 1) faster++ }
         END {
             if (bad) { exit 1 }
