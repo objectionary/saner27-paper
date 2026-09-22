@@ -34,14 +34,22 @@ labels() {
     head -"${VENDORS:-1}" jvms.txt | awk 'NF {print $1}'
 }
 
-# @todo #103:45min Say what the set of JVMs actually spans. "tex/results.tex"
-#  reports that the benchmarks ran on so many JVMs, which invites the reader
-#  to count that many optimizers, while every row of "jvms.txt" but GraalVM
-#  reaches its steady state through the same C2; the table therefore varies
-#  the packaging more than the compiler. A clause rendered from "jvms.txt",
-#  the way the flag footnote now is, would state the span without naming a
-#  vendor the run may not have measured, since VENDORS decides which columns
-#  exist and the default of one leaves GraalVM out of the table entirely.
+# The just-in-time compiler that brings the named JVM to its steady state,
+# where the name is the SDKMAN identifier of the build, as "keys" prints it.
+# GraalVM tops out in Graal and every other build in C2, so the count of
+# columns in the table is not a count of optimizers, which is what "span" in
+# make-quotes.sh renders for the prose. Keyed off the same suffix as "tuned"
+# below, since it is the suffix that decides which compiler runs.
+compiler() {
+    case "$1" in
+        *-graal)
+            echo 'Graal'
+            ;;
+        *)
+            echo 'C2'
+            ;;
+    esac
+}
 
 # The flags that give the just-in-time compiler of the named JVM its best
 # chance against fusion, where the name is the SDKMAN identifier of the
