@@ -92,8 +92,11 @@ Allocation per invocation and the inlining decisions of \cref{sec:results}
   they say how many operations left each pipeline,
   and the cold regime says that removing them removes time,
   but neither counts the dispatches an item actually performs.
+No benchmark times a fused stateful operation, or a sized \ff{count()}
+  behind a fused run of \ff{map()}, where the rewrite would cost most.
 Future work may count them with hardware counters,
   reporting instructions and taken branches per item,
+  time those two shapes,
   benchmark the method alongside JIT-level optimizations such as Graal's,
   and add a guard that declines fusion when a downstream stage consumes
   a characteristic the rewrite would clear (\cref{sec:background}).
