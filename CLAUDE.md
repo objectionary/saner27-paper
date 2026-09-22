@@ -100,7 +100,10 @@ Each run writes one row to `runs/NN+PIPELINES.csv`:
 `CORPUS` picks how many of `corpus.txt`'s libraries the frequency scan reads.
 `PIPELINES` picks how many random pipelines each generated program holds,
   and `REPEAT` doubles as the number of programs.
-A `.stamp_N_R_V_I_W` file gates rebuilds, so a knob change re-runs benchmarks;
+A `.stamp_...` file gates rebuilds, so a knob change re-runs benchmarks;
   `HONE_VERSION`, `JEO_VERSION`, and `PHINO_VERSION` are in that name too,
   since a version bump has to re-measure rather than relabel.
+`tables/sabj25-jvms/` keeps a stamp of its own, over the knobs its runs read,
+  because the root one reaches the tables and not the numbers under them:
+  a run file is named after its run and its JVM, and nothing else.
 `make BYPASS=true` reuses existing `table.tex` files without re-measuring.

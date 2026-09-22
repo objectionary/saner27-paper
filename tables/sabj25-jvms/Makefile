@@ -31,6 +31,18 @@ SABJ25_VERSION=5e3c7e1daf23395eaa89c1cbf1c63545efeb6f6e
 
 JVMS := $(shell head -$(VENDORS) jvms.txt | awk '{print $$4 "-" $$2}')
 
+# A run file is named after its run and its JVM alone, so nothing in the name
+# says what the benchmarks were measured with, and a knob that decides what JMH
+# does or a version that decides what it runs on would relabel the previous
+# numbers instead of re-measuring them: the prose would say eight iterations
+# beside a table measured at one. The stamp carries those knobs in its own
+# name, so raising one renames it and every run file becomes older than it. It
+# is created while the makefile is read, since ".SECONDARY" above marks every
+# target intermediate and a missing intermediate prerequisite does not force a
+# rebuild, and the stamps of the knobs we no longer use are dropped:
+STAMP=.stamp_$(ITERATIONS)_$(WARMUPS)_$(FORKS)_$(WARM_FORKS)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
+STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
+
 BASES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),bases/$(run)+$(jvm).csv))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).csv))
 CSVS=$(foreach jvm,$(JVMS),csvs/$(jvm).csv)
@@ -54,22 +66,22 @@ csvs/%.csv: $(BASES) $(HONES) Makefile ../functions.sh ./make-csv.sh
 	echo "Created $@"
 
 .SILENT:
-$(BASES): %: Makefile ./make-out.sh ./ratios.sh pom.xml | sabj25/.version-$(SABJ25_VERSION)
+$(BASES): %: Makefile ./make-out.sh ./ratios.sh pom.xml $(STAMP) | sabj25/.version-$(SABJ25_VERSION)
 	start=$$SECONDS
 	./make-out.sh "$@" >>../../log.txt 2>&1
 	echo "Generated $@ in $$((SECONDS-start))s with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
 .SILENT:
-$(HONES): %: Makefile ./make-hone.sh ./ratios.sh pom.xml | sabj25/.version-$(SABJ25_VERSION)
+$(HONES): %: Makefile ./make-hone.sh ./ratios.sh pom.xml $(STAMP) | sabj25/.version-$(SABJ25_VERSION)
 	start=$$SECONDS
 	./make-hone.sh "$@" >>../../log.txt 2>&1
 	echo "Generated $@ in $$((SECONDS-start))s with iterations=$(ITERATIONS), warmups=$(WARMUPS)"
 
-# The marker inside the clone is named after the commit the clone holds, so
-# that raising SABJ25_VERSION reaches machines that already measured once. A
-# bare "sabj25" directory as an order-only prerequisite is only ever built when
-# absent, so every such machine went on measuring the benchmarks it first
-# cloned and never saw an upstream fix.
+# The marker inside the clone is named after the commit the clone holds, so that
+# raising SABJ25_VERSION clones again instead of measuring whatever a bare
+# "sabj25" directory happened to hold. The stamp above is what brings make here
+# on such a machine, since an order-only prerequisite is never consulted for a
+# run file that already exists.
 .SILENT:
 sabj25/.version-$(SABJ25_VERSION):
 	rm -rf sabj25
@@ -82,4 +94,5 @@ sabj25/.version-$(SABJ25_VERSION):
 
 clean:
 	rm -f ./*.tex
+	rm -f ./.stamp_*
 	rm -rf target/ src/ bases/ hones/ bases-cold/ hones-cold/ bases-int/ hones-int/ bases-tuned/ hones-tuned/ bases-inlining/ hones-inlining/ csvs/ main/ sabj25/
