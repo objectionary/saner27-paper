@@ -285,6 +285,21 @@ quote band-widest "$(echo "${rows}" | awk '
       if (w > m) m = w }
     END { printf "%.3f", m }')"
 
+# The spread JMH measures inside one run, which the bootstrap interval beside
+# every ratio leaves out, so the caption states its size instead of only
+# naming it. Taken as the widest of the errors JMH reported for the rows the
+# Cold and Warm columns are built from, since the interval stands beside those
+# two and what a caveat needs is a bound. A zero means every run left JMH too
+# few samples to estimate an error at all, which the knobs decide, so the
+# clause says that rather than quoting a spread nothing measured:
+jerr=$(echo "${rows}" | awk '{ if ($15 > m) m = $15 } END { printf "%.6f", m }')
+if awk -v j="${jerr}" 'BEGIN { exit !(j > 0) }'; then
+    phrase="Measured as the \\(99.9\\%\\) error JMH reports, it reaches $(per "$(perl -E "say ${jerr} * 100")" 0) of the score at its widest here."
+else
+    phrase='These knobs leave JMH too few samples per run to measure it at all.'
+fi
+quote jitter "${phrase}"
+
 quote inline-base "$(failures bases-inlining)"
 quote inline-hone "$(failures hones-inlining)"
 quote inline-relay "$(relays hones-inlining)"
