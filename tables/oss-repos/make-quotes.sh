@@ -17,12 +17,6 @@ quote() {
     echo "Quote $1: $2"
 }
 
-# @todo #104:45min Check the answer this section gives against these counts.
-#  "tex/results.tex" still opens its summary with "yes for correctness", which
-#  is a claim no script verifies, whereas the sabj25 table has
-#  "check-claims.sh" to stop the build when the narrative outruns the data.
-#  An equivalent here should fail when "passed" falls below "attempted", so
-#  that a regression cannot be answered "yes" by a stale sentence.
 # The correctness half of RQ2 is a whole clause rather than a number, so the
 # prose cannot claim a cleaner outcome than the runs produced. "Attempted"
 # counts only the runs whose suite was green before fusion, since a repository
