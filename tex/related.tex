@@ -31,8 +31,9 @@ The Java library of \citet{ribeiro2018java} transforms streams into loops,
   and showed that fusion outperforms unrolling there;
   our own attempt on the new benchmarks
   is reported in \cref{sec:results}.
-Steno for LINQ queries in C\#~\citep{murray2011steno}
-  and LinqOptimizer for F\# also unroll pipelines into imperative loops.
+Steno~\citep{murray2011steno} and LinqOptimizer~\citep{biboudis2014clash}
+  also unroll pipelines into imperative loops,
+  for LINQ queries in C\# and F\#.
 Orthogonally, \citet{khatchadourian2020safe}
   and \citet{basso2022optimizing} parallelize stream pipelines,
   which may complement our method.
@@ -42,7 +43,7 @@ As for bytecode rewriting machinery,
   Javassist, and Soot~\citep{vallee1999soot}---expose
   \emph{imperative} APIs, in which the developer traverses the code
   and issues modifications, making non-trivial optimizations laborious.
-Doop, WALA~\citep{santos2022program},
+Doop~\citep{bravenboer2009strictly}, WALA~\citep{santos2022program},
   OPAL~\citep{eichberg2014software,reif2020tacai},
   and Tai-e~\citep{tian23tai} translate bytecode into intermediate
   representations meant for static analysis rather than modification,

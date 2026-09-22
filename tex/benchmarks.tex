@@ -3,21 +3,21 @@
 
 No existing Java benchmark suite exercises the breadth of the Stream API.
 SPECjbb 2015\(^\text{\textregistered}\)\footnote{\url{https://www.spec.org/jbb2015/}}
-  and DaCapo\footnote{\url{https://github.com/dacapobench/dacapobench}}
+  and DaCapo~\citep{blackburn2006dacapo}%
+  \footnote{\url{https://github.com/dacapobench/dacapobench}}
   (version 23.11 at the time of writing)
-  don't use the Stream API~\citep{blackburn2006dacapo},
-  while the pipelines of the Renaissance Benchmark Suite%
+  aim no workload at a stream pipeline, though the programs they
+  embed call the API, while the Renaissance Benchmark Suite%
   \footnote{\url{https://github.com/renaissance-benchmarks/renaissance/}}
-  contain at most two filtering or mapping operations.
-The suite of \citet{biboudis2014clash},
-  the first reaction to the Stream API of Java~8
-  and the one reused by \citet{moller2020eliminating}
-  and \citet{bugayenko2026soap},
+  touches it in six classes, none chaining more than four
+  adjacent non-terminal operations.
+The suite of \citet{biboudis2014clash}, reused by
+  \citet{moller2020eliminating} and \citet{bugayenko2026soap},
   measures only \ff{map()} and \ff{filter()}.
 \ff{StreamProf}~\citep{rosales2023profiling}, the first dedicated stream
   profiler for the JVM, targets the runtime overhead of \ff{map()},
-  \ff{filter()}, and \ff{reduce()} rather than the breadth of the API,
-  and the stream benchmarks scattered across GitHub\footnote{E.g.,
+  \ff{filter()}, and \ff{reduce()}, and the stream benchmarks
+  scattered across GitHub\footnote{E.g.,
     \url{https://github.com/keaz/java-stream-benchmark} and
     \url{https://github.com/Nikolas-Charalambidis/java-16-mapmulti-benchmark}.}
   each touch a handful of methods.

@@ -2,12 +2,11 @@
 % SPDX-License-Identifier: MIT
 
 The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}}
-  introduced in Java~8 makes stream processing
-  more expressive~\citep{kiselyov2017}.
+  introduced in Java~8 makes stream processing more expressive.
 However, it relies heavily on virtual calls to the short-lived objects
   that each of its operations allocates to relay items downstream.
-Consequently, streams may work slower
-  than imperative loops~\citep{khatchadourian2020study}.
+Consequently, streams may work slower than imperative
+  loops~\citep{biboudis2014clash}.
 
 \citet{bugayenko2026soap} discovered
   that any combination of adjacent \ff{map()} and \ff{filter()} operations
