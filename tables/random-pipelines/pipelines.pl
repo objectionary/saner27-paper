@@ -35,14 +35,12 @@ srand($seed) unless $seed eq '--grammar';
 # when it walks every element, since only those may follow a peek that the
 # experiment counts.
 #
-# "bound" holds the sink-bound operations of the paper plus skip() and
-# dropWhile(), which the paper fuses. They still reach the generated
-# pipelines; what their place here changes is how long a fusible run the
-# grammar builds around them.
-# @todo #109:45min Move skip() and dropWhile() out of "bound" and into
-#  "stateful", where the paper puts them, so the grammar builds the runs
-#  the rules are meant to collapse. The knobs gate on a stamp, so the
-#  change re-measures every run rather than relabelling it.
+# "stateful" holds the three operations the paper fuses under a static
+# condition, and "bound" only the ones it leaves intact as boundaries, so a
+# stretch the grammar builds out of stateless and stateful stages is a stretch
+# the rules are meant to collapse. A stage draws from either group equally
+# often, and a group of its own for skip() and dropWhile() would say the rules
+# treat them apart from distinct(), which they do not.
 my %types = (
     long => {
         sources => [
@@ -59,13 +57,15 @@ my %types = (
             'flatMap(n -> LongStream.of(n, n + 1L))',
             'mapMulti((n, sink) -> { sink.accept(n); sink.accept(n + 1L); })',
         ],
-        stateful => ['distinct()'],
+        stateful => [
+            'distinct()',
+            'skip(2L)',
+            'dropWhile(n -> n < 5L)',
+        ],
         bound => [
             'sorted()',
             'limit(7L)',
-            'skip(2L)',
             'takeWhile(n -> n < 30L)',
-            'dropWhile(n -> n < 5L)',
         ],
         peek => 'peek(n -> SUM[0] += n)',
         convert => [
@@ -105,13 +105,15 @@ my %types = (
             'flatMap(n -> IntStream.of(n, -n))',
             'mapMulti((n, sink) -> { sink.accept(n); sink.accept(n * 2); })',
         ],
-        stateful => ['distinct()'],
+        stateful => [
+            'distinct()',
+            'skip(3)',
+            'dropWhile(n -> n < 4)',
+        ],
         bound => [
             'sorted()',
             'limit(9)',
-            'skip(3)',
             'takeWhile(n -> n < 25)',
-            'dropWhile(n -> n < 4)',
         ],
         peek => 'peek(n -> SUM[0] += n)',
         convert => [
@@ -147,13 +149,15 @@ my %types = (
             'flatMap(d -> DoubleStream.of(d, d / 2.0))',
             'mapMulti((d, sink) -> { sink.accept(d); sink.accept(-d); })',
         ],
-        stateful => ['distinct()'],
+        stateful => [
+            'distinct()',
+            'skip(1L)',
+            'dropWhile(d -> d < 2.0)',
+        ],
         bound => [
             'sorted()',
             'limit(6L)',
-            'skip(1L)',
             'takeWhile(d -> d < 40.0)',
-            'dropWhile(d -> d < 2.0)',
         ],
         peek => 'peek(d -> SUM[0] += (long) d)',
         convert => [
@@ -188,13 +192,15 @@ my %types = (
             'flatMap(s -> Stream.of(s, s + "z"))',
             '<String>mapMulti((s, sink) -> { sink.accept(s); sink.accept(s + "?"); })',
         ],
-        stateful => ['distinct()'],
+        stateful => [
+            'distinct()',
+            'skip(1L)',
+            'dropWhile(s -> s.length() < 2)',
+        ],
         bound => [
             'sorted()',
             'limit(5L)',
-            'skip(1L)',
             'takeWhile(s -> s.length() < 12)',
-            'dropWhile(s -> s.length() < 2)',
         ],
         peek => 'peek(s -> SUM[0] += s.length())',
         convert => [
@@ -226,13 +232,15 @@ my %types = (
             'flatMap(n -> Stream.of(n, n + 2L))',
             '<Long>mapMulti((n, sink) -> { sink.accept(n); sink.accept(n * 3L); })',
         ],
-        stateful => ['distinct()'],
+        stateful => [
+            'distinct()',
+            'skip(2L)',
+            'dropWhile(n -> n < 3L)',
+        ],
         bound => [
             'sorted()',
             'limit(8L)',
-            'skip(2L)',
             'takeWhile(n -> n < 60L)',
-            'dropWhile(n -> n < 3L)',
         ],
         peek => 'peek(n -> SUM[0] += n)',
         convert => [
