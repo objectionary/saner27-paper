@@ -37,8 +37,9 @@ To answer \requ{1}, we ran the benchmarks of \cref{sec:benchmarks}
   an \input{_env/arch.tex} CPU of \input{_env/cores.tex} cores at
   \input{_env/ghz.tex}\,GHz and \input{_env/ram.tex}\,GB of RAM,
   under \input{_env/os.tex}.
-The \emph{warm} regime is JMH \ff{AverageTime} at steady state, in two
-  forks, with \envwarmups{} \plural{\envwarmups}{warmup}{warmups} and
+The \emph{warm} regime is JMH \ff{AverageTime} at steady state, in
+  \envwarmforks{} \plural{\envwarmforks}{fork}{forks},
+  with \envwarmups{} \plural{\envwarmups}{warmup}{warmups} and
   \enviterations{} measurement
   \plural{\enviterations}{iteration}{iterations} of 100\,ms.
 Both builds run under tuned flags\footnote{\envtuned{}.}

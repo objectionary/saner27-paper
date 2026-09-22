@@ -39,8 +39,14 @@ java -jar target/benchmark.jar "sabj25.Main.($(fusible | tr ' ' '|'))\$" \
     -jvmArgsAppend "-Xint" \
     -rf csv -rff target/results-int.csv
 
+# The warm regime, which is the column the main claim rests on. Its fork
+# count is passed here instead of being left to the "@Fork" of the cloned
+# harness, since a compiler that settles into a different steady state from
+# one process to the next is averaged out by forks, and without this flag the
+# only way to buy more of them would be REPEAT, which re-measures every other
+# regime and every other table too.
 java -jar target/benchmark.jar -jvmArgsAppend "$(tuned "${v}")" \
-    -r 100ms -w 100ms -i "${ITERATIONS}" -wi "${WARMUPS}" \
+    -f "${WARM_FORKS}" -r 100ms -w 100ms -i "${ITERATIONS}" -wi "${WARMUPS}" \
     -rf csv -rff target/results-tuned.csv
 
 rm -f target/inlining-*.log
