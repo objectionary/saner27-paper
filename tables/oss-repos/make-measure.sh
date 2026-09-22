@@ -54,7 +54,13 @@ budget=2400
 # ceiling holds for the runs before and after fusion, so the ratio the paper
 # quotes is unaffected, while two machines of different sizes now agree.
 argline="-Xmx4g --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.time.chrono=ALL-UNNAMED -Xshare:off"
-flags=(--batch-mode --errors -ntp -q -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip "-DargLine=${argline}")
+flags=(--batch-mode --errors -ntp -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip "-DargLine=${argline}")
+# A Maven plugin says what it has to say at INFO, and "-q" keeps INFO off the
+# output, which is all the builds below need. The rewrite further down needs
+# the opposite, since the class it gave up on is named there and nowhere else,
+# so the quietness is held apart from the rest of the flags:
+hush=(-q)
+
 if [ -n "${extra}" ]; then
     read -r -a words <<< "${extra}"
     flags+=("${words[@]}")
@@ -87,9 +93,9 @@ now() {
 mvnt() {
     local rc=0
     if [ -n "${timeout}" ]; then
-        "${timeout}" "${budget}" "${guest[@]}" mvn "${flags[@]}" "$@" || rc=$?
+        "${timeout}" "${budget}" "${guest[@]}" mvn "${hush[@]}" "${flags[@]}" "$@" || rc=$?
     else
-        "${guest[@]}" mvn "${flags[@]}" "$@" || rc=$?
+        "${guest[@]}" mvn "${hush[@]}" "${flags[@]}" "$@" || rc=$?
     fi
     return "${rc}"
 }
@@ -158,7 +164,7 @@ streams=$(count_streams || true)
 streams=${streams:-0}
 echo "classes referencing java.util.stream in ${repo}: ${streams}"
 if [ "${rc}" -ne 0 ]; then
-    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped,0,0,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
+    ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped,0,0,0,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
     rm -rf "${work}"
     exit 0
 fi
@@ -182,7 +188,7 @@ rc=0
 mvnt -f "${work}" initialize surefire:test || rc=$?
 before=$(perl -E "say $(now) - ${start}")
 if [ "${rc}" -ne 0 ]; then
-    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped,0,0,%s,0\n' \
+    ${PRINTF} '%s,%s,%s,0,%s,0,%s,0,0,fail,skipped,0,0,%s,0,0\n' \
         "${repo}" "${sha}" "${loc}" "${streams}" "${before}" "${compile}" > "${csv}"
     rm -rf "${work}"
     exit 0
@@ -201,12 +207,13 @@ mvnt --update-snapshots -f "${work}" \
 # single class PHINO cannot finish in time, leaving the rest of the repo intact.
 # Force Docker: Hone 0.27.4 otherwise runs the rewrite script against a local
 # phino, and that script needs GNU coreutils that macOS lacks (e.g. timeout).
-# @todo #104:45min Count the classes Hone left unfused because they hit
-#  "-Dhone.timeout=120". A class that exceeds the budget is skipped silently,
-#  so it lowers "Edits" without saying why, and a reader cannot tell a class
-#  the rules do not cover from one the clock ran out on. The plugin reports
-#  the skip on its output, so the count should be parsed from there and
-#  carried into the CSV next to the rewrite failures already counted below.
+# A class the clock runs out on leaves no rewritten file behind, so it lowers
+# "Edits" exactly as a class the rules never matched does, and the table alone
+# cannot tell the two apart. The plugin names each one on its output, which is
+# why this call alone runs loud and keeps what it printed: the names are
+# counted below into a column of their own.
+hush=()
+log=$(mktemp)
 hfails=0
 while IFS= read -r -d '' cdir; do
     module=$(dirname "$(dirname "${cdir}")")
@@ -217,15 +224,18 @@ while IFS= read -r -d '' cdir; do
         "-Dhone.timeout=120" \
         "-Dhone.always-with-docker=false" \
         "-Dhone.phino-version=${PHINO_VERSION}" \
-        "-Dhone.jeo-version=${JEO_VERSION}" || {
+        "-Dhone.jeo-version=${JEO_VERSION}" 2>&1 | tee -a "${log}" || {
         hfails=$(( hfails + 1 ))
         echo "Hone failed in ${module} for ${repo}"
     }
 done < <(${FIND} "${work}" -type d -path '*/target/classes' -print0)
+hush=(-q)
+expired=$("${GREP}" -cE 'Timeout in [0-9]+/[0-9]+ ' "${log}" || true)
+rm -f "${log}"
 hone=$(perl -E "say $(now) - ${hstart}")
 edits=$(count_optimized || true)
 edits=${edits:-0}
-echo "Hone rewrote ${edits} stream-using classes of ${repo} in ${hone}s, failing in ${hfails} modules"
+echo "Hone rewrote ${edits} stream-using classes of ${repo} in ${hone}s, failing in ${hfails} modules and giving up on ${expired} classes"
 read -r opsbefore opsafter < <(count_ops || echo '0 0')
 opsbefore=${opsbefore:-0}
 opsafter=${opsafter:-0}
@@ -238,9 +248,9 @@ mvnt -f "${work}" initialize surefire:test || rc=$?
 after=$(perl -E "say $(now) - ${start}")
 out=pass
 [ "${rc}" -eq 0 ] || out=fail
-${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s,%s,%s,%s,%s\n' \
+${PRINTF} '%s,%s,%s,%s,%s,%s,%s,%s,%s,pass,%s,%s,%s,%s,%s,%s\n' \
     "${repo}" "${sha}" "${loc}" "${classes}" "${streams}" "${edits}" \
     "${before}" "${hone}" "${after}" "${out}" "${opsbefore}" "${opsafter}" \
-    "${compile}" "${hfails}" > "${csv}"
+    "${compile}" "${hfails}" "${expired}" > "${csv}"
 rm -rf "${work}"
 echo "tests of ${repo} ended ${out} after fusion in ${after}s"
