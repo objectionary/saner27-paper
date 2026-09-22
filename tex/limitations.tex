@@ -11,8 +11,9 @@ The invariant of \cref{sec:method} rests on side conditions the rules
   \ff{dropWhile()}, and \ff{distinct()},
   an \ff{unordered()} call lifting that condition for \ff{distinct()},
   no downstream short-circuit for \ff{flatMap()}, and no sink-bound
-  operation inside a fused run---and on the verifier,
-  which rejects a merge whose slot types do not line up.
+  operation inside a fused run---and on the verifier, which rejects a
+  merge whose slot types do not line up, but only when the user's JVM
+  loads the class, since we write the jar without running it.
 Each is argued in \cref{sec:background} and \cref{sec:method};
   none is mechanized, and three gaps remain.
 The condition guarding the stateful operations tests the text of
