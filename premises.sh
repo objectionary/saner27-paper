@@ -80,7 +80,7 @@ oss=(tables/oss-repos/csvs/*.csv)
 [ "${#oss[@]}" -gt 0 ] || fail "no oss-repos CSVs found, the build produced no repository data"
 for csv in "${oss[@]}"; do
     awk -F',' -v f="${csv}" '
-        NF != 16 { print "⚠️ " f " line " NR " has " NF " fields, expected 16"; bad=1; exit 1 }
+        NF != 17 { print "⚠️ " f " line " NR " has " NF " fields, expected 17"; bad=1; exit 1 }
         $2 <= 0 { print "⚠️ " f ": repository " $1 " has non-positive lines of code " $2; bad=1; exit 1 }
         $6 > 0 && $8 <= 0 { print "⚠️ " f ": repository " $1 " ran but has non-positive post-fusion time " $8; bad=1; exit 1 }
         $6 > 0 && $13 <= 0 { print "⚠️ " f ": repository " $1 " ran but was never timed compiling, so Hone has no share to report"; bad=1; exit 1 }

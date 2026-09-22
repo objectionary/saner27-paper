@@ -21,10 +21,10 @@ fail() {
     exit 1
 }
 
-# The last three fields of every reduced row, as make-csv.sh writes them: how
-# many runs were attempted, meaning their suite was green before fusion and
-# the rewrite therefore had something to break, how many of those were still
-# green after it, and in how many modules the rewrite itself refused to run.
+# Three of the counts that every reduced row carries, as make-csv.sh writes
+# them: how many runs were attempted, meaning their suite was green before
+# fusion and the rewrite therefore had something to break, how many of those
+# were still green after it, and in how many modules the rewrite refused to run.
 read -r attempted passed hfails < <(${FIND} csvs -name '*.csv' -exec cat {} + \
     | awk -F, '{ a += $14; p += $15; h += $16 } END { printf "%d %d %d\n", a, p, h }')
 
