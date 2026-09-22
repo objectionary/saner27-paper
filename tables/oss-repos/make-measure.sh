@@ -207,6 +207,12 @@ mvnt --update-snapshots -f "${work}" \
 # single class PHINO cannot finish in time, leaving the rest of the repo intact.
 # Force Docker: Hone 0.27.4 otherwise runs the rewrite script against a local
 # phino, and that script needs GNU coreutils that macOS lacks (e.g. timeout).
+# Hone 0.31.0 made jeo verify every class it assembles, against a classpath
+# that holds the module's own target/classes and nothing else, so a class
+# touching any dependency is refused for a type the verifier cannot find
+# rather than for anything wrong with it. The check is skipped here, which
+# is what every earlier version of Hone did, and the harness makes a
+# stronger one of its own by running what it rewrote.
 # A class the clock runs out on leaves no rewritten file behind, so it lowers
 # "Edits" exactly as a class the rules never matched does, and the table alone
 # cannot tell the two apart. The plugin names each one on its output, which is
@@ -224,6 +230,7 @@ while IFS= read -r -d '' cdir; do
         "-Dhone.timeout=120" \
         "-Dhone.always-with-docker=false" \
         "-Dhone.phino-version=${PHINO_VERSION}" \
+        "-Dhone.skip-verification=true" \
         "-Dhone.jeo-version=${JEO_VERSION}" 2>&1 | tee -a "${log}" || {
         hfails=$(( hfails + 1 ))
         echo "Hone failed in ${module} for ${repo}"

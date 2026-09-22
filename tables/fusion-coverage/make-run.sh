@@ -120,9 +120,16 @@ fi
 
 start=${SECONDS}
 attempt=0
+# Hone 0.31.0 made jeo verify every class it assembles, against a classpath
+# that holds the module's own target/classes and nothing else, so a class
+# touching any dependency is refused for a type the verifier cannot find
+# rather than for anything wrong with it. The check is skipped here, which
+# is what every earlier version of Hone did, and the harness makes a
+# stronger one of its own by running what it rewrote:
 until mvn --update-snapshots --batch-mode --errors --fail-fast -Phone clean process-classes \
     "-Djvm.version=${JVM%%.*}" "-Dhone.version=${HONE_VERSION}" \
     "-Djeo.version=${JEO_VERSION}" "-Dphino.version=${PHINO_VERSION}" \
+    "-Dhone.skip-verification=true" \
     2>&1 | tee "outs/${n}.rewrite"; do
     refused=$(${GREP} -oE 'Failure \(exit code [0-9]+\) in [0-9]+/[0-9]+ [A-Za-z0-9_$]+\.xmir' \
         "outs/${n}.rewrite" | ${SED} 's/.* //; s/\$.*//; s/\.xmir$//' | sort -u)
