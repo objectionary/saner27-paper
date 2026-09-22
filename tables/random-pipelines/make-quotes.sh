@@ -95,5 +95,5 @@ else
                 printf "%s", c[i]
             }
         }')
-    quote rejected "${opening^}: ${listed}. The benchmarks of \\cref{sec:benchmarks} never provoke these faults, and that is the argument for generating pipelines rather than curating them: they belong to the rewriter and not to the calculus, and it took code nobody wrote to find them."
+    quote rejected "${opening^}: ${listed}. Our benchmarks never provoke these faults, and that is the argument for generating pipelines rather than curating them: they belong to the rewriter and not to the calculus, and it took code nobody wrote to find them."
 fi

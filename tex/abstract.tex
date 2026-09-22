@@ -1,35 +1,35 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 %
-Earlier studies fused the \ff{map()} and \ff{filter()}
-  operations of Java Stream pipelines, at the bytecode level,
+Earlier work fused adjacent \ff{map()} and \ff{filter()} operations
+  of Java Stream pipelines, at the bytecode level,
   into a single \ff{mapMulti()} of JDK~16,
-  with speedups on some \emph{Clash of the Lambdas} benchmarks.
-The Stream API, however, offers many more fusible operations,
-  promising larger gains.
+  and sped up some \emph{Clash of the Lambdas} benchmarks.
+The Stream API, however, has many more operations that could be fused.
 We extended \hone{},
-  the bytecode-rewriting Maven plugin introduced there,
-  to fuse all sink-free Stream operations into \ff{mapMulti()}---%
-  those that only receive and emit items,
-  never controlling the traversal of the stream.
+  the bytecode-rewriting Maven plugin of that work,
+  to fuse all sink-free Stream operations into \ff{mapMulti()}:
+  those that only receive and emit items
+  and never control the traversal of the stream.
 The extension rests on three ideas:
   a normal form that reduces every fusible operation to one shape;
-  two liberties that bytecode grants and Java source does not,
-  slot retyping and synthesized boxing;
+  two freedoms that bytecode gives and Java source does not,
+  namely slot retyping and synthesized boxing;
   and the static conditions under which a stateful operation
-  may be fused at all.
-No existing benchmark suite exercises the full breadth of the Stream API,
-  so we introduced one that covers every operation.
+  may be fused.
+No existing benchmark suite covers the whole Stream API,
+  so we built one that covers every operation.
 On these benchmarks the method fuses every sink-free operation
-  while preserving each result, and on the pipelines dominated by
-  fusible operations it cuts steady-state execution time
+  and preserves every result.
+On the pipelines dominated by fusible operations
+  it cuts steady-state execution time
   by up to \input{tables/sabj25-jvms/gain.tex},
   even against a just-in-time compiler tuned to compete,
-  with no comparable slowdown on any other pipeline in that regime.
-We further applied it to \envrepos{}
+  and causes no comparable slowdown on any other pipeline
+  in that regime.
+We also applied it to \envrepos{}
   open-source Java \plural{\envrepos}{project}{projects}:
-  every test suite kept passing and ran in the same time as before.
+  every test suite still passed and ran as fast as before.
 Our contribution is the method itself:
   a declarative, bytecode-to-bytecode technique that fuses streams
-  ahead of time rather than at runtime,
-  offered as a new point in the optimization space.
+  ahead of time rather than at runtime.

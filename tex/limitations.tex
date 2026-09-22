@@ -2,105 +2,111 @@
 % SPDX-License-Identifier: MIT
 
 Our method and its evaluation have limitations,
-  some of which may be reduced in future versions.
+  some of which future versions may reduce.
 
 First, we do not prove the rewrite sound.
-The invariant of \cref{sec:method} rests on side conditions the rules
-  test before firing---a lambda or a method reference as the argument,
-  a method body free of \ff{parallel()} for \ff{skip()},
-  \ff{dropWhile()}, and \ff{distinct()},
-  an \ff{unordered()} call lifting that condition for \ff{distinct()},
-  no downstream short-circuit for \ff{flatMap()}, and no sink-bound
-  operation inside a fused run---and on the verifier, which rejects a
-  merge whose slot types do not line up, but only when the user's JVM
-  loads the class, since we write the jar without running it.
-Each is argued in \cref{sec:background} and \cref{sec:method};
-  none is mechanized, and three gaps remain.
-The condition guarding the stateful operations tests the text of
+Our invariant rests on side conditions that the rules check
+  before firing: the argument is a lambda or a method reference;
+  for \ff{skip()}, \ff{dropWhile()}, and \ff{distinct()},
+  the method body has no \ff{parallel()} call,
+  unless an \ff{unordered()} call lifts this condition
+  for \ff{distinct()};
+  no short-circuit follows a \ff{flatMap()};
+  and no sink-bound operation lies inside a fused run.
+It also rests on the verifier, which rejects a merge whose slot types
+  do not match, but only when the user's JVM loads the class,
+  since we write the jar without running it.
+We argue each condition informally; none is mechanized,
+  and three gaps remain.
+The condition guarding the stateful operations checks the text of
   one method body, not the stream that reaches it.
-A stream created elsewhere and passed in as a parameter brings its
-  parallelism with it, while the body fusing the \ff{skip()} is free of
-  the \ff{parallel()} that made it parallel, so the fusion fires and the
-  counter races; a method returning an unterminated pipeline is the same
-  shape from the other end, and both are ordinary Java.
-Closing it would take a dataflow analysis following a stream across
-  method boundaries, where today a rule reads one body.
-The relaxation is also narrower than it need be: \ff{unordered()}
-  restores the fusion of \ff{distinct()} alone, though it equally frees
-  \ff{skip()} from the first \(n\) in encounter order and lets
-  \ff{dropWhile()} drop any matching subset,
-  which an atomic counter and latch would serve.
-Next, the characteristics hazard of \cref{sec:background}.
+A stream created elsewhere and passed in as a parameter keeps its
+  parallelism, while the body fusing the \ff{skip()} has no
+  \ff{parallel()} call, so the fusion fires and several threads
+  race on the counter.
+A method returning an unterminated pipeline has the same problem
+  from the other side, and both are ordinary Java.
+Closing this gap would need a dataflow analysis that follows a stream
+  across methods, while today a rule reads one body.
+The relaxation is also narrower than it could be: \ff{unordered()}
+  enables the fusion of \ff{distinct()} only,
+  although it also frees \ff{skip()} from dropping the first \(n\) items
+  in encounter order and lets \ff{dropWhile()} drop any matching subset,
+  which an atomic counter and latch could serve.
+Next, fusion clears the \ff{SIZED} flag,
+  so a \ff{count()} that returned a known size now traverses the stream.
 Both runs satisfy the specification, since \ff{count()} is documented
   as possibly not executing the pipeline,
-  yet they are not the same observable run---%
-  a per-element side effect that never fired now fires for every element,
-  and an exception thrown inside a lambda surfaces
-  where the original completed.
-No rule declines fusion on this shape today,
+  yet they differ observably:
+  a per-element side effect that never ran now runs for every element,
+  and an exception thrown inside a lambda appears
+  where the original completed normally.
+No rule declines fusion in this case today,
   and it is the one place where the rewrite adds work
-  rather than removing it.
+  instead of removing it.
 Last, a rule may fire on a shape we did not anticipate;
-  our evidence against that is differential rather than deductive,
-  and \cref{sec:results} reports what it found.
-A proof would have to model the \ff{Sink} lifecycle and the verifier's
-  type flow, which we leave to future work.
+  our evidence against this comes from differential testing on
+  generated pipelines, not from proof.
+A proof would have to model the \ff{Sink} lifecycle and the type flow
+  of the verifier, which we leave to future work.
 
-Second, the benchmarks of \cref{sec:benchmarks} process arrays of
-  \input{_env/numbers.tex} million elements, all measurements relied on
-  JMH, and all ran on one hardware configuration, so other sizes, or
-  minor variations in timing precision or JIT behavior, could change the
-  outcomes; where we observed a speedup, it was confined to our own
-  benchmarks.
-And although hundreds of thousands of lines of code passed through the
-  rewrite, from \envrepos{} mature open source Java
-  \plural{\envrepos}{repository}{repositories},
+Second, our benchmarks process arrays of
+  \input{_env/numbers.tex} million elements, all measurements used
+  JMH, and all ran on one hardware configuration;
+  other sizes, or small differences in timing precision or JIT behavior,
+  could change the outcomes.
+The speedups we observed were confined to our own benchmarks.
+And although hundreds of thousands of lines of code
+  from \envrepos{} mature open source Java
+  \plural{\envrepos}{repository}{repositories}
+  passed through the rewrite,
   they cannot cover all Stream API usage patterns;
-  other codebases may yield different results,
-  including disruption of functionality.
+  other codebases may give different results,
+  including broken functionality.
 
-Third, a fused class no longer reads at runtime the way it was written:
-  its synthetic methods differ, so a reflective assertion on
-  \ff{getDeclaredMethods().length} stops holding and a profiler or
-  coverage tool charging cost per lambda body finds one where it expects
-  several, and our rules drop the line-number table, so a stack trace
-  names the method but not the line.
-We neither detect such code nor decline to fuse near it,
+Third, a fused class no longer looks at runtime the way it was written.
+Its synthetic methods differ, so a reflective check on
+  \ff{getDeclaredMethods().length} fails, and a profiler or
+  coverage tool that charges cost per lambda body finds one body
+  where it expects several.
+Our rules also drop the line-number table,
+  so a stack trace names the method but not the line.
+We neither detect such code nor avoid fusing near it,
   since a guard would have to see through \ff{Class.forName()},
   which is undecidable in general.
 
-Fourth, how the argument is written decides whether an operation fuses,
-  and \cref{tab:fusion-coverage} shows for which operations it decides what.
-An operation receiving an instance of a functional class,
+Fourth, the way an argument is written decides whether an operation
+  fuses, and \cref{tab:fusion-coverage} shows for which operations.
+An operation given an instance of a functional class,
   such as \ff{.map(new Square())},
   compiles to \ff{new}, \ff{dup}, and \ff{invokespecial}
   instead of \ff{invokedynamic}.
 The \ff{invokedynamic} shape names the static method that holds
   the body, which is what a merge concatenates,
   while a constructed instance names a virtual method
-  whose body is not decided until a receiver arrives.
-Rules of their own now close that gap for
-  \input{tables/fusion-coverage/arg-object.tex},
+  whose body is not known until a receiver arrives.
+Dedicated rules now close this gap for
+  \input{tables/fusion-coverage/arg-object.tex}
   by treating the instance as a captured value
   rather than as a body to concatenate;
-  every other operation handed such an instance stays intact.
-A capturing lambda is the same problem in milder form,
-  and it is closed for fewer operations still:
+  every other operation given such an instance stays intact.
+A capturing lambda is a milder form of the same problem,
+  and it is closed only for
   \input{tables/fusion-coverage/arg-capturing.tex}.
-A lambda made serializable is a third such shape, compiling through
-  \ff{altMetafactory}, which no rule matches,
+A serializable lambda is a third such shape:
+  it compiles through \ff{altMetafactory}, which no rule matches,
   so the operation holding it stays intact.
 
-Fifth, the runtime metrics we collected are coarse.
-Allocation per invocation and the inlining decisions of \cref{sec:results}
+Fifth, our runtime metrics are coarse.
+The allocation per call and the inlining decisions we report
   come from one benchmark on one JVM,
-  and the operation counts of the same section are static:
-  they say how many operations left each pipeline,
-  not how many dispatches an item actually performs.
-No benchmark times a fused stateful operation, or a sized \ff{count()}
-  behind a fused run of \ff{map()}, where the rewrite would cost most.
-Future work may count them with hardware counters,
-  reporting instructions and taken branches per item,
-  time those two shapes,
-  and add a guard that declines fusion when a downstream stage consumes
-  a characteristic the rewrite would clear (\cref{sec:background}).
+  and the operation counts are static:
+  they show how many operations remain in each pipeline,
+  not how many calls an item actually makes.
+No benchmark times a fused stateful operation,
+  or a sized \ff{count()} after a fused run of \ff{map()},
+  where the rewrite would cost the most.
+Future work may count per-item instructions and taken branches
+  with hardware counters, time those two shapes,
+  and add a guard that declines fusion when a downstream stage
+  relies on a characteristic the rewrite would clear.
