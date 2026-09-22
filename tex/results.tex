@@ -133,8 +133,11 @@ The ``Ops'' column of \cref{tab:sabj25-jvms} counts them in the bytecode:
 Each removed operation spares every item two interface calls---%
   the hop into that stage's own \ff{Sink},
   and the call from there into the stage's lambda---%
-  replaced by one static call into the concatenated body,
-  which the compiler inlines.
+  and its body joins the concatenated one as straight-line code.
+The fused stage still costs the hop into the \ff{mapMulti} sink,
+  the \ff{accept()} of the \ff{BiConsumer} that enters the concatenated
+  body, and the \ff{accept()} of the \ff{Consumer} that leaves it,
+  but once for the whole chain rather than once per operation.
 The benchmarks whose count the rewrite leaves untouched
   show no consistent gain in either regime,
   since nothing left their per-item path.

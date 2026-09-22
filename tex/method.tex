@@ -91,7 +91,7 @@ private static int
 \threefigcaps
   {jeo}
   {Java class.}
-  {Bytecode, from \ff{javap}.}
+  {Bytecode, from \ff{javap}, abridged.}
   {Simplified \(\varphi\)-expression.}
   {Java class after compilation and disassembly to \(\varphi\)-expression.}
 \end{figure*}
@@ -115,13 +115,14 @@ Every bytecode instruction maps to a formation whose \(\varphi\)
   attribute holds a dispatch that qualifies it: $Q.class$ marks a Java
   class, and $Q.method$ a Java method.
 \Cref{fig:jeo-right} shows four instructions as four such formations,
-  attached to the \ff{body} of \ff{j\textdollar{}total\textdollar{}0},
-  whose \ff{\textdollar{}0} suffix is the compiler's own name for the
-  synthetic method holding the lambda body of \ff{total()};
+  attached to the \ff{body} of \ff{j\textdollar{}total\textdollar{}0};
   parameterized instructions, like \ff{ILOAD}, carry their parameters
   as attached attributes.
 The \ff{j\textdollar{}} prefix distinguishes Java names from bytecode
   meta-attributes like \ff{body} and \ff{descriptor}.
+That method holds the lambda body of \ff{total()}, and the Java compiler
+  calls it \ff{lambda\textdollar{}total\textdollar{}0};
+  we shorten such names throughout.
 
 Because \phic{} is defined through composable symbolic structures,
   its expressions are amenable to rule-based rewriting.
@@ -149,22 +150,29 @@ We apply the rules in no particular order,
 \subsection{Instructions to Pragmas}
 \label{sec:to-pragmas}
 
-The Java compiler translates lambda expressions into pairs
-  of \ff{invokedynamic} and \ff{invokeinterface}
-  instructions~\citep{rose2009bytecodes}.
-The first asks the JVM to create a single-method class implementing a
-  ``functional'' interface, instantiate it, and push the instance onto
-  the stack; the second calls the method where the lambda is used.
-In \cref{fig:jeo}, the \ff{invokedynamic} asks the JDK factory
+The Java compiler translates a lambda expression into one
+  \ff{invokedynamic} instruction and one synthetic static method holding
+  the body\footnote{\url{https://cr.openjdk.org/~briangoetz/lambda/lambda-translation.html}}.
+The instruction is a call site that links the first time it runs:
+  the JVM asks the bootstrap method to spin a hidden class implementing
+  the ``functional'' interface and to bind it to the site, after which
+  every execution pushes an instance onto the
+  stack~\citep{rose2009bytecodes}.
+For a lambda capturing nothing, that instance is a singleton the site
+  hands out again on every item, so what an item pays is the call
+  through the interface, not the making of the object.
+In \cref{fig:jeo}, the \ff{invokedynamic} asks the JDK's
   \ff{LambdaMetafactory} for a class implementing \ff{IntUnaryOperator},
   whose only method, \ff{applyAsInt()}, calls the compiler-generated
-  \ff{total\textdollar{}0}; the \ff{invokeinterface} then pops that
-  instance together with the \ff{IntStream}, calls \ff{map()},
-  and pushes the resulting \ff{IntStream} back.
+  \ff{total\textdollar{}0}.
+The \ff{invokeinterface} that follows is not part of the translation but
+  the stream operation itself: it pops that instance together with the
+  \ff{IntStream}, calls \ff{map()}, and pushes the resulting
+  \ff{IntStream} back.
 
 Method references and lambdas capturing local variables or \ff{this}
   compile to slightly different shapes, which we first normalize to the
-  one just described, then rewrite the instruction pair into a single
+  one just described, then rewrite the two instructions into a single
   \pragma{filter} or \pragma{map} pragma.
 ``Pragma'' is our term for \phic{} formations that look like instructions
   but do not exist in the bytecode: they stay in the flow of
@@ -187,6 +195,10 @@ Rewriting a \pragma{map} pragma into \pragma{distill} adds a private
   compiler-generated \ff{map\textdollar{}0}, that accepts one argument,
   returns \ff{void}, calls the existing mapping method, and assigns the
   returned value to its only parameter.
+Such a method computes nothing on its own, since the assignment dies
+  with the call; it carries the item forward only once
+  \cref{sec:merge-distill} has concatenated these bodies into one method,
+  where the parameter is a slot the next body reads.
 Rewriting a \pragma{filter} pragma adds a method with the same signature,
   which calls the existing predicate and returns early,
   dropping the item, when the result is false.
@@ -287,10 +299,22 @@ Not every pragma is lifted to \pragma{distill},
   emitting at most one item per input.
 Two operations emit more than one and so cannot be expressed as one:
   programmer-written \ff{mapMulti()} and \ff{flatMap()}.
-We rewrite the latter into a \pragma{mapMulti} pragma whose lambda,
-  \ff{(x, c) -> mapper(x).forEach(c)},
+We rewrite the latter into a \pragma{mapMulti} pragma whose lambda
   applies the original mapping function
-  and drains the returned stream into the downstream consumer.
+  and drains the returned stream into the downstream consumer:
+\\
+\begin{ffcode}
+(x, c) -> {
+  try (var r = mapper(x)) {
+    if (r != null)
+      r.sequential().forEach(c); } }
+\end{ffcode}
+\\
+Its three guards are obligations of the native operation:
+  a null inner stream is dropped rather than dereferenced,
+  a parallel one is forced sequential before its items reach the
+  consumer, and the closing releases the descriptor behind an
+  I/O-backed source, such as the one \ff{Files.lines()} opens.
 That drain consumes the returned stream in full
   and cannot relay a downstream short-circuit back to its source,
   unlike the native \ff{flatMap()}, which stops mid-stream
