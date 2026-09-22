@@ -26,7 +26,7 @@ We scan every bytecode file---its constant pool, access flags, fields,
   one \ff{.phi} file per \ff{.class} file.
 
 \begin{figure*}
-\setthreecapwidths{0.31}{0.27}
+\setthreecapwidths{0.26}{0.31}
 \begin{subfigure}[t]{\firstsf}
 \begin{ffcode}
 import
@@ -44,20 +44,12 @@ class Numbers {
 \hfill
 \begin{subfigure}[t]{\secondsf}
 \begin{ffcode}
-public Numbers():
- aload_0
- invokespecial
- return
-public int
-  total(int[]):
- aload_1
- invokestatic
+int total(int[]):
  invokedynamic
  invokeinterface
  invokeinterface
  ireturn
-private static int
-  (*@\ul{total\textdollar{}0}@*)(int):
+static int (*@\ul{total\textdollar{}0}@*)(int):
  iload_0
  iload_0
  imul
@@ -67,18 +59,9 @@ private static int
 \hfill
 \begin{subfigure}[t]{\thirdsf}
 \begin{phiquation*}
-[[ |j\textdollar{}Numbers| -> [[
-  @ -> Q.class,
-  version -> 61,
-  access -> 33,
-  supername ->
-    "java/lang/Object",
-  interfaces -> [[ ]],
-  |j\textdollar{}object\char64init\char64| -> [[\dots]],
+[[ |j\textdollar{}Numbers| -> [[ @ -> Q.class,
   |j\textdollar{}total| -> [[\dots]],
-  |\ul{j\textdollar{}total\textdollar{}0}| -> [[
-    @ -> Q.method,
-    access -> 4106,
+  |\ul{j\textdollar{}total\textdollar{}0}| -> [[ @ -> Q.method,
     descriptor -> "(I)I",
     body -> [[
       @ -> Q.seq.of6,
@@ -144,8 +127,13 @@ Nothing in the calculus forbids such a rule: what keeps the rest of
 A rule may also carry a ``when'' guard, which tests its variables with
   functions predefined in \phino{}, our rewriting engine, and a
   ``where'' clause, which computes new data from them.
-We apply the rules in no particular order,
-  each repeatedly until it stops matching.
+We apply the rules one at a time, in the order of the numbered groups
+  the subsections below follow---normalize, lift, fold, fuse, lower---%
+  each repeatedly until it stops matching or a per-rule cap is reached.
+That order is what the argument rests on, not confluence: where two
+  rules would undo each other, the one that reverts marks its output
+  so the other no longer matches it.
+Termination we do not prove; the cap bounds it.
 
 \subsection{Instructions to Pragmas}
 \label{sec:to-pragmas}
@@ -249,6 +237,11 @@ A local variable in Java source code has a single declared type
 One slot may therefore hold unrelated types at different points of the
   same method, and we merge two \pragma{distill} pragmas even when they
   return objects of different types.
+Two obligations of the merged body are not about types: a \ff{long} or
+  \ff{double} item takes two slots, moving the consumer of
+  \cref{sec:to-mapMulti} to slot 2, and since class file version 50 the
+  verifier reads frames from a \ff{StackMapTable} rather than inferring
+  them, so our rules build one for every branch a merge adds.
 
 Concatenation fails, however, when one pragma returns a primitive type
   while the other accepts a primitive wrapper class.
