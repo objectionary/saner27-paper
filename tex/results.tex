@@ -10,8 +10,9 @@
   \cref{sec:results}, below \(1.0\) a speedup and the colors cues
   rather than thresholds; ``\(\pm\)95\%,'' the half-width of a \(95\%\)
   percentile bootstrap interval for the ratio to its left over the
-  \envrepeat{} runs, so a ratio nearer \(1.0\) than its interval
-  says nothing.}
+  \envrepeat{} runs, resampling run scores alone, so JMH's
+  per-iteration spread is outside it and a ratio nearer \(1.0\)
+  than its interval says nothing.}
 {\setlength{\tabcolsep}{1.8pt}\intabular{sabj25-jvms}}
 \end{table*}
 
@@ -33,9 +34,9 @@ To answer \requ{1}, we ran the benchmarks of \cref{sec:benchmarks}
   an \input{_env/arch.tex} CPU of \input{_env/cores.tex} cores at
   \input{_env/ghz.tex}\,GHz and \input{_env/ram.tex}\,GB of RAM,
   under \input{_env/os.tex}.
-The \emph{warm} regime is JMH \ff{AverageTime} at steady state,
-  with \input{_env/warmups.tex} warmup
-  and \input{_env/iterations.tex} measurement iterations.
+The \emph{warm} regime is JMH \ff{AverageTime} at steady state, in two
+  forks, with \input{_env/warmups.tex} warmup and
+  \input{_env/iterations.tex} measurement iterations of 100\,ms.
 Both builds run under tuned flags\footnote{\envtuned{}.}
   chosen so that each compiler competes at the widest receiver profile
   the JVM allows and at inlining budgets well above its own defaults---%
@@ -51,8 +52,7 @@ The \emph{cold} regime is JMH \ff{SingleShotTime}:
 A single shot does not keep the compiler out,
   since one invocation over a million items crosses every back-edge
   threshold, so the \emph{interpreted} regime repeats it under \ff{-Xint},
-  over the fusible benchmarks alone; nobody deploys an interpreter,
-  and we read it only for what it isolates.
+  over the fusible benchmarks alone.
 \Cref{tab:sabj25-jvms} shows the measurements.
 
 Benchmarks alone cannot answer \requ{1}, since twelve of them exercise
@@ -117,8 +117,7 @@ When warm, fusion lowers their execution time on every JVM tested,
   with a bootstrap interval of \input{tables/sabj25-jvms/band.tex}
   that leaves no room for reading the gain as noise.
 No interval in the table is wider
-  than \(\pm\)\input{tables/sabj25-jvms/band-widest.tex},
-  the precision below which its ratios say nothing.
+  than \(\pm\)\input{tables/sabj25-jvms/band-widest.tex}.
 The tuned flags on their own move the unfused baseline
   to between \input{tables/sabj25-jvms/jit-least.tex}
   and \input{tables/sabj25-jvms/jit-most.tex} of its stock time,
@@ -175,7 +174,9 @@ Cold cannot carry that argument, since the compiler runs inside its shot,
 What the compiler adds on top is a narrower profile, not fewer refusals.
 We collected its decisions for the \ff{java.util.stream} call sites
   of \ff{stateless} with \ff{-XX:+PrintInlining},
-  on the first JVM of \cref{tab:sabj25-jvms}.
+  on the first JVM of \cref{tab:sabj25-jvms}, in a short untuned run of
+  its own, not the one the ratios come from, and counting log lines,
+  which grow with recompilations, not with items.
 Refusals to inline the generic per-item sink dispatch,
   which every stage of an unfused pipeline goes through,
   fall from \input{tables/sabj25-jvms/inline-base.tex}
@@ -190,8 +191,8 @@ The dispatch itself does not disappear: the fused body reaches its
   just as it declined the sinks, so the refusals in the log as a whole
   rise from \input{tables/sabj25-jvms/inline-all-base.tex}
   to \input{tables/sabj25-jvms/inline-all-hone.tex}.
-What falls is not their number in the log but the number one item
-  meets: a single consumer hop instead of a hop per operation.
+What one item meets, though, is a single consumer hop
+  instead of a hop per operation.
 Fusion is thus a preparation for the JIT rather than a substitute,
   handing it fewer and narrower call sites
   than it can manufacture on its own.
