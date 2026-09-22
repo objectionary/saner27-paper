@@ -63,6 +63,42 @@ flags() {
     done
 }
 
+# What the set of JVMs under test spans, which is fewer optimizers than it
+# looks: the prose reports how many JVMs ran the benchmarks, and a reader who
+# counts that many compilers is wrong whenever two builds top out in the same
+# one. Grouped off jvms.txt, like the flag footnote, so the clause follows
+# whichever columns VENDORS leaves in the table rather than naming a JVM the
+# run never measured, and it claims fewer compilers than columns only when
+# there really are fewer.
+span() {
+    local seen=() key name found i total=0
+    while read -r key; do
+        name=$(compiler "${key}")
+        found=-1
+        for ((i = 0; i < ${#seen[@]}; i++)); do
+            if [ "${seen[i]}" = "${name}" ]; then
+                found=${i}
+            fi
+        done
+        if [ "${found}" -lt 0 ]; then
+            seen+=("${name}")
+        fi
+        total=$((total + 1))
+    done < <(keys)
+    if [ "${total}" -eq 1 ]; then
+        ${PRINTF} 'which reaches its steady state through %s' "${seen[0]}"
+    elif [ "${#seen[@]}" -eq 1 ]; then
+        ${PRINTF} 'all reaching their steady state through the same %s, so the columns vary the packaging and not the compiler' "${seen[0]}"
+    elif [ "${#seen[@]}" -eq "${total}" ]; then
+        ${PRINTF} 'reaching their steady state through %s' "$(series '' "${seen[*]}")"
+    else
+        ${PRINTF} 'reaching their steady state through %s, so the columns span %s compilers and not %s' \
+            "$(series '' "${seen[*]}")" "$(numeral "${#seen[@]}")" "$(numeral "${total}")"
+    fi
+}
+
+quote span "$(span)"
+
 quote warm-least "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
     fu[$1] && (!n || $3 < m) { m = $3; n = 1 }
