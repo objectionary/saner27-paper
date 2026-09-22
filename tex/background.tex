@@ -40,13 +40,16 @@ Internally, the JDK connects adjacent pipeline stages
 The sink-free operations of \cref{sec:introduction} are exactly those
   that interact with the pipeline through \ff{accept()} alone,
   needing nothing else from the lifecycle.
-The remaining non-terminal operations are \emph{sink-bound}:
+The non-terminal operations whose stage needs more are \emph{sink-bound}:
   \ff{limit()} and \ff{takeWhile()} cancel the traversal
   through \ff{cancellationRequested()};
   \ff{sorted()} buffers all items and emits them only at \ff{end()};
   and \ff{gather()} may use the entire lifecycle.
-Every sink-free operation is therefore non-terminal,
-  and we fuse only sink-free ones.
+The rest add no stage at all: \ff{parallel()}, \ff{sequential()},
+  \ff{unordered()}, and \ff{onClose()} reconfigure the pipeline and
+  return it, so no item passes through them and the operation counts
+  of \cref{sec:results} leave them out.
+We fuse only sink-free operations.
 
 That restriction is forced by the fusion target itself:
   \ff{mapMulti()}, into which we collapse a chain, is itself sink-free,

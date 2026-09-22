@@ -24,6 +24,11 @@ A stream created elsewhere and passed in as a parameter brings its
   shape from the other end, and both are ordinary Java.
 Closing it would take a dataflow analysis following a stream across
   method boundaries, where today a rule reads one body.
+The relaxation is also narrower than it need be: \ff{unordered()}
+  restores the fusion of \ff{distinct()} alone, though it equally frees
+  \ff{skip()} from the first \(n\) in encounter order and lets
+  \ff{dropWhile()} drop any matching subset,
+  which an atomic counter and latch would serve.
 Next, the characteristics hazard of \cref{sec:background}.
 Both runs satisfy the specification, since \ff{count()} is documented
   as possibly not executing the pipeline,

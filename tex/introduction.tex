@@ -56,13 +56,15 @@ s.(*@\ul{mapMulti}@*)((x, c) -> {
   if (x > 10) c.accept(x); } ).sum();
 \end{ffcode}
 \\
-However, in Java~25, the Stream API has 22 non-terminal methods.
+However, in Java~25 the \ff{Stream} interface alone declares 22
+  non-terminal methods, both \ff{sorted()} overloads counted,
+  and the primitive interfaces add more.
 Whether other methods can be fused safely and effectively
   was left unanswered.
 
-We call a stream operation \emph{sink-free} if it interacts
-  with the pipeline only by receiving and emitting items,
-  never controlling the traversal of the stream.
+We call a stream operation \emph{sink-free} if it returns a stream and
+  adds a stage that interacts with the pipeline only by receiving and
+  emitting items, never controlling the traversal.
 They are \ff{map()}, \ff{filter()}, \ff{peek()},
   \ff{distinct()}, \ff{skip()}, \ff{dropWhile()}, \ff{flatMap()},
   \ff{mapMulti()}, and the primitive conversions,
