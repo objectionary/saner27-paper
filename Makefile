@@ -97,8 +97,12 @@ ultimate:
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
 
-claims: tables/sabj25-jvms/check-claims.sh tables/sabj25-jvms/ratios.sh
-	cd tables/sabj25-jvms && ./check-claims.sh
+# Each table that carries a claim checks it, in a subshell of its own, since
+# ".ONESHELL" above would otherwise leave the second check looking for its
+# directory inside the first one.
+claims: tables/sabj25-jvms/check-claims.sh tables/sabj25-jvms/ratios.sh tables/oss-repos/check-claims.sh
+	( cd tables/sabj25-jvms && ./check-claims.sh )
+	( cd tables/oss-repos && ./check-claims.sh )
 
 docker: env-docker .image.txt
 	img=$$(cat .image.txt)
