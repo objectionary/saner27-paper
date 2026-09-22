@@ -137,9 +137,6 @@ The fused stage still costs the hop into the \ff{mapMulti} sink,
   the \ff{accept()} of the \ff{BiConsumer} that enters the concatenated
   body, and the \ff{accept()} of the \ff{Consumer} that leaves it,
   but once for the whole chain rather than once per operation.
-The benchmarks whose count the rewrite leaves untouched
-  show no consistent gain in either regime,
-  since nothing left their per-item path.
 
 The mechanism is not allocation.
 With the JMH \ff{gc} profiler on, \ff{stateless} allocates
@@ -150,9 +147,6 @@ With the JMH \ff{gc} profiler on, \ff{stateless} allocates
 That is expected: the objects the rewrite deletes are allocated once,
   when the pipeline is built, while the profiler reports the bytes of a
   whole benchmark operation traversing a million items.
-Among the benchmarks it fuses, the largest change is
-  \input{tables/sabj25-jvms/alloc-drift.tex}, and the largest increase
-  anywhere in the suite is \input{tables/sabj25-jvms/alloc-worst.tex}.
 
 The interpreted regime separates the two explanations, since under
   \ff{-Xint} what fusion removes is work the item's path no longer
@@ -193,9 +187,6 @@ The dispatch itself does not disappear: the fused body reaches its
   to \input{tables/sabj25-jvms/inline-all-hone.tex}.
 What one item meets, though, is a single consumer hop
   instead of a hop per operation.
-Fusion is thus a preparation for the JIT rather than a substitute,
-  handing it fewer and narrower call sites
-  than it can manufacture on its own.
 
 On the remaining benchmarks, dominated by sink-bound operations,
   collectors, and terminals that fusion leaves intact,
@@ -203,12 +194,14 @@ On the remaining benchmarks, dominated by sink-bound operations,
   and \input{tables/sabj25-jvms/rest-most.tex},
   the largest being \input{tables/sabj25-jvms/rest-peak.tex}.
 \input{tables/sabj25-jvms/rest-verdict.tex}
+\ff{stateful} is among them, though it names the operations we extend
+  fusion to: \cref{tab:fusion-coverage} leaves \ff{distinct()} and
+  \ff{skip()} intact on a primitive stream, and its \ff{dropWhile()}
+  has no fusible neighbour.
+\input{tables/sabj25-jvms/stateful-verdict.tex}
 
-When cold, the gains shrink:
-  \ff{stateless} still runs up to
-  \input{tables/sabj25-jvms/cold-gain.tex} faster,
-  most other ratios sit at or slightly below \(1.0\),
-  and nothing anywhere in the table, cold or warm,
+When cold, the gains shrink: most ratios sit at or slightly
+  below \(1.0\), and nothing anywhere in the table, cold or warm,
   exceeds \input{tables/sabj25-jvms/peak.tex}.
 The benchmark that loses most when cold is
   \input{tables/sabj25-jvms/worst.tex}.
@@ -223,10 +216,10 @@ It constructs \input{tables/sabj25-jvms/worst-ops-base.tex}
 
 The stream-characteristics hazard of \cref{sec:background}
   did not show up in these measurements:
-  the terminals that exploit \ff{SIZED},
-  such as \ff{count()} and \ff{toArray()},
-  stand behind \ff{filter()} in our benchmarks,
-  which already clears that flag before fusion touches the pipeline.
+  every terminal in the suite exploiting \ff{SIZED}, such as
+  \ff{count()} and \ff{toArray()}, either stands behind a \ff{filter()},
+  which clears the flag before fusion reaches the pipeline, or ends a
+  pipeline holding no adjacent fusible pair.
 
 We also applied Streamliner~\citep{moller2020eliminating},
   the closest prior tool, to the same benchmarks, first extending its

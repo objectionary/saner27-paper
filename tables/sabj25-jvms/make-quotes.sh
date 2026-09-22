@@ -117,6 +117,31 @@ else
     phrase="Of the ${cells} cells there, $(numeral "${loud}") rise above \\(1.1\\)."
 fi
 quote rest-verdict "${phrase}"
+# The benchmark named after the operations this paper extends fusion to. Its
+# row is quoted whichever way it comes out, since a contribution whose own
+# benchmark goes unreported invites the doubt the number settles. Both halves
+# are rendered rather than written, because the operation count moves with the
+# rule set and the ratio with the machine.
+plain=$(stages bases-ops stateful)
+fused=$(stages hones-ops stateful)
+if [ "${plain}" = "${fused}" ]; then
+    phrase="Fusion removes none of its ${plain} operations"
+else
+    phrase="Fusion takes it from ${plain} operations to ${fused}"
+fi
+span=$(echo "${rows}" | awk '
+    $1 == "stateful" {
+        if (n == 0 || $3 < least) { least = $3 }
+        if (n == 0 || $3 > most) { most = $3 }
+        n++
+    }
+    END { printf "%.2f %.2f", least, most }')
+if [ "${span% *}" = "${span#* }" ]; then
+    phrase="${phrase}, and its warm ratio is \\(${span% *}\\)."
+else
+    phrase="${phrase}, and its warm ratios span \\(${span% *}\\) to \\(${span#* }\\)."
+fi
+quote stateful-verdict "${phrase}"
 quote cold-gain "$(echo "${rows}" | awk '
     $1 == "stateless" && (!n || $4 < m) { m = $4; n = 1 }
     END { printf "%.0f\\%%", (1 - m) * 100 }')"
@@ -212,14 +237,6 @@ quote alloc-cut "$(echo "${rows}" | awk -v j="$(labels | head -1)" '
         if (d > -0.05 && d < 0.05) { d = 0 }
         printf "%+.1f\\%%", d
     }')"
-quote alloc-worst "$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    !fu[$1] && $6 > 0 && (!n || $7 / $6 > m) { m = $7 / $6; b = $1; j = $2; n = 1 }
-    END { printf "\\ff{%s} on %s (%+.0f\\%%)", b, j, (m - 1) * 100 }')"
-quote alloc-drift "$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    fu[$1] && $6 > 0 && (!n || $7 / $6 > m) { m = $7 / $6; b = $1; j = $2; n = 1 }
-    END { printf "\\ff{%s} on %s (%+.0f\\%%)", b, j, (m - 1) * 100 }')"
 
 quote band "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
