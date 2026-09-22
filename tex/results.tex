@@ -10,7 +10,8 @@
   \cref{sec:results}, below \(1.0\) a speedup and the colors cues
   rather than thresholds; ``\(\pm\)95\%,'' the half-width of a \(95\%\)
   percentile bootstrap interval for the ratio to its left over the
-  \envrepeat{} runs, resampling run scores alone, so JMH's
+  \envrepeat{} \plural{\envrepeat}{run}{runs}, resampling run scores
+  alone, so JMH's
   per-iteration spread is outside it and a ratio nearer \(1.0\)
   than its interval says nothing.}
 {\setlength{\tabcolsep}{1.8pt}\intabular{sabj25-jvms}}
@@ -30,13 +31,15 @@
 \end{table}
 
 To answer \requ{1}, we ran the benchmarks of \cref{sec:benchmarks}
-  in three regimes on \input{_env/vendors.tex} JVMs, on a machine with
+  in three regimes on \envvendors{} \plural{\envvendors}{JVM}{JVMs},
+  on a machine with
   an \input{_env/arch.tex} CPU of \input{_env/cores.tex} cores at
   \input{_env/ghz.tex}\,GHz and \input{_env/ram.tex}\,GB of RAM,
   under \input{_env/os.tex}.
 The \emph{warm} regime is JMH \ff{AverageTime} at steady state, in two
-  forks, with \input{_env/warmups.tex} warmup and
-  \input{_env/iterations.tex} measurement iterations of 100\,ms.
+  forks, with \envwarmups{} \plural{\envwarmups}{warmup}{warmups} and
+  \enviterations{} measurement
+  \plural{\enviterations}{iteration}{iterations} of 100\,ms.
 Both builds run under tuned flags\footnote{\envtuned{}.}
   chosen so that each compiler competes at the widest receiver profile
   the JVM allows and at inlining budgets well above its own defaults---%
@@ -249,9 +252,10 @@ The pipelines of \cref{sec:benchmarks} are thus out of reach for
 {\setlength{\tabcolsep}{2pt}\intabular{oss-repos}}
 \end{table*}
 
-To answer \requ{2}, we cloned \input{_env/repos.tex} mature
-  open source Java repositories, built each with Maven,
-  measured the time taken by their unit test suites,
+To answer \requ{2}, we cloned \envrepos{} mature
+  open source Java \plural{\envrepos}{repository}{repositories},
+  built each with Maven,
+  measured the time taken by its unit test suite,
   applied \hone{} to the compiled \ff{.class} files,
   and measured that time again.
 An untimed run precedes the timed one on both sides,
@@ -274,8 +278,8 @@ It is paid once per build, on the machine that packages the artifact
 A test suite exercises the pipelines its authors wrote,
   so we also ran the rewrite over pipelines nobody wrote.
 A generator walks a typed grammar of the Stream API and emits
-  \input{tables/random-pipelines/programs.tex} random programs holding
-  \input{tables/random-pipelines/pipelines.tex} pipelines between them,
+  \envprograms{} random \plural{\envprograms}{program}{programs} holding
+  \envpipelines{} \plural{\envpipelines}{pipeline}{pipelines},
   each a source, up to six intermediate operations agreeing on the
   element type, and a terminal, in a class of its own that prints it.
 The printed values are the oracle, so nothing may be nondeterministic:
@@ -303,7 +307,8 @@ Earlier walks provoked faults these runs no longer show, each now held
 
 \begin{table*}
 \figcap{Fusion eligibility per library, over the bytecode of \envcorpus{}
-  popular open source Java libraries; the twelve invoking the most
+  popular open source Java \plural{\envcorpus}{library}{libraries};
+  the twelve invoking the most
   operations are listed, the rest folded into one row.
   ``Classes,'' the \ff{.class} files; ``Streams,'' those referencing the
   \ff{java.util.stream} API; ``Ops,'' the intermediate stream operations
@@ -318,7 +323,8 @@ Earlier walks provoked faults these runs no longer show, each now held
 The value of extending fusion beyond \ff{map} and \ff{filter}
   depends on how often the additional operations appear in real code,
   so we scanned, with \ff{javap}, the bytecode of \envcorpus{} open source
-  Java libraries, fetched by pinned version from Maven Central,
+  Java \plural{\envcorpus}{library}{libraries},
+  fetched by pinned version from Maven Central,
   counted every stream operation call site,
   and split the operations of each method into the maximal runs
   of adjacent sink-free operations that \hone{} may fuse,
@@ -338,8 +344,9 @@ The corpus is drawn in two strata:
   it speaks not for Maven Central at large but for the library code
   a popular Java project pulls in.
 Syntactically fusible chains are scarce in that code:
-  only \input{tables/stream-frequency/chained.tex}
-  of the \envcorpus{} libraries hold even one,
+  only \envchained{} of the \envcorpus{}
+  \plural{\envcorpus}{library}{libraries}
+  \plural{\envchained}{holds}{hold} even one,
   \cref{tab:stream-frequency} shows how few each of those holds,
   and most pipelines are too short to fuse,
   so the case for fusion rests on the pipelines that run hot
@@ -357,8 +364,8 @@ Where chains do occur, however, the operations we add are the common case:
 That share is pooled over chains, which within one library share an
   authorship and a style: resampling the libraries themselves puts it
   at \input{tables/stream-frequency/spread.tex}, and only
-  \input{tables/stream-frequency/extended.tex} of the
-  \input{tables/stream-frequency/chained.tex} chained libraries hold an
+  \input{tables/stream-frequency/extended.tex} of the \envchained{}
+  chained \plural{\envchained}{library}{libraries} hold an
   extension-only chain, so the extension pays where chains cluster.
 
 We close with the two answers.
@@ -366,8 +373,10 @@ We close with the two answers.
 Every sink-free operation of JDK~25 has a rule,
   \input{tables/fusion-coverage/verdict.tex},
   and the rewrite collapsed the sink-free runs it found---%
-  in the twelve benchmarks, in \input{_env/repos.tex} repositories, and in
-  \input{tables/random-pipelines/pipelines.tex} generated pipelines---%
+  in the twelve benchmarks, in \envrepos{}
+  \plural{\envrepos}{repository}{repositories}, and in
+  \envpipelines{} generated
+  \plural{\envpipelines}{pipeline}{pipelines}---%
   while preserving every value we could compare.
 \requ{2}: yes for correctness and for runtime, at a price in build time,
   as the ``Green'' column of \cref{tab:oss-repos} and the

@@ -17,8 +17,8 @@ Reducing the overhead of a stream pipeline is usually left to the
 Ours instead fuses ahead of time, by rewriting bytecode:
   the transformation is fixed in the \ff{.class} file,
   applies on every JVM, needs no warmup, and reaches pipelines the JIT
-  cannot help---including those returned from a method in an
-  intermediate state, which no unrolling into a loop can touch.
+  cannot help, among them the unterminated ones of
+  \cref{sec:background}, which no unrolling can touch.
 The two mechanisms compose rather than compete:
   the largest gains of \cref{tab:sabj25-jvms} appear at steady state,
   where the fused call site lets the JIT inline

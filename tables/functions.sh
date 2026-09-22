@@ -15,6 +15,16 @@ numeral() {
     fi
 }
 
+# Noun agreed with a count, since the smoke build leaves every knob at one
+# and a sentence that reads "the 1 suite runs" betrays the number as generated.
+noun() {
+    if [ "$1" -eq 1 ]; then
+        ${PRINTF} '%s' "$2"
+    else
+        ${PRINTF} '%s' "$3"
+    fi
+}
+
 # Print percents.
 per() {
     local float="$1"
