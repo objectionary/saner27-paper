@@ -26,7 +26,7 @@ sum() {
 }
 
 quote programs "$(numeral "$(echo "${rows}" | ${GREP} -c .)")"
-quote pipelines "$(sum 2)"
+quote pipelines "$(numeral "$(sum 2)")"
 quote values "$(sum 3)"
 quote operations "$(cat javas/*+"${PIPELINES}".ops | sort -u | ${GREP} -c .)"
 quote grammar "$(perl ./pipelines.pl --grammar | ${GREP} -c .)"

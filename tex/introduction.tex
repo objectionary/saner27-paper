@@ -3,8 +3,8 @@
 
 The Stream API\footnote{\url{https://openjdk.org/projects/jdk8/}}
   introduced in Java~8 makes stream processing more expressive.
-However, it relies heavily on virtual calls to the short-lived objects
-  that each of its operations allocates to relay items downstream.
+However, each of its operations adds a stage that relays items
+  downstream, so every item pays a virtual call at each one.
 Consequently, streams may work slower than imperative
   loops~\citep{biboudis2014clash}.
 
@@ -47,7 +47,7 @@ Their experiments showed that this pipeline, when a stream
 s.(*@\ul{map}@*)(x -> x*2).(*@\ul{filter}@*)(x -> x>10).sum();
 \end{ffcode}
 \\
-takes twice as long as this functionally equivalent procedural alternative:
+takes twice as long as this functionally equivalent fused pipeline:
 \\
 \begin{ffcode}
 s.(*@\ul{mapMulti}@*)((x, c) -> {
@@ -90,11 +90,11 @@ Since no existing benchmarks exercise more of the Stream API
 We extended the rewriting system of \hone{}%
   \footnote{\anon{URL anonymized}
     {\url{https://github.com/objectionary/hone-maven-plugin}}},
-  an open source Maven plugin
-  created earlier by \citet{bugayenko2026soap},
-  integrated it into \input{_env/repos.tex} Java projects,
-  and confirmed that their test suites keep passing
-  and run in the same time.
+  the open source Maven plugin implementing that method,
+  integrated it into \envrepos{} Java
+  \plural{\envrepos}{project}{projects},
+  and confirmed that every test suite keeps passing
+  and runs in the same time.
 
 This paper contributes, in summary:
   a normal form, \pragma{distill}, that reduces mapping, filtering,

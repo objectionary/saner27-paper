@@ -34,13 +34,16 @@ if [ "${attempted}" -eq 0 ]; then
     exit 1
 fi
 
+# The counts are plural only once they exceed one, and the smoke build leaves
+# every knob at one, so each noun is agreed against the number beside it.
+runs="suite $(noun "${attempted}" run runs)"
 if [ "${passed}" -eq "${attempted}" ]; then
-    phrase="Every one of the \\(${attempted}\\) suite runs that passed before fusion passed after it"
+    phrase="Every one of the \\(${attempted}\\) ${runs} that passed before fusion passed after it"
 else
-    phrase="\\($(( attempted - passed ))\\) of the \\(${attempted}\\) suite runs that passed before fusion failed after it"
+    phrase="\\($(( attempted - passed ))\\) of the \\(${attempted}\\) ${runs} that passed before fusion failed after it"
 fi
 if [ "${hfails}" -gt 0 ]; then
-    phrase="${phrase}, and the rewrite itself failed in \\(${hfails}\\) modules, which were measured unfused"
+    phrase="${phrase}, and the rewrite itself failed in \\(${hfails}\\) $(noun "${hfails}" module modules), which were measured unfused"
 fi
 quote verdict "${phrase}."
 

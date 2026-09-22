@@ -52,19 +52,22 @@ Second, the benchmarks of \cref{sec:benchmarks} process arrays of
   minor variations in timing precision or JIT behavior, could change the
   outcomes; where we observed a speedup, it was confined to our own
   benchmarks.
-And although the \input{_env/repos.tex} mature open source Java
-  repositories we rewrote contain hundreds of thousands of lines of code,
+And although hundreds of thousands of lines of code passed through the
+  rewrite, from \envrepos{} mature open source Java
+  \plural{\envrepos}{repository}{repositories},
   they cannot cover all Stream API usage patterns;
   other codebases may yield different results,
   including disruption of functionality.
 
-Third, code that inspects bytecode structure at runtime through the
-  Reflection API may break after optimization, since fusion changes the
-  set of synthetic methods in a class, so an assertion on
-  \ff{getDeclaredMethods().length} stops holding.
+Third, a fused class no longer reads at runtime the way it was written:
+  its synthetic methods differ, so a reflective assertion on
+  \ff{getDeclaredMethods().length} stops holding and a profiler or
+  coverage tool charging cost per lambda body finds one where it expects
+  several, and our rules drop the line-number table, so a stack trace
+  names the method but not the line.
 We neither detect such code nor decline to fuse near it,
-  since a guard would have to see through \ff{Class.forName()}
-  and its string arguments, which is undecidable in general.
+  since a guard would have to see through \ff{Class.forName()},
+  which is undecidable in general.
 
 Fourth, how the argument is written decides whether an operation fuses,
   and \cref{tab:fusion-coverage} shows for which operations it decides what.
@@ -84,19 +87,20 @@ Rules of their own now close that gap for
 A capturing lambda is the same problem in milder form,
   and it is closed for fewer operations still:
   \input{tables/fusion-coverage/arg-capturing.tex}.
+A lambda made serializable is a third such shape, compiling through
+  \ff{altMetafactory}, which no rule matches,
+  so the operation holding it stays intact.
 
 Fifth, the runtime metrics we collected are coarse.
 Allocation per invocation and the inlining decisions of \cref{sec:results}
   come from one benchmark on one JVM,
   and the operation counts of the same section are static:
   they say how many operations left each pipeline,
-  and the cold regime says that removing them removes time,
-  but neither counts the dispatches an item actually performs.
+  not how many dispatches an item actually performs.
 No benchmark times a fused stateful operation, or a sized \ff{count()}
   behind a fused run of \ff{map()}, where the rewrite would cost most.
 Future work may count them with hardware counters,
   reporting instructions and taken branches per item,
   time those two shapes,
-  benchmark the method alongside JIT-level optimizations such as Graal's,
   and add a guard that declines fusion when a downstream stage consumes
   a characteristic the rewrite would clear (\cref{sec:background}).
