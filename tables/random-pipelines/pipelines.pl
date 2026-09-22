@@ -30,9 +30,19 @@ die "usage: pipelines.pl <seed> <pipelines> <package> <dir> <ops>\n"
 srand($seed) unless $seed eq '--grammar';
 
 # Each type collects the fragments valid for a stream of its elements. The
-# "convert" entries carry the type they land in, "bound" ends a fusible chain
-# by the rules of the paper, and a terminal is marked "whole" when it walks
-# every element, since only those may follow a peek that the experiment counts.
+# "convert" entries carry the type they land in, "bound" groups what this
+# grammar treats as the end of a fusible run, and a terminal is marked "whole"
+# when it walks every element, since only those may follow a peek that the
+# experiment counts.
+#
+# "bound" holds the sink-bound operations of the paper plus skip() and
+# dropWhile(), which the paper fuses. They still reach the generated
+# pipelines; what their place here changes is how long a fusible run the
+# grammar builds around them.
+# @todo #109:45min Move skip() and dropWhile() out of "bound" and into
+#  "stateful", where the paper puts them, so the grammar builds the runs
+#  the rules are meant to collapse. The knobs gate on a stamp, so the
+#  change re-measures every run rather than relabelling it.
 my %types = (
     long => {
         sources => [
