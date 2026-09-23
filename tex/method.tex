@@ -160,7 +160,7 @@ The \ff{invokeinterface} that follows is not part of the lambda
 Method references and lambdas that capture local variables or \ff{this}
   compile to slightly different shapes.
 We first normalize them to the shape just described, then rewrite the
-  two instructions into a single \pragma{filter} or \pragma{map} pragma.
+  two instructions into a single \pragma{filter} or \pragma{map}.
 We use the term ``pragma'' for \phic{} formations that look like
   instructions but do not exist in bytecode: they stay in the flow of
   instructions, temporarily carry the data that rewriting needs,
@@ -173,11 +173,11 @@ Pragmas keep all context-dependent parameters and omit constant ones,
 \subsection{Lifting Pragmas to \pragma{distill}}
 \label{sec:to-distill}
 
-Next, we rewrite both \pragma{filter} and \pragma{map} pragmas into
+Next, we rewrite both \pragma{filter} and \pragma{map} into
   \pragma{distill}, a new pragma that represents mapping and filtering
   the same way: it stands for an imaginary stream operation
   that accepts an item and returns \ff{void}.
-Rewriting a \pragma{map} pragma into \pragma{distill} adds a private
+Rewriting a \pragma{map} into \pragma{distill} adds a private
   static method, such as \ff{distill\textdollar{}0} next to the
   compiler-generated \ff{map\textdollar{}0}, that takes one argument,
   returns \ff{void}, calls the existing mapping method, and assigns the
@@ -187,15 +187,15 @@ On its own, such a method computes nothing,
 It carries the item forward only after the next step concatenates
   these bodies into one method,
   where the parameter becomes a slot that the next body reads.
-Rewriting a \pragma{filter} pragma adds a method with the same signature,
+Rewriting a \pragma{filter} adds a method with the same signature,
   which calls the existing predicate and returns early,
   dropping the item, when the result is false.
 
 Other per-item operations are lifted the same way.
-A \pragma{peek} pragma becomes a \pragma{distill}
+A \pragma{peek} becomes a \pragma{distill}
   that calls the existing static method and leaves the item unchanged.
 The stateful operations, \ff{distinct()}, \ff{skip()}, and
-  \ff{dropWhile()}, become \pragma{distill} pragmas carrying a state
+  \ff{dropWhile()}, become \pragma{distill}, each carrying a state
   object: a thread-safe set of seen items, a countdown counter,
   and a sticky latch, respectively.
 When such pragmas merge, the state objects of all fused operations
@@ -204,12 +204,12 @@ The rules lift these three only when the method has no \ff{parallel()}
   call or, for \ff{distinct()}, an earlier \ff{unordered()} call.
 The difference between mapping, filtering, and other operations
   thus disappears:
-  the pipeline becomes a chain of \pragma{distill} pragmas only.
+  the pipeline becomes a chain of nothing but \pragma{distill}.
 
-\subsection{Two \pragma{distill} Pragmas to a Single \pragma{distill}}
+\subsection{Two \pragma{distill} to a Single \pragma{distill}}
 \label{sec:merge-distill}
 
-We then replace each consecutive pair of \pragma{distill} pragmas
+We then replace each consecutive pair of \pragma{distill}
   with a single one, by concatenating their lambda bodies.
 For example, three consecutive pragmas whose lambdas
   assign \ff{map\textdollar{}1(x)} to \ff{x},
@@ -237,7 +237,7 @@ A local variable in Java source has a single declared type throughout
   reference, and the verifier tracks the type of a slot as values flow
   through the method, updating it at every store.
 One slot may therefore hold unrelated types at different points of the
-  same method, so we merge two \pragma{distill} pragmas even when they
+  same method, so we merge two \pragma{distill} even when they
   return objects of different types.
 The merged body has two further obligations, unrelated to types.
 A \ff{long} or \ff{double} item takes two slots,
@@ -267,17 +267,17 @@ The second method would then expect a reference on the stack but find
   the 4-byte integer that the first stored,
   and the verifier rejects such code.
 We therefore insert, at \cref{ln:map-Integer}, an extra
-  \pragma{distill} pragma that boxes explicitly,
+  \pragma{distill} that boxes explicitly,
   as \ff{.map(i -> Integer.valueOf(i))}, through the \ff{valueOf()}
   static method that every wrapper class provides.
 A similar pragma unboxes in the reverse direction,
   through the \ff{intValue()} family of instance methods.
 
-\subsection{\pragma{distill} Pragmas to \pragma{mapMulti} Pragmas}
+\subsection{\pragma{distill} to \pragma{mapMulti}}
 \label{sec:to-mapMulti}
 
-We then turn every \pragma{distill} pragma into a \pragma{mapMulti}
-  pragma, which becomes an instruction at the last step;
+We then turn every \pragma{distill} into a \pragma{mapMulti},
+  which becomes an instruction at the last step;
   the data in \pragma{distill} is enough to generate it.
 The two differ only in their arguments: \pragma{distill} accepts
   an item, while \pragma{mapMulti} accepts a \ff{BiConsumer};
@@ -289,7 +289,7 @@ The rewrite creates a new private static method that copies
 A one-argument lambda \ff{(x)} thus becomes \ff{(x, c)},
   with its body intact and \ff{c.accept(x)} appended.
 
-\subsection{Two \pragma{mapMulti} Pragmas to a Single \pragma{mapMulti}}
+\subsection{Two \pragma{mapMulti} to a Single \pragma{mapMulti}}
 \label{sec:merge-mapMulti}
 
 Not every pragma can be lifted to \pragma{distill},
@@ -297,7 +297,7 @@ Not every pragma can be lifted to \pragma{distill},
   and so emits at most one item per input.
 Two operations can emit more and cannot be expressed as \pragma{distill}:
   a \ff{mapMulti()} written by the programmer, and \ff{flatMap()}.
-We rewrite \ff{flatMap()} into a \pragma{mapMulti} pragma whose lambda
+We rewrite \ff{flatMap()} into a \pragma{mapMulti} whose lambda
   applies the original mapping function and passes every item
   of the returned stream to the downstream consumer:
 \\
@@ -322,7 +322,7 @@ We therefore rewrite \ff{flatMap()} only when no short-circuiting
   namely \ff{limit()}, \ff{takeWhile()}, \ff{findFirst()},
   \ff{findAny()}, \ff{anyMatch()}, \ff{allMatch()}, or \ff{noneMatch()},
   so that an unbounded inner stream still terminates.
-As a result, a pipeline may contain adjacent \pragma{mapMulti} pragmas.
+As a result, a pipeline may contain a pair of adjacent \pragma{mapMulti}.
 
 We merge each such pair by composition, creating a new private
   static method, \ff{(x, c) -> a(x, y -> b(y, c))},
