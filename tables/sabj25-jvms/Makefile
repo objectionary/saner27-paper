@@ -40,7 +40,7 @@ JVMS := $(shell head -$(VENDORS) jvms.txt | awk '{print $$4 "-" $$2}')
 # is created while the makefile is read, since ".SECONDARY" above marks every
 # target intermediate and a missing intermediate prerequisite does not force a
 # rebuild, and the stamps of the knobs we no longer use are dropped:
-STAMP=.stamp_$(ITERATIONS)_$(WARMUPS)_$(FORKS)_$(WARM_FORKS)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
+STAMP=.stamp_$(NUMBERS)_$(ITERATIONS)_$(WARMUPS)_$(FORKS)_$(WARM_FORKS)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
 STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
 
 BASES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),bases/$(run)+$(jvm).csv))
