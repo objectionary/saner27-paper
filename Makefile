@@ -44,6 +44,11 @@ REPEAT=1
 VENDORS=1
 # How many open source repositories to pass through Hone:
 REPOS=1
+# How many times to run the test suite of each of those repositories, which
+# decides the "Ratio" and "Green" columns of their table alone. Without a knob
+# of its own a suite would run REPEAT times, each run costing minutes, while
+# everything else that table shows is the same in every run:
+REPO_REPEAT=1
 # How many JMH iterations:
 ITERATIONS=1
 # How many JMH warmup iterations:
@@ -69,7 +74,7 @@ BYPASS=false
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(FORKS)_$(WARM_FORKS)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(REPO_REPEAT)_$(FORKS)_$(WARM_FORKS)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
 # The three tool versions are in the stamp because they decide what bytecode we
 # measure: without them a version bump would relabel the previous version's
 # numbers instead of re-measuring, and the paper would quote one version while
@@ -83,8 +88,9 @@ STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$
 # the knobs we no longer use are dropped:
 STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
+REPO_RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPO_REPEAT)),$(n))
 
-export RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS WARM_FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION SABJ25_VERSION DUP_VENDORS PRINTF FIND GREP SED
+export RUNS REPO_RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS WARM_FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION SABJ25_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
 .PHONY: all env env-docker clean test create-fake-tables texqc ultimate claims docker push
 
@@ -92,7 +98,7 @@ all: env paper.pdf arXiv.zip zenodo.zip texqc premises
 
 ultimate:
 	start=$$(date '+%s.%N')
-	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=10 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 WARM_FORKS=8 CORPUS=500 PIPELINES=50
+	$(MAKE) paper.pdf NUMBERS=100 VENDORS=3 REPOS=10 REPO_REPEAT=4 ITERATIONS=8 WARMUPS=8 REPEAT=8 FORKS=10 WARM_FORKS=8 CORPUS=500 PIPELINES=50
 	$(MAKE) claims VENDORS=3
 	sec=$$(perl -E "say int($$(date '+%s.%N') - $${start})")
 	$(PRINTF) '🍒 The ultimate set of experiments was done in %ds\n' "$${sec}"
@@ -117,7 +123,7 @@ docker: env-docker .image.txt
 	# data off that machine, and it is the file Zenodo is fed. "BYPASS" travels
 	# with the knobs, because a run that is already measured has to be packaged
 	# again without spending another day measuring it:
-	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make zenodo.zip BYPASS=$(BYPASS) REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) WARM_FORKS=$(WARM_FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make zenodo.zip BYPASS=$(BYPASS) REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) REPO_REPEAT=$(REPO_REPEAT) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) WARM_FORKS=$(WARM_FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
 
 Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template Makefile
 	./docker/generate-dockerfile.sh $@

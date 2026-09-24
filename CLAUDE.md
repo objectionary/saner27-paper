@@ -98,6 +98,8 @@ Each run writes one row to `runs/NN+PIPELINES.csv`:
 `REPEAT`, `ITERATIONS`, `WARMUPS`, `NUMBERS`, and `VENDORS` all default to 1.
 `make ultimate` raises them to the recommended values for the real paper.
 `REPEAT` sets the run count (`RUNS=01,02,...`), which makes RSD meaningful.
+`REPO_REPEAT` sets the run count of `tables/oss-repos/` alone (`REPO_RUNS`),
+  since only its test times vary between runs and each run costs minutes.
 `ITERATIONS` and `WARMUPS` flow into JMH; `VENDORS` picks how many JVMs, 1M numbers.
 `FORKS` counts the JVMs of the cold and the interpreted regime, `WARM_FORKS`
   those of the warm one, since each regime is a separate `java -jar` call

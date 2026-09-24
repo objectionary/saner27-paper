@@ -28,6 +28,8 @@ You can provide the following variables:
 (recommended: 10)
 * `REPOS=5` passes five open source repositories through Hone
 (recommended: 15)
+* `REPO_REPEAT=3` runs the test suite of each of them three times
+(recommended: 4)
 * `ITERATIONS=3` requests JMH to do three measuring iterations
 (recommended: 10)
 * `WARMUPS=2` requests JMH to do two warming-up iterations

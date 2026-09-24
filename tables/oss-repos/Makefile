@@ -9,7 +9,7 @@ SHELL := $(shell env bash -c 'command -v bash')
 .SECONDARY:
 .PRECIOUS:
 
-RUNS=01
+REPO_RUNS=01
 REPOS=1
 
 PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
@@ -26,7 +26,7 @@ JVM=25.0.3-zulu
 
 SLUGS := $(shell head -$(REPOS) projects.txt | awk '{print $$1}' | $(SED) 's:/:_:g')
 
-RUNCSVS=$(foreach run,$(RUNS),$(foreach slug,$(SLUGS),runs/$(run)+$(slug).csv))
+RUNCSVS=$(foreach run,$(REPO_RUNS),$(foreach slug,$(SLUGS),runs/$(run)+$(slug).csv))
 CSVS=$(foreach slug,$(SLUGS),csvs/$(slug).csv)
 
 export HONE_VERSION JEO_VERSION PHINO_VERSION JVM REPOS PRINTF FIND GREP SED
