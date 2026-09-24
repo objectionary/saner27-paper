@@ -101,6 +101,8 @@
 \fi
 \newcommand\figcap[1]{\caption{#1}}
 \newcommand\pragma[1]{\texttt{\textcolor{DarkBlue}{#1}}}
+\colorlet{embedded}{DarkCyan}
+\DeclareRobustCommand\embed[1]{\textcolor{embedded}{\input{#1}}}
 \newcommand\novale[2]{#2}
 \newcommand\hone{\anon{T1}{\scshape Hone}}
 \newcommand\tool[1]{{\sffamily #1}}
@@ -120,7 +122,8 @@
 % Pull measurement parameters from _env/ into plain macros, since a bare
 % \input{_env/..} inside a \caption argument derails the caption parser.
 \newread\enviro@read
-\long\def\enviro@strip#1\endinput#2\enviro@nil#3{\gdef#3{#1}}
+\DeclareRobustCommand\enviro@paint[1]{\textcolor{embedded}{#1}}
+\long\def\enviro@strip#1\endinput#2\enviro@nil#3{\gdef#3{\enviro@paint{#1}}}
 \newcommand\loadenviro[2]{%
   \begingroup
     \endlinechar=-1\relax
@@ -146,8 +149,8 @@
 \loadenviro\envprograms{tables/random-pipelines/programs.tex}
 % Agree a noun with a measurement parameter, since the smoke build leaves
 % every count at one and a count renders as a word below thirteen only.
-\def\enviro@one{one}
-\def\enviro@unit{1}
+\def\enviro@one{\enviro@paint{one}}
+\def\enviro@unit{\enviro@paint{1}}
 \DeclareRobustCommand\plural[3]{%
   \ifx#1\enviro@one#2\else\ifx#1\enviro@unit#2\else#3\fi\fi}
 \newcommand\frg[2]{%

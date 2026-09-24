@@ -51,7 +51,7 @@ A proof would have to model the \ff{Sink} lifecycle and the type flow
   of the verifier, which we leave to future work.
 
 Second, our benchmarks process arrays of
-  \input{_env/numbers.tex} million elements, all measurements used
+  \embed{_env/numbers.tex} million elements, all measurements used
   JMH, and all ran on one hardware configuration;
   other sizes, or small differences in timing precision or JIT behavior,
   could change the outcomes.
@@ -86,13 +86,13 @@ The \ff{invokedynamic} shape names the static method that holds
   while a constructed instance names a virtual method
   whose body is not known until a receiver arrives.
 Dedicated rules now close this gap for
-  \input{tables/fusion-coverage/arg-object.tex}
+  \embed{tables/fusion-coverage/arg-object.tex}
   by treating the instance as a captured value
   rather than as a body to concatenate;
   every other operation given such an instance stays intact.
 A capturing lambda is a milder form of the same problem,
   and it is closed only for
-  \input{tables/fusion-coverage/arg-capturing.tex}.
+  \embed{tables/fusion-coverage/arg-capturing.tex}.
 A serializable lambda is a third such shape:
   it compiles through \ff{altMetafactory}, which no rule matches,
   so the operation holding it stays intact.
