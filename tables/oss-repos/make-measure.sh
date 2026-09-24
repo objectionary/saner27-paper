@@ -63,6 +63,9 @@ argline="-Xmx4g --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.bas
 # their project gives them, through the "testRelease" flag of "projects.txt",
 # since Hone never reads them and a newer API breaks some of them: commons-io
 # passes null to FileSystems.newFileSystem(), which Java 13 overloaded.
+# The same field skips, through "-Dtest", the suites of mybatis-dynamic-sql
+# that start MariaDB, MySQL, and PostgreSQL through Testcontainers, since the
+# container that runs this harness has no Docker of its own to start them in.
 flags=(--batch-mode --errors -ntp -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip -Dmaven.compiler.release=17 "-DargLine=${argline}")
 # A Maven plugin says what it has to say at INFO, and "-q" keeps INFO off the
 # output, which is all the builds below need. The rewrite further down needs
