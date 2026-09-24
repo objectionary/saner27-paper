@@ -269,6 +269,13 @@ To answer \requ{2}, we cloned \envrepos{} mature
   measured the time of its unit test suite,
   applied \hone{} to the compiled \ff{.class} files,
   and measured that time again.
+Most of these projects release Java~8 or 11 bytecode,
+  which predates \ff{mapMulti()}, and \hone{} leaves such classes out,
+  so we compiled the main classes of every project for Java~17
+  by setting the \ff{maven.compiler.release} property,
+  while its tests kept the level the project chose;
+  the classes we rewrote are therefore not the ones
+  the projects release.
 On both sides, an untimed run precedes the timed one,
   so neither side benefits from caches the other has filled.
 \Cref{tab:oss-repos} reports the measurements.

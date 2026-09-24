@@ -54,7 +54,16 @@ budget=2400
 # ceiling holds for the runs before and after fusion, so the ratio the paper
 # quotes is unaffected, while two machines of different sizes now agree.
 argline="-Xmx4g --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.time.chrono=ALL-UNNAMED -Xshare:off"
-flags=(--batch-mode --errors -ntp -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip "-DargLine=${argline}")
+# The fused code calls mapMulti(), which JDK 16 introduced, so Hone leaves out
+# every class older than that, and nine of the ten repositories release Java 8
+# or 11 bytecode: Hone rewrote none of their classes, and their suites
+# tested bytecode it had never touched. The main classes of every repository
+# are therefore compiled for Java 17, which the paper states, since the classes
+# it runs are then not the ones the project releases. The tests keep the level
+# their project gives them, through the "testRelease" flag of "projects.txt",
+# since Hone never reads them and a newer API breaks some of them: commons-io
+# passes null to FileSystems.newFileSystem(), which Java 13 overloaded.
+flags=(--batch-mode --errors -ntp -Dlicense.skip -Drat.skip -Dspotbugs.skip -Dcheckstyle.skip -Dpmd.skip -Denforcer.skip -Dmaven.compiler.release=17 "-DargLine=${argline}")
 # A Maven plugin says what it has to say at INFO, and "-q" keeps INFO off the
 # output, which is all the builds below need. The rewrite further down needs
 # the opposite, since the class it gave up on is named there and nowhere else,
@@ -118,6 +127,12 @@ count_streams() {
         | wc -l | tr -d ' '
 }
 
+count_legacy() {
+    ${FIND} "${work}" -type f -path '*/target/classes/*.class' -print0 \
+        | xargs -0 -n 1 od -An -j 6 -N 2 -t u1 2>/dev/null \
+        | awk 'NF == 2 && $1 * 256 + $2 < 60' | wc -l | tr -d ' '
+}
+
 count_optimized() {
     local total=0 cls
     while IFS= read -r cls; do
@@ -163,6 +178,7 @@ mvnt -f "${work}" test || rc=$?
 streams=$(count_streams || true)
 streams=${streams:-0}
 echo "classes referencing java.util.stream in ${repo}: ${streams}"
+echo "classes of ${repo} compiled below Java 16, which Hone leaves out: $(count_legacy || true)"
 if [ "${rc}" -ne 0 ]; then
     ${PRINTF} '%s,%s,%s,0,%s,0,0,0,0,fail,skipped,0,0,0,0,0\n' "${repo}" "${sha}" "${loc}" "${streams}" > "${csv}"
     rm -rf "${work}"
