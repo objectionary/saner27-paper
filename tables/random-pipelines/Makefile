@@ -21,7 +21,7 @@ SED := $(shell which gsed 2>/dev/null || echo sed)
 
 HONE_VERSION=0.31.2
 JEO_VERSION=0.15.3
-PHINO_VERSION=0.0.137
+PHINO_VERSION=0.0.140
 
 # The JVM, in SDKMAN notation, that compiles and runs every random program:
 JVM=25.0.3-zulu
