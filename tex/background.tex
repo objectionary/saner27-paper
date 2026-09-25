@@ -71,28 +71,14 @@ Sink-free operations are either \emph{stateless} or \emph{stateful}.
 \ff{distinct()}, \ff{skip()}, and \ff{dropWhile()} keep state across
   items: a set of items already seen, a countdown counter,
   and a sticky latch, respectively.
-This state sees items in the order they arrive.
-On a parallel stream, however, \ff{skip()} and \ff{dropWhile()} are
-  defined by encounter order: both drop a prefix, and state updated
-  on arrival cannot tell whether an item belongs to that prefix.
-We therefore fuse \ff{skip()} and \ff{dropWhile()}
-  only when the method holding the pipeline
-  contains no \ff{parallel()} or \ff{parallelStream()} call.
-The test is syntactic and local to one method, so a single \ff{parallel()}
-  anywhere in the body disables fusion for every pipeline in it;
-  declining a safe rewrite costs only speed.
-\ff{distinct()} drops an item when an equal one was already seen.
-On an unordered stream it does not depend on arrival order,
-  so a thread-safe set can fuse it even in parallel.
-On an ordered stream, however, it is stable: among equal items it
-  keeps the first in encounter order, which a set filled in arrival
-  order cannot guarantee when several threads fill it at once.
-We therefore fuse \ff{distinct()} under the same test, with one
-  exception: an \ff{unordered()} call on the same stream interface,
-  earlier in the same body, allows the fusion despite a \ff{parallel()},
-  since an unordered \ff{distinct()} may keep any of the equal items,
-  and so does the set.
-An ordered parallel \ff{distinct()} stays intact.
+This state sees items in the order they arrive, while on a parallel
+  stream \ff{skip()} drops a prefix in encounter order,
+  which state updated on arrival cannot identify.
+We therefore fuse all three only when the method holding the pipeline
+  contains no \ff{parallel()} or \ff{parallelStream()} call,
+  a syntactic test, since declining a safe rewrite costs only speed;
+  an \ff{unordered()} earlier in the body lifts it
+  for \ff{distinct()}, which may then keep any of the equal items.
 
 Fusion preserves the values a pipeline produces,
   but not all of its metadata.

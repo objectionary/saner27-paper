@@ -87,23 +87,10 @@ The last column explains why this group still fuses at times:
   \embed{tables/fusion-coverage/unmixed.tex} fuse next to a copy of
   themselves, collapsing a run of their own kind
   but not mixing with others.
-The reason is structural.
-A user-written \ff{mapMulti()} is fused by a rule that joins it
-  to another \ff{mapMulti()}, while every other operation is lifted
-  to a \pragma{distill} and merged as one.
-No rule turns a user \ff{mapMulti()} into a \pragma{distill},
-  so the two groups never meet.
-\ff{flatMap()} shares this boundary, since it is rewritten
-  into a \ff{mapMulti()} before any merge.
-
-The conversions stop at a boundary no rule can move,
-  since \ff{IntStream} has no \ff{mapMultiToObj}: a chain that changes
-  the element type has no single \ff{mapMulti} to collapse into.
-A conversion out of an object stream fuses with what precedes it,
-  a conversion into an object stream does not,
-  and the stages after it fuse among themselves.
-Such a chain thus yields two fused runs instead of one,
-  which costs one stage but never changes a result.
+No rule lifts a user \ff{mapMulti()}, or the \ff{flatMap()} rewritten
+  into one, to a \pragma{distill}, so the two groups never meet;
+  a conversion into an object stream splits a chain in two fused runs,
+  since \ff{IntStream} has no \ff{mapMultiToObj}.
 The way the argument is written affects a third set of cells.
 A plain lambda fuses wherever the operation does;
   a method reference fuses for
@@ -179,26 +166,13 @@ The cold regime cannot settle this question,
   to \embed{tables/sabj25-jvms/cold-gain.tex}
   off the same benchmark.
 
-What the compiler gains is a narrower profile, not fewer refusals
-  to inline.
-We collected its inlining decisions for the \ff{java.util.stream}
-  call sites of \ff{stateless} with \ff{-XX:+PrintInlining},
+Fusion moves the dispatch rather than removing it.
+With \ff{-XX:+PrintInlining} on \ff{stateless}, in a short untuned run
   on the first JVM of \cref{tab:sabj25-jvms},
-  in a short untuned run separate from the one the ratios come from.
-We counted log lines, which grow with recompilations, not with items.
-Refusals to inline the generic per-item sink call,
-  which every stage of an unfused pipeline goes through,
-  \embed{tables/sabj25-jvms/inline-trend.tex},
-  and the call sites whose receiver profile is split
-  between several types
-  \embed{tables/sabj25-jvms/splits-trend.tex}.
-The dispatch does not disappear: the fused body reaches its
-  consumer through \ff{LongStream.LongMapMultiConsumer}, which the
-  compiler refuses to inline \embed{tables/sabj25-jvms/inline-relay.tex}
-  times, just as it refused the sinks.
-So the refusals in the whole log
-  \embed{tables/sabj25-jvms/inline-all-trend.tex}.
-Each item, however, meets a single consumer call
+  the compiler still refuses to inline the
+  \ff{LongStream.LongMapMultiConsumer} through which the fused body
+  reaches its consumer, \embed{tables/sabj25-jvms/inline-relay.tex} times;
+  each item, however, meets that one call
   instead of one call per operation.
 
 Hone also rewrites operations of \embed{tables/sabj25-jvms/lifted.tex}
@@ -232,26 +206,13 @@ It constructs \embed{tables/sabj25-jvms/worst-ops-base.tex}
 Once the JIT compiles it, its warm ratio on the same JVM is
   \embed{tables/sabj25-jvms/worst-warm.tex}.
 
-The loss of stream characteristics, such as \ff{SIZED},
-  did not show up in these measurements:
-  every terminal in the suite that uses \ff{SIZED}, such as
-  \ff{count()} and \ff{toArray()}, either follows a \ff{filter()},
-  which clears the flag before fusion, or ends a pipeline
-  with no adjacent fusible pair.
+No terminal in the suite that relies on \ff{SIZED} lost it to fusion,
+  since each follows a \ff{filter()} or has no fusible neighbour.
 
-We also applied Streamliner~\citep{moller2020eliminating},
-  the closest prior tool, to the same benchmarks.
-We first extended its abstract interpreter, which understood only some
-  primitive types, to handle the \ff{char} and \ff{short} values
-  in the static fields of modern JDK classes.
-It still rejected all twelve benchmarks:
-  on most, it reported a critical loss of precision in its
-  interprocedural analysis, and on the rest it failed
-  with internal errors.
-The same patched build, on the same JVM,
-  transformed all nine benchmarks of \citet{biboudis2014clash}.
-Our benchmarks are thus out of reach for whole-pipeline
-  static unrolling, so a numeric comparison with \hone{} is impossible.
+Streamliner~\citep{moller2020eliminating}, the closest prior tool,
+  rejected all twelve benchmarks, even after we patched it for modern JDKs,
+  although the same build transformed all nine benchmarks of
+  \citet{biboudis2014clash}, so a numeric comparison with \hone{} is impossible.
 
 
 \begin{table*}
@@ -395,20 +356,8 @@ Resampling the libraries themselves puts it
   that only the extension can fuse,
   so the extension pays off where chains cluster.
 
-We close with the two answers.
-\requ{1}: yes, within the limits of \cref{tab:fusion-coverage}.
-Every sink-free operation of JDK~25 has a rule;
-  in the probes, \embed{tables/fusion-coverage/verdict.tex}.
-The rewrite collapsed the sink-free runs it found
-  in the twelve benchmarks, in \envrepos{}
-  \plural{\envrepos}{repository}{repositories}, and in
-  \envpipelines{} generated
-  \plural{\envpipelines}{pipeline}{pipelines},
-  while preserving every value we could compare.
+In short, \requ{1}: yes, within the limits of \cref{tab:fusion-coverage},
+  preserving every value we could compare.
 \requ{2}: yes for correctness and runtime, at a cost in build time,
-  as the ``Green'' column of \cref{tab:oss-repos} and the
-  \embed{tables/oss-repos/share-least.tex} to
-  \embed{tables/oss-repos/share-most.tex} of each build show.
-The speedups of \cref{tab:sabj25-jvms} do not carry over, however:
-  a project should expect a gain where its own pipelines run hot,
+  with a gain where a project's own pipelines run hot,
   not across all of its bytecode.

@@ -33,17 +33,9 @@ The relaxation is also narrower than it could be: \ff{unordered()}
   although it also frees \ff{skip()} from dropping the first \(n\) items
   in encounter order and lets \ff{dropWhile()} drop any matching subset,
   which an atomic counter and latch could serve.
-Next, fusion clears the \ff{SIZED} flag,
-  so a \ff{count()} that returned a known size now traverses the stream.
-Both runs satisfy the specification, since \ff{count()} is documented
-  as possibly not executing the pipeline,
-  yet they differ observably:
-  a per-element side effect that never ran now runs for every element,
-  and an exception thrown inside a lambda appears
-  where the original completed normally.
-No rule declines fusion in this case today,
-  and it is the one place where the rewrite adds work
-  instead of removing it.
+Next, fusion clears the \ff{SIZED} flag, so a \ff{count()} that
+  returned a known size now traverses the stream, running side effects
+  the original skipped, which the specification allows but a user can see.
 Last, a rule may fire on a shape we did not anticipate;
   our evidence against this comes from differential testing on
   generated pipelines, not from proof.
@@ -76,26 +68,16 @@ We neither detect such code nor avoid fusing near it,
   which is undecidable in general.
 
 Fourth, the way an argument is written decides whether an operation
-  fuses, and \cref{tab:fusion-coverage} shows for which operations.
-An operation given an instance of a functional class,
-  such as \ff{.map(new Square())},
-  compiles to \ff{new}, \ff{dup}, and \ff{invokespecial}
-  instead of \ff{invokedynamic}.
-The \ff{invokedynamic} shape names the static method that holds
-  the body, which is what a merge concatenates,
-  while a constructed instance names a virtual method
-  whose body is not known until a receiver arrives.
-Dedicated rules now close this gap for
-  \embed{tables/fusion-coverage/arg-object.tex}
-  by treating the instance as a captured value
-  rather than as a body to concatenate;
-  every other operation given such an instance stays intact.
-A capturing lambda is a milder form of the same problem,
-  and it is closed only for
+  fuses, as \cref{tab:fusion-coverage} shows.
+An instance of a functional class, such as \ff{.map(new Square())},
+  names a virtual method whose body is not known until a receiver
+  arrives, so there is no static body to concatenate;
+  dedicated rules close this gap only for
+  \embed{tables/fusion-coverage/arg-object.tex},
+  and for a capturing lambda only for
   \embed{tables/fusion-coverage/arg-capturing.tex}.
-A serializable lambda is a third such shape:
-  it compiles through \ff{altMetafactory}, which no rule matches,
-  so the operation holding it stays intact.
+A serializable lambda compiles through \ff{altMetafactory},
+  which no rule matches.
 
 Fifth, our runtime metrics are coarse.
 The allocation per call and the inlining decisions we report
