@@ -1,6 +1,9 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
+\newcounter{methodstep}
+\newcommand\methodstep[1]{\refstepcounter{methodstep}\textbf{\themethodstep.~#1.}\quad}
+
 Our bytecode-to-bytecode optimization has seven steps,
   one per subsection below; we skip some implementation details.
 Steps 3 to 6 (lift, merge, lower) all keep the same invariant:
@@ -10,9 +13,8 @@ Steps 3 to 6 (lift, merge, lower) all keep the same invariant:
 The invariant holds only under side conditions
   that the rules check before they fire.
 
-\subsection{Bytecode to \(\varphi\)-Expressions}
+\methodstep{Bytecode to \(\varphi\)-Expressions}
 \label{sec:bytecode-to-phi}
-
 To transform bytecode structurally, we encode it as
   \(\varphi\)-expressions, a minimal and uniform representation that
   shows both instructions and metadata in one composable form.
@@ -134,9 +136,8 @@ Our argument rests on this order, not on confluence:
   marks its output so that the other no longer matches it.
 We do not prove termination; the cap bounds it.
 
-\subsection{Instructions to Pragmas}
+\methodstep{Instructions to Pragmas}
 \label{sec:to-pragmas}
-
 The Java compiler translates a lambda expression into one
   \ff{invokedynamic} instruction and one synthetic static method holding
   the body\footnote{\url{https://cr.openjdk.org/~briangoetz/lambda/lambda-translation.html}}.
@@ -170,9 +171,8 @@ Pragmas keep all context-dependent parameters and omit constant ones,
   are the same for all \ff{invokedynamic} instructions
   of \ff{java.util.stream} classes.
 
-\subsection{Lifting Pragmas to \pragma{distill}}
+\methodstep{Lifting Pragmas to \pragma{distill}}
 \label{sec:to-distill}
-
 Next, we rewrite both \pragma{filter} and \pragma{map} into
   \pragma{distill}, a new pragma that represents mapping and filtering
   the same way: it stands for an imaginary stream operation
@@ -206,9 +206,8 @@ The difference between mapping, filtering, and other operations
   thus disappears:
   the pipeline becomes a chain of nothing but \pragma{distill}.
 
-\subsection{Two \pragma{distill} to a Single \pragma{distill}}
+\methodstep{Two \pragma{distill} to a Single \pragma{distill}}
 \label{sec:merge-distill}
-
 We then replace each consecutive pair of \pragma{distill}
   with a single one, by concatenating their lambda bodies.
 For example, three consecutive pragmas whose lambdas
@@ -273,9 +272,8 @@ We therefore insert, at \cref{ln:map-Integer}, an extra
 A similar pragma unboxes in the reverse direction,
   through the \ff{intValue()} family of instance methods.
 
-\subsection{\pragma{distill} to \pragma{mapMulti}}
+\methodstep{\pragma{distill} to \pragma{mapMulti}}
 \label{sec:to-mapMulti}
-
 We then turn every \pragma{distill} into a \pragma{mapMulti},
   which becomes an instruction at the last step;
   the data in \pragma{distill} is enough to generate it.
@@ -289,9 +287,8 @@ The rewrite creates a new private static method that copies
 A one-argument lambda \ff{(x)} thus becomes \ff{(x, c)},
   with its body intact and \ff{c.accept(x)} appended.
 
-\subsection{Two \pragma{mapMulti} to a Single \pragma{mapMulti}}
+\methodstep{Two \pragma{mapMulti} to a Single \pragma{mapMulti}}
 \label{sec:merge-mapMulti}
-
 Not every pragma can be lifted to \pragma{distill},
   which transforms or drops its item
   and so emits at most one item per input.
@@ -335,9 +332,8 @@ Here \ff{a} and \ff{b} are the static methods of the two pragmas,
 The merged pragma is again a \pragma{mapMulti},
   so a chain of three or more collapses pairwise into one.
 
-\subsection{Lowering Pragmas to Bytecode}
+\methodstep{Lowering Pragmas to Bytecode}
 \label{sec:phi-to-bytecode}
-
 Finally, we turn pragmas back into instructions;
   there may be as many kinds of them as there are sink-free methods
   in the \ff{Stream} interface.
