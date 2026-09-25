@@ -42,9 +42,11 @@ java -jar target/benchmark.jar -bm ss -wi 0 -f "${FORKS}" -i 1 \
 # driving loop is swapped on-stack partway through the measurement. This run
 # adds "-Xint", where nothing is compiled at all, so a gain measured here is
 # work the item's path no longer performs and cannot be a compiler decision.
-# Only the fusible benchmarks run here, since they carry the claim and
-# interpreting the whole suite over a million items costs hours.
-java -jar target/benchmark.jar "sabj25.Main.($(fusible | tr ' ' '|'))\$" \
+# Every benchmark runs here, although interpreting the whole suite over a
+# million items costs hours, since which of them fusion shortens is known
+# only once Hone has run, and a set picked in advance would be a choice the
+# interpreted claims could be suspected of resting on.
+java -jar target/benchmark.jar 'sabj25.Main.' \
     -bm ss -wi 0 -f "${FORKS}" -i 1 \
     -jvmArgsAppend "-Xint" \
     -rf csv -rff target/results-int.csv

@@ -99,6 +99,14 @@ span() {
 
 quote span "$(span)"
 
+# The benchmarks every ratio below is taken over, with their count, both read
+# off the operation counts by "fusible", so the prose cannot name a set the
+# data does not produce:
+shortened=$(fusible | wc -w | tr -d ' ')
+noun=benchmarks
+[ "${shortened}" -ne 1 ] || noun=benchmark
+quote fusible "$(numeral "${shortened}") ${noun}: $(series ff "$(fusible)")"
+
 quote warm-least "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
     fu[$1] && (!n || $3 < m) { m = $3; n = 1 }
@@ -115,7 +123,7 @@ if [ -z "${list}" ]; then
 elif [ "$(echo "${list}" | ${GREP} -c .)" -eq 1 ]; then
     phrase="the single exception being ${list}"
 else
-    phrase="the exceptions being $(echo "${list}" | awk 'NR > 1 { printf ", " } { printf "%s", $0 }')"
+    phrase="the exceptions being $(echo "${list}" | awk '{ f[n++] = $0 } END { for (i = 0; i < n; i++) { if (i > 0) { printf (i == n - 1 ? (n == 2 ? " and " : ", and ") : ", ") } printf "%s", f[i] } }')"
 fi
 quote warm-exceptions "${phrase}"
 quote gain "$(echo "${rows}" | awk -v f="$(fusible)" '
@@ -185,9 +193,8 @@ quote cold-gain "$(echo "${rows}" | awk '
 # measurement, so a gain here is work the item's path no longer performs.
 # The cold regime cannot carry that claim, since a single shot over a
 # million items still reaches C2 and swaps the driving loop on-stack.
-# Only the fusible benchmarks run under "-Xint", so a zero in that column
-# means "never measured", and a percentage rendered from it would be one
-# the run never produced:
+# A zero in that column means "never measured", and a percentage rendered
+# from it would be one the run never produced:
 interpreted=$(echo "${rows}" | awk '$1 == "stateless" && $12 > 0')
 if [ -z "${interpreted}" ]; then
     echo "No interpreted measurement for stateless, so the gain that rules the compiler out cannot be quoted"

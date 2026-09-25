@@ -27,9 +27,8 @@ score() {
     ${PRINTF} '%s' "${s}"
 }
 
-# The score of one JMH row, or nothing when the row is absent. The
-# interpreted regime measures only the fusible benchmarks, so a row
-# missing there means "not measured under -Xint", not "stale data".
+# The score of one JMH row, or nothing when the row is absent, which in
+# the interpreted regime means "not measured under -Xint", not "stale data".
 maybe() {
     ${GREP} -F "$2" "$1" | cut -f5 -d, || true
 }

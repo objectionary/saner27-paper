@@ -59,7 +59,7 @@ This is the regime of command-line tools, build plugins,
 A single shot does not keep the compiler out,
   since one call over a million items is long enough
   to trigger compilation, so the \emph{interpreted} regime
-  repeats it under \ff{-Xint}, for the fusible benchmarks only.
+  repeats it under \ff{-Xint}.
 \Cref{tab:sabj25-jvms} shows the measurements.
 
 Benchmarks alone cannot answer \requ{1}: the twelve of them exercise
@@ -115,9 +115,9 @@ A plain lambda fuses wherever the operation does;
   the method fused every sink-free operation of every benchmark
   and preserved its verified result.
 
-Four benchmarks are dominated by chains of fusible per-item operations:
-  \ff{stateless}, \ff{fold}, \ff{sources}, and \ff{overhead}.
-When warm, fusion lowers their execution time on every JVM tested,
+Fusion removes stream operations from
+  \embed{tables/sabj25-jvms/fusible.tex}.
+When warm, it lowers their execution time
   with ratios between \embed{tables/sabj25-jvms/warm-least.tex}
   and \embed{tables/sabj25-jvms/warm-most.tex},
   \embed{tables/sabj25-jvms/warm-exceptions.tex}.
@@ -202,8 +202,7 @@ So the refusals in the whole log rise
 Each item, however, meets a single consumer call
   instead of one call per operation.
 
-On the other benchmarks, dominated by sink-bound operations,
-  collectors, and terminals that fusion leaves intact,
+On the other benchmarks, which fusion removes no operation from,
   warm ratios stay between \embed{tables/sabj25-jvms/rest-least.tex}
   and \embed{tables/sabj25-jvms/rest-most.tex},
   the largest being \embed{tables/sabj25-jvms/rest-peak.tex}.

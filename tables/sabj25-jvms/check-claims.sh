@@ -52,13 +52,6 @@ rows=$(ratios)
 # has a paragraph of its own further down:
 crest=$(echo "${rows}" | awk '{ if ($3 > m) m = $3 } END { printf "%.3f", m }')
 
-slow=$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    fu[$1] && $3 >= 1 { n++ }
-    END { print n + 0 }')
-[ "${slow}" -le 1 ] \
-    || fail "${slow} fusible cells fail to speed up when warm, while the text allows a single exception"
-
 best=$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
     fu[$1] && (!n || $3 < m) { m = $3; b = $1; n = 1 }

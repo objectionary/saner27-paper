@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 # The shared knowledge of the benchmark table: which JVMs are under test,
-# which benchmarks consist mostly of fusible per-item operations, which
+# which benchmarks fusion removed stream operations from, which
 # flags give the just-in-time compiler its best chance against fusion,
 # how an inlining log turns into a digest, and a function that prints
 # every cell of the table as one line per benchmark and JVM pair,
@@ -24,8 +24,19 @@
 # shellcheck disable=SC1091
 source ../functions.sh
 
+# The benchmarks that fusion removed at least one stream operation from, in
+# the bytecode of the first JVM under test, space-separated and sorted. The
+# set is read off the operation counts rather than written down, since a set
+# chosen by reading the code is one a reader can suspect of being chosen for
+# the benchmarks that speed up, and every ratio the prose quotes for these
+# benchmarks is taken over it. Only benchmark methods are counted, not the
+# lambdas and the class that the counts list beside them.
 fusible() {
-    echo 'fold overhead sources stateless'
+    local base fused
+    base=$(digested bases-ops) || exit 1
+    fused=$(digested hones-ops) || exit 1
+    awk 'NR == FNR { b[$1] = $2; next } $1 !~ /[$.]/ && ($1 in b) && $2 < b[$1] { print $1 }' \
+        "${base}" "${fused}" | sort | paste -sd ' ' -
 }
 
 keys() {
