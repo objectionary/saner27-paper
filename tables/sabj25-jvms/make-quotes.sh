@@ -106,6 +106,10 @@ shortened=$(fusible | wc -w | tr -d ' ')
 noun=benchmarks
 [ "${shortened}" -ne 1 ] || noun=benchmark
 quote fusible "$(numeral "${shortened}") ${noun}: $(series ff "$(fusible)")"
+# The benchmarks Hone rewrote without shortening, which are neither among
+# those above nor among the untouched ones the ratios further down range
+# over, since their operations were traded one for one:
+quote lifted "$(series ff "$(lifted)")"
 
 quote warm-least "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
@@ -130,28 +134,28 @@ quote gain "$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
     fu[$1] && (!n || $3 < m) { m = $3; n = 1 }
     END { printf "%.0f\\%%", (1 - m) * 100 }')"
-quote rest-least "$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    !fu[$1] && (!n || $3 < m) { m = $3; n = 1 }
+quote rest-least "$(echo "${rows}" | awk -v f="$(untouched)" '
+    BEGIN { split(f, q, " "); for (i in q) un[q[i]] = 1 }
+    un[$1] && (!n || $3 < m) { m = $3; n = 1 }
     END { printf "%.2f", m }')"
-quote rest-most "$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    !fu[$1] && (!n || $3 > m) { m = $3; n = 1 }
+quote rest-most "$(echo "${rows}" | awk -v f="$(untouched)" '
+    BEGIN { split(f, q, " "); for (i in q) un[q[i]] = 1 }
+    un[$1] && (!n || $3 > m) { m = $3; n = 1 }
     END { printf "%.2f", m }')"
-quote rest-peak "$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    !fu[$1] && (!n || $3 > m) { m = $3; b = $1; j = $2; n = 1 }
+quote rest-peak "$(echo "${rows}" | awk -v f="$(untouched)" '
+    BEGIN { split(f, q, " "); for (i in q) un[q[i]] = 1 }
+    un[$1] && (!n || $3 > m) { m = $3; b = $1; j = $2; n = 1 }
     END { printf "\\ff{%s} on %s", b, j }')"
 # How many of those cells rise above 1.1, and out of how many. The count moves
 # with the machine, so the prose quotes it instead of naming one cell and
 # calling it alone:
-loud=$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    !fu[$1] && $3 > 1.1 { n++ }
+loud=$(echo "${rows}" | awk -v f="$(untouched)" '
+    BEGIN { split(f, q, " "); for (i in q) un[q[i]] = 1 }
+    un[$1] && $3 > 1.1 { n++ }
     END { print n + 0 }')
-cells=$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    !fu[$1] { n++ }
+cells=$(echo "${rows}" | awk -v f="$(untouched)" '
+    BEGIN { split(f, q, " "); for (i in q) un[q[i]] = 1 }
+    un[$1] { n++ }
     END { print n + 0 }')
 if [ "${loud}" -eq 0 ]; then
     phrase='No cell there rises above \(1.1\).'
@@ -166,8 +170,8 @@ quote rest-verdict "${phrase}"
 # benchmark goes unreported invites the doubt the number settles. Both halves
 # are rendered rather than written, because the operation count moves with the
 # rule set and the ratio with the machine.
-plain=$(stages bases-ops stateful)
-fused=$(stages hones-ops stateful)
+plain=$(stages bases-calls stateful)
+fused=$(stages hones-calls stateful)
 if [ "${plain}" = "${fused}" ]; then
     phrase="Fusion removes none of its ${plain} operations"
 else
@@ -256,8 +260,8 @@ else
     phrase="Its interval stays above \\(1.0\\) on $(numeral "${above}") of the $(numeral "${vms}") JVMs, and covers it elsewhere."
 fi
 quote worst-verdict "${phrase}"
-quote worst-ops-base "$(stages bases-ops "${chilled}")"
-quote worst-ops-hone "$(stages hones-ops "${chilled}")"
+quote worst-ops-base "$(stages bases-calls "${chilled}")"
+quote worst-ops-hone "$(stages hones-calls "${chilled}")"
 quote peak "$(echo "${rows}" | awk '
     { if ($3 > m) m = $3; if ($4 > m) m = $4 }
     END { printf "%.2f", m }')"
@@ -318,8 +322,8 @@ quote inline-all-hone "$(declines hones-inlining)"
 quote splits-base "$(splits bases-inlining)"
 quote splits-hone "$(splits hones-inlining)"
 
-quote ops-base "$(stages bases-ops stateless)"
-quote ops-hone "$(stages hones-ops stateless)"
+quote ops-base "$(stages bases-calls stateless)"
+quote ops-hone "$(stages hones-calls stateless)"
 quote cold-least "$(echo "${rows}" | awk '
     $1 == "stateless" && (!n || $4 > m) { m = $4; n = 1 }
     END { printf "%.0f\\%%", (1 - m) * 100 }')"

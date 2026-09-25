@@ -32,11 +32,56 @@ source ../functions.sh
 # benchmarks is taken over it. Only benchmark methods are counted, not the
 # lambdas and the class that the counts list beside them.
 fusible() {
+    benches | while read -r bench; do
+        [ "$(stages hones-calls "${bench}")" -lt "$(stages bases-calls "${bench}")" ] && echo "${bench}"
+    done | paste -sd ' ' -
+}
+
+# The benchmarks whose stream operations Hone left exactly as javac emitted
+# them, space-separated and sorted. A benchmark outside "fusible" is not
+# necessarily one of these, since a rewrite that trades an operation for
+# another, a lone "map" lifted into a "mapMulti", keeps the count and still
+# changes what every item goes through.
+untouched() {
+    benches | while read -r bench; do
+        [ "$(touched "${bench}")" -eq 0 ] && echo "${bench}"
+    done | paste -sd ' ' -
+}
+
+# The benchmarks that Hone rewrote without removing any stream operation
+# from, space-separated and sorted: every operation it replaced was traded
+# for another, so they are in neither "fusible" nor "untouched".
+lifted() {
+    benches | while read -r bench; do
+        [ "$(touched "${bench}")" -gt 0 ] \
+            && [ "$(stages hones-calls "${bench}")" -ge "$(stages bases-calls "${bench}")" ] \
+            && echo "${bench}"
+    done | paste -sd ' ' -
+}
+
+# The benchmark methods the operation counts of the first JVM under test
+# name, one per line, without the lambdas and the class listed beside them.
+benches() {
+    local file
+    file=$(digested bases-calls) || exit 1
+    awk '$1 !~ /[$.]/ { print $1 }' "${file}" | sort -u
+}
+
+# How many of the stream operations the given benchmark constructs before
+# fusion are gone from it afterwards, replaced or removed, counted name by
+# name in the bytecode of the first JVM under test: five "map" calls that
+# became five "mapMulti" calls are five touched operations, although the
+# count of operations stays where it was.
+touched() {
     local base fused
-    base=$(digested bases-ops) || exit 1
-    fused=$(digested hones-ops) || exit 1
-    awk 'NR == FNR { b[$1] = $2; next } $1 !~ /[$.]/ && ($1 in b) && $2 < b[$1] { print $1 }' \
-        "${base}" "${fused}" | sort | paste -sd ' ' -
+    base=$(digested bases-calls) || exit 1
+    fused=$(digested hones-calls) || exit 1
+    awk -v b="$1" '
+        $1 != b { next }
+        NR == FNR { n[$2] += $3; next }
+        { n[$2] -= $3 }
+        END { for (o in n) { if (n[o] > 0) { t += n[o] } } printf "%d", t }
+    ' "${base}" "${fused}"
 }
 
 keys() {
@@ -119,11 +164,12 @@ digested() {
 }
 
 # How many intermediate stream operations the given benchmark constructs,
-# from the operation counts of the first JVM under test.
+# from the operation counts of the first JVM under test, summed over their
+# names.
 stages() {
     local file
     file=$(digested "$1") || exit 1
-    awk -v b="$2" '$1 == b { printf "%d", $2 }' "${file}"
+    awk -v b="$2" '$1 == b { n += $3; f = 1 } END { if (f) { printf "%d", n } }' "${file}"
 }
 
 # How many times the compiler refused to inline the generic per-item

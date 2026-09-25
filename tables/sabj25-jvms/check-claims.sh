@@ -62,12 +62,12 @@ best=$(echo "${rows}" | awk -v f="$(fusible)" '
 # How many of these cells rise above 1.1 is left to the prose, which renders
 # the count; what the prose does claim is that fusion leaves these benchmarks
 # intact, and the table paints a cell red once it passes 1.25:
-red=$(echo "${rows}" | awk -v f="$(fusible)" '
-    BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }
-    !fu[$1] && $3 > 1.25 { n++ }
+red=$(echo "${rows}" | awk -v f="$(untouched)" '
+    BEGIN { split(f, q, " "); for (i in q) un[q[i]] = 1 }
+    un[$1] && $3 > 1.25 { n++ }
     END { print n + 0 }')
 [ "${red}" -eq 0 ] \
-    || fail "${red} non-fusible warm cells exceed 1.25, while the text presents fusion as leaving these benchmarks intact"
+    || fail "${red} warm cells of the benchmarks Hone left untouched exceed 1.25, while the text presents fusion as leaving these benchmarks intact"
 
 chill=$(echo "${rows}" | awk '
     $1 == "stateless" && (!n || $4 < m) { m = $4; n = 1 }
@@ -120,8 +120,8 @@ awk -v b="$(failures bases-inlining)" -v h="$(failures hones-inlining)" \
     || fail "the compiler refuses the sink dispatch no less often after fusion than before it, while the text claims the refusals at that site fall"
 
 while read -r bench; do
-    base=$(stages bases-ops "${bench}")
-    fused=$(stages hones-ops "${bench}")
+    base=$(stages bases-calls "${bench}")
+    fused=$(stages hones-calls "${bench}")
     if [ -z "${base}" ] || [ -z "${fused}" ]; then
         fail "no operation count for ${bench}, so the text cannot say how many operations fusion removed"
     fi
@@ -130,8 +130,8 @@ while read -r bench; do
 done < <(fusible | tr ' ' '\n')
 
 fell=$(echo "${rows}" | awk '{ print $1 }' | sort -u | while read -r bench; do
-    base=$(stages bases-ops "${bench}")
-    fused=$(stages hones-ops "${bench}")
+    base=$(stages bases-calls "${bench}")
+    fused=$(stages hones-calls "${bench}")
     if [ -n "${base}" ] && [ -n "${fused}" ] && [ "${fused}" -lt "${base}" ]; then
         echo "${bench} 1"
     else

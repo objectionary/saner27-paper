@@ -26,7 +26,7 @@ jvms=${#keys[@]}
 benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
 
 (
-    spec='X|>{\ttfamily}c'
+    spec='X|>{\ttfamily}c>{\ttfamily}r'
     for ((i = 0; i < jvms; i++)); do
         if [ "$((i + 1))" -lt "${jvms}" ]; then
             spec="${spec}|>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r>{\\ttfamily}r"
@@ -36,7 +36,7 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
     done
     ${PRINTF} '\\begin{tabularx}{\\linewidth}{%s}\n' "${spec}"
     ${PRINTF} '\\toprule\n'
-    ${PRINTF} 'Benchmark & {\\normalfont{}Ops}'
+    ${PRINTF} 'Benchmark & {\\normalfont{}Ops} & {\\normalfont{}Touched}'
     for ((i = 0; i < jvms; i++)); do
         if [ "$((i + 1))" -lt "${jvms}" ]; then
             ${PRINTF} ' & \\multicolumn{4}{c|}{%s}' "${labels[i]}"
@@ -45,7 +45,7 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
         fi
     done
     ${PRINTF} '\\\\\n'
-    ${PRINTF} ' &'
+    ${PRINTF} ' & &'
     for ((i = 0; i < jvms; i++)); do
         ${PRINTF} ' & {\\normalfont{}Cold} & \\(\\pm\\){\\normalfont{}95\\%%}'
         ${PRINTF} ' & {\\normalfont{}Warm} & \\(\\pm\\){\\normalfont{}95\\%%}'
@@ -55,13 +55,13 @@ benches=$(cut -f1 -d, "csvs/${keys[0]}.csv" | sort -u)
     while IFS= read -r bench; do
         [ -z "${bench}" ] && continue
         ${PRINTF} '  \\texttt{%s}' "${bench}"
-        base=$(stages bases-ops "${bench}")
-        fused=$(stages hones-ops "${bench}")
+        base=$(stages bases-calls "${bench}")
+        fused=$(stages hones-calls "${bench}")
         if [ -z "${base}" ] || [ -z "${fused}" ]; then
             echo "no operation count for ${bench}, so the table has no Ops cell to show for it" >&2
             exit 1
         fi
-        ${PRINTF} ' & %s\\(\\to\\)%s' "${base}" "${fused}"
+        ${PRINTF} ' & %s\\(\\to\\)%s & %s' "${base}" "${fused}" "$(touched "${bench}")"
         for ((i = 0; i < jvms; i++)); do
             ln=$(${GREP} "^${bench}," "csvs/${keys[i]}.csv" || true)
             cms=$(echo "${ln}" | cut -f6 -d,)

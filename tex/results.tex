@@ -5,6 +5,8 @@
 \figcap{Effect of fusion on the JMH benchmarks, per JVM.
   ``Ops,'' the intermediate stream operations the benchmark constructs
   before and after fusion, in the bytecode of the first JVM;
+  ``Touched,'' how many of them fusion replaced or removed, counted
+  by name, so an operation traded for another counts too;
   ``Warm'' and ``Cold,'' the execution time after fusion divided by
   the time before it, where below \(1.0\) is a speedup and the colors
   are visual cues, not thresholds; ``\(\pm\)95\%,'' the half-width of
@@ -202,7 +204,13 @@ So the refusals in the whole log rise
 Each item, however, meets a single consumer call
   instead of one call per operation.
 
-On the other benchmarks, which fusion removes no operation from,
+Hone also rewrites \embed{tables/sabj25-jvms/lifted.tex}
+  without removing any operation from them:
+  the ``Touched'' column counts the operations it traded,
+  each a lone operation with no fusible neighbour
+  lifted into a \ff{mapMulti()} of its own,
+  which adds a call per item and removes none.
+On the benchmarks Hone leaves untouched,
   warm ratios stay between \embed{tables/sabj25-jvms/rest-least.tex}
   and \embed{tables/sabj25-jvms/rest-most.tex},
   the largest being \embed{tables/sabj25-jvms/rest-peak.tex}.

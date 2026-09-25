@@ -96,4 +96,4 @@ sabj25/.version-$(SABJ25_VERSION):
 clean:
 	rm -f ./*.tex
 	rm -f ./.stamp_*
-	rm -rf target/ src/ bases/ hones/ bases-cold/ hones-cold/ bases-int/ hones-int/ bases-tuned/ hones-tuned/ bases-inlining/ hones-inlining/ csvs/ main/ sabj25/
+	rm -rf target/ src/ bases/ hones/ bases-cold/ hones-cold/ bases-int/ hones-int/ bases-tuned/ hones-tuned/ bases-inlining/ hones-inlining/ bases-calls/ hones-calls/ csvs/ main/ sabj25/

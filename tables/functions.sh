@@ -178,14 +178,16 @@ rsd() {
     perl -E "say ${stddev} / ${mean} * 100"
 }
 
-# How many intermediate stream operations each method of the given class
-# file constructs, one "method count" line each. A pipeline stage compiles
-# to an interface call on a java.util.stream interface that returns
-# another stream, which is what we count; the methods that only
+# Which intermediate stream operations each method of the given class file
+# constructs, one "method operation count" line each. A pipeline stage
+# compiles to an interface call on a java.util.stream interface that
+# returns another stream, which is what we count; the methods that only
 # reconfigure the stream it is called on construct no stage and are
 # skipped. Operations nested inside lambdas stay with the synthetic method
-# that holds them, on both sides of the comparison.
-operations() {
+# that holds them, on both sides of the comparison. The names are kept,
+# since a rewrite that trades one operation for another leaves the count
+# where it was and is visible only in them.
+calls() {
     local class=$1
     if [ -z "${class}" ] || [ ! -e "${class}" ]; then
         echo "no class file at ${class} to count stream operations in" >&2
@@ -204,8 +206,17 @@ operations() {
             sub(/.*java\/util\/stream\/[A-Za-z]+\./, "", op)
             sub(/:.*/, "", op)
             if (op ~ /^(parallel|sequential|unordered|onClose)$/) { next }
-            n[method]++
+            n[method " " op]++
         }
-        END { for (m in n) { printf "%s %d\n", m, n[m] } }
+        END { for (k in n) { printf "%s %d\n", k, n[k] } }
     ' | sort
+}
+
+# How many intermediate stream operations each method of the given class
+# file constructs, one "method count" line each, summed over the names
+# that "calls" lists.
+operations() {
+    local listed
+    listed=$(calls "$1") || exit 1
+    echo "${listed}" | awk 'NF { n[$1] += $3 } END { for (m in n) { printf "%s %d\n", m, n[m] } }' | sort
 }
