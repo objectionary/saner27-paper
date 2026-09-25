@@ -17,9 +17,9 @@ FIND := $(shell which gfind 2>/dev/null || echo find)
 GREP := $(shell which ggrep 2>/dev/null || echo grep)
 SED := $(shell which gsed 2>/dev/null || echo sed)
 
-HONE_VERSION=0.31.3
+HONE_VERSION=0.32.0
 JEO_VERSION=0.15.3
-PHINO_VERSION=0.0.137
+PHINO_VERSION=0.0.140
 
 # The JVM, in SDKMAN notation, that compiles and runs every probe:
 JVM=25.0.3-zulu
