@@ -188,24 +188,21 @@ We collected its inlining decisions for the \ff{java.util.stream}
 We counted log lines, which grow with recompilations, not with items.
 Refusals to inline the generic per-item sink call,
   which every stage of an unfused pipeline goes through,
-  fall from \embed{tables/sabj25-jvms/inline-base.tex}
-  to \embed{tables/sabj25-jvms/inline-hone.tex},
+  \embed{tables/sabj25-jvms/inline-trend.tex},
   and the call sites whose receiver profile is split
-  between several types fall from
-  \embed{tables/sabj25-jvms/splits-base.tex}
-  to \embed{tables/sabj25-jvms/splits-hone.tex}.
+  between several types
+  \embed{tables/sabj25-jvms/splits-trend.tex}.
 The dispatch does not disappear: the fused body reaches its
   consumer through \ff{LongStream.LongMapMultiConsumer}, which the
   compiler refuses to inline \embed{tables/sabj25-jvms/inline-relay.tex}
   times, just as it refused the sinks.
-So the refusals in the whole log rise
-  from \embed{tables/sabj25-jvms/inline-all-base.tex}
-  to \embed{tables/sabj25-jvms/inline-all-hone.tex}.
+So the refusals in the whole log
+  \embed{tables/sabj25-jvms/inline-all-trend.tex}.
 Each item, however, meets a single consumer call
   instead of one call per operation.
 
-Hone also rewrites \embed{tables/sabj25-jvms/lifted.tex}
-  without removing any operation from them:
+Hone also rewrites operations of \embed{tables/sabj25-jvms/lifted.tex}
+  without removing any:
   the ``Touched'' column counts the operations it traded,
   each a lone operation with no fusible neighbour
   lifted into a \ff{mapMulti()} of its own,
