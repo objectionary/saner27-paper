@@ -14,6 +14,7 @@ ITERATIONS=1
 WARMUPS=1
 FORKS=1
 WARM_FORKS=1
+SLICE=100
 VENDORS=1
 NUMBERS=1
 
@@ -40,14 +41,14 @@ JVMS := $(shell head -$(VENDORS) jvms.txt | awk '{print $$4 "-" $$2}')
 # is created while the makefile is read, since ".SECONDARY" above marks every
 # target intermediate and a missing intermediate prerequisite does not force a
 # rebuild, and the stamps of the knobs we no longer use are dropped:
-STAMP=.stamp_$(NUMBERS)_$(ITERATIONS)_$(WARMUPS)_$(FORKS)_$(WARM_FORKS)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
+STAMP=.stamp_$(NUMBERS)_$(ITERATIONS)_$(WARMUPS)_$(FORKS)_$(WARM_FORKS)_$(SLICE)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
 STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
 
 BASES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),bases/$(run)+$(jvm).csv))
 HONES=$(foreach run,$(RUNS),$(foreach jvm,$(JVMS),hones/$(run)+$(jvm).csv))
 CSVS=$(foreach jvm,$(JVMS),csvs/$(jvm).csv)
 
-export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS FORKS WARM_FORKS VENDORS NUMBERS PRINTF FIND GREP SED
+export HONE_VERSION JEO_VERSION PHINO_VERSION ITERATIONS WARMUPS FORKS WARM_FORKS SLICE VENDORS NUMBERS PRINTF FIND GREP SED
 
 all: table.tex
 

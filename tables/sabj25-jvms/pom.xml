@@ -19,6 +19,7 @@
     <jeo.version>???</jeo.version>
     <phino.version>???</phino.version>
     <iterations>???</iterations>
+    <slice>???</slice>
     <warmups>???</warmups>
   </properties>
   <dependencies>
@@ -99,9 +100,9 @@
                 <argument>-prof</argument>
                 <argument>gc</argument>
                 <argument>-r</argument>
-                <argument>100ms</argument>
+                <argument>${slice}</argument>
                 <argument>-w</argument>
-                <argument>100ms</argument>
+                <argument>${slice}</argument>
                 <argument>-i</argument>
                 <argument>${iterations}</argument>
                 <argument>-wi</argument>

@@ -40,9 +40,10 @@ To answer \requ{1}, we ran our benchmarks
   under \embed{_env/os.tex}.
 The \emph{warm} regime is JMH \ff{AverageTime} at steady state, in
   \envwarmforks{} \plural{\envwarmforks}{fork}{forks},
-  with \envwarmups{} \plural{\envwarmups}{warmup}{warmups} and
-  \enviterations{} measurement
-  \plural{\enviterations}{iteration}{iterations} of 100\,ms.
+  with \envwarmups{} warmup and \enviterations{} measurement
+  \plural{\enviterations}{iteration}{iterations},
+  each lasting \envslice{}\,ms,
+  over which JMH averages the time of repeated calls.
 Both builds run with tuned flags\footnote{\envtuned{}.}
   that let each compiler use the widest receiver profile the JVM allows
   and inlining budgets well above its defaults.

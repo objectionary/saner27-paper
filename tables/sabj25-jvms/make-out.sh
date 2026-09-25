@@ -22,7 +22,7 @@ cp -r sabj25/src/main src/main
 
 mvn --batch-mode --errors --fail-fast clean package \
     "-Djvm.version=$(echo "${v}" | cut -f1 -d'.')" \
-    "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}"
+    "-Diterations=${ITERATIONS}" "-Dwarmups=${WARMUPS}" "-Dslice=${SLICE}ms"
 
 java -jar target/benchmark.jar -bm ss -wi 0 -f "${FORKS}" -i 1 \
     -rf csv -rff target/results-cold.csv
@@ -46,12 +46,12 @@ java -jar target/benchmark.jar "sabj25.Main.($(fusible | tr ' ' '|'))\$" \
 # only way to buy more of them would be REPEAT, which re-measures every other
 # regime and every other table too.
 java -jar target/benchmark.jar -jvmArgsAppend "$(tuned "${v}")" \
-    -f "${WARM_FORKS}" -r 100ms -w 100ms -i "${ITERATIONS}" -wi "${WARMUPS}" \
+    -f "${WARM_FORKS}" -r "${SLICE}ms" -w "${SLICE}ms" -i "${ITERATIONS}" -wi "${WARMUPS}" \
     -rf csv -rff target/results-tuned.csv
 
 rm -f target/inlining-*.log
 java -jar target/benchmark.jar 'sabj25.Main.stateless$' -f 1 -i 1 -wi 1 \
-    -r 100ms -w 100ms \
+    -r "${SLICE}ms" -w "${SLICE}ms" \
     -jvmArgsAppend "-XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+LogVMOutput -XX:LogFile=target/inlining-%p.log"
 
 mkdir -p "$(dirname "${csv}")"

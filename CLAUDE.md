@@ -36,7 +36,8 @@ Every harness passes `-Dhone.skip-verification=true`, since the check Hone
 Both invoke JMH, writing scores to `target/results.csv`.
 `sdk-use.sh` switches the active JVM through SDKMAN before each build.
 JMH runs in AverageTime mode, milliseconds (set in `Main.java`);
-  `pom.xml` passes `-i ${iterations}` and `-wi ${warmups}`.
+  `pom.xml` passes `-i ${iterations}` and `-wi ${warmups}`,
+  and every iteration lasts `SLICE` milliseconds, which the paper quotes.
 
 ## How results become a TeX table
 

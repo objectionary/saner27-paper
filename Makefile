@@ -61,6 +61,10 @@ FORKS=1
 # forks the cloned harness annotates, and the only way to widen it would be
 # REPEAT, which re-measures every other regime and every other table too:
 WARM_FORKS=1
+# How many milliseconds each JMH warmup and measurement iteration lasts, which
+# is no knob that "ultimate" raises, but is held here so that the harness and
+# the paper, which quotes it, read the same number:
+SLICE=100
 # How many library JARs to scan for the stream-operation frequency study:
 CORPUS=1
 # How many random pipelines each program of the differential experiment holds:
@@ -74,7 +78,7 @@ BYPASS=false
 SUBDIRS := $(shell $(FIND) tables -maxdepth 1 -mindepth 1 -type d)
 TABLES := $(addsuffix /table.tex,$(SUBDIRS))
 
-STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(REPO_REPEAT)_$(FORKS)_$(WARM_FORKS)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
+STAMP=.stamp_$(NUMBERS)_$(REPEAT)_$(VENDORS)_$(ITERATIONS)_$(WARMUPS)_$(REPOS)_$(REPO_REPEAT)_$(FORKS)_$(WARM_FORKS)_$(SLICE)_$(CORPUS)_$(PIPELINES)_$(HONE_VERSION)_$(JEO_VERSION)_$(PHINO_VERSION)_$(SABJ25_VERSION)
 # The three tool versions are in the stamp because they decide what bytecode we
 # measure: without them a version bump would relabel the previous version's
 # numbers instead of re-measuring, and the paper would quote one version while
@@ -90,7 +94,7 @@ STAMPED := $(shell test -e $(STAMP) || { rm -f .stamp_*; touch $(STAMP); })
 RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPEAT)),$(n))
 REPO_RUNS=$(foreach n,$(shell seq -f "%02g" 1 $(REPO_REPEAT)),$(n))
 
-export RUNS REPO_RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS WARM_FORKS CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION SABJ25_VERSION DUP_VENDORS PRINTF FIND GREP SED
+export RUNS REPO_RUNS NUMBERS VENDORS REPOS ITERATIONS WARMUPS FORKS WARM_FORKS SLICE CORPUS PIPELINES HONE_VERSION JEO_VERSION PHINO_VERSION SABJ25_VERSION DUP_VENDORS PRINTF FIND GREP SED
 
 .PHONY: all env env-docker clean test create-fake-tables texqc ultimate claims docker push
 
@@ -238,7 +242,7 @@ env:
 	echo "👌🏻 Your environment is good enough!"
 
 .SILENT:
-%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/warm-forks.tex _env/corpus.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex _env/vendors.tex
+%.pdf: env paper.tex $(TEXS) $(TIKZ) $(TABLES) bibliography/main.bib _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/warm-forks.tex _env/slice.tex _env/corpus.tex _env/hone-version.tex _env/jeo-version.tex _env/phino-version.tex _env/mistake.tex _env/repos.tex _env/vendors.tex
 	n=$$(basename "$@")
 	n=$${n%.*}
 	latexmk -pdf "$${n}" >>log.txt 2>&1
@@ -272,7 +276,7 @@ texqc: paper.pdf Makefile
 		$(PRINTF) '%'\''d\\endinput' "$${sec}" > "$$(dirname $@)/seconds.tex"
 	fi
 
-create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/warm-forks.tex _env/corpus.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/repos.tex _env/vendors.tex
+create-fake-tables: _env/numbers.tex _env/repeat.tex _env/iterations.tex _env/warmups.tex _env/forks.tex _env/warm-forks.tex _env/slice.tex _env/corpus.tex _env/os.tex _env/cores.tex _env/ram.tex _env/ghz.tex _env/arch.tex _env/repos.tex _env/vendors.tex
 	for t in $(TABLES); do
 		$(PRINTF) '\\tbd{table skipped}' > "$${t}"
 		$(PRINTF) '0\\endinput' > "$$(dirname $${t})/time.tex"
@@ -370,6 +374,12 @@ _env/warm-forks.tex: Makefile $(STAMP)
 	mkdir -p "$$(dirname "$@")"
 	$(PRINTF) '%s\\endinput' "$$(numeral "$(WARM_FORKS)")" > $@
 	echo "Warm forks: $$(cat $@)"
+
+.SILENT:
+_env/slice.tex: Makefile $(STAMP)
+	mkdir -p "$$(dirname "$@")"
+	$(PRINTF) '%s\\endinput' "$(SLICE)" > $@
+	echo "Slice: $$(cat $@)"
 
 .SILENT:
 _env/vendors.tex: Makefile $(STAMP)
