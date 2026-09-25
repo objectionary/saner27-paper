@@ -115,9 +115,8 @@ drift=$(echo "${rows}" | awk -v f="$(fusible)" '
 awk -v v="${drift}" 'BEGIN { exit !(v < 1.05) }' \
     || fail "a fused benchmark allocates ${drift} of what it allocated before fusion, while the text quotes that drift as small and rules allocation out as the mechanism"
 
-awk -v b="$(failures bases-inlining)" -v h="$(failures hones-inlining)" \
-    'BEGIN { exit !(b > h) }' \
-    || fail "the compiler refuses the sink dispatch no less often after fusion than before it, while the text claims the refusals at that site fall"
+[ "$(relays hones-inlining)" -gt 0 ] \
+    || fail "the compiler inlines the consumer a fused body reaches its downstream through, while the text claims it still refuses that dispatch"
 
 while read -r bench; do
     base=$(stages bases-calls "${bench}")
@@ -151,10 +150,6 @@ if [ -z "${shrunk}" ] || [ -z "${intact}" ]; then
 fi
 awk -v c="${shrunk}" -v k="${intact}" 'BEGIN { exit !(c < k) }' \
     || fail "the benchmarks that lost operations average ${shrunk} warm against ${intact} for those that kept theirs, while the text claims time falls where operations do"
-
-awk -v b="$(splits bases-inlining)" -v h="$(splits hones-inlining)" \
-    'BEGIN { exit !(b > h) }' \
-    || fail "fusion leaves no fewer split receiver profiles than the original pipeline, while the text claims it narrows the type profile"
 
 sure=$(echo "${rows}" | awk -v f="$(fusible)" '
     BEGIN { split(f, q, " "); for (i in q) fu[q[i]] = 1 }

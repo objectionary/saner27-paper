@@ -5,8 +5,8 @@
 \newcommand\methodstep[1]{\refstepcounter{methodstep}\textbf{\themethodstep.~#1.}\quad}
 
 Our bytecode-to-bytecode optimization has seven steps,
-  one per subsection below; we skip some implementation details.
-Steps 3 to 6 (lift, merge, lower) all keep the same invariant:
+  one per paragraph below; we skip some implementation details.
+Steps 3 to 6 (lift, merge, lower, merge again) all keep the same invariant:
   the chain of pragmas between the source and the terminal applies
   the same function to each item, in the same order,
   as the operations it replaced.

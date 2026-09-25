@@ -65,8 +65,10 @@ Some pipelines also chain enough distinct lambdas to make the call sites
 This reproduces the profile pollution that gives fusion its opportunity.
 
 The suite is designed for coverage, not for gain, and the measurements
-  confirm this: only four of the twelve benchmarks gain from fusion,
-  and \cref{tab:sabj25-jvms} reports the other eight as measured.
+  confirm this: only \embed{tables/sabj25-jvms/fusible-count.tex}
+  of the twelve benchmarks gain from fusion,
+  and \cref{tab:sabj25-jvms} reports the other
+  \embed{tables/sabj25-jvms/rest-count.tex} as measured.
 Two further experiments go beyond the suite: one on the bytecode
   of libraries we did not write, and one on pipelines generated
   from a grammar.

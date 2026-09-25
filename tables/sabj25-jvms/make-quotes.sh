@@ -33,21 +33,6 @@ series() {
         }'
 }
 
-# How a count moved from the first argument to the second, as the verb and
-# its two numbers, for a plural subject in the prose: "fall from 37 to 22",
-# "rise from 62 to 101", or "stay at 26". The verb is read off the numbers,
-# since a verb written into the prose keeps saying "fall" after a run in
-# which the count rose.
-trend() {
-    if [ "$2" -lt "$1" ]; then
-        ${PRINTF} 'fall from %s to %s' "$1" "$2"
-    elif [ "$2" -gt "$1" ]; then
-        ${PRINTF} 'rise from %s to %s' "$1" "$2"
-    else
-        ${PRINTF} 'stay at %s' "$1"
-    fi
-}
-
 # The tuned flags of every JVM under test, grouped by the list they share and
 # followed by the JVMs it was used on. The vendors do not share one list,
 # since the C2 inlining budgets reach no compiler but C2, and reading the
@@ -121,6 +106,8 @@ shortened=$(fusible | wc -w | tr -d ' ')
 noun=benchmarks
 [ "${shortened}" -ne 1 ] || noun=benchmark
 quote fusible "$(numeral "${shortened}") ${noun}: $(series ff "$(fusible)")"
+quote fusible-count "$(numeral "${shortened}")"
+quote rest-count "$(numeral "$(( $(benches | wc -l) - shortened ))")"
 # The benchmarks Hone rewrote without shortening, which are neither among
 # those above nor among the untouched ones the ratios further down range
 # over, since their operations were traded one for one:
@@ -329,10 +316,7 @@ else
 fi
 quote jitter "${phrase}"
 
-quote inline-trend "$(trend "$(failures bases-inlining)" "$(failures hones-inlining)")"
 quote inline-relay "$(relays hones-inlining)"
-quote inline-all-trend "$(trend "$(declines bases-inlining)" "$(declines hones-inlining)")"
-quote splits-trend "$(trend "$(splits bases-inlining)" "$(splits hones-inlining)")"
 
 quote ops-base "$(stages bases-calls stateless)"
 quote ops-hone "$(stages hones-calls stateless)"

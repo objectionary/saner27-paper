@@ -172,33 +172,12 @@ stages() {
     awk -v b="$2" '$1 == b { n += $3; f = 1 } END { if (f) { printf "%d", n } }' "${file}"
 }
 
-# How many times the compiler refused to inline the generic per-item
-# sink dispatch, which every stage of an unfused pipeline goes through.
-failures() {
-    awk '/Sink::accept/ && /failed to inline/ { n += $1 } END { printf "%d", n + 0 }' \
-        "$(digested "$1")"
-}
-
 # How many times the compiler refused to inline the consumer through
 # which a fused body reaches its downstream, the one dispatch that fusion
 # leaves in place of the sink hops it removes.
 relays() {
     awk '/MapMultiConsumer::accept/ && /failed to inline/ { n += $1 } END { printf "%d", n + 0 }' \
         "$(digested "$1")"
-}
-
-# How many refusals to inline the compiler reported at the stream call
-# sites altogether, which is the total that rises even as the refusals at
-# the sink dispatch fall.
-declines() {
-    awk '/failed to inline/ { n += $1 } END { printf "%d", n + 0 }' \
-        "$(digested "$1")"
-}
-
-# How many stream call sites saw their receiver profile split between
-# several types, which is the profile pollution the paper claims.
-splits() {
-    awk '/split receiver profile/ { printf "%d", $1 }' "$(digested "$1")"
 }
 
 ratios() {
