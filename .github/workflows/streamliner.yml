@@ -10,6 +10,9 @@ name: streamliner
   pull_request:
     branches:
       - master
+concurrency:
+  group: streamliner-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   streamliner:
     timeout-minutes: 15

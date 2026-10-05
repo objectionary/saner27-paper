@@ -10,6 +10,9 @@ name: latexmk
   pull_request:
     branches:
       - master
+concurrency:
+  group: latexmk-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   latexmk:
     timeout-minutes: 15
