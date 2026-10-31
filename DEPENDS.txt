@@ -85,8 +85,8 @@ hard to-be-determined
 hard totpages
 hard transparent
 hard trimspaces
-hard upgreek
 hard upquote
+hard was
 hard wrapfig
 hard xstring
 hard xurl
