@@ -24,7 +24,7 @@ import com.ibm.wala.ipa.callgraph.propagation.PointerKey;
 import com.ibm.wala.ipa.cha.ClassHierarchy;
 import com.ibm.wala.ipa.cha.ClassHierarchyException;
 import com.ibm.wala.ipa.cha.ClassHierarchyFactory;
-import com.ibm.wala.shrikeCT.InvalidClassFileException;
+import com.ibm.wala.shrike.shrikeCT.InvalidClassFileException;
 import com.ibm.wala.ssa.IR;
 import com.ibm.wala.ssa.SSAAbstractInvokeInstruction;
 import com.ibm.wala.types.Descriptor;
@@ -33,10 +33,10 @@ import com.ibm.wala.types.Selector;
 import com.ibm.wala.types.TypeReference;
 import com.ibm.wala.util.CancelException;
 import com.ibm.wala.util.collections.Pair;
-import com.ibm.wala.util.config.AnalysisScopeReader;
+import com.ibm.wala.core.util.config.AnalysisScopeReader;
 import com.ibm.wala.util.debug.UnimplementedError;
 import com.ibm.wala.util.perf.Stopwatch;
-import com.ibm.wala.util.strings.Atom;
+import com.ibm.wala.core.util.strings.Atom;
 import dk.casa.streamliner.asm.analysis.MethodIdentifier;
 import dk.casa.streamliner.asm.analysis.inter.Context;
 import dk.casa.streamliner.asm.analysis.inter.InterValue;
@@ -109,7 +109,7 @@ public class WALAOracle implements TypeQueryOracle {
 				directories.clear();
 			}
 
-			scope = AnalysisScopeReader.readJavaScope(scopeFile.getPath(), null, getClass().getClassLoader());
+			scope = AnalysisScopeReader.instance.readJavaScope(scopeFile.getPath(), null, getClass().getClassLoader());
 
 			// We need a baseline call graph.  Here we use a CHACallGraph based on a ClassHierarchy.
 			ClassHierarchy cha = ClassHierarchyFactory.make(scope);
