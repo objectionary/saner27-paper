@@ -5,5 +5,7 @@
   ],
   "ignoreDeps": [
     "org.soot-oss:soot"
-  ]
+  ],
+  "automerge": true,
+  "platformAutomerge": false
 }
