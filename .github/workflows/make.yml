@@ -33,7 +33,7 @@ jobs:
   #         subnet-id: ${{ secrets.AWS_SUBNET }}
   #         security-group-id: ${{ secrets.AWS_SGROUP }}
   make:
-    timeout-minutes: 30
+    timeout-minutes: 60
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
@@ -61,6 +61,13 @@ jobs:
         with:
           candidate: java
           version: 23.0.2-zulu
+      # Hone requires GNU realpath; Ubuntu 26.04 defaults to rust-coreutils.
+      - run: |
+          sudo apt-get install --yes gnu-coreutils
+          mkdir -p "${RUNNER_TEMP}/hone-tools"
+          ln -s "$(command -v gnurealpath)" "${RUNNER_TEMP}/hone-tools/grealpath"
+          "${RUNNER_TEMP}/hone-tools/grealpath" --version
+          echo "${RUNNER_TEMP}/hone-tools" >> "${GITHUB_PATH}"
       # Install phino natively so the hone-maven-plugin uses it directly
       # instead of falling back to the Docker image, whose bundled phino
       # may lag behind the PHINO_VERSION pinned in the Makefile
