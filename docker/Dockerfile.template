@@ -51,7 +51,7 @@ ENV JAVA_HOME=/root/.sdkman/candidates/java/current
 ENV PATH=${JAVA_HOME}/bin:${PATH}
 
 # Maven goes after Java, since its installer refuses to run without javac:
-ENV MAVEN_VERSION=3.9.9
+ENV MAVEN_VERSION=3.10.0
 RUN /usr/bin/install-maven.sh
 
 # The repository builds of tables/oss-repos/ run as this user, not as root. A
