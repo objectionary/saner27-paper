@@ -44,10 +44,10 @@ mkdir -p "${work}"
 jar="${work}/lib.jar"
 
 if ! curl -fsSL "${url}" -o "${jar}"; then
-    echo "failed to download ${coord} from ${url}"
-    printf '%s,%s,0,0,0,0,0,0,0,0\n' "${artifact}" "${version}" > "${csv}"
+    echo "failed to download ${coord} from ${url}" >&2
+    rm -f "${csv}"
     rm -rf "${work}"
-    exit 0
+    exit 1
 fi
 echo "downloaded ${coord} ($(du -h "${jar}" | cut -f1))"
 
