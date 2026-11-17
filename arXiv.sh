@@ -42,5 +42,4 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 rm -rf ./*.aux ./*.bcf ./*.blg ./*.fdb_latexmk ./*.fls ./*.log ./*.run.xml ./*.out ./*.exc ./*.vtc ./*.ret
 rm -rf bibliography
 
-rm -f "${dir}.zip"
-zip -x paper.pdf -qr "../${zip}" . .*
+zip -x paper.pdf -qr "../${zip}" .
