@@ -33,7 +33,9 @@ source ../functions.sh
 # lambdas and the class that the counts list beside them.
 fusible() {
     benches | while read -r bench; do
-        [ "$(stages hones-calls "${bench}")" -lt "$(stages bases-calls "${bench}")" ] && echo "${bench}"
+        if [ "$(stages hones-calls "${bench}")" -lt "$(stages bases-calls "${bench}")" ]; then
+            echo "${bench}"
+        fi
     done | paste -sd ' ' -
 }
 
@@ -44,7 +46,9 @@ fusible() {
 # changes what every item goes through.
 untouched() {
     benches | while read -r bench; do
-        [ "$(touched "${bench}")" -eq 0 ] && echo "${bench}"
+        if [ "$(touched "${bench}")" -eq 0 ]; then
+            echo "${bench}"
+        fi
     done | paste -sd ' ' -
 }
 
@@ -53,9 +57,10 @@ untouched() {
 # for another, so they are in neither "fusible" nor "untouched".
 lifted() {
     benches | while read -r bench; do
-        [ "$(touched "${bench}")" -gt 0 ] \
-            && [ "$(stages hones-calls "${bench}")" -ge "$(stages bases-calls "${bench}")" ] \
-            && echo "${bench}"
+        if [ "$(touched "${bench}")" -gt 0 ] \
+            && [ "$(stages hones-calls "${bench}")" -ge "$(stages bases-calls "${bench}")" ]; then
+            echo "${bench}"
+        fi
     done | paste -sd ' ' -
 }
 
