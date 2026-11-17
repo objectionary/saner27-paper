@@ -18,8 +18,15 @@ quote() {
     echo "Quote $1: $2"
 }
 
-# Only the programs of the current size, since the names keep the smaller ones:
-rows=$(cat runs/*+"${PIPELINES}".csv | sort)
+# Only the selected runs of the current size, since the names keep the smaller
+# ones and the cache keeps the runs that RUNS leaves out:
+csvs=()
+opses=()
+for run in ${RUNS}; do
+    csvs+=("runs/${run}+${PIPELINES}.csv")
+    opses+=("javas/${run}+${PIPELINES}.ops")
+done
+rows=$(cat "${csvs[@]}" | sort)
 
 sum() {
     echo "${rows}" | awk -F, -v c="$1" '{ s += $c } END { printf "%d", s }'
@@ -28,7 +35,7 @@ sum() {
 quote programs "$(numeral "$(echo "${rows}" | ${GREP} -c .)")"
 quote pipelines "$(numeral "$(sum 2)")"
 quote values "$(sum 3)"
-quote operations "$(cat javas/*+"${PIPELINES}".ops | sort -u | ${GREP} -c .)"
+quote operations "$(cat "${opses[@]}" | sort -u | ${GREP} -c .)"
 quote grammar "$(perl ./pipelines.pl --grammar | ${GREP} -c .)"
 quote fused "$(sum 5)"
 before=$(sum 6)

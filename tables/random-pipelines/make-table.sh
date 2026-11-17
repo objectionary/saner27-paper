@@ -10,6 +10,11 @@ set -e -o pipefail
 
 tex=$1
 
+csvs=()
+for run in ${RUNS}; do
+    csvs+=("runs/${run}+${PIPELINES}.csv")
+done
+
 (
     ${PRINTF} '\\begin{tabularx}{\\linewidth}{l|r|r|r|r|r|X}\n'
     ${PRINTF} '\\toprule\n'
@@ -28,9 +33,9 @@ tex=$1
         ${PRINTF} '  %s & %d & %d & %d & %d & %d & %s\\\\\n' \
             "${n%%+*}" "${pipes}" "${covered}" "${fused}" \
             "$((before - after))" "${seconds}" "${outcome}"
-    done < <(cat runs/*+"${PIPELINES}".csv | sort)
+    done < <(cat "${csvs[@]}" | sort)
     ${PRINTF} '\\bottomrule\n'
     ${PRINTF} '\\end{tabularx}\n'
 ) > "${tex}"
 
-echo "Rendered ${tex} from $(cat runs/*+"${PIPELINES}".csv | ${GREP} -c .) programs"
+echo "Rendered ${tex} from $(cat "${csvs[@]}" | ${GREP} -c .) programs"

@@ -31,12 +31,18 @@ JVM=25.0.3-zulu
 OPSES=$(foreach run,$(RUNS),javas/$(run)+$(PIPELINES).ops)
 CSVS=$(foreach run,$(RUNS),runs/$(run)+$(PIPELINES).csv)
 
-export HONE_VERSION JEO_VERSION PHINO_VERSION JVM PIPELINES PRINTF FIND GREP SED
+export RUNS HONE_VERSION JEO_VERSION PHINO_VERSION JVM PIPELINES PRINTF FIND GREP SED
+
+# A stamp that changes only when RUNS does, so that selecting fewer runs
+# regenerates the reports from the cached measurements:
+.PHONY: force
+.runs: force
+	echo "$(RUNS) $(PIPELINES)" | cmp -s - "$@" || echo "$(RUNS) $(PIPELINES)" > "$@"
 
 all: table.tex
 
 .SILENT:
-table.tex: $(CSVS) Makefile ../functions.sh ./make-table.sh ./make-quotes.sh ./pipelines.pl
+table.tex: $(CSVS) .runs Makefile ../functions.sh ./make-table.sh ./make-quotes.sh ./pipelines.pl
 	./make-table.sh "$@" >>../../log.txt 2>&1
 	./make-quotes.sh >>../../log.txt 2>&1
 	cat "$@"
@@ -53,5 +59,5 @@ $(OPSES): javas/%.ops: Makefile ./make-java.sh ./pipelines.pl
 	echo "Generated $@ with pipelines=$(PIPELINES)"
 
 clean:
-	rm -f ./*.tex
+	rm -f ./*.tex .runs
 	rm -rf target/ src/ javas/ runs/ outs/
