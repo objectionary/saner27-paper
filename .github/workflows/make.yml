@@ -53,7 +53,7 @@ jobs:
         with:
           fail_on_error: false
       - run: sudo ln -s /home/runner/vale /bin/vale
-      - uses: zauguin/install-texlive@v4.5.0
+      - uses: zauguin/install-texlive@v4.5.1
         with:
           packages: latexmk multirow threeparttable lineno xurl scheme-basic tikzmark geometry xcolor microtype etoolbox adjustbox algorithmicx algpseudocodex anyfontsize babel-russian bbold biblatex booktabs bussproofs cancel caption catchfile changepage cjk cleveref clicks cm-super cmap comment courier crumbs csquotes currfile cyrillic datetime debate docshots doi enumitem environ eolang everyshi fdsymbol ffcode figureversions filehook float fmtcount fontsize footmisc framed fvextra handstroke helvetic href-ul hyperxmp hyphen-russian ieeetran iexec ifmtarg ifoddpage inconsolata lastpage lh libertine listings listingsutf8 makecell mathtools mdframed microtype naive-ebnf ncctools needspace newtx paralist pdfcol pgf ppt-slides preprint semantic setspace silence stmaryrd svg textcase textpos tikzfill times titling to-be-determined totpages transparent trimspaces upquote was wrapfig xstring zref
           texlive_version: 2026
