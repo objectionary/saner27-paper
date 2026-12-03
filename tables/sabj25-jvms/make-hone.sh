@@ -18,7 +18,7 @@ source ../sdk-use.sh "${v}"
 
 rm -rf src
 mkdir -p src
-cp -r sabj25/src/main src/main
+cp -R sabj25/src/main src/main
 
 # Hone 0.31.0 made jeo verify every class it assembles, against a classpath
 # that holds the module's own target/classes and nothing else, so a class

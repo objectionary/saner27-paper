@@ -18,7 +18,7 @@ source ../sdk-use.sh "${v}"
 
 rm -rf src
 mkdir -p src
-cp -r sabj25/src/main src/main
+cp -R sabj25/src/main src/main
 
 mvn --batch-mode --errors --fail-fast clean package \
     "-Djvm.version=$(echo "${v}" | cut -f1 -d'.')" \
