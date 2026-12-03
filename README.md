@@ -1,7 +1,7 @@
 # Java Stream Fusion via 𝜑-Calculus (LaTeX Paper)
 
 [![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/objectionary/hone-paper/blob/master/LICENSE.txt)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/objectionary/saner27-paper/blob/master/LICENSE.txt)
 
 This repository contains the experimental artifacts
   and the research paper in LaTeX.
@@ -12,7 +12,7 @@ In order to reproduce the experiments and then compile the paper,
   you need to run:
 
 ```bash
-git clone --recurse-submodules https://github.com/objectionary/hone-paper.git
+git clone --recurse-submodules https://github.com/objectionary/saner27-paper.git
 make REPEAT=2 NUMBERS=15
 ```
 
@@ -185,7 +185,7 @@ code, without tests and some other files irrelevant to this experiment.
 * `eloquence/` contains scripts for grammar checking of the LaTeX paper.
 * `bibliography/` contains `main.bib` in BibTeX format.
 
-[paper.pdf]: https://github.com/objectionary/hone-paper/blob/gh-pages/paper.pdf
+[paper.pdf]: https://github.com/objectionary/saner27-paper/blob/gh-pages/paper.pdf
 [Phino]: https://github.com/objectionary/phino
 [Poppler]: https://poppler.freedesktop.org/
 [SdkMan]: https://sdkman.io/
@@ -196,6 +196,6 @@ code, without tests and some other files irrelevant to this experiment.
 [GNU Make]: https://www.gnu.org/software/make/
 [Streamliner]: https://github.com/cs-au-dk/streamliner
 [GNU Bash]: https://www.gnu.org/software/bash/
-[CI workflow]: https://github.com/objectionary/hone-paper/actions/workflows/make.yml
+[CI workflow]: https://github.com/objectionary/saner27-paper/actions/workflows/make.yml
 [Docker]: https://www.docker.com/
 [GNU coreutils]: https://www.gnu.org/software/coreutils/

@@ -16,7 +16,7 @@ SHELL := $(shell env bash -c 'command -v bash')
 # Local override for $(PRINTF)
 # Then use $(PRINTF) instead of $(PRINTF).
 # More info right here:
-# https://github.com/objectionary/hone-paper/issues/59
+# https://github.com/objectionary/saner27-paper/issues/59
 PRINTF := $(shell which gprintf 2>/dev/null || echo printf)
 # Local override for GNU find on macOS
 FIND := $(shell which gfind 2>/dev/null || echo find)
@@ -127,29 +127,29 @@ docker: env-docker .image.txt
 	# data off that machine, and it is the file Zenodo is fed. "BYPASS" travels
 	# with the knobs, because a run that is already measured has to be packaged
 	# again without spending another day measuring it:
-	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v hone-paper-m2:/root/.m2 "$${img}" make zenodo.zip BYPASS=$(BYPASS) REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) REPO_REPEAT=$(REPO_REPEAT) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) WARM_FORKS=$(WARM_FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
+	docker run --platform linux/x86_64 --rm -v $$(pwd):/hn -v saner27-paper-m2:/root/.m2 "$${img}" make zenodo.zip BYPASS=$(BYPASS) REPEAT=$(REPEAT) NUMBERS=$(NUMBERS) VENDORS=$(VENDORS) REPOS=$(REPOS) REPO_REPEAT=$(REPO_REPEAT) ITERATIONS=$(ITERATIONS) WARMUPS=$(WARMUPS) FORKS=$(FORKS) WARM_FORKS=$(WARM_FORKS) CORPUS=$(CORPUS) PIPELINES=$(PIPELINES)
 
 Dockerfile: docker/generate-dockerfile.sh docker/Dockerfile.template Makefile
 	./docker/generate-dockerfile.sh $@
 
 .image.txt: Dockerfile
-	docker pull --platform=linux/x86_64 yegor256/hone-paper || echo 'Failed to pull Docker image'
+	docker pull --platform=linux/x86_64 yegor256/saner27-paper || echo 'Failed to pull Docker image'
 	# The pulled image is only a cache: BuildKit reads layers out of it when it
 	# carries an inline cache manifest, which the "--build-arg" below is what
 	# puts there. Without both flags the pull downloads gigabytes and the build
 	# then ignores every one of them:
-	opts=('--cache-from=yegor256/hone-paper' '--build-arg=BUILDKIT_INLINE_CACHE=1')
+	opts=('--cache-from=yegor256/saner27-paper' '--build-arg=BUILDKIT_INLINE_CACHE=1')
 	if [ "$$(uname)" == 'Darwin' ]; then
 		opts+=('--platform=linux/x86_64')
 	fi
-	docker build --progress=plain -t hone-paper "$${opts[@]}" --load "$$(pwd)"
-	docker build -t hone-paper "$${opts[@]}" -q "$$(pwd)" > "$@"
+	docker build --progress=plain -t saner27-paper "$${opts[@]}" --load "$$(pwd)"
+	docker build -t saner27-paper "$${opts[@]}" -q "$$(pwd)" > "$@"
 	echo "Docker image is built: $$(cat $@)"
 
 push: .image.txt
 	img=$$(cat $<)
-	docker image tag "$${img}" yegor256/hone-paper
-	docker image push --platform=linux/x86_64 yegor256/hone-paper
+	docker image tag "$${img}" yegor256/saner27-paper
+	docker image push --platform=linux/x86_64 yegor256/saner27-paper
 
 arXiv.zip: paper.pdf arXiv.sh
 	$(PRINTF) "\n👉🏻 Packaging %s...\n" "$@"
