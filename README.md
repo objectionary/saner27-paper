@@ -1,12 +1,29 @@
-# Java Stream Fusion via 𝜑-Calculus (LaTeX Paper)
+# Fusing All Sink-Free Java Stream Operations into `mapMulti`
 
-[![latexmk](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml/badge.svg)](https://github.com/objectionary/stream-fusion-using-phi/actions/workflows/make.yml)
+[![latexmk](https://github.com/objectionary/saner27-paper/actions/workflows/make.yml/badge.svg)](https://github.com/objectionary/saner27-paper/actions/workflows/make.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/objectionary/saner27-paper/blob/master/LICENSE.txt)
 
 This repository contains the experimental artifacts
-  and the research paper in LaTeX.
+  and the LaTeX sources of the paper,
+  accepted for publication at [SANER 2027],
+  the IEEE International Conference on
+  Software Analysis, Evolution and Reengineering.
 
 Auto-generated PDF is here: [paper.pdf] (built by the [CI workflow]).
+
+If you use these artifacts, please cite the paper
+  (the metadata is also in [CITATION.cff](/CITATION.cff)):
+
+```bibtex
+@inproceedings{bugayenko2027fusing,
+  author    = {Bugayenko, Yegor and Trunnikov, Maxim and Zakharov, Vladimir},
+  title     = {Fusing All Sink-Free Java Stream Operations into mapMulti},
+  booktitle = {Proceedings of the IEEE International Conference on
+               Software Analysis, Evolution and Reengineering (SANER)},
+  publisher = {IEEE},
+  year      = {2027}
+}
+```
 
 In order to reproduce the experiments and then compile the paper,
   you need to run:
@@ -185,6 +202,7 @@ code, without tests and some other files irrelevant to this experiment.
 * `eloquence/` contains scripts for grammar checking of the LaTeX paper.
 * `bibliography/` contains `main.bib` in BibTeX format.
 
+[SANER 2027]: https://conf.researchr.org/home/saner-2027
 [paper.pdf]: https://github.com/objectionary/saner27-paper/blob/gh-pages/paper.pdf
 [Phino]: https://github.com/objectionary/phino
 [Poppler]: https://poppler.freedesktop.org/

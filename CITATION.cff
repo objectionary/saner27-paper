@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+cff-version: 1.2.0
+message: >-
+  If you use these artifacts, please cite the paper
+  as shown in preferred-citation.
+type: software
+title: >-
+  Fusing All Sink-Free Java Stream Operations into mapMulti
+authors:
+  - given-names: Yegor
+    family-names: Bugayenko
+    affiliation: Huawei; Innopolis University
+    orcid: https://orcid.org/0000-0001-6370-0678
+  - given-names: Maxim
+    family-names: Trunnikov
+    affiliation: Huawei
+    orcid: https://orcid.org/0000-0001-8545-4797
+  - given-names: Vladimir
+    family-names: Zakharov
+    affiliation: Huawei
+    orcid: https://orcid.org/0009-0007-2420-5675
+repository-code: https://github.com/objectionary/saner27-paper
+license: MIT
+keywords:
+  - Java bytecode
+  - Stream Fusion
+  - Program Transformation
+  - Term Rewriting
+preferred-citation:
+  type: conference-paper
+  title: >-
+    Fusing All Sink-Free Java Stream Operations into mapMulti
+  authors:
+    - given-names: Yegor
+      family-names: Bugayenko
+      affiliation: Huawei; Innopolis University
+      orcid: https://orcid.org/0000-0001-6370-0678
+    - given-names: Maxim
+      family-names: Trunnikov
+      affiliation: Huawei
+      orcid: https://orcid.org/0000-0001-8545-4797
+    - given-names: Vladimir
+      family-names: Zakharov
+      affiliation: Huawei
+      orcid: https://orcid.org/0009-0007-2420-5675
+  collection-title: >-
+    Proceedings of the IEEE International Conference on
+    Software Analysis, Evolution and Reengineering (SANER)
+  conference:
+    name: >-
+      IEEE International Conference on
+      Software Analysis, Evolution and Reengineering (SANER 2027)
+  publisher:
+    name: IEEE
+  year: 2027
