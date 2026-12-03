@@ -2,6 +2,7 @@
 
 [![latexmk](https://github.com/objectionary/saner27-paper/actions/workflows/make.yml/badge.svg)](https://github.com/objectionary/saner27-paper/actions/workflows/make.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/objectionary/saner27-paper/blob/master/LICENSE.txt)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24773358.svg)](https://doi.org/10.5281/zenodo.24773358)
 
 This repository contains the experimental artifacts
   and the LaTeX sources of the paper,
