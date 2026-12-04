@@ -81,8 +81,7 @@ We asked two research questions:
 No existing benchmarks exercise more of the Stream API
   than \ff{map()} and \ff{filter()},
   so we built a new suite that covers all non-terminal operations.
-On it, the method fuses every sink-free operation
-  and preserves every result.
+On it, the method preserves every result.
 On pipelines dominated by fusible operations, it cuts the steady-state
   execution time, that is, what a pipeline costs once the JVM
   has warmed it up, by up to \embed{tables/sabj25-jvms/gain.tex}%
@@ -93,6 +92,12 @@ On pipelines dominated by fusible operations, it cuts the steady-state
     against those results.},
   against a just-in-time compiler tuned to compete,
   with no comparable slowdown on the other pipelines.
+Since a benchmark exercises only the operations its authors chose,
+  we also probed each sink-free operation beside a neighbour,
+  on every stream shape and with several ways of writing its argument:
+  \embed{tables/fusion-coverage/fused.tex} of the
+  \embed{tables/fusion-coverage/cells.tex} probes fuse,
+  and \embed{tables/fusion-coverage/reach.tex}.
 We extended the rewriting system of \hone{}%
   \footnote{\anon{URL anonymized}
     {\url{https://github.com/objectionary/hone-maven-plugin}}},
@@ -117,7 +122,8 @@ Third, the static conditions under which a fusible operation
   is also enough for \ff{distinct()},
   and no downstream short-circuit for \ff{flatMap()};
   the rules check a weaker, method-local version of these conditions.
-Fourth, an extension of \hone{} that fuses every sink-free method of JDK~25.
+Fourth, an extension of \hone{} that fuses sink-free operations of JDK~25
+  beyond \ff{map()} and \ff{filter()}.
 Fifth, a new benchmark suite for the Java~25 Stream API,
   the first to cover all of its non-terminal operations.
 

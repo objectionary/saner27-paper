@@ -3,9 +3,12 @@
 
 We extended an existing stream fusion method, which joined adjacent
   \ff{map()} and \ff{filter()} operations into a single \ff{mapMulti()},
-  to fuse every sink-free operation of JDK~25,
+  to fuse further sink-free operations of JDK~25,
   ahead of time, by rewriting bytecode.
-Fusing all sink-free operations proved feasible:
+In our probes, \embed{tables/fusion-coverage/fused.tex} of
+  \embed{tables/fusion-coverage/cells.tex} fuse,
+  and \embed{tables/fusion-coverage/reach.tex}.
+Fusion beyond \ff{map()} and \ff{filter()} proved feasible:
   on benchmarks dominated by fusible operations it cuts steady-state
   execution time by up to \embed{tables/sabj25-jvms/gain.tex},
   and on the projects we tested it caused
