@@ -11,7 +11,7 @@ Steps 3 to 6 (lift, merge, lower, merge again) all keep the same invariant:
   the same function to each item, in the same order,
   as the operations it replaced.
 The invariant holds only under side conditions
-  that the rules check before they fire.
+  that the rules check first.
 
 \methodstep{Bytecode to \(\varphi\)-Expressions}
 \label{sec:bytecode-to-phi}
@@ -92,7 +92,7 @@ A \emph{dispatch} is \(\Phi\) followed by attribute names separated by
 A \emph{formation} is an ordered set of key-value pairs whose values are
   formations, dispatches, or data, such as \phiq{ [[ @ -> Q.ireturn ]] }.
 Orange marks the syntax of the calculus, such as \phiq{[[},
-  \phiq{]]}, \phiq{->}, and \phiq{@}; everything in black is a variable.
+  \phiq{]]}, \phiq{->}, and \phiq{@}; black marks variables.
 
 Every bytecode instruction maps to a formation whose \(\varphi\)
   attribute holds a dispatch naming its kind: $Q.class$ marks a Java
@@ -389,7 +389,7 @@ Here \ff{a} and \ff{b} are the static methods of the two pragmas,
   through the second, and only the items that survive both
   reach the downstream consumer.
 The merged pragma is again a \pragma{mapMulti},
-  so a chain of three or more collapses pairwise into one.
+  so longer chains collapse pairwise into one.
 
 \methodstep{Lowering Pragmas to Bytecode}
 \label{sec:phi-to-bytecode}

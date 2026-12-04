@@ -1,7 +1,7 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-No existing Java benchmark suite covers the Stream API broadly.
+No existing Java benchmark suite covers the whole Stream API.
 SPECjbb 2015\(^\text{\textregistered}\)\footnote{\url{https://www.spec.org/jbb2015/}}
   and DaCapo~\citep{blackburn2006dacapo}%
   \footnote{\url{https://github.com/dacapobench/dacapobench}}
@@ -15,6 +15,9 @@ The Renaissance Benchmark Suite%
 The suite of \citet{biboudis2014clash}, reused by
   \citet{moller2020eliminating} and \citet{bugayenko2026soap},
   measures only \ff{map()} and \ff{filter()}.
+JEDI~\citep{schiavio2026jedi} derives its pipelines from TPC-H queries
+  and, by its authors' account, leaves out \ff{takeWhile()},
+  \ff{dropWhile()}, and a few other operations.
 \ff{StreamProf}~\citep{rosales2023profiling}, the first dedicated stream
   profiler for the JVM, targets the overhead of \ff{map()},
   \ff{filter()}, and \ff{reduce()}, and the stream benchmarks
