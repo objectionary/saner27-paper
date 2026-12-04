@@ -200,9 +200,9 @@ The stateful operations, \ff{distinct()}, \ff{skip()}, and
   and a sticky latch, respectively.
 When such pragmas merge, the state objects of all fused operations
   go into one list that the final lambda captures.
-The rules lift these three only when the method's own body has no
-  \ff{parallel()} call or, for \ff{distinct()}, an earlier \ff{unordered()}
-  call, even if its stream arrives parallel (\cref{sec:limitations}).
+The rules lift these three only when the method has no \ff{parallel()}
+  call or, for \ff{distinct()}, an earlier \ff{unordered()} call;
+  this check reads that body alone (\cref{sec:limitations}).
 The difference between mapping, filtering, and other operations
   thus disappears:
   the pipeline becomes a chain of nothing but \pragma{distill}.
