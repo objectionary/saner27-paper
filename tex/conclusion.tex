@@ -15,9 +15,3 @@ Fusion beyond \ff{map()} and \ff{filter()} proved feasible:
   in the executions that the test suites of the projects we tested reach.
 The method pays off in fewer places than it applies,
   since syntactically fusible chains are rare in the bytecode we surveyed.
-Still, the result stands: this kind of optimization,
-  long left to the just-in-time compiler,
-  can be done ahead of time and declaratively,
-  and the two work together, since the largest gains appear
-  at steady state, where the fused call site lets the compiler inline
-  what the original megamorphic chain would not.
