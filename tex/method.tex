@@ -154,8 +154,8 @@ Group & Matches & Produces & Refuses \\
 \midrule
 1xx prepare
   & the \ff{invokedynamic} of a lambda, a method reference,
-    or a capturing \ff{Function} or \ff{Predicate}
-    (\cref{tab:fusion-coverage}); labels, line numbers
+    or a capturing \ff{Function} or \ff{Predicate};
+    labels, line numbers
   & lambda pragmas over static methods; captures in a list
   & \ff{altMetafactory}; reverts \ff{map()},
     \ff{mapTo\textit{X}()}, and \ff{peek()} before a \ff{count()} that no \ff{filter()},
@@ -268,7 +268,7 @@ When such pragmas merge, the state objects of all fused operations
   go into one list that the final lambda captures.
 The rules lift these three only when the method has no \ff{parallel()}
   call or, for \ff{distinct()}, an earlier \ff{unordered()} call;
-  this check reads that body alone (\cref{sec:limitations}).
+  this check reads that body alone, a limit \cref{sec:limitations} discusses.
 The difference between mapping, filtering, and other operations
   thus disappears:
   the pipeline becomes a chain of nothing but \pragma{distill}.
@@ -381,8 +381,9 @@ This lambda consumes the whole returned stream and cannot pass
   a downstream short-circuit back to its source,
   unlike the native \ff{flatMap()}, which stops
   as soon as a downstream operation cancels the traversal.
-We therefore rewrite \ff{flatMap()} only when no short-circuiting
-  operation (\cref{tab:rules}) appears after it in the same method body,
+We therefore rewrite \ff{flatMap()} only when none of the
+  short-circuiting operations that \cref{tab:rules} lists
+  appears after it in the same method body,
   so that an unbounded inner stream still terminates.
 As a result, a pipeline may contain a pair of adjacent \pragma{mapMulti}.
 

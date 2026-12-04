@@ -66,7 +66,7 @@ A single shot does not keep the compiler out,
 \Cref{tab:sabj25-jvms} shows the measurements.
 
 Benchmarks exercise only the operations their authors chose,
-  so we also tested the Stream API itself (\cref{tab:fusion-coverage}).
+  so we also tested the Stream API itself, as \cref{tab:fusion-coverage} shows.
 Each cell is one probe: a pipeline with exactly two intermediate
   operations, the one its row names and a neighbour that fuses
   on its own, which is \ff{filter()} for the \ff{map()} row
@@ -353,4 +353,5 @@ In short, \requ{1}: yes, within the limits of \cref{tab:fusion-coverage},
 \requ{2}: yes for correctness and runtime, at a cost in build time,
   with a gain where a project's own pipelines run hot,
   not across all of its bytecode;
-  correctness holds as far as our tests reach (\cref{sec:limitations}).
+  correctness holds as far as our tests reach,
+  a bound that \cref{sec:limitations} discusses.
