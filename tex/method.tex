@@ -128,7 +128,7 @@ The calculus does not forbid such a rule: keeping the rules below
 A rule may also have a ``when'' guard, which tests its variables with
   functions built into \phino{}, our rewriting engine, and a
   ``where'' clause, which computes new data from them.
-We apply the rules one at a time, in the order of their numbers,
+We apply the rules one at a time, in the order of their names,
   each until it stops matching or reaches a per-rule cap.
 \Cref{tab:rules} groups the rules of \hone{}
   \embed{_env/hone-version.tex} by their first digit, in that order.
@@ -144,7 +144,7 @@ We do not prove termination; the cap bounds it.
 \figcap{The rule groups of \hone{}, in the order they fire.
   ``Refuses,'' what a group leaves native: either no pattern matches it,
   or a rule ``reverts'' it to the native call, marked
-  so that no earlier rule lifts it again.}
+  so that no rule lifts it again.}
 \label{tab:rules}
 {\scriptsize\setlength{\tabcolsep}{3pt}
 \newcolumntype{Y}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
@@ -154,10 +154,11 @@ Group & Matches & Produces & Refuses \\
 \midrule
 1xx prepare
   & the \ff{invokedynamic} of a lambda, a method reference,
-    or a capturing lambda; labels and line numbers
+    or a capturing \ff{Function} or \ff{Predicate}
+    (\cref{tab:fusion-coverage}); labels, line numbers
   & lambda pragmas over static methods; captures in a list
-  & \ff{altMetafactory}; reverts \ff{map()}, \ff{mapTo\textit{X}()},
-    and \ff{peek()} before a \ff{count()} that no \ff{filter()},
+  & \ff{altMetafactory}; reverts \ff{map()},
+    \ff{mapTo\textit{X}()}, and \ff{peek()} before a \ff{count()} that no \ff{filter()},
     \ff{distinct()}, \ff{dropWhile()}, \ff{takeWhile()},
     \ff{flatMap()}, or \ff{mapMulti()} precedes \\
 2xx recognize
