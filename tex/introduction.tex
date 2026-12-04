@@ -82,14 +82,16 @@ No existing benchmark suite, JEDI~\citep{schiavio2026jedi} included,
   exercises all non-terminal operations of the Stream API,
   so we built one that does.
 On it, the method preserves every result.
-On pipelines dominated by fusible operations, it cuts the steady-state
+On the pipelines of our suite dominated by fusible operations,
+  it cuts the steady-state
   execution time, that is, what a pipeline costs once the JVM
   has warmed it up, by up to \embed{tables/sabj25-jvms/gain.tex}%
   \footnote{Every value in dark cyan is computed from the raw results
     by the scripts of the experiment and inserted into the source
     of this paper by its build, not typed by hand;
     other scripts of the same artifact check the claims of the text
-    against those results.},
+    against those results.}
+  on chains we built to be megamorphic,
   against a just-in-time compiler tuned to compete,
   with no comparable slowdown on the other pipelines.
 We also probed each sink-free operation beside a neighbour,

@@ -167,8 +167,8 @@
 % this ruins top alignment. Floats never break across pages, so the
 % wrapping is useless there: disable it inside figures.
 \makeatletter
-\AtBeginEnvironment{figure}{\let\ff@samepage\@undefined}
-\AtBeginEnvironment{figure*}{\let\ff@samepage\@undefined}
+\AtBeginEnvironment{figure}{\ff@samepagefalse}
+\AtBeginEnvironment{figure*}{\ff@samepagefalse}
 \makeatother
 
 \newlength{\firstsf}
