@@ -115,3 +115,9 @@ A `.stamp_...` file gates rebuilds, so a knob change re-runs benchmarks;
   because the root one reaches the tables and not the numbers under them:
   a run file is named after its run and its JVM, and nothing else.
 `make BYPASS=true` reuses existing `table.tex` files without re-measuring.
+
+## How the prose refers to other parts
+
+A cross-reference never stands in parentheses, as in `(\cref{sec:method})`:
+  either the sentence names the section, table, or figure itself,
+  as in `as \cref{sec:method} explains`, or the reference goes.
