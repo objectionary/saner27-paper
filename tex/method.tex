@@ -201,7 +201,8 @@ The stateful operations, \ff{distinct()}, \ff{skip()}, and
 When such pragmas merge, the state objects of all fused operations
   go into one list that the final lambda captures.
 The rules lift these three only when the method has no \ff{parallel()}
-  call or, for \ff{distinct()}, an earlier \ff{unordered()} call.
+  call or, for \ff{distinct()}, an earlier \ff{unordered()} call;
+  this check reads that body alone (\cref{sec:limitations}).
 The difference between mapping, filtering, and other operations
   thus disappears:
   the pipeline becomes a chain of nothing but \pragma{distill}.
@@ -315,7 +316,7 @@ This lambda consumes the whole returned stream and cannot pass
   unlike the native \ff{flatMap()}, which stops
   as soon as a downstream operation cancels the traversal.
 We therefore rewrite \ff{flatMap()} only when no short-circuiting
-  operation appears later in the same pipeline,
+  operation appears after it in the same method body,
   namely \ff{limit()}, \ff{takeWhile()}, \ff{findFirst()},
   \ff{findAny()}, \ff{anyMatch()}, \ff{allMatch()}, or \ff{noneMatch()},
   so that an unbounded inner stream still terminates.
