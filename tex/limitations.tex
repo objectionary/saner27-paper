@@ -11,21 +11,25 @@ Our invariant rests on side conditions that the rules check
   the method body has no \ff{parallel()} call,
   unless an \ff{unordered()} call lifts this condition
   for \ff{distinct()};
-  no short-circuit follows a \ff{flatMap()};
+  no short-circuit follows a \ff{flatMap()} in the same body;
   and no sink-bound operation lies inside a fused run.
 It also rests on the verifier, which rejects a merge whose slot types
   do not match, but only when the user's JVM loads the class,
   since we write the jar without running it.
 We argue each condition informally; none is mechanized,
   and three gaps remain.
-The condition guarding the stateful operations checks the text of
-  one method body, not the stream that reaches it.
+The conditions guarding the stateful operations and \ff{flatMap()}
+  check the text of one method body, not the stream that reaches it.
 A stream created elsewhere and passed in as a parameter keeps its
   parallelism, while the body fusing the \ff{skip()} has no
   \ff{parallel()} call, so the fusion fires and several threads
   race on the counter.
-A method returning an unterminated pipeline has the same problem
-  from the other side, and both are ordinary Java.
+A method returning an unterminated pipeline,
+  like \ff{titles()} in \cref{sec:background},
+  has the same problem from the other side, and if the pipeline
+  holds a fused \ff{flatMap()}, a caller's \ff{limit()} cannot stop
+  an unbounded inner stream.
+Both shapes are ordinary Java that our generator never builds.
 Closing this gap would need a dataflow analysis that follows a stream
   across methods, while today a rule reads one body.
 The relaxation is also narrower than it could be: \ff{unordered()}

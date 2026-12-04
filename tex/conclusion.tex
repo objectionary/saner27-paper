@@ -11,8 +11,8 @@ In our probes, \embed{tables/fusion-coverage/fused.tex} of
 Fusion beyond \ff{map()} and \ff{filter()} proved feasible:
   on benchmarks dominated by fusible operations it cuts steady-state
   execution time by up to \embed{tables/sabj25-jvms/gain.tex},
-  and on the projects we tested it caused
-  no correctness or performance regressions.
+  and it caused no correctness or performance regression
+  in the executions that the test suites of the projects we tested reach.
 The method pays off in fewer places than it applies,
   since syntactically fusible chains are rare in the bytecode we surveyed.
 Still, the result stands: this kind of optimization,

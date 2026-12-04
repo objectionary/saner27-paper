@@ -9,7 +9,7 @@ set -e -o pipefail
 # of the prose, and a failing check means the data contradicts that sentence,
 # so the sentence must be revised. The benchmark table has a counterpart in
 # tables/sabj25-jvms, which this one follows; what makes it necessary here is
-# that the answer to RQ2 is a written-out "yes" in three places, while the
+# that the answer to RQ2 is a written-out "yes" in four places, while the
 # clause make-quotes.sh renders beside it adapts to whatever the runs did, so
 # a regression would leave the two contradicting each other in one paper.
 
@@ -35,8 +35,9 @@ if [ "${attempted}" -eq 0 ]; then
 fi
 
 # The abstract says every test suite kept passing, the introduction says it
-# keeps passing, and the summary of the results answers RQ2 "yes for
-# correctness"; all three are written out rather than rendered, so only a
+# keeps passing, the summary of the results answers RQ2 "yes for
+# correctness", and the conclusion finds no correctness regression in what
+# the suites reach; all four are written out rather than rendered, so only a
 # check keeps them from outliving the run that earned them:
 if [ "${passed}" -ne "${attempted}" ]; then
     fail "$(( attempted - passed )) of ${attempted} suite $(noun "${attempted}" run runs) green before fusion failed after it, while the text answers RQ2 yes for correctness"
