@@ -78,9 +78,9 @@ We asked two research questions:
     without introducing correctness or performance regressions?
 \end{description}
 
-No existing benchmarks exercise more of the Stream API
-  than \ff{map()} and \ff{filter()},
-  so we built a new suite that covers all non-terminal operations.
+No existing benchmark suite, JEDI~\citep{schiavio2026jedi} included,
+  exercises all non-terminal operations of the Stream API,
+  so we built one that does.
 On it, the method preserves every result.
 On pipelines dominated by fusible operations, it cuts the steady-state
   execution time, that is, what a pipeline costs once the JVM

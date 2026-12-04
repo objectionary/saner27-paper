@@ -133,7 +133,7 @@ Each removed operation saves every item two interface calls,
   and its body joins the fused one as straight-line code.
 The fused stage still costs three calls per item, into the
   \ff{mapMulti} sink, the \ff{BiConsumer}, and the \ff{Consumer},
-  but once for the whole chain rather than once per operation.
+  but once per chain rather than once per operation.
 
 The gain does not come from allocation.
 With the JMH \ff{gc} profiler on, \ff{stateless} allocates
@@ -169,8 +169,8 @@ With \ff{-XX:+PrintInlining} on \ff{stateless}, in a short untuned run
   the compiler still refuses to inline the
   \ff{LongStream.LongMapMultiConsumer} through which the fused body
   reaches its consumer, \embed{tables/sabj25-jvms/inline-relay.tex} times;
-  each item, however, meets that one call
-  instead of one call per operation.
+  each item, however, meets that one call,
+  not one per operation.
 
 \hone{} also rewrites operations of \embed{tables/sabj25-jvms/lifted.tex}
   without removing any:
@@ -209,7 +209,7 @@ No terminal in the suite that relies on \ff{SIZED} lost it to fusion,
 Streamliner~\citep{moller2020eliminating}, the closest prior tool,
   rejected all twelve benchmarks, even after we patched it for modern JDKs,
   although the same build transformed all nine benchmarks of
-  \citet{biboudis2014clash}, so a numeric comparison with \hone{} is impossible.
+  \citet{biboudis2014clash}, so nothing is left to time against \hone{}.
 
 
 \begin{table*}
@@ -326,6 +326,10 @@ Syntactically fusible chains are rare in that code:
   \plural{\envchained}{holds}{hold} even one,
   \cref{tab:stream-frequency} shows how few each of those holds,
   and most pipelines are too short to fuse.
+A dynamic study of the application code of 4063 GitHub
+  projects~\citep{rosales2023large} agrees: its pipelines average
+  2.05 operations, terminal included, and \ff{filter()} and \ff{map()}
+  make up 89\% of the intermediate ones.
 The case for fusion thus rests on the pipelines that run hot,
   not on how common the pattern is.
 Where chains do occur, however, the operations we add are the common case:
