@@ -220,18 +220,13 @@ The \ff{invokeinterface} that follows is not part of the lambda
   and the \ff{IntStream}, calls \ff{map()}, and pushes the resulting
   \ff{IntStream}.
 
-The other ways to write the argument compile to other shapes.
-A lambda that captures a local variable or \ff{this} pushes the captured
-  values before the same \ff{invokedynamic}, which takes them as
-  arguments, stores them in a new instance on every execution,
-  and passes them to the synthetic method ahead of the item.
-A method reference, such as \ff{Math::abs}, compiles to an
-  \ff{invokedynamic} that names the existing method,
-  and the compiler generates no synthetic one.
-An instance of a functional class, such as \ff{new Square()},
-  compiles to a plain \ff{new} with no \ff{invokedynamic} at all;
-  its method is virtual, so its body is not known until a receiver
-  arrives, and there is no static body to concatenate.
+A lambda that captures a local variable pushes it before the same
+  \ff{invokedynamic}, which passes it to the synthetic method ahead of
+  the item and creates a new instance on every execution.
+A method reference compiles to an \ff{invokedynamic} naming
+  the existing method, with no synthetic one.
+An instance of a functional class compiles to a plain \ff{new};
+  its method is virtual, so there is no static body to concatenate.
 We first normalize lambdas and method references to the shape just
   described, then rewrite the
   two instructions into a single \pragma{filter} or \pragma{map}.
