@@ -54,23 +54,19 @@ Both builds run with tuned flags\footnote{\envtuned{}.}
 Each compiler needs its own flags, since a JVM accepts the flags
   of another compiler and silently ignores them.
 We thus compare against a compiler configured to win, not a default one.
-The \emph{cold} regime is JMH \ff{SingleShotTime}:
+The \emph{cold} regime, that of a command-line tool or a serverless
+  function, is JMH \ff{SingleShotTime}:
   one measured call in a freshly started JVM,
   with no warmup and default flags,
   averaged over \embed{_env/forks.tex} forks.
-This is the regime of command-line tools, build plugins,
-  and serverless functions.
 A single shot does not keep the compiler out,
   since one call over a million items is long enough
   to trigger compilation, so the \emph{interpreted} regime
   repeats it under \ff{-Xint}.
 \Cref{tab:sabj25-jvms} shows the measurements.
 
-Benchmarks alone cannot answer \requ{1}: the twelve of them exercise
-  only the operations their authors chose,
-  and a rule set with a gap could still pass them.
-We therefore tested the Stream API itself,
-  and \cref{tab:fusion-coverage} shows the result.
+Benchmarks exercise only the operations their authors chose,
+  so we also tested the Stream API itself (\cref{tab:fusion-coverage}).
 Each cell is one probe: a pipeline with exactly two intermediate
   operations, the one its row names and a neighbour that fuses
   on its own, which is \ff{filter()} for the \ff{map()} row
@@ -135,11 +131,9 @@ Each removed operation saves every item two interface calls,
   one into the stage's own \ff{Sink} and one from there
   into the stage's lambda,
   and its body joins the fused one as straight-line code.
-The fused stage still costs a call into the \ff{mapMulti} sink,
-  a call to the \ff{accept()} of the \ff{BiConsumer} that enters
-  the fused body, and a call to the \ff{accept()} of the \ff{Consumer}
-  that leaves it, but only once for the whole chain
-  rather than once per operation.
+The fused stage still costs three calls per item, into the
+  \ff{mapMulti} sink, the \ff{BiConsumer}, and the \ff{Consumer},
+  but once for the whole chain rather than once per operation.
 
 The gain does not come from allocation.
 With the JMH \ff{gc} profiler on, \ff{stateless} allocates
@@ -148,8 +142,7 @@ With the JMH \ff{gc} profiler on, \ff{stateless} allocates
   a change of \embed{tables/sabj25-jvms/alloc-cut.tex},
   so the time saved is not spent on allocation or garbage collection.
 This is expected: the objects the rewrite removes are allocated once,
-  when the pipeline is built, while the profiler reports the bytes
-  of a whole benchmark call over a million items.
+  when the pipeline is built.
 
 The interpreted regime tells whether fusion removes work
   or helps the compiler.
@@ -259,10 +252,7 @@ The rewrite does cost build time, and the table shows how much:
   to \embed{tables/oss-repos/share-most.tex} of a build that includes it,
   measured against a full recompilation
   with a warm local Maven repository.
-This cost is paid once per build, on the machine that packages
-  the artifact, never on the machines that run it.
-Still, it is large enough that a project building on every commit
-  would enable fusion only for its release builds.
+This cost is paid once per build, never where the artifact runs.
 
 A test suite exercises only the pipelines its authors wrote,
   so we also ran the rewrite on pipelines nobody wrote.
@@ -320,11 +310,8 @@ We counted every call site of a stream operation
   of adjacent sink-free operations, which \hone{} may fuse.
 The scan reads names, not shapes, so the ``Chains'' column is an upper
   bound on what can be fused, not a count of rewrites.
-Fusion is withdrawn by an argument that is an object rather than
-  a lambda (\cref{tab:fusion-coverage}), by a \ff{parallel()} elsewhere
-  in the method, by a short-circuit after a \ff{flatMap()},
-  and by a primitive boundary with no \ff{mapMulti} target,
-  and none of these is visible in \ff{javap} output.
+Neither the refusals of \cref{tab:rules} nor the argument shapes
+  of \cref{tab:fusion-coverage} are visible in \ff{javap} output.
 The corpus has two parts:
   \embed{tables/stream-frequency/seeded.tex} libraries picked by hand,
   since collections, reactive, and functional libraries are where

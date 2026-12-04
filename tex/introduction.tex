@@ -92,8 +92,7 @@ On pipelines dominated by fusible operations, it cuts the steady-state
     against those results.},
   against a just-in-time compiler tuned to compete,
   with no comparable slowdown on the other pipelines.
-Since a benchmark exercises only the operations its authors chose,
-  we also probed each sink-free operation beside a neighbour,
+We also probed each sink-free operation beside a neighbour,
   on every stream shape and with several ways of writing its argument:
   \embed{tables/fusion-coverage/fused.tex} of the
   \embed{tables/fusion-coverage/cells.tex} probes fuse,
@@ -111,17 +110,12 @@ This paper makes five contributions.
 First, a normal form, \pragma{distill}, that reduces mapping, filtering,
   peeking, and the stateful operations to pragmas of one shape,
   so that fusing any two of them takes one binary merge rule.
-Second, two freedoms that bytecode gives and Java source does not:
-  a slot may hold a \ff{String} and later a \ff{File}, since the
-  verifier retypes it at every store, so \ff{map()} operations over
-  unrelated element types merge into one body;
-  and where a primitive meets a wrapper, we synthesize a boxing step.
+Second, a merge of \ff{map()} operations over unrelated element types,
+  which bytecode permits and Java source does not,
+  and a boxing step where a primitive meets its wrapper.
 Third, the static conditions under which a fusible operation
-  preserves behavior: a sequential stream for \ff{skip()},
-  \ff{dropWhile()}, and \ff{distinct()}, where an unordered stream
-  is also enough for \ff{distinct()},
-  and no downstream short-circuit for \ff{flatMap()};
-  the rules check a weaker, method-local version of these conditions.
+  preserves behavior, which the rules check in a weaker,
+  method-local form (\cref{tab:rules}).
 Fourth, an extension of \hone{} that fuses sink-free operations of JDK~25
   beyond \ff{map()} and \ff{filter()}.
 Fifth, a new benchmark suite for the Java~25 Stream API,

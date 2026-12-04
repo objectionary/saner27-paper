@@ -128,13 +128,74 @@ The calculus does not forbid such a rule: keeping the rules below
 A rule may also have a ``when'' guard, which tests its variables with
   functions built into \phino{}, our rewriting engine, and a
   ``where'' clause, which computes new data from them.
-We apply the rules one group at a time, in the order of the subsections
-  below (normalize, lift, fold, fuse, lower),
+We apply the rules one at a time, in the order of their numbers,
   each until it stops matching or reaches a per-rule cap.
+\Cref{tab:rules} groups the rules of \hone{}
+  \embed{_env/hone-version.tex} by their first digit, in that order.
+The steps below follow these groups, except that the \ff{flatMap()}
+  and \ff{mapMulti()} rules of step~6 run in group 4xx,
+  before step~5.
 Our argument rests on this order, not on confluence:
   where two rules would undo each other, the one that reverts
   marks its output so that the other no longer matches it.
 We do not prove termination; the cap bounds it.
+
+\begin{table*}
+\figcap{The rule groups of \hone{}, in the order they fire.
+  ``Refuses,'' what a group leaves native: either no pattern matches it,
+  or a rule ``reverts'' it to the native call, marked
+  so that no earlier rule lifts it again.}
+\label{tab:rules}
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
+\begin{tabularx}{\textwidth}{@{}lY{.95}Y{.7}Y{1.35}@{}}
+\toprule
+Group & Matches & Produces & Refuses \\
+\midrule
+1xx prepare
+  & the \ff{invokedynamic} of a lambda, a method reference,
+    or a capturing lambda; labels and line numbers
+  & lambda pragmas over static methods; captures in a list
+  & \ff{altMetafactory}; reverts \ff{map()}, \ff{mapTo\textit{X}()},
+    and \ff{peek()} before a \ff{count()} that no \ff{filter()},
+    \ff{distinct()}, \ff{dropWhile()}, \ff{takeWhile()},
+    \ff{flatMap()}, or \ff{mapMulti()} precedes \\
+2xx recognize
+  & lambda pragmas of \ff{filter()}, \ff{map()}, \ff{mapTo\textit{X}()},
+    \ff{dropWhile()}, and \ff{peek()} on \ff{Stream};
+    \ff{distinct()}, \ff{skip()}, \ff{boxed()};
+    an object passed to \ff{map()} or \ff{filter()}
+  & one pragma per operation; box, unbox, conversion,
+    and \ff{dup} pragmas between them
+  & sink-bound operations; reverts \ff{skip()}, \ff{distinct()},
+    and \ff{dropWhile()} in a body calling \ff{parallel()},
+    \ff{parallelStream()}, or \ff{StreamSupport},
+    except \ff{distinct()} after \ff{unordered()};
+    \ff{skip()} of a negative constant \\
+3xx fold
+  & every pragma
+  & a \pragma{distill}, with a set, a counter, or a latch
+    for \ff{distinct()}, \ff{skip()}, or \ff{dropWhile()}
+  & --- \\
+4xx fuse
+  & adjacent \pragma{distill};
+    \ff{flatMap()}, \ff{flatMapTo\textit{X}()};
+    adjacent \ff{mapMulti()}
+  & one \pragma{distill} joining bodies and states;
+    a \ff{mapMulti()}; a composed \ff{mapMulti()}
+  & reverts an unfused \ff{distinct()}, \ff{skip()}, \ff{map()},
+    or \ff{mapToObj()}; \ff{flatMap()} before \ff{limit()},
+    \ff{takeWhile()}, \ff{findFirst()}, \ff{findAny()},
+    \ff{anyMatch()}, \ff{allMatch()}, \ff{noneMatch()},
+    or \ff{gather()}; a \pragma{distill} beside a \ff{mapMulti()} \\
+5xx--7xx lower
+  & every \pragma{distill}, then the pragmas it leaves
+  & a \pragma{mapMulti} over a static method,
+    then \ff{invokedynamic} and \ff{invokeinterface}
+  & reverts an unfused method reference \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
 
 \methodstep{Instructions to Pragmas}
 \label{sec:to-pragmas}
@@ -166,10 +227,8 @@ We use the term ``pragma'' for \phic{} formations that look like
   instructions but do not exist in bytecode: they stay in the flow of
   instructions, temporarily carry the data that rewriting needs,
   and disappear at the final step.
-Pragmas keep all context-dependent parameters and omit constant ones,
-  since the \ff{LambdaMetafactory} class name and call-site details
-  are the same for all \ff{invokedynamic} instructions
-  of \ff{java.util.stream} classes.
+Pragmas omit the call-site details that every such
+  \ff{invokedynamic} shares.
 
 \methodstep{Lifting Pragmas to \pragma{distill}}
 \label{sec:to-distill}
@@ -196,7 +255,7 @@ A \pragma{peek} becomes a \pragma{distill}
   that calls the existing static method and leaves the item unchanged.
 The stateful operations, \ff{distinct()}, \ff{skip()}, and
   \ff{dropWhile()}, become \pragma{distill}, each carrying a state
-  object: a thread-safe set of seen items, a countdown counter,
+  object: a set of seen items, a countdown counter,
   and a sticky latch, respectively.
 When such pragmas merge, the state objects of all fused operations
   go into one list that the final lambda captures.
@@ -316,9 +375,7 @@ This lambda consumes the whole returned stream and cannot pass
   unlike the native \ff{flatMap()}, which stops
   as soon as a downstream operation cancels the traversal.
 We therefore rewrite \ff{flatMap()} only when no short-circuiting
-  operation appears after it in the same method body,
-  namely \ff{limit()}, \ff{takeWhile()}, \ff{findFirst()},
-  \ff{findAny()}, \ff{anyMatch()}, \ff{allMatch()}, or \ff{noneMatch()},
+  operation (\cref{tab:rules}) appears after it in the same method body,
   so that an unbounded inner stream still terminates.
 As a result, a pipeline may contain a pair of adjacent \pragma{mapMulti}.
 
@@ -335,9 +392,7 @@ The merged pragma is again a \pragma{mapMulti},
 
 \methodstep{Lowering Pragmas to Bytecode}
 \label{sec:phi-to-bytecode}
-Finally, we turn pragmas back into instructions;
-  there may be as many kinds of them as there are sink-free methods
-  in the \ff{Stream} interface.
+Finally, we turn pragmas back into instructions.
 This step is trivial, since pragmas keep all the information
   the instructions carried, and the ASM library then turns
   the \(\varphi\)-expressions back into \ff{.class} files.

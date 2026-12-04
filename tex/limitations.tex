@@ -5,14 +5,7 @@ Our method and its evaluation have limitations,
   some of which future versions may reduce.
 
 First, we do not prove the rewrite sound.
-Our invariant rests on side conditions that the rules check
-  before firing: the argument is a lambda or a method reference;
-  for \ff{skip()}, \ff{dropWhile()}, and \ff{distinct()},
-  the method body has no \ff{parallel()} call,
-  unless an \ff{unordered()} call lifts this condition
-  for \ff{distinct()};
-  no short-circuit follows a \ff{flatMap()} in the same body;
-  and no sink-bound operation lies inside a fused run.
+Our invariant rests on the side conditions of \cref{tab:rules}.
 It also rests on the verifier, which rejects a merge whose slot types
   do not match, but only when the user's JVM loads the class,
   since we write the jar without running it.
@@ -37,9 +30,10 @@ The relaxation is also narrower than it could be: \ff{unordered()}
   although it also frees \ff{skip()} from dropping the first \(n\) items
   in encounter order and lets \ff{dropWhile()} drop any matching subset,
   which an atomic counter and latch could serve.
-Next, fusion clears the \ff{SIZED} flag, so a \ff{count()} that
-  returned a known size now traverses the stream, running side effects
-  the original skipped, which the specification allows but a user can see.
+Next, fusion clears the \ff{SIZED} flag; the rules keep a \ff{count()}
+  from traversing the stream only when it sits in the same body as the run,
+  and a \ff{toArray()} after a fused run can no longer size
+  its array in advance.
 Last, a rule may fire on a shape we did not anticipate;
   our evidence against this comes from differential testing on
   generated pipelines, not from proof.
@@ -90,9 +84,8 @@ The allocation per call and the inlining decisions we report
   they show how many operations remain in each pipeline,
   not how many calls an item actually makes.
 No benchmark times a fused stateful operation,
-  or a sized \ff{count()} after a fused run of \ff{map()},
   where the rewrite would cost the most.
 Future work may count per-item instructions and taken branches
-  with hardware counters, time those two shapes,
-  and add a guard that declines fusion when a downstream stage
-  relies on a characteristic the rewrite would clear.
+  with hardware counters, time that shape,
+  and extend the guard of \ff{count()} to other stages that rely
+  on a characteristic the rewrite would clear, such as \ff{toArray()}.
