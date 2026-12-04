@@ -257,7 +257,7 @@ Here \ff{mapToInt()} leaves an \ff{int},
 Stream.of("a", "b")
   .(*@\ul{mapToInt}@*)(s -> s.length())
   .boxed()
-  .map((*@\ul{(Integer x)}@*) -> x + 1);  (*@\label{ln:map-Integer}@*)
+  .map((*@\ul{(Integer x)}@*) -> x + 1);
 \end{ffcode}
 \\
 The \ff{boxed()} operation has no lambda of its own, so absorbing it
@@ -265,7 +265,7 @@ The \ff{boxed()} operation has no lambda of its own, so absorbing it
 The second method would then expect a reference on the stack but find
   the 4-byte integer that the first stored,
   and the verifier rejects such code.
-We therefore insert, at \cref{ln:map-Integer}, an extra
+We therefore insert, before the \ff{map()}, an extra
   \pragma{distill} that boxes explicitly,
   as \ff{.map(i -> Integer.valueOf(i))}, through the \ff{valueOf()}
   static method that every wrapper class provides.

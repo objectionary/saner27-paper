@@ -55,9 +55,10 @@ s.(*@\ul{mapMulti}@*)((x, c) -> {
   if (x > 10) c.accept(x); } ).sum();
 \end{ffcode}
 \\
-However, in Java~25 the \ff{Stream} interface alone declares 22
-  non-terminal methods, counting both \ff{sorted()} overloads,
-  and the primitive stream interfaces add more.
+However, the \ff{Stream} interface of Java~25 declares
+  22 non-terminal methods, two of them overloads of \ff{sorted()},
+  and \ff{IntStream}, \ff{LongStream}, and \ff{DoubleStream}
+  declare more, such as \ff{boxed()}.
 Whether these can also be fused safely and effectively
   remained an open question.
 

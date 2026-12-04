@@ -29,7 +29,9 @@
   The stream-shape columns pass a plain lambda.
   The argument-shape columns pass a lambda capturing a local variable,
   a method reference, and an instance of a functional class,
-  each on the operation's home stream shape.}
+  each on the operation's home stream shape.
+  The ``Alike'' column replaces the neighbour with a second copy
+  of the operation itself, on an object stream.}
 {\setlength{\tabcolsep}{1.5pt}\small\intabular{fusion-coverage}}
 \end{table}
 
@@ -69,8 +71,10 @@ Benchmarks alone cannot answer \requ{1}: the twelve of them exercise
   and a rule set with a gap could still pass them.
 We therefore tested the Stream API itself,
   and \cref{tab:fusion-coverage} shows the result.
-Each cell is one probe: a pipeline of exactly two operations,
-  the one the cell names next to a neighbour known to fuse.
+Each cell is one probe: a pipeline with exactly two intermediate
+  operations, the one its row names and a neighbour that fuses
+  on its own, which is \ff{filter()} for the \ff{map()} row
+  and \ff{map()} for every other row.
 The probe is compiled, run, rewritten, and run again.
 The operations it constructs after the rewrite decide the cell,
   and the value it prints tells whether the collapse was correct.
@@ -175,13 +179,13 @@ With \ff{-XX:+PrintInlining} on \ff{stateless}, in a short untuned run
   each item, however, meets that one call
   instead of one call per operation.
 
-Hone also rewrites operations of \embed{tables/sabj25-jvms/lifted.tex}
+\hone{} also rewrites operations of \embed{tables/sabj25-jvms/lifted.tex}
   without removing any:
   the ``Touched'' column counts the operations it traded,
   each a lone operation with no fusible neighbour
   lifted into a \ff{mapMulti()} of its own,
   which adds a call per item and removes none.
-On the benchmarks Hone leaves untouched,
+On the benchmarks \hone{} leaves untouched,
   warm ratios stay between \embed{tables/sabj25-jvms/rest-least.tex}
   and \embed{tables/sabj25-jvms/rest-most.tex},
   the largest being \embed{tables/sabj25-jvms/rest-peak.tex}.
