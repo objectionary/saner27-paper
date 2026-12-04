@@ -9,9 +9,10 @@ In our probes, \embed{tables/fusion-coverage/fused.tex} of
   \embed{tables/fusion-coverage/cells.tex} fuse,
   and \embed{tables/fusion-coverage/reach.tex}.
 Fusion beyond \ff{map()} and \ff{filter()} proved feasible:
-  on benchmarks dominated by fusible operations it cuts steady-state
-  execution time by up to \embed{tables/sabj25-jvms/gain.tex},
+  it cuts the steady-state execution time of the megamorphic chains
+  we built by up to \embed{tables/sabj25-jvms/gain.tex},
   and it caused no correctness or performance regression
   in the executions that the test suites of the projects we tested reach.
-The method pays off in fewer places than it applies,
-  since syntactically fusible chains are rare in the bytecode we surveyed.
+We expect gains that large only on such chains,
+  and even syntactically fusible chains are rare in the bytecode we surveyed,
+  so the method pays off in fewer places than it applies.
