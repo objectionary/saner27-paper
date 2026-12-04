@@ -1,9 +1,6 @@
 % SPDX-FileCopyrightText: Copyright (c) 2025 Objectionary.com
 % SPDX-License-Identifier: MIT
 
-Our method and its evaluation have limitations,
-  some of which future versions may reduce.
-
 First, we do not prove the rewrite sound.
 Our invariant rests on the side conditions of \cref{tab:rules}.
 It also rests on the verifier, which rejects a merge whose slot types
@@ -45,7 +42,6 @@ Second, our benchmarks process arrays of
   JMH, and all ran on one hardware configuration;
   other sizes, or small differences in timing precision or JIT behavior,
   could change the outcomes.
-The speedups we observed were confined to our own benchmarks.
 And although hundreds of thousands of lines of code
   from \envrepos{} mature open source Java
   \plural{\envrepos}{repository}{repositories}
@@ -85,6 +81,13 @@ The allocation per call and the inlining decisions we report
 No benchmark times a fused stateful operation,
   where the rewrite would cost the most.
 Future work may count per-item instructions and taken branches
-  with hardware counters, time that shape,
-  and extend the guard of \ff{count()} to other stages that rely
-  on a characteristic the rewrite would clear, such as \ff{toArray()}.
+  with hardware counters and time that shape.
+
+Sixth, we wrote the rules before the four benchmarks,
+  but every experiment that runs \hone{} exposed problems
+  in earlier versions that made us change the rules,
+  so none of them was held out;
+  each fault the generated pipelines found is now a regression test
+  in version \embed{_env/hone-version.tex} of \hone{}, the one measured here.
+The reported runs thus show that the problems we found are gone,
+  not that none remain.
