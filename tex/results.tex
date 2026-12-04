@@ -78,7 +78,8 @@ Each cell is one probe: a pipeline with exactly two intermediate
 The probe is compiled, run, rewritten, and run again.
 The operations it constructs after the rewrite decide the cell,
   and the value it prints tells whether the collapse was correct.
-In all, \embed{tables/fusion-coverage/verdict.tex}.
+In all, \embed{tables/fusion-coverage/verdict.tex};
+  \embed{tables/fusion-coverage/reach.tex}.
 
 The intact cells show where the rule set stops.
 Next to an operation of another kind,
@@ -104,9 +105,8 @@ A plain lambda fuses wherever the operation does;
   and an instance of a functional class for
   \embed{tables/fusion-coverage/arg-object.tex}.
 \embed{tables/fusion-coverage/refusal.tex}
-\Cref{tab:sabj25-jvms} adds that the coverage holds under load:
-  the method fused every sink-free operation of every benchmark
-  and preserved its verified result.
+\Cref{tab:sabj25-jvms} adds that every benchmark
+  kept its verified result after the rewrite.
 
 Fusion removes stream operations from
   \embed{tables/sabj25-jvms/fusible.tex}.

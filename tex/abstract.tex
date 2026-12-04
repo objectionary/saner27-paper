@@ -8,7 +8,8 @@ Earlier work fused adjacent \ff{map()} and \ff{filter()} operations
 The Stream API, however, has many more operations that could be fused.
 We extended \hone{},
   the bytecode-rewriting Maven plugin of that work,
-  to fuse all sink-free Stream operations into \ff{mapMulti()}:
+  to fuse sink-free Stream operations beyond \ff{map()} and \ff{filter()}
+  into \ff{mapMulti()}:
   those that only receive and emit items
   and never control the traversal of the stream.
 The extension rests on three ideas:
@@ -18,9 +19,12 @@ The extension rests on three ideas:
   and the static conditions under which a stateful operation
   may be fused.
 No existing benchmark suite covers the whole Stream API,
-  so we built one that covers every operation.
-On these benchmarks the method fuses every sink-free operation
-  and preserves every result.
+  so we built one that covers every operation,
+  and on it the method preserves every result.
+We also probed each sink-free operation beside a neighbour,
+  in \embed{tables/fusion-coverage/cells.tex} probes:
+  \embed{tables/fusion-coverage/fused.tex} of them fuse,
+  and \embed{tables/fusion-coverage/reach.tex}.
 On the pipelines dominated by fusible operations
   it cuts steady-state execution time
   by up to \embed{tables/sabj25-jvms/gain.tex},

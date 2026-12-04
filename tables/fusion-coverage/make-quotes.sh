@@ -73,6 +73,20 @@ quote fused "$(tally '^fused$')"
 quote intact "$(tally '^intact$')"
 quote rejected "$(numeral "$(tally '^rejected$')")"
 
+# How many operations fuse in at least one probe, and which fuse in none. The
+# abstract, the introduction, and the conclusion quote it in place of a claim
+# that every sink-free operation fuses, which the matrix does not support:
+mapfile -t operations < <(echo "${rows}" | awk -F, '{ print $2 }' | sort -u)
+mapfile -t unreached < <(echo "${rows}" | awk -F, '
+    { seen[$2] = 1 }
+    $8 == "fused" { won[$2] = 1 }
+    END { for (op in seen) { if (!won[op]) { print op } } }' | sort)
+if [ "${#unreached[@]}" -eq 0 ]; then
+    quote reach "all ${#operations[@]} sink-free operations fuse in at least one probe"
+else
+    quote reach "$((${#operations[@]} - ${#unreached[@]})) of the ${#operations[@]} sink-free operations fuse in at least one probe, while $(listed "${unreached[@]}") fuse in none"
+fi
+
 # Where each operation fuses across the stream shapes, reading only the cells
 # that carry a plain argument and a neighbour of another kind. An operation
 # lands in exactly one group, and one that lands in none is named anyway,
