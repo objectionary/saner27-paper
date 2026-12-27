@@ -73,17 +73,10 @@ for jar in "${jars[@]}" ; do
     log "The ${n} file is a released version of the product, from Maven Central: ${url}."
 done
 
-# Not only the CSV files: the scans count operations into ".ops", Streamliner
-# reports one outcome per method into ".methods" beside the ".control" that
-# proves the fork still works, and the generated pipelines name in ".broken"
-# whatever refused to run after being rewritten. The paper quotes all of them,
-# some as prose, and none of it is anywhere else:
 while IFS= read -r f; do
     mkdir -p "${dir}/$(dirname "${f}")"
     cp "${f}" "${dir}/${f}"
-done < <(${FIND} tables \
-    -name '*.csv' -o -name '*.out' -o -name '*.ops' \
-    -o -name '*.methods' -o -name '*.control' -o -name '*.broken')
+done < <(./tables/list-raw.sh tables)
 log "The tables/ directory contains the raw data of every harness, measured by the scripts in sources.zip."
 
 products=(
